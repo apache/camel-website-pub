@@ -1,5 +1,7 @@
 # A2A Sub Task
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The A2A Sub Task EIP groups route steps and emits [A2A protocol](https://a2a-protocol.org/latest/specification/) progress events before, after, or when the grouped work fails.
 
 This is useful for [A2A](../a2a-component.md) consumer routes where you want to report scoped progress updates to the calling agent as the route processes different stages of work.

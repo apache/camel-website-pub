@@ -1,5 +1,7 @@
 # To D
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Camel supports the [Message Endpoint](http://www.enterpriseintegrationpatterns.com/MessageEndpoint.html) from the [EIP patterns](enterprise-integration-patterns.md) using the [Endpoint](https://www.javadoc.io/doc/org.apache.camel/camel-api/current/org/apache/camel/Endpoint.html) interface.
 
 How does an application connect to a messaging channel to send and receive messages?

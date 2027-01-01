@@ -1,5 +1,7 @@
 # Docling
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 JVM since3.29.0 Native since3.31.0
 
 Process documents using Docling library for parsing and conversion.

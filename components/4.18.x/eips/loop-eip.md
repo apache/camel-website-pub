@@ -1,5 +1,7 @@
 # Loop
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Loop EIP allows for processing a message a number of times, possibly in a different way for each iteration.
 
 ## Options

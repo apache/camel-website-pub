@@ -1,5 +1,7 @@
 # PQC Key Lifecycle Management
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 [Back to PQC Component](../pqc-component.md)
 
 The PQC component provides comprehensive key lifecycle management capabilities for Post-Quantum Cryptography keys. This includes key generation, storage, rotation, expiration, revocation, and format conversion.

@@ -1,5 +1,7 @@
 # Salesforce - Reports API
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 [Back to Salesforce Component](../salesforce-component.md)
 
 -   [getRecentReports](#getRecentReports) - Gets up to 200 of the reports you most recently viewed.

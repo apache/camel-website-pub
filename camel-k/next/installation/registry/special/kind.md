@@ -1,5 +1,7 @@
 # Configuring a local registry on Kind
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Installing Camel K on Kind, with a local insecure registry doesn’t require any special configuration. Assuming you have Kind installed, then start by creating a cluster with a pre-configured local registry by executing the following script:
 
 ```shell

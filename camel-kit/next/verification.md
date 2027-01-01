@@ -1,5 +1,7 @@
 # Runtime verification
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 `camel-verify` is the internal skill that checks whether the generated integration actually builds, starts and behaves as its tests expect. `/camel-execute` dispatches it once, after all tasks and the cross-cutting review, in an isolated subagent where the agent’s trait allows one (Qwen Code and OpenCode keep it in their primary executor) and inline otherwise. It has no command stub: for a route that breaks outside a pipeline run use [`/camel-debug`](camel-debug.md).
 
 The result is a structured report embedded in `docs/camel-kit/<pipeline-id>/execution-report.md` and summarized there as `PASS`, `PARTIAL`, `FAIL` or `NOT_RUN`. Verification is informational: a failed or skipped check never blocks the execution summary, and a chained pipeline continues to `/camel-validate` regardless. Read the report and resolve what failed or was skipped before deploying.

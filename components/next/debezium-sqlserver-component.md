@@ -1,5 +1,7 @@
 # Debezium SQL Server Connector
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Debezium SQL Server component is wrapper around [Debezium](https://debezium.io/) using [Debezium Engine](https://debezium.io/documentation/reference/stable/development/engine.html), which enables Change Data Capture from SQL Server database using Debezium without the need for Kafka or Kafka Connect.
 
 > **Note**

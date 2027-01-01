@@ -1,5 +1,7 @@
 # Nats
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 [NATS](http://nats.io/) is a fast and reliable messaging platform.
 
 -   **Category**: Messaging

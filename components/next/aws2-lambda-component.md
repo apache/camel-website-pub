@@ -1,5 +1,7 @@
 # AWS Lambda
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Call a function in AWS Lambda from a route. You can also create, update and delete functions.
 
 -   **Category**: Cloud, Serverless

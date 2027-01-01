@@ -1,5 +1,7 @@
 # ZooKeeper
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The ZooKeeper component allows interaction with a [ZooKeeper](https://zookeeper.apache.org/) cluster and exposes the following features to Camel:
 
 1.  Creation of nodes in any of the ZooKeeper create modes.

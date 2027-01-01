@@ -1,5 +1,7 @@
 # Topic Load Balancer
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Topic mode for the [Load Balancer](loadBalance-eip.md) EIP. With this policy, then all destinations are selected.
 
 ## Options

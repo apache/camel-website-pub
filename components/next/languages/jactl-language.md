@@ -1,5 +1,7 @@
 # Jactl
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Camel has support for using [Jactl](https://jactl.io).
 
 Jactl is a scripting language with syntax borrowed from Groovy with a little Perl mixed in.

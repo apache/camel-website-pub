@@ -1,5 +1,7 @@
 # Extending Camel
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Most extensions of Camel are [components](writing-components.md), [data formats](data-format.md) and [languages](languages.md). Camel also has extension points that are not components: interfaces in `org.apache.camel.spi` of `camel-api` that let your code set up a CamelContext, react to its lifecycle, act on every send or step of the routes, or add a function to the Simple language.
 
 This page is for advanced users: library and platform authors, and authors of test and development tools. An application usually needs none of them: route configuration, [error handling](exception-clause.md) and the [Intercept](../components/4.22.x/eips/intercept.md) EIP cover most needs inside the routes.

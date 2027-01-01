@@ -1,5 +1,7 @@
 # REST Postman
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Call the REST APIs described by a Postman Collection, or serve its requests as a contract-first REST service.
 
 ## What’s inside

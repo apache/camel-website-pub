@@ -1,5 +1,7 @@
 # Type-Safe Builders for the Java DSL
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Java DSL has builders with a method for each option of an endpoint, a component, a data format or a language. The Java compiler checks the names of the options, and your IDE completes and explains them.
 
   

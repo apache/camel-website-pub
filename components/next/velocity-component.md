@@ -1,5 +1,7 @@
 # Velocity
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Velocity component allows you to process a message using an [Apache Velocity](http://velocity.apache.org/) template. This can be ideal when using Templating to generate responses for requests.
 
 -   **Category**: Transformation

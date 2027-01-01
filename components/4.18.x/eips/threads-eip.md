@@ -1,5 +1,7 @@
 # Threads
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 How can I decouple the continued routing of a message from the current thread?
 
 ![image](_images/eip/MessagingAdapterIcon.gif)

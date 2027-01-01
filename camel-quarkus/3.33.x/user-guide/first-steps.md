@@ -1,5 +1,7 @@
 # First steps
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 This guide outlines various ways to create a new Camel Quarkus application.
 
 ## Prerequisites

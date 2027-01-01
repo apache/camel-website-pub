@@ -1,5 +1,7 @@
 # ClickUp
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Receive events from a ClickUp Workspace through a webhook.
 
 ## What’s inside

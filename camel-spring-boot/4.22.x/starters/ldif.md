@@ -1,5 +1,7 @@
 # LDIF
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Perform updates on an LDAP server from an LDIF body content.
 
 ## What’s inside

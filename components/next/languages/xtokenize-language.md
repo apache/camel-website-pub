@@ -1,5 +1,7 @@
 # XML Tokenize
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The XML Tokenize language (xtokenize) is a tokenizer specifically designed for XML documents. Unlike the conventional [Tokenize language](tokenize-language.md), which is primarily a text-based tokenizer, XML Tokenize uses a StAX parser to interpret the XML structure while producing tokens.
 
 The conventional Tokenize language also provides an xml option for XML-aware tokenization (xml=true). This should not be confused with XML Tokenize: xtokenize uses different tokenization semantics and is intended for different use cases.

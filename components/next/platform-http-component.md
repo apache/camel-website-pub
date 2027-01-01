@@ -1,5 +1,7 @@
 # Platform HTTP
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Start a route with an HTTP request. The route uses the HTTP server that is there already: the one of Spring Boot or Quarkus, or the one that comes with Camel.
 
 > **Tip**

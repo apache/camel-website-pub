@@ -1,5 +1,7 @@
 # Apache Camel 4.22.1 (LTS) released
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Gregor Zurowski in Releases
 
 The Camel community announces the immediate availability of the new Camel 4.22.1 LTS release

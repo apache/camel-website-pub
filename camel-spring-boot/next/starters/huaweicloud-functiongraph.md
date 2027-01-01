@@ -1,5 +1,7 @@
 # Huawei FunctionGraph
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Invoke serverless functions in Huawei Cloud FunctionGraph.
 
 ## What’s inside

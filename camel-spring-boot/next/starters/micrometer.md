@@ -1,5 +1,7 @@
 # Micrometer
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Collect various metrics directly from Camel routes using the Micrometer library.
 
 ## What’s inside

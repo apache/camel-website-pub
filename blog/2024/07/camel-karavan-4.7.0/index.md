@@ -1,5 +1,7 @@
 # Karavan 4.7.0: Unleashing Flexibility
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Marat Gubaidullin in Tooling
 
 Karavan 4.7.0: Unleashing Flexibility

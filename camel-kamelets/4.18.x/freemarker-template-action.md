@@ -1,5 +1,7 @@
 # ![freemarker template action](_images/kamelets/freemarker-template-action.svg) Freemarker Template Action
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Provided by: "Apache Software Foundation"**
 
 **Support Level for this Kamelet is: "Stable"**

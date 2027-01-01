@@ -1,5 +1,7 @@
 # AWS Bedrock Agent
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Load new and changed documents into a knowledge base of Amazon Bedrock, and see when this is done.
 
 -   **Category**: AI, Cloud

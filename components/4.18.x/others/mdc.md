@@ -1,5 +1,7 @@
 # MDC Logging
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Since Camel 4.15**
 
 This component is in charge to provide the configuration required to work with Mapped Diagnostic Context (MDC), a specification adopted by the major logging providers to add diagnostic information in the logging traces. Camel uses the API exposed by [SLF4J logging facade](https://www.slf4j.org/manual.html#mdc). The concrete implementation will depend on the logging system adopted.

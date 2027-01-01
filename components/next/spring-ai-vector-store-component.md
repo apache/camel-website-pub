@@ -1,5 +1,7 @@
 # Spring AI Vector Store
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Spring AI Vector Store component provides support for storing and retrieving documents in vector databases using [Spring AI](https://docs.spring.io/spring-ai/reference/api/vectordbs.html) vector store capabilities.
 
 Vector stores enable:

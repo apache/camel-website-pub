@@ -1,5 +1,7 @@
 # Messages and Data Transformation
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Systems rarely agree on a format: one sends CSV files, another wants JSON, a third needs XML in a certain shape. This page helps you pick the part of Camel that changes the message for you.
 
 ## Which one to use

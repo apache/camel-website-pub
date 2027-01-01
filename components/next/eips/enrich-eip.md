@@ -1,5 +1,7 @@
 # Enrich
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Enrich EIP asks another system for data, and adds the answer to the message. For example, the message is an order, and the stock service says how many there are. It is the [Content Enricher](https://www.enterpriseintegrationpatterns.com/patterns/messaging/DataEnricher.html) from the [EIP patterns](enterprise-integration-patterns.md).
 
 ![An enricher receives a basic message, gets the missing data from a resource, and sends on the enriched message](_images/eip/DataEnricher.gif)

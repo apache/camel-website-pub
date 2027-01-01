@@ -1,5 +1,7 @@
 # Olingo4
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 JVM since1.0.0 Native since1.0.0 ⚠️Deprecated
 
 Communicate with OData 4.0 services using Apache Olingo OData API.

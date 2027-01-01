@@ -1,5 +1,7 @@
 # OCSF
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Since Camel 4.18**
 
 The OCSF Data Format uses the [Jackson library](https://github.com/FasterXML/jackson) to marshal and unmarshal security events following the [Open Cybersecurity Schema Framework (OCSF)](https://schema.ocsf.io/) specification.

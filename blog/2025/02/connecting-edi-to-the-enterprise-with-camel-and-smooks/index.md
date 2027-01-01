@@ -1,5 +1,7 @@
 # Connecting EDI to the Enterprise with Camel & Smooks
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by cjmamo in Usecases, Howtos, Tooling
 
 Demonstrating EDI X12 integration with Camel and Smooks

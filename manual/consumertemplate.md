@@ -1,5 +1,7 @@
 # ConsumerTemplate
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 With a `ConsumerTemplate`, your Java code gets _one_ message from an endpoint, at the moment that you want it. To work on every message that comes, write a route instead. To get a message in the middle of a route, use the [Poll](../components/4.22.x/eips/poll-eip.md) EIP.
 
 ## Example

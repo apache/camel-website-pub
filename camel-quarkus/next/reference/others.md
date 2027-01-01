@@ -1,5 +1,7 @@
 # Camel misc. components supported on Quarkus
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 There are 35 misc. components (1 deprecated, 8 JVM only)
 
      

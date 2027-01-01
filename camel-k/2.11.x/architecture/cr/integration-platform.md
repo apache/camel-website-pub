@@ -1,5 +1,7 @@
 # IntegrationPlatform
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The **IntegrationPlatform** CR is the resource used to control the behavior of the Camel K Operator.
 
 > **Note**

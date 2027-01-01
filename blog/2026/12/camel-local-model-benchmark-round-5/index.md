@@ -1,5 +1,7 @@
 # Round 5: a new local model, and one week from 74 to 93 percent
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Claus Ibsen in AI, Tooling
 
 A new local model started lower than the old one. One week of fixes in Camel took it from 74 to 93 percent, and found traps that people fall into too.

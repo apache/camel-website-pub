@@ -1,5 +1,7 @@
 # Camel TUI Actions, Settings and Themes
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The TUI is configured from inside: the actions menu (`F2`) holds what is not tied to one tab, the settings are kept in `~/.camel-cli.properties`, and the themes change the whole look. This page also covers the embedded shell and opening the TUI in a browser.
 
 See [Camel TUI](camel-jbang-tui.md) for getting started and the other pages.

@@ -1,5 +1,7 @@
 # Spring Security
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Security using Spring Security
 
 ## Maven coordinates

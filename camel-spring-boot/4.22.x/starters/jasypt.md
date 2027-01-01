@@ -1,5 +1,7 @@
 # Jasypt
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Spring Boot auto-configuration for Camel Jasypt encrypted properties.
 
 This starter integrates [Jasypt](http://www.jasypt.org) with both Camel’s property placeholder mechanism and Spring Boot’s `Environment`, so that encrypted values in `application.properties` (or YAML) are decrypted transparently at runtime. Encrypted values use the `ENC(…​)` syntax.

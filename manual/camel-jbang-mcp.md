@@ -1,5 +1,7 @@
 # Camel CLI MCP Server
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Camel CLI MCP Server (`camel mcp`) gives an AI coding assistant the knowledge of Apache Camel through the [Model Context Protocol (MCP)](https://modelcontextprotocol.io/): the Camel catalog (components, EIPs, data formats, languages, Kamelets and examples), validation of routes and endpoints, and tools that inspect and control the integrations running on your machine.
 
 It serves two uses:

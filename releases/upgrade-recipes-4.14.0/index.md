@@ -1,5 +1,7 @@
 # Apache camel-upgrade-recipes 4.14.0 Release
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 ## New and Noteworthy
 
 [Instructions for Apache Camel Upgrade Recipes](../../manual/camel-upgrade-recipes-tool.md)

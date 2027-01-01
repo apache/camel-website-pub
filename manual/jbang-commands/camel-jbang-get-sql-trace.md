@@ -1,5 +1,7 @@
 # camel get sql-trace
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Get SQL query trace data
 
 Guide: [Camel CLI - Diagnostics](../camel-jbang-diagnostics.md)

@@ -1,5 +1,7 @@
 # Opentelemetry2
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 JVM since3.22.0 Native since3.22.0
 
 Implementation of Camel Opentelemetry based on the Camel Telemetry spec

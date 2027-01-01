@@ -1,5 +1,7 @@
 # Reactor
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Since Camel 2.20**
 
 Maven users will need to add the following dependency to their `pom.xml` for this component:

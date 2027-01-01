@@ -1,5 +1,7 @@
 # Event
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Receive the internal events of the CamelContext, such as a route that started or an exchange that failed.
 
 ## What’s inside

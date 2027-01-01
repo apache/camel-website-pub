@@ -1,5 +1,7 @@
 # Stages, approval gate and Iron Laws
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Camel Kit pipeline turns integration requirements into generated routes, tests and review evidence in four stages: design, plan, execute and validate. Every stage is a skill that the coding agent runs; the stages share their artifacts through files under `docs/camel-kit/<pipeline-id>/`, so a pipeline survives the end of a session. The pipeline supports three paths: [greenfield projects](greenfield.md), [enhancing existing Camel 4 applications](existing-project.md), and [migrating from other platforms](migration.md).
 
 There are two ways to run it:

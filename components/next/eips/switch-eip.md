@@ -1,5 +1,7 @@
 # Switch
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Since Camel 4.23**
 
 Switch selects one destination from a table declared by the route author. The selector can use any Camel expression language. Its result selects a case; it cannot supply a new endpoint URI.

@@ -1,5 +1,7 @@
 # camel transform dataweave
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Convert DataWeave scripts to DataSonnet format
 
 Guide: [Camel CLI - Data Transformation](../camel-jbang-transforming.md)

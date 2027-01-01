@@ -1,5 +1,7 @@
 # Lucene
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Lucene component is based on the Apache Lucene project. Apache Lucene is a powerful high-performance, full-featured text search engine library written entirely in Java. For more details about Lucene, please see the following links
 
 -   [http://lucene.apache.org/java/docs/](http://lucene.apache.org/java/docs/)

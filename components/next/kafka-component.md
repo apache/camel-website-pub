@@ -1,5 +1,7 @@
 # Kafka
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Send records to [Apache Kafka](https://kafka.apache.org/), and read them.
 
 -   **Category**: Messaging

@@ -1,5 +1,7 @@
 # Debezium Oracle Connector
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Capture the row changes of tables in an Oracle database with the Debezium Oracle connector.
 
 ## What’s inside

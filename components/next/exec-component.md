@@ -1,5 +1,7 @@
 # Exec
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Runs a program of the operating system, such as `git` or a script of your own. The body of the message is the input of the program, and its output is the new body.
 
 -   **Category**: Core

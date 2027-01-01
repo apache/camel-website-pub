@@ -1,5 +1,7 @@
 # Camel REST DSL OpenApi Maven Plugin
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 You have the OpenAPI specification of an API that you must build. This plugin generates the [Rest DSL](rest-dsl.md) for it, in Java, XML or YAML, so you only write the routes behind it.
 
 ## Do you need to generate code?

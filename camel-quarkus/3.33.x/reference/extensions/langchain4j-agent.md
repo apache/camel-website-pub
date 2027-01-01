@@ -1,5 +1,7 @@
 # LangChain4j Agent
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 JVM since3.26.0 Native since3.27.0
 
 LangChain4j Agent component

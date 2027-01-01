@@ -1,5 +1,7 @@
 # CDC with Camel and Debezium
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Federico Valeri in Usecases
 
 CDC approaches based on Camel and Debezium.

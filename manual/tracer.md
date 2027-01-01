@@ -1,5 +1,7 @@
 # Tracing Messages
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Tracing shows each step that a message takes through the routes, with its body and headers at this step. Use it to see where a message goes wrong while you develop, or for a short time in production.
 
   

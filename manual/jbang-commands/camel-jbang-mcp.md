@@ -1,5 +1,7 @@
 # camel mcp
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 MCP server for AI coding assistants
 
 Guide: [Camel CLI MCP Server](../camel-jbang-mcp.md)

@@ -1,5 +1,7 @@
 # MyBatis
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Query, insert, update or delete rows in a relational database, or poll it for rows, with MyBatis mapped statements.
 
 ## What’s inside

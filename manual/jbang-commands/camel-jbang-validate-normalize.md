@@ -1,5 +1,7 @@
 # camel validate normalize
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Normalize YAML routes to canonical (explicit) form
 
 Guide: [Camel CLI - Validation](../camel-jbang-validation.md)

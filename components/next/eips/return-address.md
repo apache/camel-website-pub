@@ -1,5 +1,7 @@
 # Return Address
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Camel supports the [Return Address](http://www.enterpriseintegrationpatterns.com/ReturnAddress.html) from the [EIP patterns](enterprise-integration-patterns.md).
 
 How does a replier know where to send the reply?

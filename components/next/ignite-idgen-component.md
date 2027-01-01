@@ -1,5 +1,7 @@
 # Ignite ID Generator
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Ignite ID Generator endpoint is one of camel-ignite endpoints that allow you to interact with [Ignite Atomic Sequences and ID Generators](https://apacheignite.readme.io/docs/id-generator).
 
 `ADD_AND_GET` and `GET_AND_ADD` add the number in the body to the sequence, and fail without a body. The other operations do not use the body. The operation is the `operation` option, or the `CamelIgniteIdGenOperation` header; without either, the producer fails.

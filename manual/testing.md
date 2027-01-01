@@ -1,5 +1,7 @@
 # Testing
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 You test a route like other Java code, with JUnit. Camel starts in the test, and mock endpoints take the place of the other systems.
 
 ![Four ways to test a Camel application, from fast and isolated to realistic and slower: route unit tests with camel-test-junit6, application tests with camel-test-main-junit6 or camel-test-spring-junit6, integration tests with the test-infra services, and end-to-end tests with camel test and Citrus. Resilience testing with camel-chaos, camel-sanitizer and camel-test-dst applies at any level](_images/testing-approaches.svg)

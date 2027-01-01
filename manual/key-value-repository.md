@@ -1,5 +1,7 @@
 # KeyValueRepository
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Since Camel 4.23**
 
 The `KeyValueRepository` SPI (`org.apache.camel.spi.KeyValueRepository`) provides a unified key-value abstraction that can be backed by any storage technology. Instead of implementing separate repository interfaces for each storage backend, a single `KeyValueRepository` implementation can serve as the backing store for multiple Camel patterns:

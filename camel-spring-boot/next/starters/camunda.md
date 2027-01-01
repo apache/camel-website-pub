@@ -1,5 +1,7 @@
 # Camunda
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Start process instances, publish messages, deploy resources and work on jobs of a Camunda 8 cluster.
 
 ## What’s inside

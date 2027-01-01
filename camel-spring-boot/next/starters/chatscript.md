@@ -1,5 +1,7 @@
 # ChatScript
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Send a message to a bot on a ChatScript server and receive the reply of the bot.
 
 ## What’s inside

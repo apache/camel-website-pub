@@ -1,5 +1,7 @@
 # Content Filter
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Camel supports the [Content Filter](http://www.enterpriseintegrationpatterns.com/ContentFilter.html) from the [EIP patterns](enterprise-integration-patterns.md) using one of the following mechanisms in the routing logic to transform content from the inbound message.
 
 ![image](_images/eip/ContentFilter.gif)

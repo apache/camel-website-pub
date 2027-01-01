@@ -1,5 +1,7 @@
 # AWS Key Management Service (KMS)
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Encrypt and decrypt data with a key that never leaves AWS. You can also create and manage the keys.
 
 -   **Category**: Cloud, Management

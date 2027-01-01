@@ -1,5 +1,7 @@
 # Testing extensions
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Testing Camel Quarkus extensions is very similar to [testing Camel Quarkus applications](../user-guide/testing.md). In both cases, the tests interact with a Camel Quarkus application. The main difference is in the purpose of the tested application: when testing extensions, it is there just for the sake of testing. We use it as a means to indirectly verify the functionality of the underlying extension(s).
 
 ## Where are the integration tests?

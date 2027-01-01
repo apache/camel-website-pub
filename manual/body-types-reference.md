@@ -1,5 +1,7 @@
 # Body Types Reference
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Available as of Camel 4.24**
 
 The [body types](body-types.md) of each component, data format, language and EIP are in the Camel catalog. This page is for authors of tools that read them, and of components and Kamelets that declare them.

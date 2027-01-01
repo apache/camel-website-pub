@@ -1,5 +1,7 @@
 # Architecture overview
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Camel Kit combines two mechanisms to give coding agents accurate and economical access to the Apache Camel ecosystem. **Skills** are Markdown instruction files that carry the process knowledge: how to design a flow, how to generate YAML, how to validate a route. **MCP servers** carry the data knowledge: which components exist for a Camel version, which options they accept, whether an endpoint or a Citrus test action is valid. Around them sit a generated instruction file per agent and an optional code intelligence layer.
 
 ## Repository and release boundaries

@@ -1,5 +1,7 @@
 # Failover Load Balancer
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 This EIP allows using fail-over (in case of failures, the exchange will be tried on the next endpoint) with the [Load Balancer](loadBalance-eip.md) EIP.
 
 ## Options

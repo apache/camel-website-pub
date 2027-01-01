@@ -1,5 +1,7 @@
 # Routes
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 A route takes messages from one place, does something with them, and sends them on. It has one input, `from`, and any number of steps, which run one after the other.
 
 ## Example

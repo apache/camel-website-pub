@@ -1,5 +1,7 @@
 # AWS Elastic Container Service (ECS)
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Manage AWS ECS cluster instances.
 
 ## What’s inside

@@ -1,5 +1,7 @@
 # SCP
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 JVM since1.1.0 Native since1.5.0
 
 Copy files to remote hosts using the secure copy protocol (SCP).

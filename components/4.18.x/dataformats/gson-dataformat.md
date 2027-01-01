@@ -1,5 +1,7 @@
 # JSON Gson
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Since Camel 2.10**
 
 Gson is a Data Format that uses the [Gson Library](https://github.com/google/gson)

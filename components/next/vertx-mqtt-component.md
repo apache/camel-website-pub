@@ -1,5 +1,7 @@
 # Vert.x MQTT
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Vert.x MQTT component is an MQTT client for MQTT 3.1.1 and MQTT 5. A consumer subscribes to a topic filter, a producer publishes on a topic. It uses the [Vert.x MQTT](https://vertx.io/docs/vertx-mqtt/java/) client, which the Vert.x project marks as a technology preview, its MQTT 5 support included.
 
 -   **Category**: Messaging, IoT

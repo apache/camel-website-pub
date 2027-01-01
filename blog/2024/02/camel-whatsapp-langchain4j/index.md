@@ -1,5 +1,7 @@
 # Integrate your AI models effortlessly with Apache Camel
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Federico Mariani in Usecases, AI
 
 Build a conversational AI integration with Apache Camel, LangChain4j, and WhatsApp.

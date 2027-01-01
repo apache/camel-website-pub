@@ -1,5 +1,7 @@
 # Iggy
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Send and receive message to Apache Iggy streaming platform.
 
 ## What’s inside

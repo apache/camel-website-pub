@@ -1,5 +1,7 @@
 # LangChain4j Agent - Multimodal Content Support
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 [Back to LangChain4j Agent Component](../langchain4j-agent-component.md)
 
 ## Multimodal Content Support

@@ -1,5 +1,7 @@
 # EIPs
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 An Enterprise Integration Pattern (EIP) is a good answer to a problem that comes back in many integrations, such as splitting a big message or calling a service that is down. Most of them come from the book [Enterprise Integration Patterns](https://www.enterpriseintegrationpatterns.com/patterns/messaging/toc.html) by Gregor Hohpe and Bobby Woolf. In Camel, most of them are one step of a route, with the same name in Java, XML and YAML.
 
 ## Find the Right One

@@ -1,5 +1,7 @@
 # Azure Event Hubs
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Send and receive events to/from Azure Event Hubs using AMQP protocol.
 
 ## What’s inside

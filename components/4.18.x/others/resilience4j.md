@@ -1,5 +1,7 @@
 # Resilience4j
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Since Camel 3.0**
 
 This component supports the Circuit Breaker EIP with the [Resilience4j](https://resilience4j.readme.io/) library.

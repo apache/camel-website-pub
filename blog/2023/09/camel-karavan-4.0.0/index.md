@@ -1,5 +1,7 @@
 # Karavan 4.0.0: One size fits all
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Marat Gubaidullin in Tooling
 
 Karavan 4.0.0: Release notes

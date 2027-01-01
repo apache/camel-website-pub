@@ -1,5 +1,7 @@
 # Micrometer Observability 2
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 JVM since3.39.0 Native since3.39.0
 
 Micrometer Observability implementation of Camel Telemetry

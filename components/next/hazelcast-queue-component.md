@@ -1,5 +1,7 @@
 # Hazelcast Queue
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The [Hazelcast](http://www.hazelcast.com/) Queue component is one of Camel Hazelcast Components which allows you to access Hazelcast distributed queue.
 
 -   **Category**: Cache, Clustering, Messaging

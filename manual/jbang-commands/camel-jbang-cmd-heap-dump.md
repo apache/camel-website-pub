@@ -1,5 +1,7 @@
 # camel cmd heap-dump
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Write a heap dump (.hprof) file for deep memory analysis
 
 Guide: [Camel CLI - Diagnostics](../camel-jbang-diagnostics.md)

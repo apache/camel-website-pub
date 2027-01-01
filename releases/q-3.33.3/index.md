@@ -1,5 +1,7 @@
 # Apache camel-quarkus 3.33.3 Release
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 ## New and Noteworthy
 
 ## Security fixes in this release

@@ -1,5 +1,7 @@
 # IBM Watson Text to Speech
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The IBM Watson Text to Speech component allows you to convert written text into natural-sounding speech using [IBM Watson Text to Speech service](https://cloud.ibm.com/catalog/services/text-to-speech).
 
 Prerequisites

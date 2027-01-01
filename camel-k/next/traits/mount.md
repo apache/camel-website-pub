@@ -1,5 +1,7 @@
 # Mount Trait
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Mount trait can be used to configure volumes mounted on the Integration Pods.
 
 This trait is available in the following profiles: **Kubernetes, Knative, OpenShift**.

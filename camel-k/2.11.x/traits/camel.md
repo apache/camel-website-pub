@@ -1,5 +1,7 @@
 # Camel Trait
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Camel trait can be used to configure versions of Camel runtime and related libraries, it cannot be disabled.
 
 This trait is available in the following profiles: **Kubernetes, Knative, OpenShift**.

@@ -1,5 +1,7 @@
 # XQuery
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Query and/or transform XML payloads using XQuery and Saxon.
 
 ## What’s inside

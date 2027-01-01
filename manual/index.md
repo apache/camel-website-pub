@@ -1,5 +1,7 @@
 # User Manual Index
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Index of Apache Camel user manual pages.
 
 # Apache Camel user manual

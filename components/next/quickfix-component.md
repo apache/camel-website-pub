@@ -1,5 +1,7 @@
 # QuickFix
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Quickfix component adapts the [QuickFIX/J](http://www.quickfixj.org/) FIX engine for using in Camel. This component uses the standard [Financial Information eXchange (FIX) protocol](http://www.fixprotocol.org/) for message transport.
 
 -   **Category**: Messaging

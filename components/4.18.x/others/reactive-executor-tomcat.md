@@ -1,5 +1,7 @@
 # Reactive Executor Tomcat
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Since Camel 3.17**
 
 The `camel-reactive-executor-tomcat` is intended for users of Apache Tomcat, to let Camel applications shutdown cleanly when being un-deployed in Apache Tomcat.

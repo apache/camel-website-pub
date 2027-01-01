@@ -1,5 +1,7 @@
 # Event Notifier
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Camel tells an event notifier when something happens, such as a route that has started or a message that has failed. Use it for an audit log, an alarm, or your own monitoring.
 
 ## Example

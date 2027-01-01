@@ -1,5 +1,7 @@
 # Apache camel 4.0.0-M2 Release
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 ## New and Noteworthy
 
 This release is the second milestone towards the Camel 4.0.0 release.

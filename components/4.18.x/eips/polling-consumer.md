@@ -1,5 +1,7 @@
 # Polling Consumer
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Camel supports implementing the [Polling Consumer](http://www.enterpriseintegrationpatterns.com/PollingConsumer.html) from the [EIP patterns](enterprise-integration-patterns.md).
 
 An application needs to consume Messages, but it wants to control when it consumes each message.

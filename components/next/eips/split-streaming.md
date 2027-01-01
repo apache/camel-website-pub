@@ -1,5 +1,7 @@
 # Splitting Big Messages
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 This page is about messages that are too big to have in memory at once, such as a file with a million lines. The [Split](split-eip.md) page has the basics.
 
 ## Which One Do I Need?

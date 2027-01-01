@@ -1,5 +1,7 @@
 # Stripe
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Create, retrieve, update, delete and list Stripe objects, such as customers, payment intents and subscriptions.
 
 ## What’s inside

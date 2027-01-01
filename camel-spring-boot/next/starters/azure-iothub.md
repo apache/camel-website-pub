@@ -1,5 +1,7 @@
 # Azure IoT Hub
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Send device-to-cloud telemetry messages and device twin reported properties to Azure IoT Hub.
 
 ## What’s inside

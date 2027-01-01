@@ -1,5 +1,7 @@
 # JSON JSON-B
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Since Camel 3.7**
 
 JSON-B is a Data Format that uses the standard (javax) JSON-B library.

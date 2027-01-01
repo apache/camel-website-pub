@@ -1,5 +1,7 @@
 # File Watch
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Get notified about file events in a directory using java.nio.file.WatchService.
 
 ## What’s inside

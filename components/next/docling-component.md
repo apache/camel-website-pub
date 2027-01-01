@@ -1,5 +1,7 @@
 # Docling
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Docling component allows you to convert and process documents using [IBM’s Docling AI document parser](https://github.com/DS4SD/docling). Docling is a powerful Python library that can parse and convert various document formats including PDF, Word documents, PowerPoint presentations, and more into structured formats like Markdown, HTML, JSON, or plain text.
 
 -   **Category**: Transformation, AI

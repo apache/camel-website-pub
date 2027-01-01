@@ -1,5 +1,7 @@
 # Hugging Face
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Integration with Hugging Face’s Model Hub by using the Deep Java Library (DJL) Python bridge
 
 ## What’s inside

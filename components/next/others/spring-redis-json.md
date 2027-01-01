@@ -1,5 +1,7 @@
 # Spring Redis - JSON Documents
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 [Back to Spring Redis Component](../spring-redis-component.md)
 
 Redis can keep a JSON document as JSON, and not only as text. Then a command can read or change a part of it.

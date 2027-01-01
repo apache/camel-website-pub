@@ -1,5 +1,7 @@
 # Sticky Load Balancer
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Sticky mode for the [Load Balancer](loadBalance-eip.md) EIP.
 
 A stick mode means that a correlation key (calculated as [Expression](../../../manual/expression.md)) is used to determine the destination. This allows routing all messages with the same key to the same destination.

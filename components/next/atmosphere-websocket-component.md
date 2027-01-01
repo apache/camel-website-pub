@@ -1,5 +1,7 @@
 # Atmosphere Websocket
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Atmosphere-Websocket component provides Websocket based endpoints for a servlet communicating with external clients over Websocket (as a servlet accepting websocket connections from external clients). This component uses the [Atmosphere](https://github.com/Atmosphere/atmosphere) library to support the Websocket transport in various Servlet containers.
 
 -   **Category**: HTTP, Networking

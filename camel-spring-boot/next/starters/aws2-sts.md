@@ -1,5 +1,7 @@
 # AWS Security Token Service (STS)
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Get temporary AWS credentials from AWS Security Token Service (STS) by assuming an IAM role or with a session or federation token.
 
 ## What’s inside

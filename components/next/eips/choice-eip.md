@@ -1,5 +1,7 @@
 # Choice
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Sends each message down one of several branches, like `if`, `else if` and `else` in Java. The conditions are checked from the top, and the first one that is true wins.
 
 ![A new order goes through a router, which sends it to the widget inventory or to the gadget inventory](_images/eip/ContentBasedRouter.gif)

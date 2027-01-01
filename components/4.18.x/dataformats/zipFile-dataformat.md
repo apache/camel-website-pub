@@ -1,5 +1,7 @@
 # Zip File
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Since Camel 2.11**
 
 The Zip File Data Format is a message compression and decompression format. Messages can be marshaled (compressed) to Zip files containing a single entry, and Zip files containing a single entry can be unmarshalled (decompressed) to the original file contents. This data format supports ZIP64, as long as Java 7 or later is being used.

@@ -1,5 +1,7 @@
 # AWS Simple Notification System (SNS)
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Publish messages to a topic of Amazon Simple Notification Service (SNS).
 
 ## What’s inside

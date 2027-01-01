@@ -1,5 +1,7 @@
 # Camel AWS2 Components are here: what are the changes for end users?
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Andrea Cosentino in Camel
 
 Camel AWS2 Components are here

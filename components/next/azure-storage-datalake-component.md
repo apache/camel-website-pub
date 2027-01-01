@@ -1,10 +1,8 @@
 # Azure Storage Data Lake Service
 
-The Azure storage datalake component is used for storing and retrieving file from Azure Storage Data Lake Service using the **Azure APIs v12**.
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
 
-Prerequisites
-
-You need to have a valid Azure account with Azure storage set up. More information can be found at [Azure Documentation Portal](https://docs.microsoft.com/azure/).
+Read and write files in Azure Data Lake Storage Gen2. This is Blob Storage with real folders, for a lot of data.
 
 -   **Category**: Cloud, File, Big Data
 -   **Use it as**: Consumer (`from`) and producer (`to`)
@@ -51,52 +49,30 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## Uri Format
-
-```text
-azure-storage-datalake:accountName[/fileSystemName][?options]
-```
-
 Jump to: [Endpoint Options](#_generated_endpoint) (57) | [Component Options](#_generated_component) (39) | [Message Headers](#_generated_headers) (65) | [Message Body](#_generated_body)
 
-In the case of the consumer, both `accountName` and `fileSystemName` are required. In the case of the producer, it depends on the operation being requested.
+## Example
 
-The path has no segments after `fileSystemName`: set the directory and file with the `directoryName` and `fileName` options. A URI such as `azure-storage-datalake:account/filesystem/folder/file.txt` fails at startup.
-
-### Methods of authentication
-
-To use this component, you will have to provide at least one of the specific credentialType parameters:
-
--   `SHARED_KEY_CREDENTIAL`: Provide `accountName` and `accountKey` for your azure account or provide StorageSharedKeyCredential instance which can be provided into `sharedKeyCredential` option.
-    
--   `CLIENT_SECRET`: Provide ClientSecretCredential instance which can be provided into `clientSecretCredential` option or provide `accountName`, `clientId`, `clientSecret` and `tenantId` for authentication with Azure Active Directory.
-    
--   `SERVICE_CLIENT_INSTANCE`: Provide a DataLakeServiceClient instance which can be provided into `serviceClient` option.
-    
--   `AZURE_IDENTITY`: Use the Default Azure Credential Provider Chain
-    
--   `AZURE_SAS`: Provide `sasSignature` or `sasCredential` parameters to use SAS mechanism
-    
-
-The default is `CLIENT_SECRET`.
-
-## Usage
-
-For example, to download content from file `test.txt` located on the `filesystem` in `camelTesting` storage account, use the following snippet:
+This route uploads each file from a local folder:
 
 **Java**
 
 ```java
-from("azure-storage-datalake:camelTesting/filesystem?fileName=test.txt&accountKey=key")
-    .to("file://fileDirectory");
+from("file:reports")
+    .setHeader("CamelAzureStorageDataLakeFileName",
+        simple("${date:now:yyyy/MM}/${header.CamelFileName}"))
+    .to("azure-storage-datalake:myaccount/sales?operation=upload");
 ```
 
 **XML**
 
 ```xml
 <route>
-    <from uri="azure-storage-datalake:camelTesting/filesystem?fileName=test.txt&amp;accountKey=key"/>
-    <to uri="file://fileDirectory"/>
+  <from uri="file:reports"/>
+  <setHeader name="CamelAzureStorageDataLakeFileName">
+    <simple>${date:now:yyyy/MM}/${header.CamelFileName}</simple>
+  </setHeader>
+  <to uri="azure-storage-datalake:myaccount/sales?operation=upload"/>
 </route>
 ```
 
@@ -105,678 +81,242 @@ from("azure-storage-datalake:camelTesting/filesystem?fileName=test.txt&accountKe
 ```yaml
 - route:
     from:
-      uri: azure-storage-datalake:camelTesting/filesystem
-      parameters:
-        fileName: test.txt
-        accountKey: key
+      uri: file:reports
       steps:
+        - setHeader:
+            name: CamelAzureStorageDataLakeFileName
+            expression:
+              simple:
+                expression: "${date:now:yyyy/MM}/${header.CamelFileName}"
         - to:
-            uri: file://fileDirectory
+            uri: azure-storage-datalake:myaccount/sales
+            parameters:
+              operation: upload
 ```
 
-### Automatic detection of a service client
+After the colon, you have the name of your storage account, and of the _file system_, which the portal calls a container. The file system must exist. Nothing else can come after it: the folder is a part of the name of the file. Folders that are missing are created, and a file with the same name is replaced.
 
-The component is capable of automatically detecting the presence of a DataLakeServiceClient bean in the registry. Hence, if your registry has only one instance of type DataLakeServiceClient, it will be automatically used as the default client. You won’t have to explicitly define it as an uri parameter.
+Camel must log in. Put this into `application.properties`, and see [Login](#_login) for what else you need:
 
-### Azure Storage DataLake Producer Operations
+```properties
+camel.component.azure-storage-datalake.credential-type = AZURE_IDENTITY
+```
 
-The various operations supported by Azure Storage DataLake are as given below:
+## Read Files
 
-**Operations on Service level**
+This route looks every minute for files in the folder `inbox`, and writes them to a local folder:
 
-For these operations, `accountName` option is required
+**Java**
+
+```java
+from("azure-storage-datalake:myaccount/sales?path=inbox"
+        + "&deleteAfterRead=true&delay=60000")
+    .setHeader("CamelFileName",
+        simple("${header.CamelAzureStorageDataLakeFileName}"))
+    .to("file:downloads");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="azure-storage-datalake:myaccount/sales?path=inbox&amp;deleteAfterRead=true&amp;delay=60000"/>
+  <setHeader name="CamelFileName">
+    <simple>${header.CamelAzureStorageDataLakeFileName}</simple>
+  </setHeader>
+  <to uri="file:downloads"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: azure-storage-datalake:myaccount/sales
+      parameters:
+        path: inbox
+        deleteAfterRead: true
+        delay: 60000
+      steps:
+        - setHeader:
+            name: CamelFileName
+            expression:
+              simple:
+                expression: "${header.CamelAzureStorageDataLakeFileName}"
+        - to:
+            uri: file:downloads
+```
+
+Each file is one message. The body is its content, as a stream.
+
+> **Warning**
+> Without `deleteAfterRead=true`, the files stay, and Camel reads all of them again at each poll, by default twice a second. Camel cannot move them to another folder.
+
+When your route fails, the file stays, and comes again with the next poll.
 
  
-| Operation | Description |
+| Option | What it does |
 | --- | --- |
-| `listFileSystem` | List all the file systems that are present in the given azure account. |
+| `path` | The folder to read. It must exist. Without it, Camel reads the files at the top |
+| `recursive=true` | Also reads the files in the folders below |
+| `regex` | Reads only files whose whole name with the folders matches, such as `.*\.csv` |
+| `fileName` | Reads only this one file. Its name has the folders too, such as `inbox/orders.csv` |
+| `fileDir` | Downloads each file to this local folder first. The body is then a `java.io.File`. Use it for large files |
 
-**Operations on File system level**
+## Add to a File
 
-For these operations, `accountName` and `fileSystemName` options are required
+This route writes each event to the end of a file. The file must exist already. To create it, call `createFile` once, with `directoryName=logs` and `fileName=events.log`:
+
+**Java**
+
+```java
+from("direct:event")
+    .transform(simple("${body}\\n"))
+    .setHeader("CamelAzureStorageDataLakeFlush", constant(true))
+    .to("azure-storage-datalake:myaccount/sales?operation=appendToFile"
+        + "&fileName=logs/events.log");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="direct:event"/>
+  <transform>
+    <simple>${body}\n</simple>
+  </transform>
+  <setHeader name="CamelAzureStorageDataLakeFlush">
+    <constant>true</constant>
+  </setHeader>
+  <to uri="azure-storage-datalake:myaccount/sales?operation=appendToFile&amp;fileName=logs/events.log"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:event
+      steps:
+        - transform:
+            expression:
+              simple:
+                expression: '${body}\n'
+        - setHeader:
+            name: CamelAzureStorageDataLakeFlush
+            expression:
+              constant:
+                expression: "true"
+        - to:
+            uri: azure-storage-datalake:myaccount/sales
+            parameters:
+              operation: appendToFile
+              fileName: logs/events.log
+```
+
+> **Important**
+> Without the header `CamelAzureStorageDataLakeFlush`, Azure keeps the new data, but nobody sees it. It becomes a part of the file only when you call `flushToFile`, with the new length of the whole file in `position`.
+
+Only one route at a time can write to a file like this.
+
+## All Operations
+
+Set the operation with the option `operation`, or for one message with the header `CamelAzureStorageDataLakeOperation`. For a file, you also need its name with the folders, in the option `fileName` or the header `CamelAzureStorageDataLakeFileName`.
 
  
-| Operation | Description |
+| Operation | What it does |
 | --- | --- |
-| `createFileSystem` | Create a new file System with the storage account |
-| `deleteFileSystem` | Delete the specified file system within the storage account |
-| `listPaths` | Returns list of all the files within the given path in the given file system, with folder structure flattened |
+| **Write** |
+| `upload` | Writes the body to a file |
+| `uploadFromFile` | Uploads the local file that the option `path` names. Fast for large files |
+| `createFile` | Creates an empty file, in the folder `directoryName` |
+| `appendToFile`, `flushToFile` | See [Add to a File](#_add_to_a_file) |
+| **Read** |
+| `getFile` | Gives the content as a stream. When your body is an `OutputStream`, Camel writes the content into it instead. For a part of the file, set `fileOffset` and `dataCount` |
+| `downloadToFile` | Downloads the file to the local folder `fileDir` |
+| `downloadLink` | Makes a link that everybody can use for one hour, or as long as `downloadLinkExpiration` says, in milliseconds. This needs a login with the account key |
+| `openQueryInputStream` | Reads only some lines of a CSV or JSON file, with a query in `expression`, such as `SELECT * from BlobStorage`. Your account must have _query acceleration_ |
+| `listPaths` | Lists the folder `path` as a `List` of `PathItem`. With `recursive=true`, also what is below |
+| **Delete** |
+| `deleteFile` | Deletes a file |
+| `deleteDirectory` | Deletes the folder `directoryName`. When it is not empty, you need `recursive=true` |
+| **File systems** |
+| `listFileSystem` | Lists the file systems of the account. This is the default |
+| `createFileSystem` | Creates a file system. Fails when there is one already |
+| `deleteFileSystem` | **Deletes a file system with all its files** |
 
-**Operations on Directory level**
+To protect a file that somebody else has changed in the meantime, or has locked, set the header `CamelAzureStorageDataLakeRequestCondition` with the conditions of the Azure library, or `CamelAzureStorageDataLakeLeaseId` with the ID of your lock.
 
-For these operations, `accountName`, `fileSystemName` and `directoryName` options are required
+## Login
 
- 
-| Operation | Description |
-| --- | --- |
-| `createFile` | Create a new file in the specified directory within the fileSystem |
-| `deleteDirectory` | Delete the specified directory within the file system |
+Tell Camel to log in the same way as the Azure command line:
 
-**Operations on file level**
-
-For these operations, `accountName`, `fileSystemName` and `fileName` options are required
-
- 
-| Operation | Description |
-| --- | --- |
-| `getFile` | Get the contents of a file. The content is written to the body when the body is an `OutputStream`; any other body is replaced by an `InputStream` of the content. |
-| `downloadToFile` | Download the entire file from the file system into a path specified by fileDir. |
-| `downloadLink` | Generate a download link for the specified file using Shared Access Signature (SAS). The expiration time to be set for the link can be specified otherwise 1 hour is taken as default. |
-| `deleteFile` | Delete the specified file. |
-| `appendToFile` | Appends the data passed to the specified file in the file System. Flush command is required after append. |
-| `flushToFile` | Flushes the data already appended to the specified file. |
-| `openQueryInputStream` | Opens an `InputStream` based on the query passed to the endpoint. For this operation, you must first register the query acceleration feature with your subscription. |
-
-Refer to the examples section below for more details on how to use these operations
-
-## Examples
-
-### Consumer Examples
-
-To consume a file from the storage datalake into a file using the file component, this can be done like this:
-
-**Java**
-
-```java
-from("azure-storage-datalake:cameltesting/filesystem?fileName=test.txt&accountKey=yourAccountKey")
-    .to("file:/filelocation");
+```properties
+camel.component.azure-storage-datalake.credential-type = AZURE_IDENTITY
 ```
 
-**XML**
+This works on your own machine after `az login`, and in Azure with the managed identity of the place where it runs. Your user or the identity needs the role _Storage Blob Data Contributor_, or _Storage Blob Data Reader_ when you only read. The role _Owner_ is not enough.
 
-```xml
-<route>
-  <from uri="azure-storage-datalake:cameltesting/filesystem?fileName=test.txt&amp;accountKey=yourAccountKey"/>
-  <to uri="file:/filelocation"/>
-</route>
-```
+Without this line, Camel wants the `clientId`, `clientSecret` and `tenantId` of an application. For the key of the account, set `credentialType=SHARED_KEY_CREDENTIAL` and `accountKey`. For a SAS token, set `credentialType=AZURE_SAS` and `sasSignature`.
 
-**YAML**
+See [Login](azure-summary.md#_login) on the Azure page for the details.
 
-```yaml
-- route:
-    from:
-      uri: azure-storage-datalake:cameltesting/filesystem
-      parameters:
-        fileName: test.txt
-        accountKey: yourAccountKey
-      steps:
-        - to:
-            uri: file:/filelocation
-```
+## Try It Without an Account
 
-You can also directly write to a file without using the file component. For this, you will need to specify the path in `fileDir` option, to save it to your machine.
-
-**Java**
-
-```java
-from("azure-storage-datalake:cameltesting/filesystem?fileName=test.txt&accountKey=yourAccountKey&fileDir=/test/directory")
-    .to("mock:results");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="azure-storage-datalake:cameltesting/filesystem?fileName=test.txt&amp;accountKey=yourAccountKey&amp;fileDir=/test/directory"/>
-  <to uri="mock:results"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: azure-storage-datalake:cameltesting/filesystem
-      parameters:
-        fileName: test.txt
-        accountKey: yourAccountKey
-        fileDir: /test/directory
-      steps:
-        - to:
-            uri: mock:results
-```
-
-This component also supports batch consumer. So, you can consume multiple files from a file system by specifying the path from where you want to consume the files.
-
-**Java**
-
-```java
-from("azure-storage-datalake:cameltesting/filesystem?accountKey=yourAccountKey&fileDir=/test/directory&path=abc/test")
-    .to("mock:results");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="azure-storage-datalake:cameltesting/filesystem?accountKey=yourAccountKey&amp;fileDir=/test/directory&amp;path=abc/test"/>
-  <to uri="mock:results"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: azure-storage-datalake:cameltesting/filesystem
-      parameters:
-        accountKey: yourAccountKey
-        fileDir: /test/directory
-        path: abc/test
-      steps:
-        - to:
-            uri: mock:results
-```
-
-The consumer reads every file of the file system (or of `path`) at every poll. To consume each file once, set `deleteAfterRead=true`: the file is deleted once its exchange has completed. When the exchange fails, the file is kept and consumed again at the next poll. A file that is already gone is ignored, and a failure to delete goes to the exception handler of the consumer.
-
-```java
-from("azure-storage-datalake:cameltesting/filesystem?accountKey=yourAccountKey&path=inbox&deleteAfterRead=true")
-    .to("mock:results");
-```
-
-### Producer Examples
-
--   `listFileSystem`
-    
-
-_Java-only: uses `ListFileSystemsOptions` SDK type_
-
-```java
-from("direct:start")
-    .process(exchange -> {
-        exchange.getIn().setHeader(DataLakeConstants.LIST_FILESYSTEMS_OPTIONS,
-                new ListFileSystemsOptions().setMaxResultsPerPage(10));
-    })
-    .to("azure-storage-datalake:cameltesting?operation=listFileSystem&serviceClient=#serviceClient")
-    .to("mock:results");
-```
-
--   `createFileSystem`
-    
-
-**Java**
-
-```java
-from("direct:start")
-    .setHeader("CamelAzureStorageDataLakeFileSystemName", constant("test1"))
-    .to("azure-storage-datalake:cameltesting?operation=createFileSystem&serviceClient=#serviceClient")
-    .to("mock:results");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:start"/>
-  <setHeader name="CamelAzureStorageDataLakeFileSystemName">
-    <constant>test1</constant>
-  </setHeader>
-  <to uri="azure-storage-datalake:cameltesting?operation=createFileSystem&amp;serviceClient=#serviceClient"/>
-  <to uri="mock:results"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - setHeader:
-            name: CamelAzureStorageDataLakeFileSystemName
-            expression:
-              constant:
-                expression: test1
-        - to:
-            uri: azure-storage-datalake:cameltesting
-            parameters:
-              operation: createFileSystem
-              serviceClient: "#serviceClient"
-        - to:
-            uri: mock:results
-```
-
--   `deleteFileSystem`
-    
-
-**Java**
-
-```java
-from("direct:start")
-    .setHeader("CamelAzureStorageDataLakeFileSystemName", constant("test1"))
-    .to("azure-storage-datalake:cameltesting?operation=deleteFileSystem&serviceClient=#serviceClient")
-    .to("mock:results");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:start"/>
-  <setHeader name="CamelAzureStorageDataLakeFileSystemName">
-    <constant>test1</constant>
-  </setHeader>
-  <to uri="azure-storage-datalake:cameltesting?operation=deleteFileSystem&amp;serviceClient=#serviceClient"/>
-  <to uri="mock:results"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - setHeader:
-            name: CamelAzureStorageDataLakeFileSystemName
-            expression:
-              constant:
-                expression: test1
-        - to:
-            uri: azure-storage-datalake:cameltesting
-            parameters:
-              operation: deleteFileSystem
-              serviceClient: "#serviceClient"
-        - to:
-            uri: mock:results
-```
-
--   `listPaths`
-    
-
-_Java-only: uses `ListPathsOptions` SDK type_
-
-```java
-from("direct:start")
-    .process(exchange -> {
-        exchange.getIn().setHeader(DataLakeConstants.LIST_PATH_OPTIONS,
-                new ListPathsOptions().setPath("/main"));
-    })
-    .to("azure-storage-datalake:cameltesting/filesystem?operation=listPaths&serviceClient=#serviceClient")
-    .to("mock:results");
-```
-
--   `getFile`
-    
-
-The `CamelAzureStorageDataLakeFileRange` header selects the byte range to read. Otherwise, set both `fileOffset` and `dataCount` on the endpoint to select a range. This applies whether the operation returns an `InputStream` or writes to an `OutputStream` supplied as the message body. The `CamelAzureStorageDataLakeRequestCondition` header applies request conditions, such as an ETag or lease, to both download paths, including streaming reads without a range. To give only a lease ID, set the `CamelAzureStorageDataLakeLeaseId` header instead. Consumers without `fileDir` also use the streaming path and honor the endpoint `fileOffset` and `dataCount` options. Remove these options to consume the entire file.
-
-This can be done in two ways. We can either set an `OutputStream` in the exchange body:
-
-_Java-only: sets an `OutputStream` for the file content to be written to_
-
-```java
-from("direct:start")
-    .process(exchange -> {
-        exchange.getIn().setBody(outputStream);
-    })
-    .to("azure-storage-datalake:cameltesting/filesystem?operation=getFile&fileName=test.txt&serviceClient=#serviceClient")
-    .to("mock:results");
-```
-
-Only a body that is an `OutputStream` is written to. Any other body, or no body, is replaced by an `InputStream` of the file content, which can be processed further downstream. So a `File`, `Path` or the file of a file consumer in the body is not written to: to save a file locally, use the `downloadToFile` operation, or a `file` endpoint after `getFile`.
-
-_Java-only: reads the file content as an \`InputStream\`_
-
-```java
-from("direct:start")
-    .to("azure-storage-datalake:cameltesting/filesystem?operation=getFile&fileName=test.txt&serviceClient=#serviceClient")
-    .process(exchange -> {
-        InputStream inputStream = exchange.getMessage().getBody(InputStream.class);
-        System.out.println(IOUtils.toString(inputStream, StandardCharsets.UTF_8.name()));
-    })
-    .to("mock:results");
-```
-
--   `deleteFile`
-    
-
-**Java**
-
-```java
-from("direct:start")
-    .to("azure-storage-datalake:cameltesting/filesystem?operation=deleteFile&fileName=test.txt&serviceClient=#serviceClient")
-    .to("mock:results");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="direct:start"/>
-    <to uri="azure-storage-datalake:cameltesting/filesystem?operation=deleteFile&amp;fileName=test.txt&amp;serviceClient=#serviceClient"/>
-    <to uri="mock:results"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - to:
-            uri: azure-storage-datalake:cameltesting/filesystem
-            parameters:
-              operation: deleteFile
-              fileName: test.txt
-              serviceClient: "#serviceClient"
-        - to:
-            uri: mock:results
-```
-
--   `downloadToFile`
-    
-
-**Java**
-
-```java
-from("direct:start")
-    .to("azure-storage-datalake:cameltesting/filesystem?operation=downloadToFile&fileName=test.txt&fileDir=/test/mydir&serviceClient=#serviceClient")
-    .to("mock:results");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="direct:start"/>
-    <to uri="azure-storage-datalake:cameltesting/filesystem?operation=downloadToFile&amp;fileName=test.txt&amp;fileDir=/test/mydir&amp;serviceClient=#serviceClient"/>
-    <to uri="mock:results"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - to:
-            uri: azure-storage-datalake:cameltesting/filesystem
-            parameters:
-              operation: downloadToFile
-              fileName: test.txt
-              fileDir: /test/mydir
-              serviceClient: "#serviceClient"
-        - to:
-            uri: mock:results
-```
-
--   `downloadLink`
-    
-
-_Java-only: processes the generated download link from the response body_
-
-```java
-from("direct:start")
-    .to("azure-storage-datalake:cameltesting/filesystem?operation=downloadLink&fileName=test.txt&serviceClient=#serviceClient")
-    .process(exchange -> {
-        String link = exchange.getMessage().getBody(String.class);
-        System.out.println(link);
-    })
-    .to("mock:results");
-```
-
--   `appendToFile`
-    
-
-_Java-only: creates an `InputStream` body for the data to append_
-
-```java
-from("direct:start")
-    .process(exchange -> {
-        final String data = "test data";
-        final InputStream inputStream = new ByteArrayInputStream(data.getBytes(StandardCharsets.UTF_8));
-        exchange.getIn().setBody(inputStream);
-    })
-    .to("azure-storage-datalake:cameltesting/filesystem?operation=appendToFile&fileName=test.txt&serviceClient=#serviceClient")
-    .to("mock:results");
-```
-
--   `flushToFile`
-    
-
-Set `position` or the `CamelAzureStorageDataLakePosition` header to the final file length in bytes, including any previously committed data. For example, after appending 20 bytes to a 100-byte file, set the position to `120`. The header overrides the endpoint option. If neither is set, the operation uses the current committed file length; set the final position explicitly to commit newly appended data.
-
-**Java**
-
-```java
-from("direct:start")
-    .setHeader("CamelAzureStorageDataLakePosition", constant(120))
-    .to("azure-storage-datalake:cameltesting/filesystem?operation=flushToFile&fileName=test.txt&serviceClient=#serviceClient")
-    .to("mock:results");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:start"/>
-  <setHeader name="CamelAzureStorageDataLakePosition">
-    <constant>120</constant>
-  </setHeader>
-  <to uri="azure-storage-datalake:cameltesting/filesystem?operation=flushToFile&amp;fileName=test.txt&amp;serviceClient=#serviceClient"/>
-  <to uri="mock:results"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - setHeader:
-            name: CamelAzureStorageDataLakePosition
-            expression:
-              constant:
-                expression: "120"
-        - to:
-            uri: azure-storage-datalake:cameltesting/filesystem
-            parameters:
-              operation: flushToFile
-              fileName: test.txt
-              serviceClient: "#serviceClient"
-        - to:
-            uri: mock:results
-```
-
--   `openQueryInputStream`
-    
-
-For this operation, you should have already registered for query acceleration on the azure portal.
-
-_Java-only: uses `FileQueryOptions` SDK type_
-
-```java
-from("direct:start")
-    .process(exchange -> {
-        exchange.getIn().setHeader(DataLakeConstants.QUERY_OPTIONS,
-                new FileQueryOptions("SELECT * from BlobStorage"));
-    })
-    .to("azure-storage-datalake:cameltesting/filesystem?operation=openQueryInputStream&fileName=test.txt&serviceClient=#serviceClient")
-    .to("mock:results");
-```
-
--   `upload`
-    
-
-_Java-only: creates an `InputStream` body for the data to upload_
-
-```java
-from("direct:start")
-    .process(exchange -> {
-        final String data = "test data";
-        final InputStream inputStream = new ByteArrayInputStream(data.getBytes(StandardCharsets.UTF_8));
-        exchange.getIn().setBody(inputStream);
-    })
-    .to("azure-storage-datalake:cameltesting/filesystem?operation=upload&fileName=test.txt&serviceClient=#serviceClient")
-    .to("mock:results");
-```
-
--   `uploadFromFile`
-    
-
-**Java**
-
-```java
-from("direct:start")
-    .setHeader("CamelAzureStorageDataLakePath", constant("test/file.txt"))
-    .to("azure-storage-datalake:cameltesting/filesystem?operation=uploadFromFile&fileName=test.txt&serviceClient=#serviceClient")
-    .to("mock:results");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:start"/>
-  <setHeader name="CamelAzureStorageDataLakePath">
-    <constant>test/file.txt</constant>
-  </setHeader>
-  <to uri="azure-storage-datalake:cameltesting/filesystem?operation=uploadFromFile&amp;fileName=test.txt&amp;serviceClient=#serviceClient"/>
-  <to uri="mock:results"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - setHeader:
-            name: CamelAzureStorageDataLakePath
-            expression:
-              constant:
-                expression: test/file.txt
-        - to:
-            uri: azure-storage-datalake:cameltesting/filesystem
-            parameters:
-              operation: uploadFromFile
-              fileName: test.txt
-              serviceClient: "#serviceClient"
-        - to:
-            uri: mock:results
-```
-
--   `createFile`
-    
-
-**Java**
-
-```java
-from("direct:start")
-    .setHeader("CamelAzureStorageDataLakeDirectoryName", constant("test/file/"))
-    .to("azure-storage-datalake:cameltesting/filesystem?operation=createFile&fileName=test.txt&serviceClient=#serviceClient")
-    .to("mock:results");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:start"/>
-  <setHeader name="CamelAzureStorageDataLakeDirectoryName">
-    <constant>test/file/</constant>
-  </setHeader>
-  <to uri="azure-storage-datalake:cameltesting/filesystem?operation=createFile&amp;fileName=test.txt&amp;serviceClient=#serviceClient"/>
-  <to uri="mock:results"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - setHeader:
-            name: CamelAzureStorageDataLakeDirectoryName
-            expression:
-              constant:
-                expression: "test/file/"
-        - to:
-            uri: azure-storage-datalake:cameltesting/filesystem
-            parameters:
-              operation: createFile
-              fileName: test.txt
-              serviceClient: "#serviceClient"
-        - to:
-            uri: mock:results
-```
-
--   `deleteDirectory`
-    
-
-**Java**
-
-```java
-from("direct:start")
-    .setHeader("CamelAzureStorageDataLakeDirectoryName", constant("test/file/"))
-    .to("azure-storage-datalake:cameltesting/filesystem?operation=deleteDirectory&serviceClient=#serviceClient")
-    .to("mock:results");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:start"/>
-  <setHeader name="CamelAzureStorageDataLakeDirectoryName">
-    <constant>test/file/</constant>
-  </setHeader>
-  <to uri="azure-storage-datalake:cameltesting/filesystem?operation=deleteDirectory&amp;serviceClient=#serviceClient"/>
-  <to uri="mock:results"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - setHeader:
-            name: CamelAzureStorageDataLakeDirectoryName
-            expression:
-              constant:
-                expression: "test/file/"
-        - to:
-            uri: azure-storage-datalake:cameltesting/filesystem
-            parameters:
-              operation: deleteDirectory
-              serviceClient: "#serviceClient"
-        - to:
-            uri: mock:results
-```
-
-### Testing
-
-Please run all the unit tests and integration tests while making changes to the component as changes or version upgrades can break things. For running all the tests in the component, you will need to obtain azure `accountName` and `accessKey`. After obtaining the same, you can run the full test on this component directory by running the following maven command
+The Camel CLI starts a server on your machine that behaves like Azure. It needs Docker:
 
 ```bash
-mvn verify -Dazure.storage.account.name=<accountName> -Dazure.storage.account.key=<accessKey>
+camel infra run azure storage-datalake
 ```
 
-You can also skip the integration test and run only basic unit test by using the command
+Camel needs a client of its own for it, as the server finds the account by the name of the host:
 
-```bash
-mvn test
+\_Java-only: \_
+
+```java
+import com.azure.core.http.HttpHeaderName;
+import com.azure.core.http.HttpPipelineCallContext;
+import com.azure.core.http.HttpRequest;
+import com.azure.core.http.policy.HttpPipelineSyncPolicy;
+import com.azure.storage.common.StorageSharedKeyCredential;
+import com.azure.storage.file.datalake.DataLakeServiceClient;
+import com.azure.storage.file.datalake.DataLakeServiceClientBuilder;
+import org.apache.camel.BindToRegistry;
+import org.apache.camel.PropertyInject;
+
+public class LocalLake {
+
+    @BindToRegistry
+    public DataLakeServiceClient lake(@PropertyInject("lake.key") String key) {
+        return new DataLakeServiceClientBuilder()
+            .endpoint("http://localhost:4577/devstoreaccount1")
+            .credential(new StorageSharedKeyCredential("devstoreaccount1", key))
+            .addPolicy(new LakeHost())
+            .buildClient();
+    }
+
+    static class LakeHost extends HttpPipelineSyncPolicy {
+        @Override
+        protected void beforeSendingRequest(HttpPipelineCallContext context) {
+            HttpRequest request = context.getHttpRequest();
+            String url = request.getUrl().toString();
+            request.setUrl(url.replace("/devstoreaccount1", ""));
+            request.setHeader(HttpHeaderName.HOST,
+                "devstoreaccount1.dfs.core.windows.net");
+        }
+    }
+}
 ```
+
+Put the `accessKey` that the command prints into `application.properties` as `lake.key`. The name of the account is `devstoreaccount1`, so write it into your endpoints, such as `azure-storage-datalake:devstoreaccount1/sales`. Then run both files together: `camel run LocalLake.java reports.camel.yaml`.
+
+Not everything works as in Azure. For example, adding to a file with the header `CamelAzureStorageDataLakeFlush` works, but the step then fails.
+
+## Your Own Client
+
+When there is exactly one `DataLakeServiceClient` in the registry, Camel uses it, and none of the options for the login. See [Your Own Client](azure-summary.md#_your_own_client) on the Azure page.
 
 ## Configuring Options
 

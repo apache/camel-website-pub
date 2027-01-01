@@ -1,5 +1,7 @@
 # Content Enricher
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Camel supports the [Content Enricher](http://www.enterpriseintegrationpatterns.com/DataEnricher.html) from the [EIP patterns](enterprise-integration-patterns.md).
 
 ![image](_images/eip/DataEnricher.gif)

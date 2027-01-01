@@ -1,5 +1,7 @@
 # camel ask
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Ask a question about a running Camel application using AI
 
 Guide: [Camel CLI - AI Tools](../camel-jbang-ai.md)

@@ -1,5 +1,7 @@
 # Poll Enrich
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Poll Enrich EIP fetches one message from a place, such as a file or a queue, and adds it to the message that you have. It is the [Content Enricher](https://www.enterpriseintegrationpatterns.com/patterns/messaging/DataEnricher.html) from the [EIP patterns](enterprise-integration-patterns.md).
 
 ![An enricher receives a basic message, gets the missing data from a resource, and sends on the enriched message](_images/eip/DataEnricher.gif)

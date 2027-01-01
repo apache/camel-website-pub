@@ -1,5 +1,7 @@
 # Undertow
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Expose HTTP and WebSocket endpoints, and send requests to HTTP servers or messages to the connected WebSocket peers.
 
 ## What’s inside

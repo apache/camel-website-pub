@@ -1,5 +1,7 @@
 # State Store
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Store, get and delete key-value entries in a pluggable KeyValueRepository, such as an in-memory store or a shared cache.
 
 ## What’s inside

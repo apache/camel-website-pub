@@ -1,5 +1,7 @@
 # FTP - Connections
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 [Back to FTP Component](../ftp-component.md)
 
 What happens when the server is down or slow, and the options of the FTP client.

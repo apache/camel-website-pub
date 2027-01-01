@@ -1,5 +1,7 @@
 # AWS MQ
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Create, describe, update, reboot, delete and list brokers in Amazon MQ.
 
 ## What’s inside

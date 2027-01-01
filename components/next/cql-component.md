@@ -1,5 +1,7 @@
 # Cassandra CQL
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Read and write the tables of an [Apache Cassandra](https://cassandra.apache.org) database with CQL, the query language of Cassandra.
 
 -   **Category**: Database, Big Data

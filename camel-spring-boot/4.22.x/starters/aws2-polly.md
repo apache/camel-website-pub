@@ -1,5 +1,7 @@
 # AWS Polly
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Synthesize speech using AWS Polly and AWS SDK version 2.x.
 
 ## What’s inside

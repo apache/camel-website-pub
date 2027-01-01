@@ -1,5 +1,7 @@
 # Direct
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Call another endpoint from the same Camel Context synchronously.
 
 ## What’s inside

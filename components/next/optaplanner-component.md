@@ -1,5 +1,7 @@
 # OptaPlanner
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The [OptaPlanner](http://www.optaplanner.org/) component solves the planning problem contained in a message with [OptaPlanner](http://www.optaplanner.org/). For example, feed it an unsolved Vehicle Routing problem and it solves it.
 
 The component supports consumer listening for `SolverManager` results and producer for processing Solution and ProblemChange.

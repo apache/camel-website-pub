@@ -1,5 +1,7 @@
 # XMPP
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The XMPP component implements an XMPP (Jabber) transport.
 
 -   **Category**: Chat, Messaging

@@ -1,5 +1,7 @@
 # Apache Camel Meets MCP: Securely Exposing Your Enterprise Routes as MCP Tools with Wanaku
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Otavio Rodolfo Piske in AI
 
 Apache Camel Meets MCP: Securely Exposing Your Enterprise Routes as MCP Tools with Wanaku

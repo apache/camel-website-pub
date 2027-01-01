@@ -1,5 +1,7 @@
 # JMS - Sending
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 [Back to JMS Component](../jms-component.md)
 
 Choose the queue at run time, set a priority or an expiry, and what happens when the broker is down.

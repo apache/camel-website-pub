@@ -1,5 +1,7 @@
 # ServiceNow
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Query and change records, attachments, import sets and service catalog items of a ServiceNow instance through its REST API.
 
 ## What’s inside

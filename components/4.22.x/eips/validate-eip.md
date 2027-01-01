@@ -1,5 +1,7 @@
 # Validate
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Validate EIP uses an [Expression](../../../manual/expression.md) or a [Predicate](../../../manual/predicate.md) to validate the contents of a message.
 
 ![image](_images/eip/MessageSelectorIcon.gif)

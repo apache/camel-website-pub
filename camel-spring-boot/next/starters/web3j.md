@@ -1,5 +1,7 @@
 # Web3j Ethereum Blockchain
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Call the JSON-RPC API of an Ethereum node with web3j, and receive new blocks, transactions and logs from it.
 
 ## What’s inside

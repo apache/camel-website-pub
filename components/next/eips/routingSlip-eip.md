@@ -1,5 +1,7 @@
 # Routing Slip
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 With a Routing Slip, a message goes through several endpoints, one after the other, and each message can have its own list of them. It is the [Routing Slip](https://www.enterpriseintegrationpatterns.com/patterns/messaging/RoutingTable.html) from the [EIP patterns](enterprise-integration-patterns.md).
 
 ![A routing slip with A and C is attached to the message, which then goes to process A and from there to process C, and not to process B](_images/eip/RoutingTableSimple.gif)

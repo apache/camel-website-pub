@@ -1,5 +1,7 @@
 # Alibaba Simple Message Queue (SMQ)
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Alibaba Cloud Simple Message Queue (SMQ, formerly MNS) component allows you to integrate with [Alibaba Cloud SMQ](https://www.alibabacloud.com/product/message-service) for queue and topic messaging.
 
 > **Note**

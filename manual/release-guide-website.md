@@ -1,5 +1,7 @@
 # Updating the website after a release
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 After a release, the website gets the documentation of the new version. This takes two changes:
 
 1.  In the content repositories: the new release branch declares its own documentation version instead of `next`.

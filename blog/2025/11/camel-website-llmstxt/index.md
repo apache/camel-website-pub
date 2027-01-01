@@ -1,5 +1,7 @@
 # Making Apache Camel Documentation Accessible to LLMs
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Federico Mariani in Tooling
 
 How we implemented llms.txt to make Apache Camel documentation easily accessible to AI coding agents and LLM training

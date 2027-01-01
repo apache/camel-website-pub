@@ -1,5 +1,7 @@
 # Secrets and Vaults
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 A password does not belong in `application.properties`, as that file ends up in Git, in the image and on many laptops. Put a placeholder there, and keep the password in one of these places:
 
   

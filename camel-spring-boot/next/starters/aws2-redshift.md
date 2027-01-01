@@ -1,5 +1,7 @@
 # AWS RedshiftData
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Run SQL statements and read database metadata in Amazon Redshift through the Amazon Redshift Data API.
 
 ## What’s inside

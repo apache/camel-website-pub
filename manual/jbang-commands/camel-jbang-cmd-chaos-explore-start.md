@@ -1,5 +1,7 @@
 # camel cmd chaos-explore-start
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Start a chaos exploration in a running integration: a time to try chaos rules in, that camel-chaos enforces
 
 Guide: [Camel CLI - Chaos Commands](../camel-jbang-chaos.md)

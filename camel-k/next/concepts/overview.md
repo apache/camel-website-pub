@@ -1,5 +1,7 @@
 # What is Camel K
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Camel K is a [Kubernetes Operator](https://kubernetes.io/docs/concepts/extend-kubernetes/operator/) in charge to manage the lifecycle of Camel workloads running on the cloud. It can manages aspects like build and deploy (managed Integrations), only deploy (self managed build Integrations) and any other operational aspects (promoting across environments, monitoring, resource tuning, upgrades, interactions with Knative and Kafka, …​).
 
 ## Integrations

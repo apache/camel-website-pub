@@ -1,5 +1,7 @@
 # Owner Trait
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Owner trait ensures that all created resources belong to the integration being created and transfers annotations and labels on the integration onto these owned resources.
 
 This trait is available in the following profiles: **Kubernetes, Knative, OpenShift**.

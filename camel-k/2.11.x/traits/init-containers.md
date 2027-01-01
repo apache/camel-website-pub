@@ -1,5 +1,7 @@
 # Init Containers Trait
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Init Containers trait can be used to configure `init containers` or `sidecar containers`.
 
 This trait is available in the following profiles: **Kubernetes, Knative, OpenShift**.

@@ -1,5 +1,7 @@
 # OAI-PMH
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The OAI-PMH component is used for harvest OAI-PMH data providers. It allows doing requests to OAI-PMH endpoints using all verbs supported by the protocol.
 
 -   **Category**: Search

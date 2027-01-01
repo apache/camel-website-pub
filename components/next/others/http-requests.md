@@ -1,5 +1,7 @@
 # HTTP - Request Bodies
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 [Back to the HTTP component](../http-component.md)
 
 What Camel sends for each type of body, and how to send forms and files.

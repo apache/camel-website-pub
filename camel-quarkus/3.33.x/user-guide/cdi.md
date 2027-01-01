@@ -1,5 +1,7 @@
 # Contexts and Dependency Injection (CDI) in Camel Quarkus
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 CDI plays a central role in Quarkus and Camel Quarkus offers a first class support for it too.
 
 You may use `@Inject`, `@ConfigProperty` and similar annotations e.g. to inject beans and configuration values to your Camel `RouteBuilder`. Here is the `RouteBuilder` from our `timer-log-cdi` [example](examples.md):

@@ -1,5 +1,7 @@
 # Log
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 JVM since0.0.1 Native since0.0.1
 
 Log the exchanges that pass through a route, or their throughput, with an SLF4J logger.

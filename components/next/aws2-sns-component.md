@@ -1,5 +1,7 @@
 # AWS Simple Notification System (SNS)
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Send a message to a topic in Amazon SNS, and SNS sends it to everybody who has subscribed: queues, functions, web addresses, mails and phones.
 
 -   **Category**: Cloud, Messaging, Mobile

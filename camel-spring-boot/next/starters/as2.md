@@ -1,5 +1,7 @@
 # AS2
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Send and receive EDI messages over HTTP with the AS2 protocol (RFC 4130).
 
 ## What’s inside

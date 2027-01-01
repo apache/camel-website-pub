@@ -1,5 +1,7 @@
 # camel cmd chaos-load
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Load a chaos scenario into a running integration (camel-chaos, for development only)
 
 Guide: [Camel CLI - Chaos Commands](../camel-jbang-chaos.md)

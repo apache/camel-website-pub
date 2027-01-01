@@ -1,5 +1,7 @@
 # Kamelet
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 To call Kamelets
 
 ## What’s inside

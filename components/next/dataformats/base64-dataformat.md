@@ -1,5 +1,7 @@
 # Base64
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Base64 data format is used for base64 encoding and decoding.
 
 -   **Category**: Encoding

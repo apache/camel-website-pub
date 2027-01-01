@@ -1,5 +1,7 @@
 # JOOQ
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The JOOQ component enables you to store and retrieve Java objects from persistent storage using JOOQ library.
 
 > **Tip**

@@ -1,5 +1,7 @@
 # Authorization observations
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The [OPA](../components/next/opa-component.md), [OpenFGA](../components/next/openfga-component.md) and [SPIFFE](../components/next/spiffe-component.md) components report each authorization decision as an `AuthorizationDecisionEvent`. You can send these events to an audit log, or turn them into metrics, without changing how the authorization itself works.
 
 ## Listening to the events

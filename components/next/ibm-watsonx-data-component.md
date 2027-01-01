@@ -1,5 +1,7 @@
 # IBM watsonx.data
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The IBM watsonx.data component provides integration with [IBM watsonx.data](https://www.ibm.com/products/watsonx-data), an open lakehouse platform for data analytics and AI workloads. It allows you to manage catalogs, schemas, tables, query engines, and storage registrations programmatically.
 
 This component is built on top of the [IBM watsonx.data Java SDK](https://github.com/IBM/watsonxdata-java-sdk).

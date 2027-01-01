@@ -1,5 +1,7 @@
 # Run your own container registry
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 > **Warning**
 > any cluster configuration must be performed by experienced users or platform administrators.
 

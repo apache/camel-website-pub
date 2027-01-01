@@ -1,5 +1,7 @@
 # Camel TUI Ways to Use AI
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 There are several ways to bring AI into the Camel TUI, and they differ in three things: where you type, who runs the model, and how the model reaches Camel. This page puts them side by side so you can pick one; the pages linked from each section have the details.
 
 See [Camel TUI](camel-jbang-tui.md) for getting started and the other pages.

@@ -1,5 +1,7 @@
 # Simple LLM Integration with Camel OpenAI Component
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Ivo Bek in AI
 
 A deep dive into the new camel-openai component for chat completion with OpenAI and OpenAI-compatible APIs

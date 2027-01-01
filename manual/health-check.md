@@ -1,5 +1,7 @@
 # Health Checks
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Camel can tell whether the application works: Camel itself, the routes, the consumers that read from other systems, and your own checks. Kubernetes and load balancers ask for this on an HTTP endpoint.
 
 ## Example

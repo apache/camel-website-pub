@@ -1,5 +1,7 @@
 # Elasticsearch
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Save JSON documents in [Elasticsearch](https://www.elastic.co/elasticsearch) and search them. The component uses the Elasticsearch Java API Client, version 9.
 
 > **Tip**

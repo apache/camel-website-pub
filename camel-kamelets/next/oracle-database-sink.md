@@ -1,5 +1,7 @@
 # ![oracle database sink](_images/kamelets/oracle-database-sink.svg) Oracle Database Sink
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Provided by: "Apache Software Foundation"**
 
 **Support Level for this Kamelet is: "Stable"**

@@ -1,5 +1,7 @@
 # Paho
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 JVM since0.2.0 Native since0.2.0
 
 Communicate with MQTT message brokers using Eclipse Paho MQTT Client.

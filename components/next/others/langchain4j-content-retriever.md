@@ -1,5 +1,7 @@
 # LangChain4j Content Retriever
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Since Camel 4.24**
 
 The `CamelContentRetriever` turns a Camel endpoint — a route, a Kamelet or a component — into a LangChain4j `ContentRetriever`, so that [retrieval-augmented generation](https://docs.langchain4j.dev/tutorials/rag) can retrieve content from any system Camel can reach: a REST API, a database, a JMS queue, an LDAP server, a legacy mainframe.

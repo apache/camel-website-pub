@@ -1,5 +1,7 @@
 # JPA - Transactions and Databases
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 [Back to JPA Component](../jpa-component.md)
 
 How to store all or nothing, how to use several databases, and what to do when nothing is written.

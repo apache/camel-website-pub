@@ -1,5 +1,7 @@
 # Semantic Evaluation
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Semantic language invokes named evaluations through provider-independent experts. Each expert owns its operations, accepted inputs, evaluation parameters and result meaning. Boolean evaluations produce decisions, choice evaluations produce category strings, score evaluations produce numbers, and classification evaluations produce sets of labels. Calls are synchronous and may block while inference runs. Provider errors propagate through normal Camel error handling.
 
 -   **Category**: AI

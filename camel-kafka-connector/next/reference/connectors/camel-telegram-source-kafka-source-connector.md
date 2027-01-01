@@ -1,5 +1,7 @@
 # camel-telegram-source-kafka-connector source configuration
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Connector Description: Receive all messages that people send to your Telegram bot.
 
 When using camel-telegram-source-kafka-connector as source make sure to use the following Maven dependency to have support for the connector:

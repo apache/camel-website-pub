@@ -1,5 +1,7 @@
 # Saga
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Execute custom actions within a route using the Saga EIP.
 
 ## What’s inside

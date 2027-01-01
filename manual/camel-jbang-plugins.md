@@ -1,5 +1,7 @@
 # Camel CLI - Plugins
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 A plugin adds commands to the Camel CLI. You do not need to add the plugins of Apache Camel: each one is installed when you first use its command. Others, you add with `camel plugin add`.
 
 ## Add a Plugin

@@ -1,5 +1,7 @@
 # Runtimes and Deployment
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 A Camel application is a normal Java application. Pick a runtime for it, build it with Maven or Gradle, and deploy it the way you deploy your other Java applications. Camel needs no server of its own.
 
 ## Which runtime to choose

@@ -1,5 +1,7 @@
 # Camel CLI - Verify (Preview)
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 `camel verify` checks routes against crashes, graceful stops, restarts and failed calls, without running them. It reads the Java and XML DSL route files that `camel validate` reads, builds a model of each route from what Camel does for its endpoints and EIPs, and searches every order of events within small bounds: a few messages, at most one crash, at most one failed call. When a property fails, it prints the run that breaks it, step by step.
 
 The command is provided by the `verify` plugin, which the Camel CLI adds the first time you run `camel verify` (the plugin is not built into the Camel CLI installer). To add it ahead of time:

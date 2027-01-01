@@ -1,5 +1,7 @@
 # Bean
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Call a method of a Java object. The method gets the message body, and what it returns is the new body.
 
 In most routes, the [Bean EIP](eips/bean-eip.md) is the shorter way to do the same. Use this component where you need an endpoint address, such as in [To D](eips/toD-eip.md), or in an option like `deadLetterUri`.

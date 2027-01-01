@@ -1,5 +1,7 @@
 # Huawei Identity and Access Management (IAM)
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Huawei Cloud Identity and Access Management (IAM) component allows you to integrate with [IAM](https://www.huaweicloud.com/intl/en-us/product/iam.html) provided by Huawei Cloud.
 
 -   **Category**: Cloud

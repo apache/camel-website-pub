@@ -1,5 +1,7 @@
 # Box
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Upload, download and manage the files, folders, comments, collaborations, tasks, groups and users of Box, and receive the events of a Box user.
 
 ## What’s inside

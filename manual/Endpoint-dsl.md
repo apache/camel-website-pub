@@ -1,5 +1,7 @@
 # Endpoint DSL
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 With the Endpoint DSL, you write an endpoint in Java with a method for each option, and not as a text. Your editor completes the options, and the compiler finds a wrong name. It is for the Java DSL only.
 
 ## Example

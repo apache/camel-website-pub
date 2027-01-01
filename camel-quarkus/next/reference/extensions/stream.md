@@ -1,5 +1,7 @@
 # Stream
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 JVM since1.0.0 Native since1.0.0
 
 Read from System.in, a file or an HTTP URL, and write to System.out, System.err, a file or an output stream in a message header.

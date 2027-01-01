@@ -1,5 +1,7 @@
 # camel explain
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Explain what a Camel route does using AI/LLM
 
 Guide: [Camel CLI - AI Tools](../camel-jbang-ai.md)

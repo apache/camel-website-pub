@@ -1,5 +1,7 @@
 # Release Guide
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 This guide is for the release manager: it covers how to create and publish a release of Camel and of Camel Spring Boot. To add the documentation of the new version to the website, see [Updating the website after a release](release-guide-website.md).
 
 ![The release flow: build and stage the release (catalog sync, license check, dry run, release:prepare and release:perform, the WinGet ZIP in dist/dev, close the Nexus staging repository, the same for Camel Spring Boot), vote on the dev list, and after the vote passes publish it (release the Nexus repository and the JIRA version, copy the distribution, SBOMs and schemas, merge the release branch, publish the camel-cli packages)](_images/release-flow.svg)

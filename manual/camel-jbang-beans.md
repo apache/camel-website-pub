@@ -1,5 +1,7 @@
 # Camel CLI - Java Beans
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 A route often calls Java code: a bean with a method to call, a processor, a type converter, or a class that configures a component. With the Camel CLI, you give the `.java` files to `camel run` next to the routes, and the CLI compiles them at startup, without a Maven project. Utility classes and POJOs work too.
 
 ```java

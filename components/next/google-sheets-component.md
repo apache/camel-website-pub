@@ -1,5 +1,7 @@
 # Google Sheets
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Write to Google Sheets, and read from them. To get one message for each row, use the [Google Sheets Stream](google-sheets-stream-component.md) component.
 
 -   **Category**: Cloud, Document

@@ -1,5 +1,7 @@
 # Keycloak
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 JVM since3.29.0 Native since3.31.0
 
 Manage Keycloak instances via Admin API.

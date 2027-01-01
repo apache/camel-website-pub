@@ -1,5 +1,7 @@
 # Promoting Integrations across environments
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 As soon as you have an Integration running in your cluster, you will be challenged to move that Integration to an higher environment. Ie, you can test your Integration in a **development** environment, and, as soon as you’re happy with the result, you will need to move it into a **production** environment.
 
 ## CLI `promote` command

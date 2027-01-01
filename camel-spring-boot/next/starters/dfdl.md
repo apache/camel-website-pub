@@ -1,5 +1,7 @@
 # DFDL
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Transform fixed format data, such as EDI messages, to and from XML with a DFDL (Data Format Description Language) schema, using Apache Daffodil.
 
 ## What’s inside

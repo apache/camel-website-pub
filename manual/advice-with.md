@@ -1,5 +1,7 @@
 # AdviceWith
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Your route reads from a folder and sends to a queue, and you want to test it without either. AdviceWith changes a route for one test, just before it starts. The code of the route stays as it is.
 
 ## Example

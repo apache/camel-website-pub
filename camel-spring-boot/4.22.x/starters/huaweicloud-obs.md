@@ -1,5 +1,7 @@
 # Huawei Object Storage Service (OBS)
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 To provide stable, secure, efficient, and easy-to-use cloud storage service on Huawei Cloud
 
 ## What’s inside

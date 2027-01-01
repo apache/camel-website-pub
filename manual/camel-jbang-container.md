@@ -1,5 +1,7 @@
 # Camel CLI - Container Image
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Camel CLI is available as a container image on [Docker Hub](https://hub.docker.com/r/apache/camel-jbang/), `apache/camel-jbang`, with `camel` as its entrypoint. Use it to run Camel integrations without installing Java or the Camel CLI on your machine, for example in CI.
 
 The image runs the Camel CLI with JBang, as the user `ubuntu`.

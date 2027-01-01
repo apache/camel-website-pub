@@ -1,5 +1,7 @@
 # Real-Time Analytics with Apache Camel and ClickHouse
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Omar Atie in Howtos
 
 Apache Camel 4.22 adds a dedicated ClickHouse component for high-throughput OLAP ingestion and queries — here's why it exists, how it works, and three routes you can copy today.

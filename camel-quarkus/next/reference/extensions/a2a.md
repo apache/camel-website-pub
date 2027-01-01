@@ -1,5 +1,7 @@
 # A2A
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 JVM since3.38.0 Native since3.38.0
 
 Expose a route as an agent and call remote agents with the Agent2Agent (A2A) protocol.

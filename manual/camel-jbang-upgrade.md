@@ -1,5 +1,7 @@
 # Camel CLI - Versions and Upgrades
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Which Camel version you use, what an upgrade brings, and how to do it.
 
  

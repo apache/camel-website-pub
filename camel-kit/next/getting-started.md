@@ -1,5 +1,7 @@
 # Install and first project
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Camel Kit runs as a standalone command-line tool installed with JBang, or as a plugin of the Camel CLI (JBang or Camel Launcher). Both forms provide the same commands (`init`, `doctor`, `doc`, `graph`, `plan`, `nextId`, `ship`) and the same eight AI targets. The examples on this page use the standalone form, `camel-kit`; replace it with `camel kit` when you use the plugin.
 
 ## Prerequisites

@@ -1,5 +1,7 @@
 # Mock
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Test routes and mediation rules using mocks.
 
 ## What’s inside

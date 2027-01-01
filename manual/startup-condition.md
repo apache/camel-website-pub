@@ -1,5 +1,7 @@
 # Startup Conditions
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 A _startup condition_ holds back the start of the routes until something is there: a file that another container writes, an environment variable, or a database that must be up first.
 
 ```properties

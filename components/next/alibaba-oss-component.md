@@ -1,5 +1,7 @@
 # Alibaba Object Storage Service (OSS)
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Alibaba Cloud Object Storage Service (OSS) component allows you to integrate with [Alibaba Cloud OSS](https://www.alibabacloud.com/product/object-storage-service).
 
 -   **Category**: Cloud

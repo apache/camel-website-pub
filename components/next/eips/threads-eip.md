@@ -1,5 +1,7 @@
 # Threads
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Threads EIP hands the message to a thread pool. The next steps of the route run there, and several messages can be processed at the same time.
 
 ## Example

@@ -1,5 +1,7 @@
 # JsonPatch
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 JVM since2.7.0 Nativeunsupported ⚠️Deprecated
 
 Transforms JSON using JSON patch (RFC 6902).

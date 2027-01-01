@@ -1,5 +1,7 @@
 # Wire Tap
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 [Wire Tap](http://www.enterpriseintegrationpatterns.com/WireTap.html) from the [EIP patterns](enterprise-integration-patterns.md) allows you to route messages to a separate location while they are being forwarded to the ultimate destination.
 
 ![image](_images/eip/WireTap.gif)

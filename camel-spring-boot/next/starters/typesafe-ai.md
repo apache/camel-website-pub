@@ -1,5 +1,7 @@
 # TypeSafe AI
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Ask the TypeSafe AI decision API yes/no, choice and score questions about text or JSON data.
 
 ## What’s inside

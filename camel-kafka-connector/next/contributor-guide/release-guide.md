@@ -1,5 +1,7 @@
 # Apache Camel Kafka Connect release process
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The process is _mutatis mutandis_ the same as for the main Apache Camel repository - see the [Release guide](../../../manual/release-guide.md) page of the Camel documentation.
 
 Here, just a sketch of the repeating part, after you have performed the initial setup following the [Camel Release guide](../../../manual/release-guide.md). In particular the section about setting up your maven environment as described in [Camel Release Maven Setup](../../../manual/release-guide.md#ReleaseGuide-MavenSetup).

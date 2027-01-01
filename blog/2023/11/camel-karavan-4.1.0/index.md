@@ -1,5 +1,7 @@
 # Karavan 4.1.0: We need more Kamelets
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Marat Gubaidullin in Tooling
 
 Karavan 4.1.0: Release notes

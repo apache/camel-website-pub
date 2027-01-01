@@ -1,5 +1,7 @@
 # Apache camel-kafka-connector 4.4.3 Release
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 ## New and Noteworthy
 
 This release is the new Camel Kafka Connector 4.4.3 release.

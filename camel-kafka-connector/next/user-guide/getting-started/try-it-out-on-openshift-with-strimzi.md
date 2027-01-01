@@ -1,5 +1,7 @@
 # Try it out on OpenShift with Strimzi
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 You can use the Camel Kafka connectors also on Kubernetes and OpenShift with the [Strimzi project](https://strimzi.io). Strimzi provides a set of operators and container images for running Kafka on Kubernetes and OpenShift. The following example shows how to run it with Camel Kafka connectors on OpenShift.
 
 ## Deploy Kafka and Kafka Connect

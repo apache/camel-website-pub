@@ -1,5 +1,7 @@
 # camel-start
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 `/camel-start` is the entry point of the pipeline. It reads the request and the project state and loads only the stage or utility that applies, so an existing project can enter the pipeline midway without repeating completed work. The invocation form depends on the agent: `$camel-start` in Bob Shell and Codex, `/skill:camel-start` in Pi, "Use the `/camel-start` skill" in GitHub Copilot CLI, `/camel-start` elsewhere (see [Supported AI agents](agents.md)).
 
 ## Routing

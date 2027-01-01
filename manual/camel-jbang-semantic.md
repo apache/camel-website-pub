@@ -1,5 +1,7 @@
 # Camel CLI - Semantic Commands
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 See and try the questions that an integration asks a model with the [Semantic language](../components/next/languages/semantic-language.md), and see what it decided. In the Camel TUI, this is the tab [Semantic](camel-jbang-tui-semantic.md).
 
 ## Cheat sheet

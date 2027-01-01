@@ -1,5 +1,7 @@
 # Support
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 ## Getting help
 
 If you run into a problem with Camel, ask on the [mailing list](../../community/mailing-list/index.md) or in the [Zulip chat](https://camel.zulipchat.com). Questions there reach the whole community, so you usually get an answer faster than from any single person, and the answer helps the next person with the same question.

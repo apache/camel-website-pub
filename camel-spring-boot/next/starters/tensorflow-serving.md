@@ -1,5 +1,7 @@
 # TensorFlow Serving
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Run inference on the models of a TensorFlow Serving model server over gRPC, and get their status and metadata.
 
 ## What’s inside

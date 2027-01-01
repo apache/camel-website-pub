@@ -1,5 +1,7 @@
 # Fault Tolerance Configuration
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 This page documents all the specific options for the [Fault Tolerance](fault-tolerance-eip.md) EIP.
 
 The Fault Tolerance Configuration eip supports 0 options, which are listed below.

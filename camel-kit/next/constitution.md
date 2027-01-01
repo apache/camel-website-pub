@@ -1,5 +1,7 @@
 # Constitution
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The constitution is the set of eight rules every generated route must satisfy. `init` renders it into the project as `docs/constitution.md` from the shipped template (version 2.1), where project data can strengthen or specialize it through typed customization fields before the pipeline runs; the design stage records how every flow meets it, the code quality review checks each task against it, and `/camel-validate` reports every rule in its final report. Iron Law 2 is the pipeline rule that enforces it (see [Iron Laws](pipeline.md#iron-laws)). Everything else about route design, such as error handling strategy, retry policy, throttling, idempotency, transactions or data formats, is decided per flow during design, not fixed here.
 
 ## The eight rules

@@ -1,5 +1,7 @@
 # Base image
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Camel K operator builds and containerize a Camel application in order to run it eventually on the cluster. It uses a base image on top of which it copies the Camel runtime dependencies built from the given source. The default image used is a JDK based image as the Java DSL requires a runtime compilation on the fly.
 
 You can change the base image in order to bring your own base image by changing the `BUILD_BASE_IMAGE` operator environment variable.

@@ -1,5 +1,7 @@
 # camel get about
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Get what an integration does and what has happened: its purpose, what comes in, its routes, what goes out, and the last minutes
 
 Guide: [Camel CLI - Diagnostics](../camel-jbang-diagnostics.md)

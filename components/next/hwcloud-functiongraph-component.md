@@ -1,5 +1,7 @@
 # Huawei FunctionGraph
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Huawei Cloud FunctionGraph component allows you to integrate with [FunctionGraph](https://www.huaweicloud.com/intl/en-us/product/functiongraph.html) provided by Huawei Cloud.
 
 -   **Category**: Cloud, Serverless

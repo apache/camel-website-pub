@@ -1,5 +1,7 @@
 # Documenting a Kamelet
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 A Kamelet is chosen and configured by people who do not know Camel, and more and more often by an AI assistant working for them. Neither reads the route template. What they know about a Kamelet is what its description, its options and its data types say, so these are the user interface of the Kamelet, and they deserve the same care as the template.
 
 This page says who we write for, where each piece of information goes, and the shape of a good description. The [Kamelets Developer Guide](development.md) covers how to write the Kamelet itself.

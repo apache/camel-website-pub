@@ -1,5 +1,7 @@
 # Disruptor
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Send a message to another route of the same application, and go on at once, as with [SEDA](seda-component.md). The messages wait in a ring buffer of the [LMAX Disruptor](https://lmax-exchange.github.io/disruptor/), which is faster than a queue when many threads send at the same time.
 
 > **Warning**

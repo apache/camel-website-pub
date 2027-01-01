@@ -1,5 +1,7 @@
 # camel semantic get
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 List semantic definitions and expert contracts
 
 Guide: [Camel CLI - Semantic Commands](../camel-jbang-semantic.md)

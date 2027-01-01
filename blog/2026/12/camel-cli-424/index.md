@@ -1,5 +1,7 @@
 # The Camel CLI in Camel 4.24 is 10 times faster
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Claus Ibsen in Camel, Tooling
 
 The Camel CLI in Camel 4.24 runs a command in about 100 ms, where 4.23 took more than a second. It also has documented exit codes, JSON output and timeouts.

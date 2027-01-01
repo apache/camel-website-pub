@@ -1,5 +1,7 @@
 # Getting Started
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 New to Camel? Install the Camel CLI with the steps below, and then build [Your First Integration](first-integration.md). It takes you from an empty folder to a tested service.
 
  

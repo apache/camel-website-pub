@@ -1,5 +1,7 @@
 # Disruptor
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 JVM since1.1.0 Native since1.2.0
 
 Provides asynchronous SEDA behavior using LMAX Disruptor.

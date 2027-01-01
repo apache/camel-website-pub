@@ -1,5 +1,7 @@
 # camel-kafka-batch-azure-schema-registry-source-kafka-connector source configuration
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Connector Description: Receive data from Kafka topics in batch on Azure Eventhubs combined with Azure Schema Registry and commit them manually through KafkaManualCommit or auto commit.
 
 When using camel-kafka-batch-azure-schema-registry-source-kafka-connector as source make sure to use the following Maven dependency to have support for the connector:

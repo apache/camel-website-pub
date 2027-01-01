@@ -1,5 +1,7 @@
 # Testing a Kamelet
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Every Kamelet in the catalog should come with a test that runs it and checks what it does: the message a source gives, the effect a sink has, and the body and headers an action leaves. A Kamelet whose test passes carries the label `camel.apache.org/kamelet.verified: "true"`.
 
 The tests are written with [Citrus](https://citrusframework.org/). A test starts a route that uses the Kamelet with the [Camel CLI](../../manual/camel-jbang.md), as a separate process, and then checks what reaches the systems around it.

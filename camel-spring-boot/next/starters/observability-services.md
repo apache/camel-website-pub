@@ -1,5 +1,7 @@
 # Observability Services
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Spring Boot auto-configuration bundling the Camel observability services: metrics, tracing and health.
 
 The starter pulls in `camel-micrometer`, `micrometer-registry-prometheus`, `camel-opentelemetry2` and `camel-management`, and contributes a set of defaults so that a Camel application exposes a Prometheus scrape endpoint and Kubernetes-shaped liveness and readiness probes without any configuration.

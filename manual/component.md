@@ -1,5 +1,7 @@
 # Components
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 A _component_ connects routes to one kind of system, such as Kafka, HTTP, a database or files. Camel has more than 350. The text before the first `:` of a URI is the name of the component: `kafka:orders` uses the component `kafka`.
 
 A component makes _endpoints_, one for each topic, queue, folder or address:

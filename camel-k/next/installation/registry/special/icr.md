@@ -1,5 +1,7 @@
 # Configuring a Namespace on IBM Container Registry (ICR)
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 You can use a namespace of IBM Container Registry to host Camel K images.
 
 In order to push images to `icr.io`, you need to provide valid credentials (secret) to Camel K.

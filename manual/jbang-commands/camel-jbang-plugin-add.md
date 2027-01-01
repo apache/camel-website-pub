@@ -1,5 +1,7 @@
 # camel plugin add
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Add a plugin, such as kubernetes or tui, which adds its own commands to this CLI
 
 Guide: [Camel CLI - Plugins](../camel-jbang-plugins.md)

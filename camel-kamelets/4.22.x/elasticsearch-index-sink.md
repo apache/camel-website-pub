@@ -1,5 +1,7 @@
 # ![elasticsearch index sink](_images/kamelets/elasticsearch-index-sink.svg) ElasticSearch Index Sink
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Provided by: "Apache Software Foundation"**
 
 **Support Level for this Kamelet is: "Stable"**

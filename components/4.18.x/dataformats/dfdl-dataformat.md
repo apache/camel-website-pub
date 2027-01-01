@@ -1,5 +1,7 @@
 # DFDL
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Since Camel 4.11**
 
 The DFDL Data Format allows you to transform the fixed format data such as EDI message from/to XML using [Data Format Description Language](https://ogf.org/ogf/doku.php/standards/dfdl/dfdl.html), also known as DFDL. DFDL schema is an XML schema annotated with DFDL elements and attributes.

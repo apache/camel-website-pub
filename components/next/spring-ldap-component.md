@@ -1,5 +1,7 @@
 # Spring LDAP
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Spring LDAP component provides a Camel wrapper for [Spring LDAP](http://www.springsource.org/ldap).
 
 -   **Category**: Security

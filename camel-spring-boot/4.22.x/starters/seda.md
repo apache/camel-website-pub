@@ -1,5 +1,7 @@
 # SEDA
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Asynchronously call another endpoint from any Camel Context in the same JVM.
 
 ## What’s inside

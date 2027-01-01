@@ -1,5 +1,7 @@
 # Filter
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Only some of the messages are interesting: the orders above 1,000, or the customers with the level gold. The [Message Filter](https://www.enterpriseintegrationpatterns.com/patterns/messaging/Filter.html) from the [EIP patterns](enterprise-integration-patterns.md) lets these messages through.
 
 ![Widget and gadget quotes go through a message filter, and only the widget quotes come out](_images/eip/MessageFilter.gif)

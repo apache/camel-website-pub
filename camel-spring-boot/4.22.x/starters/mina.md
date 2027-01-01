@@ -1,5 +1,7 @@
 # Mina
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Socket level networking using TCP or UDP with Apache Mina 2.x.
 
 ## What’s inside

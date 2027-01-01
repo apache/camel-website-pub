@@ -1,5 +1,7 @@
 # JMX
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Receive JMX notifications.
 
 ## What’s inside

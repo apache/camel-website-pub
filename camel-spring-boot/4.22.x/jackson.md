@@ -1,5 +1,7 @@
 # Jackson 2 and Jackson 3
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Since version 4.19, Camel Spring Boot is based on Spring Boot 4, which uses Jackson 3 (`tools.jackson`) by default. Camel supports both Jackson lines:
 
  

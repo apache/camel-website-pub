@@ -1,5 +1,7 @@
 # Camel Kit
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 ![Camel Kit logo](_images/camel-kit-logo.png)
 
 Camel Kit adds structured workflows for Apache Camel integration development to AI coding assistants. It guides an assistant through the integration lifecycle: requirements and design, planning, implementation, testing, and runtime verification, and it checks every component and option against the Camel catalog while it does so. It is available as a standalone command-line tool and as a Camel JBang plugin, and it generates the same skills for several coding agents.

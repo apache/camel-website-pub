@@ -1,5 +1,7 @@
 # camel-google-bigquery-sink-kafka-connector sink configuration
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Connector Description: Send data to a Google Big Query table.
 
 When using camel-google-bigquery-sink-kafka-connector as sink make sure to use the following Maven dependency to have support for the connector:

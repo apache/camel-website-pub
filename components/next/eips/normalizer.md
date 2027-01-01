@@ -1,5 +1,7 @@
 # Normalizer
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 You get the same kind of message in several formats, for example customers from two systems. The Normalizer changes them all to one format, so the rest of the route has to know only this one.
 
 It is the [Normalizer](https://www.enterpriseintegrationpatterns.com/patterns/messaging/Normalizer.html) from the [EIP patterns](enterprise-integration-patterns.md) book. In Camel, you build it from two other patterns: a [Choice](choice-eip.md) finds out the format, and a [Message Translator](message-translator.md) for each format changes it.

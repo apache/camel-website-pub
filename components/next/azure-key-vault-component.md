@@ -1,10 +1,8 @@
 # Azure Key Vault
 
-The azure-key-vault component that integrates [Azure Key Vault](https://azure.microsoft.com/en-us/services/key-vault/).
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
 
-Prerequisites
-
-You must have a valid Windows Azure Key Vault account. More information is available at [Azure Documentation Portal](https://docs.microsoft.com/azure/).
+Keep passwords and other secrets in Azure Key Vault, and use them in your application.
 
 -   **Category**: Cloud
 -   **Use it as**: Producer only (`to`)
@@ -49,512 +47,151 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## URI Format
-
-```text
-azure-key-vault://vaultName[?options]
-```
-
 Jump to: [Endpoint Options](#_generated_endpoint) (8) | [Component Options](#_generated_component) (9) | [Message Headers](#_generated_headers) (3) | [Message Body](#_generated_body)
 
-## Usage
+## Use a Secret
 
-### Connecting to the vault
-
-The producer connects with the `clientId`, `clientSecret` and `tenantId` options (credential type `CLIENT_SECRET`, the default), with the default Azure credential chain (credential type `AZURE_IDENTITY`), or with a `SecretClient` that you create yourself. When the registry holds exactly one `com.azure.security.keyvault.secrets.SecretClient`, it is used without the `secretClient` option, and no credentials are needed.
-
-These options can also be set on the component, for example `camel.component.azure-key-vault.client-id`, as the values that each endpoint starts from; an option set on the endpoint replaces the value of the component.
-
-### Using Azure Key Vault Property Function
-
-To use this function, you’ll need to provide credentials to Azure Key Vault Service as environment variables:
-
-```bash
-export CAMEL_VAULT_AZURE_TENANT_ID=tenantId
-export CAMEL_VAULT_AZURE_CLIENT_ID=clientId
-export CAMEL_VAULT_AZURE_CLIENT_SECRET=clientSecret
-export CAMEL_VAULT_AZURE_VAULT_NAME=vaultName
-```
-
-You can also configure the credentials in the `application.properties` file such as:
-
-```properties
-camel.vault.azure.tenantId = accessKey
-camel.vault.azure.clientId = clientId
-camel.vault.azure.clientSecret = clientSecret
-camel.vault.azure.vaultName = vaultName
-```
-
-> **Note**
-> if you’re running the application on a Kubernetes based cloud platform, you can initialize the environment variables from a Secret or Configmap to enhance security. You can also enhance security by [setting a Secret property placeholder](../../manual/using-propertyplaceholder.md#_resolving_property_placeholders_on_cloud) which will be initialized at application runtime only.
-
-Or you can enable the usage of Azure Identity in the following way:
-
-```bash
-export CAMEL_VAULT_AZURE_IDENTITY_ENABLED=true
-export CAMEL_VAULT_AZURE_VAULT_NAME=vaultName
-```
-
-You can also enable the usage of Azure Identity in the `application.properties` file such as:
+Most applications only need to read a secret. For this, write a placeholder with `azure:` and the name of the secret, and no route has to do anything:
 
 ```properties
 camel.vault.azure.azureIdentityEnabled = true
-camel.vault.azure.vaultName = vaultName
+camel.vault.azure.vaultName = shop-secrets
+
+db.user = {{azure:orders-db#username}}
+db.password = {{azure:orders-db#password}}
 ```
 
-> **Note**
-> `camel.vault.azure` configuration only applies to the Azure Key Vault properties function (E.g when resolving properties). When using the `operation` option to create, get, list secrets etc., you should provide the usual options for connecting to Azure Services.
+The secret `orders-db` is JSON here, and the name of the field is after the `#`. Without the `#`, you get the whole secret. A placeholder works in your routes too.
 
-At this point, you’ll be able to reference a property in the following way:
+To keep an old version, put its ID at the end, such as `{{azure:orders-db#password@bf9b4f4b8e6343fda73c3e2d3748b451}}`.
 
-**Java**
+Your user or the identity needs the role _Key Vault Secrets User_. This login, with `camel.vault.azure`, is only for the placeholders. The routes below need the one of the component.
 
-```java
-from("direct:start")
-    .to("{{azure:route}}");
-```
+[Secrets and Vaults](../../manual/vaults.md) has the rest: a login with a client secret, default values, and what happens when Azure does not answer.
 
-**XML**
+With Spring Boot, set `camel.component.azure-key-vault.early-resolve-properties=true` to use secrets also for the settings of Spring Boot itself, such as `spring.datasource.password`.
 
-```xml
-<route>
-    <from uri="direct:start"/>
-    <to uri="{{azure:route}}"/>
-</route>
-```
+## When a Secret Changes
 
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - to:
-            uri: "{{azure:route}}"
-```
-
-Where route will be the name of the secret stored in the Azure Key Vault Service.
-
-You could specify a default value in case the secret is not present on Azure Key Vault Service:
-
-**Java**
-
-```java
-from("direct:start")
-    .to("{{azure:route:default}}");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="direct:start"/>
-    <to uri="{{azure:route:default}}"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - to:
-            uri: "{{azure:route:default}}"
-```
-
-In this case, if the secret doesn’t exist, the property will fall back to "default" as value.
-
-Also, you are able to get a particular field of the secret, if you have, for example, a secret named database of this form:
-
-```bash
-{
-  "username": "admin",
-  "password": "password123",
-  "engine": "postgres",
-  "host": "127.0.0.1",
-  "port": "3128",
-  "dbname": "db"
-}
-```
-
-You’re able to do get single secret value in your route, like for example:
-
-**Java**
-
-```java
-from("direct:start")
-    .log("Username is {{azure:database#username}}");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="direct:start"/>
-    <log message="Username is {{azure:database#username}}"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - log:
-            message: "Username is {{azure:database#username}}"
-```
-
-Or re-use the property as part of an endpoint.
-
-You could specify a default value in case the particular field of secret is not present on Azure Key Vault:
-
-**Java**
-
-```java
-from("direct:start")
-    .log("Username is {{azure:database#username:admin}}");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="direct:start"/>
-    <log message="Username is {{azure:database#username:admin}}"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - log:
-            message: "Username is {{azure:database#username:admin}}"
-```
-
-In this case, if the secret doesn’t exist or the secret exists, but the username field is not part of the secret, the property will fall back to "admin" as value.
-
-There is also the syntax to get a particular version of the secret for both the approach, with field/default value specified or only with secret:
-
-**Java**
-
-```java
-from("direct:start")
-    .to("{{azure:route@bf9b4f4b-8e63-43fd-a73c-3e2d3748b451}}");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="direct:start"/>
-    <to uri="{{azure:route@bf9b4f4b-8e63-43fd-a73c-3e2d3748b451}}"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - to:
-            uri: "{{azure:route@bf9b4f4b-8e63-43fd-a73c-3e2d3748b451}}"
-```
-
-This approach will return the RAW route secret with the version 'bf9b4f4b-8e63-43fd-a73c-3e2d3748b451'.
-
-**Java**
-
-```java
-from("direct:start")
-    .to("{{azure:route:default@bf9b4f4b-8e63-43fd-a73c-3e2d3748b451}}");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="direct:start"/>
-    <to uri="{{azure:route:default@bf9b4f4b-8e63-43fd-a73c-3e2d3748b451}}"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - to:
-            uri: "{{azure:route:default@bf9b4f4b-8e63-43fd-a73c-3e2d3748b451}}"
-```
-
-This approach will return the route secret value with version 'bf9b4f4b-8e63-43fd-a73c-3e2d3748b451' or default value in case the secret doesn’t exist or the version doesn’t exist.
-
-**Java**
-
-```java
-from("direct:start")
-    .log("Username is {{azure:database#username:admin@bf9b4f4b-8e63-43fd-a73c-3e2d3748b451}}");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="direct:start"/>
-    <log message="Username is {{azure:database#username:admin@bf9b4f4b-8e63-43fd-a73c-3e2d3748b451}}"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - log:
-            message: "Username is {{azure:database#username:admin@bf9b4f4b-8e63-43fd-a73c-3e2d3748b451}}"
-```
-
-This approach will return the username field of the database secret with version 'bf9b4f4b-8e63-43fd-a73c-3e2d3748b451' or admin in case the secret doesn’t exist or the version doesn’t exist.
-
-For the moment we are not considering the rotation function if any are applied, but it is in the work to be done.
-
-The only requirement is adding the camel-azure-key-vault jar to your Camel application.
-
-### Automatic Camel context reloading on Secret Refresh
-
-Being able to reload Camel context on a Secret Refresh could be done by specifying the usual credentials (the same used for Azure Key Vault Property Function).
-
-With Environment variables:
-
-```bash
-export CAMEL_VAULT_AZURE_TENANT_ID=tenantId
-export CAMEL_VAULT_AZURE_CLIENT_ID=clientId
-export CAMEL_VAULT_AZURE_CLIENT_SECRET=clientSecret
-export CAMEL_VAULT_AZURE_VAULT_NAME=vaultName
-```
-
-or as plain Camel main properties:
+Camel reads a secret once, when it starts. To get the new value when somebody changes it, let Key Vault tell Camel. Its events go to Event Hubs, and Camel reads them from there:
 
 ```properties
-camel.vault.azure.tenantId = accessKey
-camel.vault.azure.clientId = clientId
-camel.vault.azure.clientSecret = clientSecret
-camel.vault.azure.vaultName = vaultName
+camel.vault.azure.refreshEnabled = true
+camel.vault.azure.refreshPeriod = 60000
+camel.vault.azure.eventhubConnectionString = {{env:EVENTHUB_CONNECTION}}
+camel.vault.azure.blobAccountName = myaccount
+camel.vault.azure.blobContainerName = checkpoints
+camel.vault.azure.blobAccessKey = {{env:BLOB_ACCESS_KEY}}
 ```
 
-If you want to use Azure Identity with environment variables, you can do in the following way:
+When one of your secrets has a new version, Camel starts the routes again with the new value, after one minute at most. In the blob container, it writes down which events it has seen.
+
+> **Caution**
+> Azure Identity does not work for Event Hubs and Blob Storage here. You need the connection string and the access key.
+
+See [When a reload fails](../../manual/vaults.md#_when_a_reload_fails), too.
+
+### Set Up the Events
+
+These commands create what you need, in the resource group `shop`, for the vault `shop-secrets`:
 
 ```bash
-export CAMEL_VAULT_AZURE_IDENTITY_ENABLED=true
-export CAMEL_VAULT_AZURE_VAULT_NAME=vaultName
+# where Camel writes down which events it has seen
+az storage account create --resource-group shop --name myaccount
+az storage container create --account-name myaccount --name checkpoints
+
+# where the events go
+az eventhubs namespace create --resource-group shop --name shop-events
+az eventhubs eventhub create --resource-group shop \
+  --namespace-name shop-events --name secrets
+az eventhubs eventhub authorization-rule create --resource-group shop \
+  --namespace-name shop-events --eventhub-name secrets \
+  --name camel --rights Listen
+
+# send an event when a secret gets a new version
+az eventgrid event-subscription create --name secrets-to-camel \
+  --source-resource-id $(az keyvault show --name shop-secrets --query id -o tsv) \
+  --included-event-types Microsoft.KeyVault.SecretNewVersionCreated \
+  --endpoint-type eventhub \
+  --endpoint $(az eventhubs eventhub show --resource-group shop \
+      --namespace-name shop-events --name secrets --query id -o tsv)
 ```
 
-You can also enable the usage of Azure Identity in the `application.properties` file such as:
+And these two print the values for your settings:
 
-```properties
-camel.vault.azure.azureIdentityEnabled = true
-camel.vault.azure.vaultName = vaultName
+```bash
+az eventhubs eventhub authorization-rule keys list --resource-group shop \
+  --namespace-name shop-events --eventhub-name secrets --name camel \
+  --query primaryConnectionString -o tsv
+az storage account keys list --account-name myaccount --query "[0].value" -o tsv
 ```
 
-To enable the automatic refresh, you’ll need additional properties to set:
+## Work with Secrets in a Route
 
-```properties
-camel.vault.azure.refreshEnabled=true
-camel.vault.azure.refreshPeriod=60000
-camel.vault.azure.secrets=Secret
-camel.vault.azure.eventhubConnectionString=eventhub_conn_string
-camel.vault.azure.blobAccountName=blob_account_name
-camel.vault.azure.blobContainerName=blob_container_name
-camel.vault.azure.blobAccessKey=blob_access_key
-camel.main.context-reload-enabled = true
+This route reads a secret, when the name is only known while the route runs:
+
+**Java**
+
+```java
+from("direct:readSecret")
+    .setHeader("CamelAzureKeyVaultSecretName", simple("${header.shop}-db"))
+    .to("azure-key-vault:shop-secrets?operation=getSecret")
+    .unmarshal().json()
+    .log("The user is ${body[username]}");
 ```
 
-where `camel.vault.azure.refreshEnabled` will enable the automatic context reload, `camel.vault.azure.refreshPeriod` is the interval of time between two different checks for update events and `camel.vault.azure.secrets` is a regex representing the secrets we want to track for updates.
+**XML**
 
-where `camel.vault.azure.eventhubConnectionString` is the eventhub connection string to get notification from, `camel.vault.azure.blobAccountName`, `camel.vault.azure.blobContainerName` and `camel.vault.azure.blobAccessKey` are the Azure Storage Blob parameters for the checkpoint store needed by Azure Eventhub.
-
-Note that `camel.vault.azure.secrets` is not mandatory: if not specified the task responsible for checking updates events will take into accounts or the properties with an `azure:` prefix.
-
-The only requirement is adding the camel-azure-key-vault jar to your Camel application.
-
-### Automatic Camel context reloading on Secret Refresh - Required Infrastructure’s creation
-
-First, we need to create an application
-
-```none
-az ad app create --display-name test-app-key-vault
+```xml
+<route>
+  <from uri="direct:readSecret"/>
+  <setHeader name="CamelAzureKeyVaultSecretName">
+    <simple>${header.shop}-db</simple>
+  </setHeader>
+  <to uri="azure-key-vault:shop-secrets?operation=getSecret"/>
+  <unmarshal>
+    <json/>
+  </unmarshal>
+  <log message="The user is ${body[username]}"/>
+</route>
 ```
 
-Then we need to obtain the credentials
+**YAML**
 
-```none
-az ad app credential reset --id <appId> --append --display-name 'Description: Key Vault app client' --end-date '2024-12-31'
+```yaml
+- route:
+    from:
+      uri: direct:readSecret
+      steps:
+        - setHeader:
+            name: CamelAzureKeyVaultSecretName
+            expression:
+              simple:
+                expression: "${header.shop}-db"
+        - to:
+            uri: azure-key-vault:shop-secrets
+            parameters:
+              operation: getSecret
+        - unmarshal:
+            json: {}
+        - log:
+            message: "The user is ${body[username]}"
 ```
 
-This will return a result like this
+After the colon, you have the name of the vault. The body is the secret, as a text.
 
-```none
-{
-  "appId": "appId",
-  "password": "pwd",
-  "tenant": "tenantId"
-}
-```
+> **Caution**
+> The secret is now in your message. Do not log the body, and do not send it on.
 
-You should take note of the password and use it as clientSecret parameter, together with the clientId and tenantId.
-
-Now create the key vault
-
-```none
-az keyvault create --name <vaultName> --resource-group <resourceGroup>
-```
-
-Create a service principal associated with the application Id
-
-```none
-az ad sp create --id <appId>
-```
-
-At this point we need to add a role to the application with role assignment
-
-```none
-az role assignment create --assignee <appId> --role "Key Vault Administrator" --scope /subscriptions/<subscriptionId>/resourceGroups/<resourceGroup>/providers/Microsoft.KeyVault/vaults/<vaultName>
-```
-
-The last step is to create a policy on what can be or cannot be done with the application. In this case, we just want to read the secret value. So This should be enough.
-
-```none
-az keyvault set-policy --name <vaultName> --spn <appId> --secret-permissions get
-```
-
-You can create a secret through Azure CLI with the following command:
-
-```none
-az keyvault secret set --name <secret_name> --vault-name <vaultName> -f <json-secret>
-```
-
-Now we need to setup the Eventhub/EventGrid notification for being informed about secrets updates.
-
-First of all we’ll need a Blob account and Blob container, to track Eventhub consuming activities.
-
-```none
-az storage account create --name <blobAccountName> --resource-group <resourceGroup>
-```
-
-Then create a container
-
-```none
-az storage container create --account-name <blobAccountName> --name <blobContainerName>
-```
-
-Then recover the access key for this purpose
-
-```none
-az storage account keys list -g <resourceGroup> -n <blobAccountName>
-```
-
-Take note of the blob Account name, blob Container name and Blob Access Key to be used for setting up the vault.
-
-Let’s now create the Eventhub side
-
-Create the namespace first
-
-```none
-az eventhubs namespace create --resource-group <resourceGroup> --name <eventhub-namespace> --location westus --sku Standard --enable-auto-inflate --maximum-throughput-units 20
-```
-
-Now create the resource
-
-```none
-az eventhubs eventhub create --resource-group <resourceGroup> --namespace-name <eventhub-namespace> --name <eventhub-name> --cleanup-policy Delete --partition-count 15
-```
-
-Now we need to create a shared policy to access Event Hub.
-
-```none
-az eventhubs eventhub authorization-rule create --resource-group <resourceGroup> --namespace-name <eventhub-namespace> --eventhub-name <eventhub-name>  --name <auth_rule_name> --rights Listen Send Manage
-```
-
-Now we are ready to get the connection string
-
-```none
-az eventhubs eventhub authorization-rule keys list --resource-group <resourceGroup> --namespace-name <eventhub-namespace> --eventhub-name <eventhub-name> --name <auth_rule_name>
-```
-
-This will return the following output
-
-```none
-{
-  "keyName": "<auth_rule_name>",
-  "primaryConnectionString": "<primary_conn_string>",
-  "primaryKey": "<primary_key>",
-  "secondaryConnectionString": "<second_conn_string>",
-  "secondaryKey": "<secondary_key>"
-}
-```
-
-Substitute the connection string field with <primary\_conn\_string> as Event Hub connection string.
-
-Get back to the Azure Portal, and go to Key Vault service.
-
-Select the Key Vault just created. In the menu select "Events".
-
-Then Select the Event Hub icon.
-
-In the page that will open, define a name for the event subscription, for example, "keyvault-to-eh".
-
-In the System topic name field add `keyvault-to-eh-topic` for example.
-
-In the "Filter to Event Types" leave the default value of 9.
-
-In the configure endpoint section for Eventhub, in the Event Hub namespace section you should notice the namespace you’ve created through the AZ CLI. Select that and in the Event Hub dropdown menu select the Event Hub you’ve created through the AZ CLI. Press confirm selection.
-
-Leave everything as it is and press "Create".
-
-You now have all the required parameters to set up the vault.
-
-### Azure Key Vault Producer operations
-
-Azure Key Vault component provides the following operation on the producer side:
-
--   createSecret
-    
--   getSecret
-    
--   deleteSecret
-    
--   purgeDeletedSecret
-    
-
-## Examples
-
-### Producer Examples
-
--   createSecret: this operation will create a secret in Azure Key Vault. The message body is the value of the secret: text, bytes, a stream or a file is stored as its text, and a `Map`, a `List` or a POJO as JSON, such as `{"username":"admin","password":"secret"}`, of which the `azure:` properties function can read one field, as in `{{azure:database#username}}`. The message body after the operation is the `KeyVaultSecret` that was stored.
-    
+This one stores a secret. The body is its value, and a `Map` or an object is stored as JSON:
 
 **Java**
 
 ```java
 from("direct:createSecret")
-    .setHeader("CamelAzureKeyVaultSecretName", constant("Test"))
-    .setBody(constant("Test"))
-    .to("azure-key-vault://test123?clientId=RAW({{clientId}})&clientSecret=RAW({{clientSecret}})&tenantId=RAW({{tenantId}})");
+    .setHeader("CamelAzureKeyVaultSecretName", constant("hamburg-db"))
+    .setBody(constant("{\"username\": \"shop\", \"password\": \"changeit\"}"))
+    .to("azure-key-vault:shop-secrets?operation=createSecret");
 ```
 
 **XML**
@@ -563,12 +200,12 @@ from("direct:createSecret")
 <route>
   <from uri="direct:createSecret"/>
   <setHeader name="CamelAzureKeyVaultSecretName">
-    <constant>Test</constant>
+    <constant>hamburg-db</constant>
   </setHeader>
   <setBody>
-    <constant>Test</constant>
+    <constant>{"username": "shop", "password": "changeit"}</constant>
   </setBody>
-  <to uri="azure-key-vault://test123?clientId=RAW({{clientId}})&amp;clientSecret=RAW({{clientSecret}})&amp;tenantId=RAW({{tenantId}})"/>
+  <to uri="azure-key-vault:shop-secrets?operation=createSecret"/>
 </route>
 ```
 
@@ -583,166 +220,104 @@ from("direct:createSecret")
             name: CamelAzureKeyVaultSecretName
             expression:
               constant:
-                expression: Test
+                expression: hamburg-db
         - setBody:
             expression:
               constant:
-                expression: Test
+                expression: '{"username": "shop", "password": "changeit"}'
         - to:
-            uri: azure-key-vault://test123
+            uri: azure-key-vault:shop-secrets
             parameters:
-              clientId: "RAW({{clientId}})"
-              clientSecret: "RAW({{clientSecret}})"
-              tenantId: "RAW({{tenantId}})"
+              operation: createSecret
 ```
 
--   getSecret: this operation will get a secret from Azure Key Vault
-    
+When there is a secret with this name already, it gets a new version. The names can have only letters, digits and hyphens.
 
-**Java**
+## All Operations
 
-```java
-from("direct:getSecret")
-    .setHeader("CamelAzureKeyVaultSecretName", constant("Test"))
-    .to("azure-key-vault://test123?clientId=RAW({{clientId}})&clientSecret=RAW({{clientSecret}})&tenantId=RAW({{tenantId}})&operation=getSecret");
+Set the operation with the option `operation`, or for one message with the header `CamelAzureKeyVaultProducerOperation`. All of them except `updateSecretProperties` need the name of the secret, in the header `CamelAzureKeyVaultSecretName`.
+
+  
+| Operation | What it does | Body afterwards |
+| --- | --- | --- |
+| `createSecret` | Stores the body as a secret, or as a new version. This is the default | `KeyVaultSecret` |
+| `getSecret` | Reads the newest version | The value, as a text |
+| `updateSecretProperties` | Changes the tags, or the dates from and until when the secret is valid. They are in the header `CamelAzureKeyVaultSecretProperties`, as the `SecretProperties` of the Azure library | `SecretProperties` |
+| `deleteSecret` | Deletes the secret, and waits until this is done | `DeletedSecret` |
+| `purgeDeletedSecret` | Removes a deleted secret for good | Nothing new |
+
+Azure keeps a deleted secret for some time, 90 days by default. Until then, you can bring it back in the portal, but you cannot create another one with this name.
+
+## Login
+
+Tell Camel to log in the same way as the Azure command line:
+
+```properties
+camel.component.azure-key-vault.credential-type = AZURE_IDENTITY
 ```
 
-**XML**
+This works on your own machine after `az login`, and in Azure with the managed identity of the place where it runs. Your user or the identity needs the role _Key Vault Secrets User_ to read, and _Key Vault Secrets Officer_ to change secrets. The role _Owner_ is not enough.
 
-```xml
-<route>
-  <from uri="direct:getSecret"/>
-  <setHeader name="CamelAzureKeyVaultSecretName">
-    <constant>Test</constant>
-  </setHeader>
-  <to uri="azure-key-vault://test123?clientId=RAW({{clientId}})&amp;clientSecret=RAW({{clientSecret}})&amp;tenantId=RAW({{tenantId}})&amp;operation=getSecret"/>
-</route>
-```
+Without this line, Camel wants the `clientId`, `clientSecret` and `tenantId` of an application.
 
-**YAML**
+> **Note**
+> Some older vaults do not work with roles, but with _access policies_. There, give your user or the identity the permission with `az keyvault set-policy`.
 
-```yaml
-- route:
-    from:
-      uri: direct:getSecret
-      steps:
-        - setHeader:
-            name: CamelAzureKeyVaultSecretName
-            expression:
-              constant:
-                expression: Test
-        - to:
-            uri: azure-key-vault://test123
-            parameters:
-              clientId: "RAW({{clientId}})"
-              clientSecret: "RAW({{clientSecret}})"
-              tenantId: "RAW({{tenantId}})"
-              operation: getSecret
-```
+See [Login](azure-summary.md#_login) on the Azure page for the details.
 
--   deleteSecret: this operation will delete a Secret from Azure Key Vault. It waits until the secret is deleted, and the message body is then the `DeletedSecret`, with the recovery id and the dates of the deletion and of the scheduled purge.
-    
+## Try It Without an Account
 
-**Java**
-
-```java
-from("direct:deleteSecret")
-    .setHeader("CamelAzureKeyVaultSecretName", constant("Test"))
-    .to("azure-key-vault://test123?clientId=RAW({{clientId}})&clientSecret=RAW({{clientSecret}})&tenantId=RAW({{tenantId}})&operation=deleteSecret");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:deleteSecret"/>
-  <setHeader name="CamelAzureKeyVaultSecretName">
-    <constant>Test</constant>
-  </setHeader>
-  <to uri="azure-key-vault://test123?clientId=RAW({{clientId}})&amp;clientSecret=RAW({{clientSecret}})&amp;tenantId=RAW({{tenantId}})&amp;operation=deleteSecret"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:deleteSecret
-      steps:
-        - setHeader:
-            name: CamelAzureKeyVaultSecretName
-            expression:
-              constant:
-                expression: Test
-        - to:
-            uri: azure-key-vault://test123
-            parameters:
-              clientId: "RAW({{clientId}})"
-              clientSecret: "RAW({{clientSecret}})"
-              tenantId: "RAW({{tenantId}})"
-              operation: deleteSecret
-```
-
--   purgeDeletedSecret: this operation will purge a deleted Secret from Azure Key Vault
-    
-
-**Java**
-
-```java
-from("direct:purgeDeletedSecret")
-    .setHeader("CamelAzureKeyVaultSecretName", constant("Test"))
-    .to("azure-key-vault://test123?clientId=RAW({{clientId}})&clientSecret=RAW({{clientSecret}})&tenantId=RAW({{tenantId}})&operation=purgeDeletedSecret");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:purgeDeletedSecret"/>
-  <setHeader name="CamelAzureKeyVaultSecretName">
-    <constant>Test</constant>
-  </setHeader>
-  <to uri="azure-key-vault://test123?clientId=RAW({{clientId}})&amp;clientSecret=RAW({{clientSecret}})&amp;tenantId=RAW({{tenantId}})&amp;operation=purgeDeletedSecret"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:purgeDeletedSecret
-      steps:
-        - setHeader:
-            name: CamelAzureKeyVaultSecretName
-            expression:
-              constant:
-                expression: Test
-        - to:
-            uri: azure-key-vault://test123
-            parameters:
-              clientId: "RAW({{clientId}})"
-              clientSecret: "RAW({{clientSecret}})"
-              tenantId: "RAW({{tenantId}})"
-              operation: purgeDeletedSecret
-```
-
-### Using Azure Key Vault Property Function in Spring Boot for Early resolving properties
-
-Azure Key Vault Spring Boot component starter offers the ability to early resolve properties, so the end user could resolve properties directly in the application.properties before both Spring Boot runtime and Camel context will start.
-
-This could be done in the following way. You should specify this property in your `application.properties` file:
+The Camel CLI starts a server on your machine that behaves like Azure. It needs Docker:
 
 ```bash
-camel.component.azure-key-vault.early-resolve-properties=true
+camel infra run azure key-vault
 ```
 
-This will enable the feature, so you’ll be able to resolve properties, in your application.properties file, like:
+The server has no HTTPS, and the Azure library wants it. So you need a client that leaves it out:
 
-```bash
-foo = azure:databaseprod#password
+_Java-only: the client is an object of the Azure library_
+
+```java
+import java.time.OffsetDateTime;
+
+import com.azure.core.credential.AccessToken;
+import com.azure.core.http.HttpPipelineCallContext;
+import com.azure.core.http.policy.HttpPipelineSyncPolicy;
+import com.azure.security.keyvault.secrets.SecretClient;
+import com.azure.security.keyvault.secrets.SecretClientBuilder;
+import org.apache.camel.BindToRegistry;
+import reactor.core.publisher.Mono;
+
+public class LocalVault {
+
+    @BindToRegistry
+    public SecretClient vault() {
+        return new SecretClientBuilder()
+            .vaultUrl("https://localhost:4577/devstoreaccount1-keyvault")
+            .credential(request -> Mono.just(
+                new AccessToken("local", OffsetDateTime.now().plusDays(1))))
+            .disableChallengeResourceVerification()
+            .addPolicy(new PlainHttp())
+            .buildClient();
+    }
+
+    static class PlainHttp extends HttpPipelineSyncPolicy {
+        @Override
+        protected void beforeSendingRequest(HttpPipelineCallContext context) {
+            String url = context.getHttpRequest().getUrl().toString();
+            context.getHttpRequest().setUrl(url.replace("https:", "http:"));
+        }
+    }
+}
 ```
+
+Run it together with your route: `camel run LocalVault.java secrets.camel.yaml`. Any name of a vault works then.
+
+This is only for the routes that work with secrets. A placeholder such as `{{azure:orders-db}}` always asks Azure. To try your application without Azure, write the value into `application-dev.properties` instead.
+
+## Your Own Client
+
+When there is exactly one `SecretClient` in the registry, Camel uses it, and none of the options for the login. See [Your Own Client](azure-summary.md#_your_own_client) on the Azure page.
 
 ## Configuring Options
 

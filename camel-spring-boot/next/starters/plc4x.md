@@ -1,5 +1,7 @@
 # PLC4X
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Read tags from and write tags to Programmable Logic Controllers (PLC) with Apache PLC4X.
 
 ## What’s inside

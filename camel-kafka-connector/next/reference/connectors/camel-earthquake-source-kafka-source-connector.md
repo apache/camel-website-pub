@@ -1,5 +1,7 @@
 # camel-earthquake-source-kafka-connector source configuration
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Connector Description: Get data about current earthquake events happening in the world using the USGS API
 
 When using camel-earthquake-source-kafka-connector as source make sure to use the following Maven dependency to have support for the connector:

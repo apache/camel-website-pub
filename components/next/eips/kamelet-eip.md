@@ -1,5 +1,7 @@
 # Kamelet
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Calls a Kamelet that decides itself when the route goes on, such as one that collects five messages into one. For all other Kamelets, use the [kamelet](../kamelet-component.md) component, as in `to("kamelet:name")`.
 
 ## Example

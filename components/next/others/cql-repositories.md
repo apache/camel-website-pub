@@ -1,5 +1,7 @@
 # Cassandra CQL - Repositories
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 [Back to Cassandra CQL Component](../cql-component.md)
 
 Two EIPs need a memory. It is lost at a restart, unless you keep it in a store such as Cassandra:

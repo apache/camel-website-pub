@@ -1,5 +1,7 @@
 # TypeSafe AI
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The TypeSafe AI component evaluates explicit state against Noul (yes/no), Choice (one category), and Score (ordered rubric) questions using [TypeSafe AI’s HTTP API](https://docs.typesafe.ai/api). Jev is the default model; the `model` option can select another model supported by the API. It calls the service directly using the JDK HTTP client and Camel JSON utilities. For semantic conditions in Java, XML and YAML, use the [TypeSafe AI language](languages/typesafe-ai-language.md) supplied by this component.
 
 For named Semantic evaluations, add the separate [TypeSafe AI Semantic expert](others/semantic-typesafe-ai.md) (`camel-semantic-typesafe-ai`). The component and its TypeSafe AI language can be used independently of Semantic.

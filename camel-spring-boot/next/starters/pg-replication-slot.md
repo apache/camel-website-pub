@@ -1,5 +1,7 @@
 # PostgreSQL Replication Slot
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Receive the changes of a PostgreSQL database from a logical replication slot.
 
 ## What’s inside

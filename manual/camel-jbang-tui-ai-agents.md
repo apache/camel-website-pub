@@ -1,5 +1,7 @@
 # Camel TUI and AI Agents
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The TUI is also a tool for AI coding agents: over MCP an agent sees the running integrations as you do and can act on them, and over ACP a coding agent such as Claude Code drives the TUI’s AI panel. Every change to a file waits for your confirmation.
 
 See [Camel TUI](camel-jbang-tui.md) for getting started and the other pages.

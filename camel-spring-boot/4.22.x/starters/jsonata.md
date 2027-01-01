@@ -1,5 +1,7 @@
 # JSONata
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Transforms JSON payload using JSONata transformation.
 
 ## What’s inside

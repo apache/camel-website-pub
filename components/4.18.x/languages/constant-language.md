@@ -1,5 +1,7 @@
 # Constant
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Since Camel 1.5**
 
 The Constant Expression Language is really just a way to use a constant value or object.

@@ -1,5 +1,7 @@
 # Printer
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 JVM since1.1.0 Nativeunsupported
 
 Send documents as print jobs to local or network printers by using the Java Print Service API.

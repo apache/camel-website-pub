@@ -1,5 +1,7 @@
 # ![aws s3 event based source](_images/kamelets/aws-s3-event-based-source.svg) AWS S3 Event Based Source
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Provided by: "Apache Software Foundation"**
 
 **Support Level for this Kamelet is: "Preview"**

@@ -1,5 +1,7 @@
 # Google
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The **google-** component allows you to work with the [G Suite](https://gsuite.google.co.in/). Google offers a great palette of different components like use of calender, mail, sheets and drive . The main reason to use Google is the G Suite features.
 
 ## Google components

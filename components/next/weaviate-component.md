@@ -1,5 +1,7 @@
 # weaviate
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Weaviate Component provides support for interacting with the [weaviate Vector Database](https://weaviate.io/).
 
 -   **Category**: Database, AI

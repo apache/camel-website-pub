@@ -1,5 +1,7 @@
 # Python 3
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Camel allows [Python 3](https://www.graalvm.org/python/) (GraalPy) to be used as an [Expression](../../../manual/expression.md) or [Predicate](../../../manual/predicate.md) in Camel routes.
 
 This language is distinct from [Python](python-language.md), which uses Jython and is limited to Python 2.7.

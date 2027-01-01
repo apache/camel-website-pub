@@ -1,5 +1,7 @@
 # Throw Exception
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Throw Exception makes the message fail. Use it when the route finds out that something is wrong, such as an order without a customer.
 
 The [error handler](../../../manual/error-handler.md) then deals with the exception as with any other one: `onException`, redelivery and the dead letter queue all work. To end the route without an error, use [Stop](stop-eip.md).

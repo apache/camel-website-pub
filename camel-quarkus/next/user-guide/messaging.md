@@ -1,5 +1,7 @@
 # Messaging Support
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Camel Quarkus provides support for various messaging platforms, brokers and protocols via a diverse range of component extensions.
 
  

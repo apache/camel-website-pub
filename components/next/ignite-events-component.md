@@ -1,5 +1,7 @@
 # Ignite Events
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Ignite Events endpoint is one of camel-ignite endpoints which allows you to [receive events](https://apacheignite.readme.io/docs/events) from the Ignite cluster by creating a local event listener.
 
 The Exchanges created by this consumer put the received Event object into the body of the _IN_ message.

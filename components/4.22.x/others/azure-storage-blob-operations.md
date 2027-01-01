@@ -1,5 +1,7 @@
 # Azure Storage Blob - Producer Operations
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 [Back to Azure Storage Blob Component](../azure-storage-blob-component.md)
 
 ## Common Pattern

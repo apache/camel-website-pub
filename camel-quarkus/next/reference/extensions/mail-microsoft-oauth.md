@@ -1,5 +1,7 @@
 # Mail Microsoft Oauth
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 JVM since3.8.0 Native since3.25.0
 
 Camel Mail OAuth2 Authenticator for Microsoft Exchange Online

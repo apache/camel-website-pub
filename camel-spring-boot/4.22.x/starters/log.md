@@ -1,5 +1,7 @@
 # Log Data
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Prints data from the routed message (such as body and headers) to the logger.
 
 ## What’s inside

@@ -1,5 +1,7 @@
 # Rest DSL - Error Handling and Validation
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 [Back to Rest DSL](rest-dsl.md)
 
 This page is about requests that go wrong: what the client gets, and how to change it.

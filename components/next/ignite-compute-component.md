@@ -1,5 +1,7 @@
 # Ignite Compute
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Ignite Compute endpoint is one of camel-ignite endpoints which allows you to run [compute operations](https://apacheignite.readme.io/docs/compute-grid) on the cluster by passing in an IgniteCallable, an IgniteRunnable, an IgniteClosure, or collections of them, along with their parameters if necessary.
 
 The host part of the endpoint URI is a symbolic endpoint ID, it is not used for any purposes.

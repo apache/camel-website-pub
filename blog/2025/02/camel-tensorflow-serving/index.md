@@ -1,5 +1,7 @@
 # Apache Camel AI: Inference via Model Serving #2: TensorFlow Serving
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Tadayoshi Sato in AI
 
 Learn how to leverage Camel TensorFlow Serving component in your Camel application for seamless AI model inference with TensorFlow Serving

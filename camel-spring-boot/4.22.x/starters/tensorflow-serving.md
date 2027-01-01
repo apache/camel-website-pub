@@ -1,5 +1,7 @@
 # TensorFlow Serving
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Provide access to TensorFlow Serving model servers to run inference with TensorFlow saved models remotely
 
 ## What’s inside

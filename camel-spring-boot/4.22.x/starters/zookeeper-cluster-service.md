@@ -1,5 +1,7 @@
 # Zookeeper Cluster Service
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Spring Boot auto-configuration for the Camel ZooKeeper Cluster Service.
 
 This starter provides leader election and cluster coordination for Camel routes using [Apache ZooKeeper](https://zookeeper.apache.org) as the distributed backend. It integrates with Camel’s `CamelClusterService` SPI so you can use the clustered route controller to ensure only one instance of a route runs across a cluster.

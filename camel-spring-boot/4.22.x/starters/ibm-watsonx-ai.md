@@ -1,5 +1,7 @@
 # IBM watsonx.ai
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Interact with IBM watsonx.ai foundation models for text generation, chat, embeddings, and more.
 
 ## What’s inside

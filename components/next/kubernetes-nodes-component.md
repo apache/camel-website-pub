@@ -1,5 +1,7 @@
 # Kubernetes Nodes
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Kubernetes Nodes component is one of [Kubernetes Components](kubernetes-summary.md) which provides a producer to execute Kubernetes Node operations and a consumer to consume events related to Node objects.
 
 See [Connecting to the cluster](kubernetes-summary.md#_connecting_to_the_cluster) for the login, and for the role that a pod needs.

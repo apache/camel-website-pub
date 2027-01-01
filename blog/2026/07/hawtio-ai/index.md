@@ -1,5 +1,7 @@
 # Hawtio AI: Utilizing AI in the Operational Phase of Camel Integrations
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Tadayoshi Sato in AI, Tooling
 
 Hawtio AI is a new plugin that extends Hawtio's management and diagnostics console with AI-powered capabilities, enabling intelligent diagnosis of Camel application MBeans and laying the groundwork for automated operations in the operational phase of Camel integrations.

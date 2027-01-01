@@ -1,5 +1,7 @@
 # Author-led Training on Apache Camel
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Michael Hoffman in Howtos
 
 Author-led Course on Apache Camel

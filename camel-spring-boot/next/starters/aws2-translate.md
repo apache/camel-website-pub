@@ -1,5 +1,7 @@
 # AWS Translate
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Translate text from a source language into a target language with Amazon Translate.
 
 ## What’s inside

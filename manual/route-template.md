@@ -1,5 +1,7 @@
 # Route Template
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 A route template is a route with parameters. You write the route once, and create as many routes from it as you need, each with its own values: one for each customer, for each queue, or for each folder.
 
 ![The route template myTemplate with the parameters name, greeting and myPeriod. The parameters one and Hello create the route first with a timer of 3 seconds, and the parameters two, Bonjour and 5s create the route second.](_images/route-template.svg)

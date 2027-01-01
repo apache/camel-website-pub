@@ -2,6 +2,8 @@ Apache Camel features
 
 # The parts you don't have to write
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Moving data from one system to another takes a few lines. What follows takes the time: retries, duplicates, services that are down, and knowing what happened. Camel has those parts ready.
 
 [Get started](../manual/camel-jbang-getting-started.md) [See all the features](#all-features)

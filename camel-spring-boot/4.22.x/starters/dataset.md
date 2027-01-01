@@ -1,5 +1,7 @@
 # DataSet Test
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Extends the mock component by pulling messages from another endpoint on startup to set the expected message bodies.
 
 ## What’s inside

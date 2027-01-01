@@ -1,5 +1,7 @@
 # REST
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Call REST services with the HTTP method and the path, such as `to("rest:get:orders/{id}")`. Camel fills in the `{id}` for each message.
 
 > **Tip**

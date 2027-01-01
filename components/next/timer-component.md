@@ -1,5 +1,7 @@
 # Timer
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Timer component is used to generate message exchanges when a timer fires. You can only consume events from this endpoint.
 
 > **Tip**

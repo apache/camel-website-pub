@@ -1,5 +1,7 @@
 # Kubernetes Namespaces
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Kubernetes Namespaces component is one of [Kubernetes Components](kubernetes-summary.md) which provides a producer to execute Kubernetes Namespace operations and a consumer to consume events related to Namespace events.
 
 See [Connecting to the cluster](kubernetes-summary.md#_connecting_to_the_cluster) for the login, and for the role that a pod needs.

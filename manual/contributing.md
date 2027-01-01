@@ -1,5 +1,7 @@
 # Contributing
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Thank you for your interest in contributing to Apache Camel. Everyone is welcome to take part.
 
 A code change goes like this:

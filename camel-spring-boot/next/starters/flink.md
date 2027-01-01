@@ -1,5 +1,7 @@
 # Flink
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Run Apache Flink DataStream jobs, passing the message body to a callback that builds the job.
 
 ## What’s inside

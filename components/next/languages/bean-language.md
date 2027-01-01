@@ -1,5 +1,7 @@
 # Bean Method
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Bean language is used for calling a method on an existing Java bean.
 
 Camel adapts to the method being called via [Bean Binding](../../../manual/bean-binding.md). The binding process will, for example, automatically convert the message payload to the parameter of type of the first parameter in the method. The binding process has a lot more features, so it is recommended to read the [Bean Binding](../../../manual/bean-binding.md) documentation for more details.

@@ -1,5 +1,7 @@
 # JOOQ
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 JVM since1.1.0 Nativeunsupported
 
 Store and retrieve Java objects from an SQL database using JOOQ.

@@ -1,5 +1,7 @@
 # Camel TUI Diagram
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Diagram tab (`5`) draws your integration: the routes as boxes connected by the endpoints they share, with live message counts, from a business-level architecture view down to the processors of one route. Use it to understand an integration you did not write, and to see where the messages go and where they fail.
 
 See [Camel TUI](camel-jbang-tui.md) for getting started and the other pages.

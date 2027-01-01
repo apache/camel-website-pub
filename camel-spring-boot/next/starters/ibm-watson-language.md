@@ -1,5 +1,7 @@
 # IBM Watson Language
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Analyze text and web pages with IBM Watson Natural Language Understanding.
 
 ## What’s inside

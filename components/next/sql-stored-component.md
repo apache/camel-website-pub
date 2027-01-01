@@ -1,5 +1,7 @@
 # SQL Stored Procedure
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The SQL Stored component allows you to work with databases using JDBC Stored Procedure queries. This component is an extension to the [SQL Component](sql-component.md) but specialized for calling stored procedures.
 
 This component uses `spring-jdbc` behind the scenes for the actual SQL handling.

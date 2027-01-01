@@ -1,5 +1,7 @@
 # Google Secret Manager
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Create, access, list and delete secrets in Google Cloud Secret Manager.
 
 ## What’s inside

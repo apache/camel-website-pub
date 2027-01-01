@@ -1,5 +1,7 @@
 # Fory
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Since Camel 4.9**
 
 Fory is a Data Format that uses the [Fory Library](https://fory.apache.org/)

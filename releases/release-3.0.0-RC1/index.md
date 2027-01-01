@@ -1,5 +1,7 @@
 # Apache camel 3.0.0-RC1 Release
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 ## New and Noteworthy
 
 This release the first release candidate towards Camel 3.0.0 release.

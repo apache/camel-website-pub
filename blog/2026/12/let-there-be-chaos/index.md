@@ -1,5 +1,7 @@
 # Chaos in Camel 4.24, part 2: let there be chaos, an AI that breaks your routes on purpose
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Claus Ibsen in Camel, Tooling, AI
 
 In Camel 4.24 camel cmd chaos-explore lets an AI run chaos experiments by itself for a fixed time budget, and write a report and scenarios you can replay.

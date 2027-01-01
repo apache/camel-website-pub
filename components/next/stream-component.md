@@ -1,5 +1,7 @@
 # Stream
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Stream component provides access to the `System.in`, `System.out` and `System.err` streams as well as allowing streaming of file.
 
 -   **Category**: File, Core

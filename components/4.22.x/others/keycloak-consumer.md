@@ -1,5 +1,7 @@
 # Keycloak Consumer Operations
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Keycloak consumer allows you to poll and consume events from a Keycloak instance. This is useful for monitoring user activities, admin actions, and implementing event-driven workflows based on Keycloak events.
 
 For an overview of the Keycloak component, see [Keycloak Component](../keycloak-component.md).

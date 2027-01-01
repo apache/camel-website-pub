@@ -1,5 +1,7 @@
 # CSV
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The CSV Data Format uses [Apache Commons CSV](http://commons.apache.org/proper/commons-csv/) to handle CSV payloads (Comma Separated Values) such as those exported/imported by Excel.
 
 It reads and writes CSV text only. It does not read or write Excel workbooks (`.xls` or `.xlsx` files): the `EXCEL` value of the `format` option is the CSV dialect that Excel uses when it saves a sheet as CSV.

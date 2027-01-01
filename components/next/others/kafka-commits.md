@@ -1,5 +1,7 @@
 # Kafka - Commits and Idempotency
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 [Back to Kafka Component](../kafka-component.md)
 
 ## Manual commits with the Kafka consumer

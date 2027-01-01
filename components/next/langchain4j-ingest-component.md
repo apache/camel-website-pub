@@ -1,5 +1,7 @@
 # LangChain4j Ingest
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The LangChain4j Ingest component feeds documents into a [LangChain4j](https://github.com/langchain4j/langchain4j) `EmbeddingStore`: the message body is split into overlapping segments, embedded in batches and written to the store. It is the ingestion half of a Retrieval-Augmented Generation (RAG) setup — retrieval is served by the [LangChain4j Embedding Store](langchain4j-embeddingstore-component.md) component or a LangChain4j retriever over the same store.
 
 Every written segment carries two metadata entries, so retrieval can cite where an answer came from and a future synchronising engine can find a document’s vectors again:

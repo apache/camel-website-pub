@@ -1,5 +1,7 @@
 # Deep Java Library
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 JVM since1.1.0 Nativeunsupported
 
 Infer Deep Learning models from message exchanges data using Deep Java Library (DJL).

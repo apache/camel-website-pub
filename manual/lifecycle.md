@@ -1,5 +1,7 @@
 # Camel Lifecycle
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 When an application starts, it starts the [CamelContext](camelcontext.md), and this starts the routes. When it ends, Camel stops the routes, and lets the messages in them finish.
 
 ## What Happens at the Start

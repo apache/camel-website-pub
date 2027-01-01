@@ -1,5 +1,7 @@
 # Header
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Header Expression Language allows you to extract values of named headers.
 
 -   **Category**: Core

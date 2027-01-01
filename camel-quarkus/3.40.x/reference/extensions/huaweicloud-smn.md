@@ -1,5 +1,7 @@
 # SimpleNotification
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 JVM since1.8.0 Nativeunsupported
 
 To broadcast messages and connect cloud services through notifications on Huawei Cloud

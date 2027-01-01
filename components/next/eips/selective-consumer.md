@@ -1,5 +1,7 @@
 # Selective Consumer
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Camel supports the [Selective Consumer](https://www.enterpriseintegrationpatterns.com/patterns/messaging/MessageSelector.html) from the [EIP patterns](enterprise-integration-patterns.md) book.
 
 How can a message consumer select which messages it wishes to receive?

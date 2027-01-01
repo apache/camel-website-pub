@@ -1,5 +1,7 @@
 # LangChain4j Embedding Store
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 JVM since3.29.0 Native since3.29.0
 
 Perform operations on the Langchain4jEmbeddingStores.

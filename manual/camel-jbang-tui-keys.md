@@ -1,5 +1,7 @@
 # Camel TUI Keyboard Shortcuts
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The keys of the Overview, Log, Timeline, Routes, Endpoints, Inspect and Errors tabs. In the TUI, press `F1` to see the keys of the tab you are on.
 
 The keys of the Source and Diagram tabs are on the [Source Editor](camel-jbang-tui-source-editor.md#_keyboard_shortcuts) and [Diagram](camel-jbang-tui-diagram.md#_keyboard_shortcuts) pages, and the global keys on the [Camel TUI](camel-jbang-tui.md#_keyboard_shortcuts) page.

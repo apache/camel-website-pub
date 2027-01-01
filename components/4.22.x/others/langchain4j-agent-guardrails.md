@@ -1,5 +1,7 @@
 # LangChain4j Agent - Input and Output Guardrails
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 [Back to LangChain4j Agent Component](../langchain4j-agent-component.md)
 
 ## Input and Output Guardrails

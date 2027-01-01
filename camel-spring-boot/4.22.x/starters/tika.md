@@ -1,5 +1,7 @@
 # Tika
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Parse documents and extract metadata and text using Apache Tika.
 
 ## What’s inside

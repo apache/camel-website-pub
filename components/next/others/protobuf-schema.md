@@ -1,5 +1,7 @@
 # Protobuf Schema
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Since Camel 4.24**
 
 The [Protobuf](../dataformats/protobuf-dataformat.md) data format reads and writes the classes that `protoc` generates from a `.proto` file. With its `schema` option, it takes the `.proto` text instead, and reads and writes a `com.google.protobuf.DynamicMessage`, so no generated class and no `protoc` is needed. This suits low-code routes, such as YAML routes and Kamelets.

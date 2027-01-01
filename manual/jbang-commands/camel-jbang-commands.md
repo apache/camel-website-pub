@@ -1,5 +1,7 @@
 # Camel CLI Command Reference
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 All commands of the Camel CLI, in the groups of `camel --help`. Each command has a page with its arguments, examples and options, which `camel <command> --help` prints in the terminal.
 
 > **Tip**

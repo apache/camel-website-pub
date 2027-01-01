@@ -1,5 +1,7 @@
 # Spring XML
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 In a Spring XML file, a `<camelContext>` element with your routes is next to your Spring beans. Many older applications work like this, and it is still supported.
 
 > **Tip**

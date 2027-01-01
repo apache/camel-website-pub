@@ -1,5 +1,7 @@
 # Atmosphere Websocket
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Receive messages from WebSocket clients that connect to a CamelWebSocketServlet with the Atmosphere framework, and send messages to them.
 
 ## What’s inside

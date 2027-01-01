@@ -1,5 +1,7 @@
 # Milvus
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Perform operations on the Milvus Vector Database.
 
 ## What’s inside

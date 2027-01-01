@@ -1,5 +1,7 @@
 # Neo4j
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Neo4j component provides support for Neo4j graph database.
 
 -   **Category**: Database, AI

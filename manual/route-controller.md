@@ -1,5 +1,7 @@
 # Route Controller
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The route controller starts and stops the routes. What matters most is what it does when a route _cannot_ start, for example because the broker that it reads from is down:
 
   

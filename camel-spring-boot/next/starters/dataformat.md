@@ -1,5 +1,7 @@
 # Data Format
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Marshal or unmarshal the message body with a Camel data format, such as JAXB, CSV or JSON.
 
 ## What’s inside

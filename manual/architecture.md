@@ -1,5 +1,7 @@
 # Core Concepts and Architecture
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The following diagram shows a high-level view of the main concepts that make up Camel’s architecture.
 
 ![Routes written in a DSL are loaded into the CamelContext, which runs in Camel Main, Spring Boot or Quarkus. A route is a consumer, processors and a producer that connect to other systems, and the CamelContext holds the components, endpoints, type converters, languages, data formats and the registry.](_images/architecture-overview.svg)

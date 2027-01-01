@@ -1,5 +1,7 @@
 # SSH
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Execute commands on remote hosts using SSH.
 
 ## What’s inside

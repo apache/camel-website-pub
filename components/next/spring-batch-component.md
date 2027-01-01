@@ -1,5 +1,7 @@
 # Spring Batch
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Spring Batch component and support classes provide integration bridge between Camel and [Spring Batch](https://spring.io/projects/spring-batch) infrastructure.
 
 -   **Category**: Workflow

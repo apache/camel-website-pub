@@ -1,5 +1,7 @@
 # AWS RedshiftData
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Run SQL in Amazon Redshift, the data warehouse of AWS. Camel uses the Redshift Data API, so you need no JDBC driver and no open connection.
 
 > **Tip**

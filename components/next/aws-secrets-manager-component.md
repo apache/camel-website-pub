@@ -1,5 +1,7 @@
 # AWS Secrets Manager
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Use the secrets in AWS Secrets Manager as placeholders, such as for the password of a database. You can also create, read and change secrets from a route.
 
 -   **Category**: Cloud, Management

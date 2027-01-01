@@ -1,5 +1,7 @@
 # Process Manager
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 A message goes through several steps, but which step comes next depends on the result of the last one. A Process Manager knows where the message is in the process, and decides after each step what comes next.
 
 It is the [Process Manager](https://www.enterpriseintegrationpatterns.com/patterns/messaging/ProcessManager.html) from the [EIP patterns](enterprise-integration-patterns.md) book. In Camel, you use the [Dynamic Router](dynamicRouter-eip.md) for it.

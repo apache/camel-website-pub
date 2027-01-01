@@ -1,5 +1,7 @@
 # HiveMQ
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The HiveMQ component provides connectivity to MQTT message brokers using the [HiveMQ MQTT Client](https://www.hivemq.com/) library. It supports both **MQTT 5** (the default) and **MQTT 3.1.1**, selected with the `mqttVersion` option.
 
 -   **Category**: Messaging, IoT

@@ -1,10 +1,8 @@
 # Azure Event Hubs
 
-The Azure Event Hubs component provides the capability to produce and consume events with [Azure Event Hubs](https://azure.microsoft.com/en-us/services/event-hubs/) using the [AMQP protocol](https://en.wikipedia.org/wiki/Advanced_Message_Queuing_Protocol). Azure EventHubs is a highly scalable publish-subscribe service that can ingest millions of events per second and stream them to multiple consumers.
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
 
-**Prerequisites**
-
-You must have a valid Microsoft Azure Event Hubs account. More information is available at the [Azure Documentation Portal](https://docs.microsoft.com/azure/).
+Send events to Azure Event Hubs, and read them. This is for many events, such as what users do on a website or what devices measure.
 
 -   **Category**: Cloud, Messaging
 -   **Use it as**: Consumer (`from`) and producer (`to`)
@@ -49,86 +47,180 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## URI Format
-
-```text
-azure-eventhubs://[namespace/eventHubName][?options]
-```
-
 Jump to: [Endpoint Options](#_generated_endpoint) (26) | [Component Options](#_generated_component) (25) | [Message Headers](#_generated_headers) (9) | [Message Body](#_generated_body)
 
-When providing a `connectionString`, the `namespace` and `eventHubName` options are not required as they are already included in the `connectionString`
+## Example
 
-## Usage
-
-### Authentication Information
-
-There are three different Credential Types: `AZURE_IDENTITY`, `TOKEN_CREDENTIAL` and `CONNECTION_STRING`.
-
-**CONNECTION\_STRING**:
-
-You can either:
-
--   Provide the `connectionString` option. Using this options means that you don’t need to specify additional options `namespace`, `eventHubName`, `sharedAccessKey` and `sharedAccessName` , as this data is already included within the `connectionString`. Learn more [here](https://docs.microsoft.com/en-us/azure/event-hubs/event-hubs-get-connection-string) on how to generate the connection string.
-    
-
-Or
-
--   Provide `sharedAccessName` and `sharedAccessKey` options for your Azure Event Hubs account. The `sharedAccessKey` can be generated through the Event Hubs Azure portal. The connection String will then be generated automatically for you by the azure-eventhubs component.
-    
-
-**TOKEN\_CREDENTIAL**:
-
--   Bind an implementation of `com.azure.core.credential.TokenCredential` to the Camel Registry (see example below). See the documentation [here about Azure-AD authentication](https://docs.microsoft.com/en-us/azure/active-directory/authentication/overview-authentication).
-    
-
-**AZURE\_IDENTITY**: - This will use an `com.azure.identity.DefaultAzureCredentialBuilder().build()` instance. This will follow the Default Azure Credential Chain. See the documentation [here about Azure-AD authentication](https://docs.microsoft.com/en-us/azure/active-directory/authentication/overview-authentication).
-
-**Client instance**:
-
--   Provide a [EventHubProducerAsyncClient](https://docs.microsoft.com/en-us/java/api/com.azure.messaging.eventhubs.eventhubproducerasyncclient?view=azure-java-stable) instance which can be used for the `producerAsyncClient` option. However, this is **only supported for azure-eventhubs producer**, for the consumer, it is not possible to inject the client due to some design constraints in the `EventProcessorClient`.
-    
-
-### Checkpoint Store Information
-
-A checkpoint store, stores and retrieves partition ownership information and checkpoint details for each partition in a given consumer group of an event hub instance. Users are not meant to implement a `CheckpointStore`. Users are expected to choose existing implementations of this interface, instantiate it, and pass it to the component through the `checkpointStore` option.
-
-When no `CheckpointStore` implementation is provided, the azure-eventhubs component will fall back to use [`BlobCheckpointStore`](https://docs.microsoft.com/en-us/javascript/api/@azure/eventhubs-checkpointstore-blob/blobcheckpointstore?view=azure-node-latest) to store the checkpoint information in the Azure Blob Storage account. If you chose to use the default `BlobCheckpointStore`, you will need to supply the following options:
-
--   `blobAccountName`: The Azure account name to be used for authentication with azure blob services.
-    
--   `blobAccessKey`: The access key for the associated azure account name to be used for authentication with azure blob services.
-    
--   `blobContainerName`: The name of the blob container that shall be used by the BlobCheckpointStore to store the checkpoint offsets.
-    
-
-### Message body type
-
-The azure-eventhubs producer expects the data in the message body to be of type `byte[]`. This allows the simple messages (E.g. `String` based ones) to be marshalled /unmarshalled with ease. The same is true for the azure-eventhubs consumer, it will set the encoded data as `byte[]` in the message body.
-
-### Automatic detection of EventHubProducerAsyncClient client in the Camel registry
-
-The component is capable of detecting the presence of an EventHubProducerAsyncClient bean into the registry. If it’s the only instance of that type, it will be used as the client, and you won’t have to define it as uri parameter, like the example above. This may be really useful for smarter configuration of the endpoint.
-
-## Examples
-
-### Consumer Example
-
-To consume events:
+The first route sends an event, and the second one reads all events:
 
 **Java**
 
 ```java
-from("azure-eventhubs:/camel/camelHub?sharedAccessName=SASaccountName&sharedAccessKey=SASaccessKey&blobAccountName=accountName&blobAccessKey=accessKey&blobContainerName=containerName")
-    .to("file://queuedirectory");
+from("direct:click")
+    .to("azure-eventhubs:myname/clicks");
+
+from("azure-eventhubs:myname/clicks")
+    .log("${body}");
+```
+
+**XML**
+
+```xml
+<routes>
+  <route>
+    <from uri="direct:click"/>
+    <to uri="azure-eventhubs:myname/clicks"/>
+  </route>
+  <route>
+    <from uri="azure-eventhubs:myname/clicks"/>
+    <log message="${body}"/>
+  </route>
+</routes>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:click
+      steps:
+        - to:
+            uri: azure-eventhubs:myname/clicks
+- route:
+    from:
+      uri: azure-eventhubs:myname/clicks
+      steps:
+        - log:
+            message: "${body}"
+```
+
+After the colon, you have the name of the Event Hubs namespace and of the event hub. Both must exist.
+
+To read events, Camel must remember how far it is. It writes this into a container of [Blob Storage](azure-storage-blob-component.md), which must exist too. So `application.properties` has this:
+
+```properties
+camel.component.azure-eventhubs.credential-type = AZURE_IDENTITY
+camel.component.azure-eventhubs.blob-account-name = myaccount
+camel.component.azure-eventhubs.blob-access-key = {{env:AZURE_STORAGE_KEY}}
+camel.component.azure-eventhubs.blob-container-name = checkpoints
+```
+
+The body is the event as `byte[]`, and Camel can turn it into text.
+
+> **Tip**
+> Event Hubs also understands Kafka, except in the cheapest tier. When your team knows Kafka, use the [Kafka](kafka-component.md) component.
+
+## Where Camel Starts to Read
+
+Event Hubs does not delete an event when you have read it. Camel writes down its place, a _checkpoint_, after 500 events or 5 seconds (`checkpointBatchSize` and `checkpointBatchTimeout`). After a restart, it goes on from there. So some events can come twice, and your route must be able to deal with this.
+
+> **Warning**
+> The first time, there is no checkpoint, and Camel reads only events that are sent **from now on**. To get the old ones too, set the option `eventPosition`. It is a `Map` bean with the number of each partition and an `EventPosition`, such as `EventPosition.earliest()`.
+
+The login `AZURE_IDENTITY` is only for the events. The checkpoints need the access key of the storage account. To do it without a key, make the store yourself, and leave out the three `blob` options:
+
+_Java-only: the store is an object of the Azure library_
+
+```java
+import com.azure.identity.DefaultAzureCredentialBuilder;
+import com.azure.messaging.eventhubs.CheckpointStore;
+import com.azure.messaging.eventhubs.checkpointstore.blob.BlobCheckpointStore;
+import com.azure.storage.blob.BlobContainerClientBuilder;
+import org.apache.camel.BindToRegistry;
+
+public class MyCheckpoints {
+
+    @BindToRegistry
+    public CheckpointStore checkpoints() {
+        return new BlobCheckpointStore(new BlobContainerClientBuilder()
+            .endpoint("https://myaccount.blob.core.windows.net")
+            .containerName("checkpoints")
+            .credential(new DefaultAzureCredentialBuilder().build())
+            .buildAsyncClient());
+    }
+}
+```
+
+Then choose it on the endpoint that reads the events: `azure-eventhubs:myname/clicks?checkpointStore=#checkpoints`. The identity needs the role _Storage Blob Data Contributor_.
+
+## When Something Goes Wrong
+
+> **Warning**
+> When your route fails, the event does **not** come again. Camel logs the error, and goes on with the next event.
+
+So keep the events that fail somewhere else. Here, they go to a queue:
+
+**Java**
+
+```java
+errorHandler(deadLetterChannel("azure-storage-queue:myaccount/failed")
+    .useOriginalMessage()
+    .maximumRedeliveries(3));
+
+from("azure-eventhubs:myname/clicks")
+    .to("bean:clicks");
+```
+
+**XML**
+
+```xml
+<camel>
+  <routeConfiguration>
+    <errorHandler>
+      <deadLetterChannel deadLetterUri="azure-storage-queue:myaccount/failed"
+                         useOriginalMessage="true">
+        <redeliveryPolicy maximumRedeliveries="3"/>
+      </deadLetterChannel>
+    </errorHandler>
+  </routeConfiguration>
+  <route>
+    <from uri="azure-eventhubs:myname/clicks"/>
+    <to uri="bean:clicks"/>
+  </route>
+</camel>
+```
+
+**YAML**
+
+```yaml
+- errorHandler:
+    deadLetterChannel:
+      deadLetterUri: azure-storage-queue:myaccount/failed
+      useOriginalMessage: true
+      redeliveryPolicy:
+        maximumRedeliveries: 3
+- route:
+    from:
+      uri: azure-eventhubs:myname/clicks
+      steps:
+        - to:
+            uri: bean:clicks
+```
+
+While Camel tries again, the next events of the same partition wait.
+
+## Keep Events in Order
+
+An event hub has several _partitions_. Only the events in the same partition come in the order in which they were sent. With a partition key, all events with the same key go to the same partition:
+
+**Java**
+
+```java
+from("direct:move")
+    .setHeader("CamelAzureEventHubsPartitionKey", simple("${header.truck}"))
+    .to("azure-eventhubs:myname/moves");
 ```
 
 **XML**
 
 ```xml
 <route>
-  <from uri="azure-eventhubs:/camel/camelHub?sharedAccessName=SASaccountName&amp;sharedAccessKey=SASaccessKey&amp;blobAccountName=accountName&amp;blobAccessKey=accessKey&amp;blobContainerName=containerName"/>
-  <to uri="file://queuedirectory"/>
+  <from uri="direct:move"/>
+  <setHeader name="CamelAzureEventHubsPartitionKey">
+    <simple>${header.truck}</simple>
+  </setHeader>
+  <to uri="azure-eventhubs:myname/moves"/>
 </route>
 ```
 
@@ -137,96 +229,166 @@ from("azure-eventhubs:/camel/camelHub?sharedAccessName=SASaccountName&sharedAcce
 ```yaml
 - route:
     from:
-      uri: azure-eventhubs:/camel/camelHub
-      parameters:
-        sharedAccessName: SASaccountName
-        sharedAccessKey: SASaccessKey
-        blobAccountName: accountName
-        blobAccessKey: accessKey
-        blobContainerName: containerName
+      uri: direct:move
       steps:
+        - setHeader:
+            name: CamelAzureEventHubsPartitionKey
+            expression:
+              simple:
+                expression: "${header.truck}"
         - to:
-            uri: file://queuedirectory
+            uri: azure-eventhubs:myname/moves
 ```
 
-### Producer Example
+ 
+| What you set | Where the event goes |
+| --- | --- |
+| Nothing | Event Hubs chooses |
+| The header `CamelAzureEventHubsPartitionKey`, or the option `partitionKey` | All events with this key go to the same partition |
+| The header `CamelAzureEventHubsPartitionId`, or the option `partitionId` | To the partition with this number |
+| A key and a number | The producer fails |
 
-To produce events:
+The headers are stronger than the options.
 
-_Java-only: producing events with a Processor and EventHubsConstants_
+### From One Event Hub to Another
+
+When your route reads events and sends them to another event hub, they keep their partition key, and not the number of the partition, as the other event hub can have fewer partitions. To keep the number too, remove the exchange property `CamelAzureEventHubsReceivedPartitionId` before the producer.
+
+## Send Many Events at Once
+
+When the body is a `List`, Camel sends one event for each element, all in one call. This is much faster than one call for each event. Collect them with the [Aggregate](eips/aggregate-eip.md) EIP, for example:
+
+**Java**
 
 ```java
-from("direct:start")
-    .process(exchange -> {
-        exchange.getIn().setHeader(EventHubsConstants.PARTITION_ID, firstPartition);
-        exchange.getIn().setBody("test event");
-    })
-    .to("azure-eventhubs:?connectionString=RAW({{connectionString}})");
+from("direct:click")
+    .aggregate(constant(true), new GroupedBodyAggregationStrategy())
+        .completionSize(100).completionTimeout(1000)
+        .to("azure-eventhubs:myname/clicks");
 ```
 
-The azure-eventhubs producer supports sending events as an `Iterable` (E.g. as a `List`). For example:
+**XML**
 
-_Java-only: producing batch events with an Iterable body_
-
-```java
-from("direct:start")
-    .process(exchange -> {
-        final List<String> messages = new LinkedList<>();
-        messages.add("Test String Message 1");
-        messages.add("Test String Message 2");
-
-        exchange.getIn().setHeader(EventHubsConstants.PARTITION_ID, firstPartition);
-        exchange.getIn().setBody(messages);
-    })
-    .to("azure-eventhubs:?connectionString=RAW({{connectionString}})");
+```xml
+<camel>
+  <bean name="list" type="org.apache.camel.processor.aggregate.GroupedBodyAggregationStrategy"/>
+  <route>
+    <from uri="direct:click"/>
+    <aggregate aggregationStrategy="list" completionSize="100" completionTimeout="1000">
+      <correlationExpression>
+        <constant>true</constant>
+      </correlationExpression>
+      <to uri="azure-eventhubs:myname/clicks"/>
+    </aggregate>
+  </route>
+</camel>
 ```
 
-The producer sends the events to the partition chosen, in this order, by:
+**YAML**
 
-1.  a `CamelAzureEventHubsPartitionKey` or `CamelAzureEventHubsPartitionId` header set by the route
-    
-2.  the `partitionKey` or `partitionId` endpoint option
-    
-3.  the partition key of the event received by an `azure-eventhubs` consumer earlier in the route, so that events with the same key stay together
-    
-
-Otherwise, Event Hubs picks the partition. The partition key and the partition id are looked up separately, so a partition id header set by the route together with a `partitionKey` endpoint option, or a partition key header together with a `partitionId` option, selects both, and the producer fails with `Both partitionKey and partitionId are set`.
-
-The consumer sets the same two headers on every event it receives. While they still hold the received values, the producer does not take them as a partition chosen by the route, and it never reuses the partition id of a received event, because partitions differ from one Event Hub to another.
-
-To keep the partition of the received event, for example when mirroring between Event Hubs that have the same partitions, remove the `CamelAzureEventHubsReceivedPartitionId` exchange property, or `CamelAzureEventHubsReceivedPartitionKey` for the partition key, before the producer, such as with `.removeProperty(EventHubsConstants.RECEIVED_PARTITION_ID)`. The header then counts as chosen by the route.
-
-### Azure-AD Authentication example
-
-The example below makes use of the Azure-AD authentication. See [here](https://docs.microsoft.com/en-us/java/api/overview/azure/identity-readme?view=azure-java-stable#environment-variables) about what environment variables you need to set for this to work:
-
-_Java-only: registering a TokenCredential bean and using Azure-AD authentication_
-
-```java
-@BindToRegistry("myTokenCredential")
-public com.azure.core.credential.TokenCredential myTokenCredential() {
-    return new com.azure.identity.DefaultAzureCredentialBuilder().build();
-}
-
-from("direct:start")
-    .to("azure-eventhubs:namespace/eventHubName?tokenCredential=#myTokenCredential&credentialType=TOKEN_CREDENTIAL");
+```yaml
+- beans:
+    - name: list
+      type: org.apache.camel.processor.aggregate.GroupedBodyAggregationStrategy
+- route:
+    from:
+      uri: direct:click
+      steps:
+        - aggregate:
+            aggregationStrategy: list
+            completionSize: 100
+            completionTimeout: 1000
+            correlationExpression:
+              constant:
+                expression: "true"
+            steps:
+              - to:
+                  uri: azure-eventhubs:myname/clicks
 ```
 
-## Important Development Notes
+## Several Applications and Instances
 
-When developing on this component, in addition to the mocked unit tests, you **will need to run the integration tests with every change you make or even client upgrade as the Azure client can break things even on minor versions upgrade.** The integration tests run against a local [Floci AZ](https://github.com/floci-io/floci-az) container, which needs Docker. To run them, on this component directory, run the following maven command:
+Each application that reads the events needs its own _consumer group_, such as `consumerGroupName=billing`. Then each one gets all events. Create the group in Event Hubs first.
+
+Several instances of one application use the same group and the same checkpoints, and share the partitions. So with 4 partitions, more than 4 instances do not help.
+
+## Login
+
+Tell Camel to log in the same way as the Azure command line:
+
+```properties
+camel.component.azure-eventhubs.credential-type = AZURE_IDENTITY
+```
+
+This works on your own machine after `az login`, and in Azure with the managed identity of the place where it runs. It needs the role _Azure Event Hubs Data Sender_ to send, and _Azure Event Hubs Data Receiver_ to read. The role _Owner_ of the subscription is not enough.
+
+Or use a connection string, which has a secret in it:
+
+```properties
+camel.component.azure-eventhubs.connection-string = {{env:EVENTHUBS_CONNECTION}}
+```
+
+It must end with the name of the event hub, such as `EntityPath=clicks`. Add this when you have copied the connection string of the namespace.
+
+> **Caution**
+> Camel then always uses this event hub, and not the one in your endpoint. When you need more than one, set `connectionString=RAW(…​)` on each endpoint, or use `AZURE_IDENTITY`.
+
+See [Login](azure-summary.md#_login) on the Azure page for the details.
+
+## Try It Without an Account
+
+The Camel CLI starts a server on your machine that behaves like Azure. It needs Docker:
 
 ```bash
-mvn verify
+camel infra run azure event-hubs
 ```
 
-To run the integration tests against an event hub in Azure, run the following maven command instead:
+The command prints a `connectionString`. Put it into your `application.properties`, with two lines for the checkpoints:
+
+```properties
+camel.component.azure-eventhubs.connection-string = Endpoint=sb://localhost:5672;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=devkey;UseDevelopmentEmulator=true;EntityPath=camel-test
+blobs = DefaultEndpointsProtocol=http;AccountName=devstoreaccount1;AccountKey=Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==;BlobEndpoint=http://localhost:4577/devstoreaccount1;
+camel.component.azure-eventhubs.checkpoint-store = #bean:checkpoints
+```
+
+To read events, you also need a place for the checkpoints. The same server has one. Put this into a file `local.camel.yaml`, which also creates the container:
+
+```yaml
+- beans:
+    - name: create
+      type: com.azure.storage.blob.BlobContainerClient
+      builderClass: com.azure.storage.blob.BlobContainerClientBuilder
+      builderMethod: buildClient
+      initMethod: createIfNotExists
+      properties:
+        connectionString: "{{blobs}}"
+        containerName: checkpoints
+    - name: container
+      type: com.azure.storage.blob.BlobContainerAsyncClient
+      builderClass: com.azure.storage.blob.BlobContainerClientBuilder
+      builderMethod: buildAsyncClient
+      properties:
+        connectionString: "{{blobs}}"
+        containerName: checkpoints
+    - name: checkpoints
+      type: com.azure.messaging.eventhubs.checkpointstore.blob.BlobCheckpointStore
+      constructors:
+        0: "#bean:container"
+```
+
+Then run it together with your route:
 
 ```bash
-mvn verify -DconnectionString=string -DblobAccountName=blob -DblobAccessKey=key
+camel run local.camel.yaml clicks.camel.yaml --dep=camel:azure-eventhubs
 ```
 
-Whereby `blobAccountName` is your Azure account name and `blobAccessKey` is the access key being generated from Azure portal and `connectionString` is the eventHub connection string.
+```
+The name of the event hub is always `camel-test`, as it is in the connection string.
+```
+
+## Your Own Client
+
+When there is exactly one `EventHubProducerAsyncClient` in the registry, all producers use it, and send to the event hub that it was made for. A consumer always makes its own client. For a firewall that allows only the port 443, there is the option `amqpTransportType=AMQP_WEB_SOCKETS`.
 
 ## Configuring Options
 

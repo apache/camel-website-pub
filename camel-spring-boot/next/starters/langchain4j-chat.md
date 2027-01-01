@@ -1,5 +1,7 @@
 # LangChain4j Chat
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Send a message, a prompt template filled with variables, or a conversation to a chat model of LangChain4j and return its answer as text.
 
 ## What’s inside

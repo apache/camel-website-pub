@@ -1,5 +1,7 @@
 # Master
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Consume from an endpoint on only one node of a cluster at a time, with automatic failover to another node when that node loses the leadership.
 
 ## What’s inside

@@ -1,5 +1,7 @@
 # Claim Check
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 A route often replaces the message to call a service, and needs the original message again afterwards. The [Claim Check](https://www.enterpriseintegrationpatterns.com/patterns/messaging/StoreInLibrary.html) from the [EIP patterns](enterprise-integration-patterns.md) puts the message aside, and gets it back later. It works like the cloakroom of a theater: you hand in your coat, get a ticket, and fetch the coat with it after the show.
 
 ![The data of a message is put in a data store and replaced by a claim check, which is used later to get the data back into the message](_images/eip/StoreInLibrary.gif)

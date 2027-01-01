@@ -1,5 +1,7 @@
 # Google BigQuery
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Google BigQuery data warehouse for analytics.
 
 ## What’s inside

@@ -1,5 +1,7 @@
 # camel test inspect
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Inspect a Citrus test and its source code in order to provide detailed information such as used endpoints as well as required modules and dependencies.
 
 Guide: [Camel CLI - Testing Plugin](../camel-jbang-test.md)

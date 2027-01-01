@@ -1,5 +1,7 @@
 # How to quickly run 100 Camels with Apache Camel, Quarkus and GraalVM
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Claus Ibsen in Camel Quarkus
 
 10 minute video of how to run Camel with Quarkus in both JVM and native compiled mode.

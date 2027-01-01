@@ -1,5 +1,7 @@
 # File - Files from Other Applications
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 [Back to the File component](../file-component.md)
 
 Another application puts files in your folder, and Camel must not read a file that is not complete.

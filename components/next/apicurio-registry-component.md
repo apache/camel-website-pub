@@ -1,5 +1,7 @@
 # Apicurio Registry
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Apicurio Registry component provides integration with [Apicurio Registry](https://www.apicur.io/registry/) v3 using the [Apicurio Registry Java SDK](https://github.com/Apicurio/apicurio-registry).
 
 It supports CRUD operations on artifacts, groups, and versions, as well as schema validation and polling for new artifact versions.

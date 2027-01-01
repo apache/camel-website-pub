@@ -1,5 +1,7 @@
 # camel-splunk-hec-sink-kafka-connector sink configuration
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Connector Description: The Splunk HEC sink allows to send data to Splunk using the [HTTP Event Collector](https://docs.splunk.com/Documentation/Splunk/latest/Data/UsetheHTTPEventCollector).
 
 When using camel-splunk-hec-sink-kafka-connector as sink make sure to use the following Maven dependency to have support for the connector:

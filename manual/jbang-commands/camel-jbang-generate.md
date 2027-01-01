@@ -1,5 +1,7 @@
 # camel generate
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Generate source code
 
 Guide: [Camel CLI - Generate Routes and Code](../camel-jbang-generate.md)

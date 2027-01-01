@@ -1,5 +1,7 @@
 # Apache Camel Quarkus release process
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 > **Note**
 > Unless a Long Term Support (LTS) version of the documentation exists for your target release version, it is generally better to use the 'next' version of the documentation.
 

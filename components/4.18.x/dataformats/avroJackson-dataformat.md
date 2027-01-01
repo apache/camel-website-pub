@@ -1,5 +1,7 @@
 # Avro Jackson
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Since Camel 3.10**
 
 Jackson Avro is a Data Format which uses the [Jackson library](https://github.com/FasterXML/jackson/) with the [Avro extension](https://github.com/FasterXML/jackson-dataformats-binary) to unmarshal an Avro payload into Java objects or to marshal Java objects into an Avro payload.

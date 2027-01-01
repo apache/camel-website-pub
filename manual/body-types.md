@@ -1,5 +1,7 @@
 # Message Body Types
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Available as of Camel 4.24**
 
 The body of a message changes on its way through a route. It can be a file first, then text, then a `Map`. When a step gets a body that it cannot use, the message fails. Camel can find this mistake before the route runs.

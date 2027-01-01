@@ -1,5 +1,7 @@
 # CXF-RS
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The CXFRS component provides integration with [Apache CXF](http://cxf.apache.org) for connecting to JAX-RS 1.1 and 2.0 services hosted in CXF.
 
 -   **Category**: REST

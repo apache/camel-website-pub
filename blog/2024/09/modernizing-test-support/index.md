@@ -1,5 +1,7 @@
 # Modernizing Camel's Test Support Code: What You Need to Know
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Otavio Rodolfo Piske in Howtos
 
 Modernizing Camel's Test Support Code: What You Need to Know

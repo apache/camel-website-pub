@@ -1,5 +1,7 @@
 # Mailing Lists
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 ## Read this first before posting
 
 ### Mailing lists basics

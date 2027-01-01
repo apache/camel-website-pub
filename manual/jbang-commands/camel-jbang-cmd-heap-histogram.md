@@ -1,5 +1,7 @@
 # camel cmd heap-histogram
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Display class-level heap memory usage in a running Camel integration
 
 Guide: [Camel CLI - Diagnostics](../camel-jbang-diagnostics.md)

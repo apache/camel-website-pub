@@ -1,5 +1,7 @@
 # Camel K runtimes with Knative
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Pasquale Congiusti in Camel K, Howtos
 
 Build an external Camel application and run Camel Spring Boot runtime via Camel K as a Knative Service.

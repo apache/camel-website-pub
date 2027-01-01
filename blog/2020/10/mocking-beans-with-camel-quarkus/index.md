@@ -1,5 +1,7 @@
 # The Camel: mocking more than ever helped by Quarkus friend
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Alexandre Gallice in Howtos, Camel Quarkus
 
 How a Quarkus feature that plays nice with Camel helps to mock beans in tests.

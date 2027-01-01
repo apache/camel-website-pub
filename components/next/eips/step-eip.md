@@ -1,5 +1,7 @@
 # Step
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 A Step gives a name to some steps of a route. It does not change what the route does. It is for management and monitoring: a long route has a few steps such as `validate` and `enrich`, and each of them has its own statistics.
 
 So there are statistics on four levels:

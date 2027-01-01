@@ -1,5 +1,7 @@
 # Forage configuration catalog
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Forage (`io.kaoto.forage`) builds infrastructure beans from properties: declare `forage.<name>.<domain>.*` keys and Forage creates the bean and registers it in the Camel registry as `#<name>`, with no Java and no `camel.beans.*` wiring. Camel Kit prefers Forage for data sources, connection factories, AI services, CXF endpoints and similar needs, and verifies every key it emits against a cached Forage catalog rather than against the Camel catalog. This is the carve-out of Iron Law 1 (see [Iron Laws](pipeline.md#iron-laws)).
 
 ## Availability and versions

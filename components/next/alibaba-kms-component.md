@@ -1,5 +1,7 @@
 # Alibaba Key Management Service (KMS)
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Alibaba Cloud KMS component allows you to encrypt, decrypt and generate data keys using Alibaba Cloud KMS.
 
 -   **Category**: Cloud

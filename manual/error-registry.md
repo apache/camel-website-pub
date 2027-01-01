@@ -1,5 +1,7 @@
 # Error Registry
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The error registry keeps the last errors of the routes in memory, each with the message that caused it: where it failed, the exception, the body and headers, and the steps before. So you can look at an error after it happened, also when the log does not say enough.
 
 ## See the errors

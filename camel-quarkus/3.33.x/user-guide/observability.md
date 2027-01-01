@@ -1,5 +1,7 @@
 # Observability
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 ## Health & liveness checks
 
 Health & liveness checks are supported via the [MicroProfile Health](../reference/extensions/microprofile-health.md) extension. They can be configured via the [Camel Health](../../../manual/health-check.md) API or via [Quarkus MicroProfile Health](https://quarkus.io/guides/microprofile-health).

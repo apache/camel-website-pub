@@ -1,5 +1,7 @@
 # Spring WebService
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Spring WS component allows you to integrate with [Spring Web Services](https://docs.spring.io/spring-ws/docs/current/reference/html/). It offers both _client_\-side support, for accessing web services, and _server_\-side support for creating your own contract-first web services.
 
 -   **Category**: Web Service

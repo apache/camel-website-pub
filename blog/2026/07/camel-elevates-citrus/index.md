@@ -1,5 +1,7 @@
 # How Apache Camel elevates Citrus Integration Testing to next levels
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Christoph Deppisch in Tooling, Howtos
 
 Citrus gains the ability to speak every protocol that Camel supports, transform test data with Camel's rich data formats, and reach into running Camel routes to trigger or verify business logic directly. This post explores five concrete ways Apache Camel elevates Citrus integration testing.

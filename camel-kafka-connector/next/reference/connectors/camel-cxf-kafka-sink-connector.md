@@ -1,5 +1,7 @@
 # camel-cxf-kafka-connector sink configuration
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Connector Description: Expose SOAP WebServices using Apache CXF or connect to external WebServices using CXF WS client.
 
 When using camel-cxf-kafka-connector as sink make sure to use the following Maven dependency to have support for the connector:

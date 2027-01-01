@@ -1,5 +1,7 @@
 # JQ
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 JVM since2.11.0 Native since2.11.0
 
 Evaluates a JQ expression against a JSON message body.

@@ -1,5 +1,7 @@
 # Competing Consumers
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 When messages come faster than one consumer can process them, let many consumers read from the same queue. Each message goes to only one of them. It is the [Competing Consumers](https://www.enterpriseintegrationpatterns.com/patterns/messaging/CompetingConsumers.html) pattern from the [EIP patterns](enterprise-integration-patterns.md).
 
 ![A sender sends messages 1, 2 and 3; each is taken by another one of three consumers, in two receivers](_images/eip/CompetingConsumers.gif)

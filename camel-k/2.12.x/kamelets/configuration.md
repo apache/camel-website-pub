@@ -1,5 +1,7 @@
 # How to configure a Kamelet
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Speaking technically, a Kamelet is a resource that can be installed on any Kubernetes cluster or used as a plain yaml configuration in Apache Camel runtimes. The following is an example of a Kamelet source which can be programmed to trigger events with a `timer`. This is coming directly from Apache Camel Kamelets catalog:
 
 timer-source.kamelet.yaml

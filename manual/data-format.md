@@ -1,5 +1,7 @@
 # Data Format
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 A data format converts the message body: from text or bytes, such as JSON, CSV or Avro, to Java objects, and back.
 
 ![A data format converts the message body in both directions: marshal turns a Java object into bytes or text such as JSON, and unmarshal turns bytes or text back into a Java object.](_images/data-format-marshal-unmarshal.svg)

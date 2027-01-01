@@ -1,5 +1,7 @@
 # AWS Transcribe
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Turn speech into text with Amazon Transcribe. The sound or video file must be in S3.
 
 -   **Category**: Cloud, Messaging

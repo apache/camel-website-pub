@@ -1,5 +1,7 @@
 # AWS S3 Storage Service
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Store and retrieve objects from AWS S3 Storage Service.
 
 ## What’s inside

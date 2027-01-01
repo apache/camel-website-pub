@@ -1,5 +1,7 @@
 # SFTP
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Read files from an SFTP server, and write files to it. SFTP works over SSH, so all is encrypted.
 
 > **Tip**

@@ -1,5 +1,7 @@
 # Transform Data Type
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Change a message from one named data type to another, such as from the order of a partner to your own order. The route says only which types. How it is done is in a [Transformer](../../../manual/transformer.md), which you declare once for all routes.
 
 ## Example

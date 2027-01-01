@@ -1,5 +1,7 @@
 # Spring WebService
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Access external web services as a client or expose your own web services.
 
 ## What’s inside

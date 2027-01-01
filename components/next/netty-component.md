@@ -1,5 +1,7 @@
 # Netty
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Netty component in Camel is a socket communication component, based on the [Netty](http://netty.io/) project version 4. Netty is a NIO client server framework that enables quick and easy development of network applications such as protocol servers and clients. Netty greatly simplifies and streamlines network programming such as TCP and UDP socket server.
 
 This Camel component supports both producer and consumer endpoints.

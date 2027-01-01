@@ -1,5 +1,7 @@
 # Freemarker
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Transform messages using FreeMarker templates.
 
 ## What’s inside

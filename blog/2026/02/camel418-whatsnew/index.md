@@ -1,5 +1,7 @@
 # Apache Camel 4.18 What's New
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Claus Ibsen, Andrea Cosentino, Ivo Bek, Federico Mariani, Claudio Miranda, Luigi De Masi in Releases, Camel
 
 Details of what we have done in the Camel 4.18 LTS release.

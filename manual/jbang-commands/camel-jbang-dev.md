@@ -1,5 +1,7 @@
 # camel dev
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Run in dev mode with live reload
 
 Guide: [Camel CLI - Running Camel](../camel-jbang-running.md)

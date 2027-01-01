@@ -1,5 +1,7 @@
 # IBM Watson Text to Speech
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Convert text to natural-sounding speech using IBM Watson Text to Speech
 
 ## What’s inside

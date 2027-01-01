@@ -1,5 +1,7 @@
 # Scheduled Polling
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Some systems cannot tell Camel that there is something new: a directory, an FTP server, a database table or a mailbox. The consumer of such a component _polls_: it wakes up on a schedule, looks for new messages, routes them, and sleeps again. More than 70 components work this way, among them [File](../components/4.22.x/file-component.md), [FTP](../components/4.22.x/ftp-component.md), [SQL](../components/4.22.x/sql-component.md), [Mail](../components/4.22.x/mail-component.md), [AWS S3](../components/4.22.x/aws2-s3-component.md) and [Azure Blob](../components/4.22.x/azure-storage-blob-component.md). They all have the same options for the schedule, which this page explains.
 
 ```yaml

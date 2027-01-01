@@ -1,5 +1,7 @@
 # Prototyping E2E scenarios with Apache Camel
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Federico Mariani in Howtos
 
 Learn how to leverage Apache Camel JBang to prototype E2E scenarios

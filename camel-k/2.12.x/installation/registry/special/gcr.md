@@ -1,5 +1,7 @@
 # Configuring a Gcr.io Registry
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 You can use gcr.io as registry to host Camel K images. Usually, users may want to use gcr.io in combination with [Google GKE](../../platform/gke.md).
 
 In order to push images to `gcr.io`, you need to provide a valid key to Camel K. The best way to obtain a valid key is from the Google web console:

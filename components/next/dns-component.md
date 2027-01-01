@@ -1,5 +1,7 @@
 # DNS
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 This is an additional component for Camel to run DNS queries, using DNSJava. The component is a thin layer on top of [DNSJava](https://github.com/dnsjava/dnsjava). The component offers the following operations:
 
 -   `ip`: to resolve a domain to its ip

@@ -1,5 +1,7 @@
 # Bean Validator
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Validate the message body against its Jakarta Bean Validation constraints, failing with a BeanValidationException on a violation.
 
 ## What’s inside

@@ -1,5 +1,7 @@
 # FHIR
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The FHIR component integrates with the [HAPI-FHIR](http://hapifhir.io/) library, which is an open-source implementation of the [FHIR](http://hl7.org/implement/standards/fhir/) (Fast Healthcare Interoperability Resources) specification in Java.
 
 -   **Category**: API

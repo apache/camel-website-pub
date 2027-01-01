@@ -1,5 +1,7 @@
 # DataSet Test
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Check that the messages received match the expected bodies, which are polled from another endpoint on startup.
 
 ## What’s inside

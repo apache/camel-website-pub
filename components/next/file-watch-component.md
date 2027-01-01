@@ -1,5 +1,7 @@
 # File Watch
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 This component can be used to watch file modification events in the folder. It is based on the project [directory-watcher](https://github.com/gmethvin/directory-watcher).
 
 -   **Category**: File

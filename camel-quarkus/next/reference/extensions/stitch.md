@@ -1,5 +1,7 @@
 # Stitch
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 JVM since1.8.0 Nativeunsupported
 
 Send batches of records to the Stitch Import API, which loads them into a table of the destination data warehouse.

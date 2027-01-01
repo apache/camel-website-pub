@@ -1,5 +1,7 @@
 # OGNL
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Evaluates an OGNL expression (Apache Commons OGNL)
 
 ## What’s inside

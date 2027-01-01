@@ -1,5 +1,7 @@
 # OCSF
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The OCSF Data Format uses the [Jackson library](https://github.com/FasterXML/jackson) to marshal and unmarshal security events following the [Open Cybersecurity Schema Framework (OCSF)](https://schema.ocsf.io/) specification.
 
 OCSF is an open-source standard for cybersecurity event logging and data normalization. It provides a vendor-neutral schema for security events, enabling interoperability between different security tools and platforms.

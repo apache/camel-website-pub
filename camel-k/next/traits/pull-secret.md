@@ -1,5 +1,7 @@
 # Pull Secret Trait
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Pull Secret trait sets a pull secret on the pod to allow Kubernetes to retrieve the container image from an external registry.
 
 In a production environment it is highly advisable to provide such authentication and ensure the secret exists in the Integration namespace.

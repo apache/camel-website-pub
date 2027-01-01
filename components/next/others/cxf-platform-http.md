@@ -1,5 +1,7 @@
 # CXF Platform HTTP
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Since Camel 4.24**
 
 The `camel-cxf-platform-http` module serves the SOAP services of the [cxf](../cxf-component.md) consumers of a Camel Main or Camel JBang application on its platform-http server ([Platform HTTP Main](platform-http-main.md)), the Vert.x HTTP server that also serves REST, platform-http routes, the health checks and the dev consoles. The SOAP services use the same port, bind address, TLS and authentication (`camel.server.*`), and no HTTP server of their own (such as Jetty or Undertow) is needed.

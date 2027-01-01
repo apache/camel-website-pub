@@ -1,5 +1,7 @@
 # Camel CLI - Chaos Commands
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Make the systems around a running integration fail, slow or silent, and see how its routes cope. See [Resilience and Chaos Testing](chaos-testing.md) for what to test and why. The integration must run with `camel run --chaos`.
 
 ## Cheat sheet

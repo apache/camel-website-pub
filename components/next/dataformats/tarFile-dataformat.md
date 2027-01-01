@@ -1,5 +1,7 @@
 # Tar File
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Tar File Data Format is a message archiving format. Messages can be marshalled to Tar Files containing a single entry, and Tar Files containing a single entry can be unmarshalled to the original file contents. The Tar File is not compressed: for a `.tar.gz`, marshal it with the [gzipDeflater](gzipDeflater-dataformat.md) data format as well.
 
 There is also an aggregation strategy that can aggregate multiple messages into a single Tar File.

@@ -1,5 +1,7 @@
 # Camel Maven Archetypes
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Camel Maven archetypes create a new Maven project: a Camel application, or a component or data format of your own, ready to build and run. Use them when you want a Maven project to start from. To try routes without a project, the [Camel CLI](camel-jbang.md) is quicker, and `camel export` turns the routes into a Maven project later (see [Camel CLI projects](camel-jbang-projects.md)).
 
 ## The archetypes

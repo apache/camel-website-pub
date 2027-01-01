@@ -1,5 +1,7 @@
 # TLS Options (JSSE Utility)
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 This page has all the TLS options of Camel. To serve HTTPS, to trust a private certificate authority or to use mutual TLS, start with the [TLS](tls.md) guide.
 
 ## Example

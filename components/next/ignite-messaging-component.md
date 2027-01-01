@@ -1,5 +1,7 @@
 # Ignite Messaging
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Ignite Messaging endpoint is one of camel-ignite endpoints that allow you to send and consume messages from an [Ignite topic](https://apacheignite.readme.io/docs/messaging).
 
 -   **Category**: Messaging

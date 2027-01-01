@@ -1,5 +1,7 @@
 # LangChain4j Agent
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Send a message to an AI agent of LangChain4j, which can call Camel routes and MCP servers as tools, and return its answer.
 
 ## What’s inside

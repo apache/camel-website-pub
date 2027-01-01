@@ -1,5 +1,7 @@
 # Bindy CSV
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Marshal and unmarshal between POJOs and Comma separated values (CSV) format using Camel Bindy
 
 ## What’s inside

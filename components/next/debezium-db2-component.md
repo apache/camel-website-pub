@@ -1,5 +1,7 @@
 # Debezium DB2 Connector
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Debezium db2 component is wrapper around [Debezium](https://debezium.io/) using [Debezium Engine](https://debezium.io/documentation/reference/1.8/operations/embedded.html), which enables Change Data Capture from db2 database using Debezium without the need for Kafka or Kafka Connect.
 
 > **Note**

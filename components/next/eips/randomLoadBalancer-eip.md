@@ -1,5 +1,7 @@
 # Random Load Balancer
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Sends each message to one of the endpoints, and takes a random one. It is a policy of the [Load Balance](loadBalance-eip.md) EIP.
 
 ## Example

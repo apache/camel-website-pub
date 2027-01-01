@@ -1,5 +1,7 @@
 # Tuning a Circuit Breaker
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 A circuit breaker stops calling a service that is down, so your messages do not wait for it, and the service gets time to recover. The [Circuit Breaker](../components/4.22.x/eips/circuitBreaker-eip.md) EIP page shows how to add one to a route. This page is about its settings. They are the ones of [Resilience4j](../components/4.22.x/eips/resilience4j-eip.md), the default implementation. The other one, [Fault Tolerance](../components/4.22.x/eips/fault-tolerance-eip.md), is at the [end of the page](#_resilience4j_or_fault_tolerance).
 
 > **Important**

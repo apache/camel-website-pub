@@ -1,5 +1,7 @@
 # Delay
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Delay EIP holds a message for some time, and then the route goes on. Use it to give another system time to finish, or to wait between two tries.
 
 ## Example

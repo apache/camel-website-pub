@@ -1,5 +1,7 @@
 # Service Trait
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Service trait exposes the Integration with a Service resource so that it can be accessed by other applications (or Integrations) in the same namespace.
 
 > **Note**

@@ -1,5 +1,7 @@
 # Dataformat connector Archetypes
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 In camel-kafka-connector we provide the camel-kafka-connector-extensible-dataformat-archetype for extending the features of a connector with a dataformat and make it extensible.
 
 You can create a camel-kafka-connector project ready to be extended.

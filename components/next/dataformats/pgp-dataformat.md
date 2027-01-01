@@ -1,5 +1,7 @@
 # PGP (Pretty Good Privacy Cryptographic)
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The PGP Data Format integrates the Java Cryptographic Extension into Camel, allowing simple and flexible encryption and decryption of messages using Camel’s familiar marshal and unmarshal formatting mechanism. It assumes marshalling to mean encryption to ciphertext and unmarshalling to mean decryption back to the original plaintext.
 
 PGP uses public-key encryption: the message is encrypted with a random session key and a symmetric cipher, and the session key is encrypted with the public key of each recipient, so only the holder of a matching private key can decrypt the message. Optionally the message is signed with the private key of the sender and the signature is verified with the public key of the sender.

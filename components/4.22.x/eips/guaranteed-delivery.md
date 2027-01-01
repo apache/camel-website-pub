@@ -1,5 +1,7 @@
 # Guaranteed Delivery
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Camel supports the [Guaranteed Delivery](http://www.enterpriseintegrationpatterns.com/GuaranteedMessaging.html) from the [EIP patterns](enterprise-integration-patterns.md) using among others the following components:
 
 -   [File](../file-component.md) for using file systems as a persistent store of messages

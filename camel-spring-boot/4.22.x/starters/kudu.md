@@ -1,5 +1,7 @@
 # Kudu
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Interact with Apache Kudu, a free and open source column-oriented data store of the Apache Hadoop ecosystem.
 
 ## What’s inside

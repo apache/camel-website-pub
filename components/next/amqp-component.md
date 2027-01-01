@@ -1,5 +1,7 @@
 # AMQP
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The AMQP component supports the [AMQP 1.0 protocol](http://www.amqp.org/) using the JMS Client API of the [Qpid](http://qpid.apache.org/) project.
 
 > **Tip**

@@ -1,5 +1,7 @@
 # Delivery Guarantees
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 An application can stop at any moment: a machine fails, or Kubernetes moves the pod. What happens to the message that was in the middle of a route? It depends on one thing: **when the source forgets the message**.
 
 ![When the source forgets a message. JMS by default forgets it before the route runs, so a crash loses it. Transacted JMS, Kafka and files forget it after the route is done, so a crash repeats it. When a route hands the message to a SEDA queue, the source forgets it although the work is not done.](_images/delivery-guarantees.svg)

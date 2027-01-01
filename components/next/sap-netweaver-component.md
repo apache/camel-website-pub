@@ -1,5 +1,7 @@
 # SAP NetWeaver
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The SAP Netweaver integrates with the [SAP NetWeaver Gateway](http://scn.sap.com/community/developer-center/netweaver-gateway) using HTTP transports.
 
 This camel component supports only producer endpoints.

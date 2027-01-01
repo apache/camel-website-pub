@@ -1,5 +1,7 @@
 # How to test an Integration for Camel K
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Pasquale Congiusti in Howtos, Camel K, Tooling
 
 How to use Camel JBang to locally test a Camel K integration

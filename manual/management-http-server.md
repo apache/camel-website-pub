@@ -1,5 +1,7 @@
 # HTTP Management Server
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The HTTP management server is a small HTTP server that Camel Main embeds in the application to serve the management endpoints: health checks for Kubernetes probes, metrics for Prometheus, basic information, Jolokia, and a set of endpoints for development such as the developer console.
 
 Use it when you run Camel standalone, with Camel Main or the Camel CLI, and a platform or a tool needs to ask the application how it is doing over HTTP. It is separate from the HTTP server that serves your own `platform-http` and REST DSL routes (`camel.server.*`), so the management endpoints can have their own port, address and authentication.

@@ -1,5 +1,7 @@
 # Security Model
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 This page documents the Camel Kafka Connector (CKC) security model: who is trusted, where the trust boundaries sit, what counts as a CKC vulnerability, what is inherited from Apache Camel, and what is expected of the Kafka Connect operator. It is the reference used by the Apache Camel PMC when triaging security reports against this repository and by the project when deciding whether a behaviour should be hardened in CKC, fixed upstream in Camel, or addressed by the deployment.
 
 Camel Kafka Connector is **not** a standalone runtime. It is a set of Kafka Connect source and sink connectors that package Apache Camel components - via the [Camel Kamelets](/camel-kamelets/latest/) catalog - so they can run inside a Kafka Connect worker without writing code. Almost every security-relevant behaviour therefore belongs to one of two other layers, and this document’s main job is to say which:

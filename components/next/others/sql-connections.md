@@ -1,5 +1,7 @@
 # SQL - Connections
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 [Back to SQL Component](../sql-component.md)
 
 Connection pools, a database that does not answer, another database for each message, and passwords that change.

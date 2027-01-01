@@ -1,5 +1,7 @@
 # Polling Consumer
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Get a message at the moment when you want one. A route with `from` gets each message as soon as it arrives. A Polling Consumer asks for it.
 
 It is the [Polling Consumer](https://www.enterpriseintegrationpatterns.com/patterns/messaging/PollingConsumer.html) from the [EIP patterns](enterprise-integration-patterns.md) book.

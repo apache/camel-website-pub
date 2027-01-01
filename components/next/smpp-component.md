@@ -1,5 +1,7 @@
 # SMPP
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 This component provides access to an SMSC (Short Message Service Center) over the [SMPP](http://smsforum.net/SMPP_v3_4_Issue1_2.zip) protocol to send and receive SMS. The [JSMPP](http://jsmpp.org) library is used for the protocol implementation.
 
 The version of the SMPP protocol specification is 3.4 by default and can be set using the component configuration options (field "interfaceVersion").

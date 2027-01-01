@@ -1,5 +1,7 @@
 # Camel CLI - Export to Maven
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 You try an integration with `camel run`, and once it works, you want it as a regular Maven project: in source control, built by your CI/CD pipeline, and run on Spring Boot, Quarkus or Camel Main. `camel export` makes this project from your files.
 
 ![From prototype to production: camel export turns the files that camel run ran into a Maven project for Camel Main, Spring Boot or Quarkus, which builds into a JAR or a container image; camel kubernetes export makes a Maven project with Eclipse JKube that deploys to a Kubernetes cluster, and camel kubernetes run does all these steps in one command](_images/camel-cli-export-flow.svg)

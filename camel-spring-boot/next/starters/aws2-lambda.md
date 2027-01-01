@@ -1,5 +1,7 @@
 # AWS Lambda
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Manage and invoke AWS Lambda functions.
 
 ## What’s inside

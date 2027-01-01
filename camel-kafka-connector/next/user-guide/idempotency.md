@@ -1,5 +1,7 @@
 # Idempotency
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 ## What is Idempotency?
 
 The Idempotent Consumer from the EIP patterns is used to filter out duplicate messages: it essentially acts like a Message Filter to filter out duplicates, as reported in the [Camel documentation](../../../components/4.22.x/eips/idempotentConsumer-eip.md).

@@ -1,5 +1,7 @@
 # camel script
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Run Camel integration as shell script for terminal scripting
 
 Guide: [Camel CLI - Development Tools](../camel-jbang-devtools.md)

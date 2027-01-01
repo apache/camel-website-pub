@@ -1,5 +1,7 @@
 # AMQP
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Send and receive messages over AMQP 1.0 with the Apache Qpid JMS client.
 
 ## What’s inside

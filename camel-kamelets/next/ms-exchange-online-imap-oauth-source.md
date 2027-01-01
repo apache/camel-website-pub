@@ -1,5 +1,7 @@
 # ![ms exchange online imap oauth source](_images/kamelets/ms-exchange-online-imap-oauth-source.svg) Microsoft Exchange IMAP OAuth2 Source
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Provided by: "Apache Software Foundation"**
 
 **Support Level for this Kamelet is: "Stable"**

@@ -1,5 +1,7 @@
 # Kubernetes Cluster Service
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Spring Boot auto-configuration for the Camel Kubernetes Cluster Service.
 
 This starter provides leader election for Camel routes using Kubernetes [Lease resources](https://kubernetes.io/docs/concepts/architecture/leases/). It integrates with Camel’s `CamelClusterService` SPI so you can use the clustered route controller to ensure only one instance of a route runs at a time across pods in a Kubernetes cluster.

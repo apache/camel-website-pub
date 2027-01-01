@@ -1,5 +1,7 @@
 # Spring RabbitMQ - Receiving Messages
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 [Back to Spring RabbitMQ Component](../spring-rabbitmq-component.md)
 
 What happens to a message when your route fails, and how to receive faster.

@@ -1,5 +1,7 @@
 # GraphQL
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The GraphQL producer sends queries and mutations through the [HTTP](http-component.md) component, which uses Apache HttpClient 5. The consumer receives subscription events over a WebSocket using the `graphql-transport-ws` subprotocol.
 
 -   **Category**: API

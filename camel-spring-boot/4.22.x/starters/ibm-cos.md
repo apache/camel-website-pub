@@ -1,5 +1,7 @@
 # IBM Cloud Object Storage
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Store and retrieve objects from IBM Cloud Object Storage.
 
 ## What’s inside

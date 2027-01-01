@@ -1,5 +1,7 @@
 # Building Intelligent Document Processing with Apache Camel: Docling meets LangChain4j
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Andrea Cosentino in AI
 
 The new camel-docling component meets camel-langchain4j

@@ -1,5 +1,7 @@
 # Resilience and Chaos Testing
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Most tests check that the routes work when every system answers. Resilience testing asks what happens when a system does not: a backend fails, slows down, or goes silent, a broker delivers a message twice, a route stops while it works on a message. Do the error handler, the redeliveries and the dead letter channel do what they should, or are messages lost or processed twice?
 
 Camel has three modules for this. Each answers another question, and they work together:

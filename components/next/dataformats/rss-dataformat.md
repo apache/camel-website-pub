@@ -1,5 +1,7 @@
 # RSS
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The RSS component ships with an RSS dataformat that can be used to convert between String (as XML) and ROME RSS model objects.
 
 -   marshal = from ROME `SyndFeed` (or the XML text of a feed) to XML

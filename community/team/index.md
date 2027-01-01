@@ -1,5 +1,7 @@
 # Team
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 This page lists who we are. By all means add yourself to the list. Let’s sort it in alphabetical order
 
 ## Committers

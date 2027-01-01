@@ -1,5 +1,7 @@
 # LangChain4j Tools
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 LangChain4j Tools and Function Calling Features
 
 ## What’s inside

@@ -1,5 +1,7 @@
 # Observability and Management
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Observability is what you can learn about a running Camel integration from the outside: where a message went and how long each step took (traces), how many messages were processed and failed (metrics), what happened while a message was processed (logs), and whether the integration can take traffic (health checks).
 
 Camel does not send this data to a backend itself. It instruments the routes, and standard libraries (OpenTelemetry, Micrometer, SLF4J) or a scraper (Prometheus, Kubernetes) take the data to the backend of your choice. This page gives an overview of the Camel modules for each of them, and helps you choose.

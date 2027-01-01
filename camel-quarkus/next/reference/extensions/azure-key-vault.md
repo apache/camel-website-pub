@@ -1,5 +1,7 @@
 # Azure Key Vault
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 JVM since2.10.0 Native since3.13.0
 
 Create, get, update, delete and purge secrets in Azure Key Vault.

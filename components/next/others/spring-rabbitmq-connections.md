@@ -1,5 +1,7 @@
 # Spring RabbitMQ - Connections
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 [Back to Spring RabbitMQ Component](../spring-rabbitmq-component.md)
 
 How to use several brokers and TLS, and how your route notices that the broker is gone.

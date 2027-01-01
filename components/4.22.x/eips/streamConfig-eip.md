@@ -1,5 +1,7 @@
 # StreamConfig
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Configuring for [Resequence EIP](resequence-eip.md) in stream mode.
 
 The StreamConfig eip supports the following options which are listed below.

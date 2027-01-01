@@ -1,5 +1,7 @@
 # Master Trait
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Deprecated since2.9.0 The Master trait allows to configure the integration to automatically leverage Kubernetes resources for doing leader election and starting **master** routes only on certain instances.
 
 It’s activated automatically when using the master endpoint in a route, e.g. `from("master:lockname:telegram:bots")…​`.

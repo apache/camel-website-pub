@@ -1,5 +1,7 @@
 # Calling Java Methods
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 A route can call a method of any Java class. The class needs nothing from Camel: Camel takes the parameters from the message, and the return value becomes the new body.
 
 ```java

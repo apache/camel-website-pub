@@ -1,5 +1,7 @@
 # OnCompletion
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 An `onCompletion` has steps that run when Camel is done with a message. Use it for work at the end that does not depend on the way that the message took through the route: write a log or an audit record, send a notification when something failed, or clean up.
 
 > **Tip**

@@ -1,5 +1,7 @@
 # Apache Camel 4.x Upgrade Guide
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 This page lists the upgrade guides of the Camel 4.x releases, and explains how to upgrade across several releases. Each guide says what changed in one release, and what you must change in your application to upgrade to it.
 
 > **Important**

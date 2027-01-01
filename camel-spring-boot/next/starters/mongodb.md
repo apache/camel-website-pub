@@ -1,5 +1,7 @@
 # MongoDB
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Insert, query, update and delete documents in MongoDB collections, and receive new documents or change events from a collection.
 
 ## What’s inside

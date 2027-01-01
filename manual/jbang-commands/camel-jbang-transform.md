@@ -1,5 +1,7 @@
 # camel transform
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Transform message or Camel routes
 
 Guide: [Camel CLI - Data Transformation](../camel-jbang-transforming.md)

@@ -1,5 +1,7 @@
 # Spring Redis
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Save and read data in [Redis](https://redis.io/), run its other commands, and receive the messages of its channels.
 
 > **Tip**

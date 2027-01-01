@@ -1,5 +1,7 @@
 # To D
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 To D sends the message to an endpoint that depends on the message, such as a queue for each region. The _D_ stands for _dynamic_: Camel computes the URI for each message, and then does the same as [To](to-eip.md).
 
 ## Example

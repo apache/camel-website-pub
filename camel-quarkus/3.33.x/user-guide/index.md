@@ -1,5 +1,7 @@
 # User guide
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 This guide is for developers writing Camel applications on top of Quarkus.
 
 [Getting started with Camel](../../../manual/getting-started.md) is user guide to start with Camel in general.

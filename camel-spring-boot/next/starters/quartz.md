@@ -1,5 +1,7 @@
 # Quartz
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Generate messages on a schedule using the cron and simple triggers of the Quartz Scheduler.
 
 ## What’s inside

@@ -1,5 +1,7 @@
 # Semantic Wolf Defender
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Since Camel 4.23**
 
 Wolf-Defender is a fixed-purpose expert for the [Semantic language](../languages/semantic-language.md). It screens selected text for prompt injection or jailbreak-like instructions using local CPU inference. It supplies a Boolean verdict and the probability of injection; route policy decides whether to continue, reject or review the exchange. It has no separate routing endpoint and requires neither LangChain4j nor a remote model service.

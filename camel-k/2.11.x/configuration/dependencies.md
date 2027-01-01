@@ -1,5 +1,7 @@
 # Dependencies and Component Resolution
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Camel K tries to resolve automatically a wide range of dependencies that are required to run your integration code.
 
 For example, take the following integration:

@@ -1,5 +1,7 @@
 # How to quickly run 16 years old Camel 1.0 route today
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Claus Ibsen in Howtos
 
 Short video of quickly running Camel 1.0 code with the newest Camel

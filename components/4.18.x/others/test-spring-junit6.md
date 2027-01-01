@@ -1,5 +1,7 @@
 # Test Spring JUnit6
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Since Camel 4.17**
 
 The `camel-test-spring-junit6` module is used for testing Camel with Spring; both the classic Spring XML files or Spring Boot.

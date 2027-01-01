@@ -1,5 +1,7 @@
 # ![opensearch search source](_images/kamelets/opensearch-search-source.svg) OpenSearch Search Source
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Provided by: "Apache Software Foundation"**
 
 **Support Level for this Kamelet is: "Stable"**

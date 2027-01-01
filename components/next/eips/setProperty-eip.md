@@ -1,5 +1,7 @@
 # Set Property
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 An exchange property keeps a value next to the message, for as long as the exchange lives. Camel uses them for the state of the EIPs, such as `CamelSplitIndex`. For your own data, a [variable](setVariable-eip.md) is the better choice. See [Headers, exchange properties or variables](../../../manual/exchange.md#_headers_exchange_properties_or_variables).
 
 > **Note**

@@ -1,5 +1,7 @@
 # Camel YAML DSL Validator Maven Plugin
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Camel YAML DSL Validator Maven Plugin supports the following goals
 
 -   camel-yaml-dsl-validator:validate - To validate YAML routes are correct according to spec

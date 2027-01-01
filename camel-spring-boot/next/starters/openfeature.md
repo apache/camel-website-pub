@@ -1,5 +1,7 @@
 # OpenFeature
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Evaluate feature flags through the OpenFeature API, with flagd or any other OpenFeature provider.
 
 ## What’s inside

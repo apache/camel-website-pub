@@ -1,5 +1,7 @@
 # Huawei Cloud Image Recognition
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Huawei Cloud Image Recognition component allows you to integrate with [Image Recognition](https://www.huaweicloud.com/intl/en-us/product/image.html) provided by Huawei Cloud.
 
 -   **Category**: Cloud, AI

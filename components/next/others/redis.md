@@ -1,5 +1,7 @@
 # Redis
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Since Camel 3.5**
 
 The Redis component provides an aggregation repository (`RedisAggregationRepository`) and a key-value repository (`RedisKeyValueRepository`) that use Redis as the backend datastore.

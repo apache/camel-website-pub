@@ -1,5 +1,7 @@
 # Atmosphere Websocket
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Expose WebSocket endpoints using the Atmosphere framework.
 
 ## What’s inside

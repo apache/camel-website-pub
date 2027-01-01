@@ -1,5 +1,7 @@
 # Transactional Client
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Camel supports the [Transactional Client](http://www.enterpriseintegrationpatterns.com/TransactionalClient.html) from the [EIP patterns](enterprise-integration-patterns.md) using JTA transactions.
 
 How can a client control its transactions with the messaging system?

@@ -1,5 +1,7 @@
 # Camel CLI - Java API for Export and Run
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Since Camel 4.24 (preview)**
 
 `camel export` and `camel run` are built on a Java API, in the `camel-jbang-run` module, which tools such as an IDE, a visual designer or an AI agent can use directly, instead of starting the `camel` command and parsing its output. The CLI itself uses this API, so a tool exports and runs an integration the same way as `camel export` and `camel run` do.

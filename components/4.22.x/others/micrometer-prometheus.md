@@ -1,5 +1,7 @@
 # Micrometer Prometheus
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Since Camel 4.3**
 
 The camel-micrometer-prometheus is used for running Camel standalone (Camel Main), and to integrate with the Micrometer Prometheus Registry.

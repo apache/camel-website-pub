@@ -1,5 +1,7 @@
 # Expression Languages
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Below is the list of expression languages that are provided by Apache Camel.
 
 Number of Languages: 26 in 17 JAR artifacts (2 deprecated)

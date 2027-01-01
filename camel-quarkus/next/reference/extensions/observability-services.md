@@ -1,5 +1,7 @@
 # Observability Services
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 JVM since3.19.0 Native since3.19.0
 
 Camel Observability Services

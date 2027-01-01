@@ -1,5 +1,7 @@
 # camel get count
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Get total and failed exchanges
 
 Guide: [Camel CLI - Managing Integrations](../camel-jbang-managing.md)

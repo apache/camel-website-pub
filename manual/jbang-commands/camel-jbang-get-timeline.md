@@ -1,5 +1,7 @@
 # camel get timeline
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Get what the routes did per second, the errors, and the failed and slowest exchanges
 
 Guide: [Camel CLI - Diagnostics](../camel-jbang-diagnostics.md)

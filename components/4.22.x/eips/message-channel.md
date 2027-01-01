@@ -1,5 +1,7 @@
 # Message Channel
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Camel supports the [Message Channel](http://www.enterpriseintegrationpatterns.com/MessageChannel.html) from the [EIP patterns](enterprise-integration-patterns.md).
 
 The Message Channel is an internal implementation detail of the `Endpoint` interface, where all interactions of the channel is via the [Endpoint](https://www.javadoc.io/doc/org.apache.camel/camel-api/current/org/apache/camel/Endpoint.html).

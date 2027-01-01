@@ -1,5 +1,7 @@
 # Round Robin Load Balancer
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Sends each message to the next endpoint in the list, and starts again after the last one. So each endpoint gets the same number of messages. It is a policy of the [Load Balance](loadBalance-eip.md) EIP.
 
 ## Example

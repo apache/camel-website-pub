@@ -1,5 +1,7 @@
 # Command reference
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Camel Kit has two command surfaces: the CLI, run in a terminal, and the skills, invoked inside the coding agent. The CLI is `camel-kit` when installed standalone and `camel kit` when installed as a Camel JBang plugin; both provide the same commands. `camel-kit --version` prints the version. The skill invocation form depends on the agent: `/camel-start` in Claude Code, Bob IDE, Antigravity, Qwen Code and OpenCode, `$camel-start` in Bob Shell and Codex CLI, "Use the `/camel-start` skill" in GitHub Copilot CLI, `/skill:camel-start` in Pi (see [Supported AI agents](agents.md)).
 
 ## CLI commands

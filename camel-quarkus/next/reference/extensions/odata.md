@@ -1,5 +1,7 @@
 # OData
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 JVM since4.0.0 Native since4.0.0
 
 Camel OData Component

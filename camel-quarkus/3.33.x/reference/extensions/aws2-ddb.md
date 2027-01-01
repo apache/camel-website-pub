@@ -1,5 +1,7 @@
 # AWS 2 DynamoDB
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 JVM since1.0.0 Native since1.0.0
 
 Store and retrieve data from AWS DynamoDB service or receive messages from AWS DynamoDB Stream using AWS SDK version 2.x.

@@ -1,5 +1,7 @@
 # AI Prompt
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The AI Prompt component exposes Camel routes as reusable prompt templates through an MCP server. Each prompt has a name, description, optional title and a set of string arguments. MCP clients discover the prompt with `prompts/list` and request the rendered messages with `prompts/get`.
 
 -   **Category**: AI

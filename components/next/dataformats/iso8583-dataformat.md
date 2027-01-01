@@ -1,5 +1,7 @@
 # ISO-8583
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 This iso8583 data format supports reading and writing ISO-8583 messages (using the j8583 parser library).
 
 ISO-8583 is a message format used for credit card transactions, banking and other commercial interaction between different systems. It has an ASCII variant and a binary one, and it is somewhat convoluted and difficult to implement.

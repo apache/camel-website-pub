@@ -1,5 +1,7 @@
 # Remove Property
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Removes one exchange property. To remove all that match a pattern, use [Remove Properties](removeProperties-eip.md).
 
 ## Example

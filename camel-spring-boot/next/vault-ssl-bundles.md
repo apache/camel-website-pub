@@ -1,5 +1,7 @@
 # Using Camel vault secrets with Spring Boot SSL Bundles
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Spring Boot SSL Bundles can use key and trust material supplied by Camel’s vault property functions. The vault starter’s early property resolution runs before Spring Boot creates its SSL bundles, so the resolved values are available to Spring Boot’s normal `spring.ssl.bundle` configuration binding.
 
 This approach reuses Spring Boot’s SSL Bundle model and Camel’s existing vault integrations. It does not introduce a separate Camel SSL Bundle abstraction.

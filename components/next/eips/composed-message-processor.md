@@ -1,5 +1,7 @@
 # Composed Message Processor
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 An order has many items, and each item needs other steps. A composed message processor splits the message, sends each part to where it belongs, and makes one message of the answers. It is the [Composed Message Processor](https://www.enterpriseintegrationpatterns.com/patterns/messaging/DistributionAggregate.html) from the [EIP patterns](enterprise-integration-patterns.md).
 
 ![A new order is split, a router sends each item to the widget or the gadget inventory, and an aggregator makes one validated order of the answers](_images/eip/DistributionAggregate.gif)

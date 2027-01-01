@@ -1,5 +1,7 @@
 # JFR
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Since Camel 3.8**
 
 The Camel Java Flight Recorder (JFR) component is used for integrating Camel with Java Flight Recorder (JFR).

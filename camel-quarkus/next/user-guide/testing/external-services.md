@@ -1,5 +1,7 @@
 # Testing with external services
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 ## Testcontainers
 
 Sometimes your application needs to access an external service such as a message broker, database, etc. If a container image is available for the service of interest, [Testcontainers](https://testcontainers.com/) can be used to start and stop these services for testing.

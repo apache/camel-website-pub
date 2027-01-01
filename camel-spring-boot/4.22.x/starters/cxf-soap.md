@@ -1,5 +1,7 @@
 # CXF
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Expose SOAP WebServices using Apache CXF or connect to external WebServices using CXF WS client.
 
 ## What’s inside

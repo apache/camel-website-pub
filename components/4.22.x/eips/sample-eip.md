@@ -1,5 +1,7 @@
 # Sample
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 A sampling throttler allows you to extract a sample of the exchanges from the traffic through a route.
 
 ![image](_images/eip/Sample.png)

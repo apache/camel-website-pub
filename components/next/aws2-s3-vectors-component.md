@@ -1,5 +1,7 @@
 # AWS S3 Vectors
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Store vectors in Amazon S3, and find the ones that are most alike. With this, you can search texts by their meaning.
 
 -   **Category**: Cloud, AI

@@ -1,5 +1,7 @@
 # Iggy
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Iggy component is used for communicating with [Iggy](https://iggy.incubator.apache.org/) message broker.
 
 -   **Category**: Messaging

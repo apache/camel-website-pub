@@ -1,5 +1,7 @@
 # Idempotent Consumer
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The [Idempotent Consumer](http://www.enterpriseintegrationpatterns.com/IdempotentReceiver.html) from the [EIP patterns](enterprise-integration-patterns.md) is used to filter out duplicate messages.
 
 The Idempotent Consumer essentially acts like a [Message Filter](filter-eip.md) to filter out duplicates.

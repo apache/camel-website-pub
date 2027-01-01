@@ -1,5 +1,7 @@
 # Migrating to Apache Camel 4
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Claus Ibsen, Nicolas Filotto in Howtos
 
 Guidelines for migrating to Apache Camel 4

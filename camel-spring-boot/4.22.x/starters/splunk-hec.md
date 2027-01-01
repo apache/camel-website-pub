@@ -1,5 +1,7 @@
 # Splunk HEC
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The splunk component allows publishing events in Splunk using the HTTP Event Collector.
 
 ## What’s inside

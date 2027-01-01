@@ -1,5 +1,7 @@
 # Kafka Share
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Kafka Share component consumes the records of [Apache Kafka](http://kafka.apache.org/) topics through a [share group](https://cwiki.apache.org/confluence/display/KAFKA/KIP-932%3A+Queues+for+Kafka) (KIP-932, Queues for Kafka).
 
 The consumers of a share group work through the records of a topic like a queue:

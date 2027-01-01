@@ -1,5 +1,7 @@
 # LangChain4j Embeddings
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The LangChain4j embeddings component provides support for compute embeddings using [LangChain4j](https://docs.langchain4j.dev/) embeddings.
 
 -   **Category**: AI

@@ -1,5 +1,7 @@
 # Qdrant
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Create, inspect and delete collections, and upsert, retrieve, delete and search points in the Qdrant vector database.
 
 ## What’s inside

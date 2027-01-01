@@ -1,5 +1,7 @@
 # AI
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Camel AI components are a group of components for applying Apache Camel to various AI-related technologies.
 
 ## AI components

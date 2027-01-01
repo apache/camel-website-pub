@@ -1,5 +1,7 @@
 # AI Resource
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Expose a Camel route as a read-only resource that MCP clients list and read through the Camel MCP server.
 
 ## What’s inside

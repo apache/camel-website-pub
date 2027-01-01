@@ -1,5 +1,7 @@
 # Camel Main
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Camel Main runs Camel standalone: a JAR that you start with `java -jar`, without Spring Boot or Quarkus. It starts Camel, finds your routes, reads `application.properties`, and stops Camel in an orderly way when the JVM ends.
 
 Choose it for a small application with few dependencies, or when you want no other framework. [Runtimes and Deployment](runtimes-and-deployment.md) compares it with Spring Boot and Quarkus. The [Camel CLI](camel-jbang.md) runs on Camel Main as well, so what is on this page also applies to routes that you run with `camel run`.

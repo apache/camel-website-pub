@@ -1,5 +1,7 @@
 # Point to Point Channel
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Camel supports the [Point to Point Channel](http://www.enterpriseintegrationpatterns.com/PointToPointChannel.html) from the [EIP patterns](enterprise-integration-patterns.md).
 
 An application is using Messaging to make remote procedure calls (RPC) or transfer documents.

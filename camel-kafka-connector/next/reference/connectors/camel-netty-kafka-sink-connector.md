@@ -1,5 +1,7 @@
 # camel-netty-kafka-connector sink configuration
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Connector Description: Socket level networking using TCP or UDP with Netty 4.x.
 
 When using camel-netty-kafka-connector as sink make sure to use the following Maven dependency to have support for the connector:

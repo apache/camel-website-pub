@@ -1,5 +1,7 @@
 # Geocoder
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 JVM since1.1.0 Native since1.2.0
 
 Look up the latitude and longitude of an address, or the address of a latitude and longitude, with Google or a Nominatim server.

@@ -1,5 +1,7 @@
 # Hawtio v3 release and Camel CLI
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Tadayoshi Sato in Releases, Tooling
 
 Hawtio 3.0.0 GA is released. What's new?

@@ -1,5 +1,7 @@
 # AWS CloudTrail
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Receive the management events of an AWS account from Amazon CloudTrail.
 
 ## What’s inside

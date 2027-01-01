@@ -1,5 +1,7 @@
 # Grok
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 This component provides dataformat for processing inputs with grok patterns. Grok patterns are used to process unstructured data into structured objects: a `Map<String, Object>` of the captures for one match, a `List` of such Maps for several matches, or no body when nothing matches. With a split, as in the examples below, an input with one match gives a `Map` whose entries are split one by one.
 
 This component is based on the [Java Grok library](https://github.com/thekrakken/java-grok)

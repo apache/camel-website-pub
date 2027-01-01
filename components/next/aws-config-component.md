@@ -1,5 +1,7 @@
 # AWS Config Service
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Set up the rules of AWS Config from a route, and ask if your resources follow them.
 
 -   **Category**: Cloud, Management

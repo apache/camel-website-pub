@@ -1,5 +1,7 @@
 # Your First Maven Project
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 This guide creates a Maven project with a Camel route in Java, runs it, and then explains the main concepts of Camel from its code.
 
 New to Camel and just want to see it run? [Getting Started](getting-started.md) does that in a few commands with the Camel CLI, without a Maven project.

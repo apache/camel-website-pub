@@ -1,5 +1,7 @@
 # AWS Athena
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Ask questions in SQL about files in S3, such as CSV, JSON or Parquet files. Amazon Athena reads the files where they are, so you need no database.
 
 -   **Category**: Cloud, Database

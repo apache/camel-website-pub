@@ -1,5 +1,7 @@
 # Optimizing Camel-K Integration Build Time
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Subhasmita Swain, Antonin Stefanutti in Camel K
 
 Scaling the Camel K operator vertically to improve the integration build time.

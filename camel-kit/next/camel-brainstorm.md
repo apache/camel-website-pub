@@ -1,5 +1,7 @@
 # camel-brainstorm
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 `/camel-brainstorm` is the design stage for new integrations and [adding capabilities to existing Camel 4 applications](existing-project.md). It extracts what it can from the material you supply, asks one question at a time for what is still unresolved, verifies every component in the Camel catalog, and produces the design specification that you approve before anything is planned or generated. Migrations use [`/camel-migrate`](migration.md) instead, which has its own discovery and design contract.
 
 Do not use it for quick property changes, version bumps or a single well-known component addition (edit the file), for Camel questions (`/camel-knowledge`), or when a design already exists (`/camel-plan`). Every other new integration goes through it, however small: short designs are fine, skipped designs are not.

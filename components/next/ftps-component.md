@@ -1,5 +1,7 @@
 # FTPS
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Read files from an FTP server, and write files to it, with encryption (TLS).
 
 It works like the [FTP](ftp-component.md) component, and has the same options. This page has only what is different. Not sure which one? See [Which one should I use](../../manual/choosing.md#_files_on_another_machine). SFTP is another protocol, see [SFTP](sftp-component.md).

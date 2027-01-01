@@ -1,5 +1,7 @@
 # Your REST APIs already speak MCP. They just don't know it yet.
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Rodrigo Serra Coelho in Usecases
 
 How I built a Consul-native API Gateway on Apache Camel — and why it now bridges REST APIs and LLM agents via MCP.

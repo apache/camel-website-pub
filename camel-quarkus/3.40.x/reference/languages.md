@@ -1,5 +1,7 @@
 # Camel languages supported on Quarkus
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 There are 25 languages (4 deprecated, 3 JVM only)
 
      

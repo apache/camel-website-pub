@@ -1,5 +1,7 @@
 # AWS S3 Storage Service
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Since Camel 3.2**
 
 **Both producer and consumer are supported**

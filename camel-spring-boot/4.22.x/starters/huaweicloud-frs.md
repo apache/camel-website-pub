@@ -1,5 +1,7 @@
 # Huawei Cloud Face Recognition Service (FRS)
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Face Recognition Service (FRS) is an intelligent service that uses computers to process, analyze, and understand facial images based on human facial features.
 
 ## What’s inside

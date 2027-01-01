@@ -1,5 +1,7 @@
 # Introducing Camel-AWS2-Eventbridge component
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Andrea Cosentino in Camel
 
 Camel-AWS2 Eventbridge introduction

@@ -1,5 +1,7 @@
 # Testing
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Testing offers a good way to ensure camel routes behave as expected over time. Before going deeper into the subject, it is strongly advised to read [First Steps](first-steps.md) and [Quarkus testing](https://quarkus.io/guides/getting-started-testing).
 
 When it comes to testing a route in the context of Quarkus, the recommended approach is to write local integration tests. This has the advantage of covering both JVM and native mode.

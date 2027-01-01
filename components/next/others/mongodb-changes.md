@@ -1,5 +1,7 @@
 # MongoDB - Read Changes
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 [Back to MongoDB Component](../mongodb-component.md)
 
 Get each new, changed or deleted document at once, as a message in your route.

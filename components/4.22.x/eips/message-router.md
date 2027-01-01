@@ -1,5 +1,7 @@
 # Message Router
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The [Message Router](http://www.enterpriseintegrationpatterns.com/MessageRouter.html) from the [EIP patterns](enterprise-integration-patterns.md) allows you to consume from an input destination, evaluate some predicate, then choose the right output destination.
 
 ![image](_images/eip/MessageRouter.gif)

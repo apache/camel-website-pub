@@ -1,5 +1,7 @@
 # camel-jdbc-kafka-connector sink configuration
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Connector Description: Access databases through SQL and JDBC.
 
 When using camel-jdbc-kafka-connector as sink make sure to use the following Maven dependency to have support for the connector:

@@ -1,5 +1,7 @@
 # Wanaku 0.1.1: Bringing Apache Camel Integration Capabilities to AI Agents via MCP
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Otavio Rodolfo Piske in Releases, AI
 
 Wanaku 0.1.1: Service Catalogs and Service Templates bring Apache Camel's integration power to AI agents through the Model Context Protocol

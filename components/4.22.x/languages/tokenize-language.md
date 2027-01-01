@@ -1,5 +1,7 @@
 # Tokenize
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Since Camel 2.0**
 
 The tokenizer language is a built-in language in `camel-core`, which is most often used with the [Split](../eips/split-eip.md) EIP to split a message using a token-based strategy.

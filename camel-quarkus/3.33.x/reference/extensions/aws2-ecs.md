@@ -1,5 +1,7 @@
 # AWS 2 Elastic Container Service (ECS)
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 JVM since1.0.0 Native since1.0.0
 
 Manage AWS ECS cluster instances.

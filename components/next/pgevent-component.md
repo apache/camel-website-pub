@@ -1,5 +1,7 @@
 # PostgreSQL Event
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 This is a component for Apache Camel that allows for Producing/Consuming PostgreSQL notifications with the LISTEN/NOTIFY commands. It needs PostgreSQL 9.0 or newer, as the producer calls `pg_notify`.
 
 -   **Category**: Database

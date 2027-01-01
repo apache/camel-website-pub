@@ -1,5 +1,7 @@
 # Braintree
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Braintree component provides access to [Braintree Payments](https://www.braintreepayments.com/) through their [Java SDK](https://developers.braintreepayments.com/start/hello-server/java).
 
 All client applications need API credential to process payments. To use camel-braintree with your account, you’ll need to create a new [Sandbox](https://www.braintreepayments.com/get-started) or [Production](https://www.braintreepayments.com/signup) account.

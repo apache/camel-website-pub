@@ -1,5 +1,7 @@
 # Camel CLI - AI Providers and Local Models
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The AI features of the Camel CLI — `camel ask`, `camel explain`, `camel harden`, `camel overview --ai`, and the [AI panel of the Camel TUI](camel-jbang-tui-ai.md) — talk to a large language model (LLM). This page explains how the provider is chosen, and how to run a model on your own machine.
 
 ## Choosing a provider

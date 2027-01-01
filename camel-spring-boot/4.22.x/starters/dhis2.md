@@ -1,5 +1,7 @@
 # DHIS2
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Leverages the DHIS2 Java SDK to integrate Apache Camel with the DHIS2 Web API.
 
 ## What’s inside

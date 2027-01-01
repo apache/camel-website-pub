@@ -1,5 +1,7 @@
 # Route Policy
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 A route policy watches a route, and can start, stop or suspend it. For example, it stops taking orders from a queue while the order service is down, so that the orders wait in the queue instead of failing.
 
 ## Example

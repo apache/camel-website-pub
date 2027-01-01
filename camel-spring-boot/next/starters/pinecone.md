@@ -1,5 +1,7 @@
 # Pinecone
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Create and delete indexes and collections, and upsert, update, fetch, query and delete vectors in the Pinecone vector database.
 
 ## What’s inside

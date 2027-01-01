@@ -1,5 +1,7 @@
 # Intercept
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Run some steps for many routes, without changing these routes: write every incoming message to the log, count the steps, or send test messages to another place. An interceptor does this at the start of a route, before each step, or before each send.
 
 ## Which One to Use

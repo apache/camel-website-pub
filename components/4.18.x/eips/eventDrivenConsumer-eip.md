@@ -1,5 +1,7 @@
 # Event Driven Consumer
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Camel supports the [Event Driven Consumer](http://www.enterpriseintegrationpatterns.com/EventDrivenConsumer.html) from the [EIP patterns](enterprise-integration-patterns.md).
 
 The default consumer model is event-based (i.e., asynchronous) as this means that the Camel container can then manage pooling, threading and concurrency for you in a declarative manner.

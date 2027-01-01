@@ -1,5 +1,7 @@
 # Spring Security
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Since Camel 2.3**
 
 The Camel Spring Security component provides role-based authorization for Camel routes. It leverages the authentication and user services provided by [Spring Security](https://spring.io/projects/spring-security) (formerly Acegi Security), and adds a declarative, role-based policy system to control whether a route can be executed by a given principal.

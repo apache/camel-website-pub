@@ -1,5 +1,7 @@
 # FHIR
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Exchange information in the healthcare domain using the FHIR (Fast Healthcare Interoperability Resources) standard.
 
 ## What’s inside

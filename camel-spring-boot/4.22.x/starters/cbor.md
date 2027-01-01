@@ -1,5 +1,7 @@
 # CBOR
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Unmarshal a CBOR payload to POJO and back
 
 ## What’s inside

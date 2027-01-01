@@ -1,5 +1,7 @@
 # XSLT Saxon
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 JVM since1.1.0 Native since3.2.0
 
 Transform XML payloads using an XSLT template using Saxon.

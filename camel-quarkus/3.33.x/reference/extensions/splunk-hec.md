@@ -1,5 +1,7 @@
 # Splunk HEC
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 JVM since1.1.0 Native since3.8.0
 
 The splunk component allows to publish events in Splunk using the HTTP Event Collector.

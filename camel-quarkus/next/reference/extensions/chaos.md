@@ -1,5 +1,7 @@
 # Chaos
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 JVM since4.0.0 Nativeunsupported
 
 Turn on faults in a running Camel application during development, and report how the routes cope

@@ -1,5 +1,7 @@
 # Camel CLI - Debugging
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Camel CLI debugs your routes in the terminal: `camel debug` runs an integration and stops at each step of a route, so you see the message as it goes, and can change it. For Java code, such as a processor or a bean, use a Java debugger as for any Java application (see [Java debugging](#_java_debugging)).
 
 > **Tip**

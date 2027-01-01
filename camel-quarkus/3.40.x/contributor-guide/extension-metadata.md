@@ -1,5 +1,7 @@
 # Extension metadata
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 ## `quarkus-extension.yaml`
 
 This file contains metadata used by Quarkus project generator [https://code.quarkus.io/](https://code.quarkus.io/). It is located in the `src/main/resources/META-INF` directory of the runtime module. Here is an [example from the ActiveMQ extension](https://github.com/apache/camel-quarkus/blob/main/extensions/activemq/runtime/src/main/resources/META-INF/quarkus-extension.yaml):

@@ -1,5 +1,7 @@
 # Once
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 JVM since3.31.0 Native since3.31.0
 
 Trigger a single message only once at startup (useful for development and testing purposes).

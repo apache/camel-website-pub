@@ -1,5 +1,7 @@
 # ApacheCon Asia 2022 Videos
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Zoran Regvart in Events
 
 ApacheCon Asia 2022 Videos

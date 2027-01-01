@@ -1,5 +1,7 @@
 # Google Calendar Stream
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Get a message for each new event in a Google calendar. To add events, use the [Google Calendar](google-calendar-component.md) component.
 
 -   **Category**: Cloud

@@ -1,5 +1,7 @@
 # Vert.x
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Send and receive messages to and from an address on the Vert.x event bus.
 
 ## What’s inside

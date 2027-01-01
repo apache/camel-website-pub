@@ -1,5 +1,7 @@
 # Simple
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Simple Expression Language was a really simple language when it was created, but has since grown more powerful. It is primarily intended for being a very small and Camel specific scripting language used anywhere in Camel such as with [EIPs](../../4.22.x/eips/enterprise-integration-patterns.md) and [Route](../../../manual/routes.md).
 
 The simple language is designed with intent to cover almost all the common use cases when little need for scripting in your Camel routes.

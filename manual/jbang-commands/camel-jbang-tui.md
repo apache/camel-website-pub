@@ -1,5 +1,7 @@
 # camel tui
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Terminal UI to monitor and manage running Camel integrations
 
 Guide: [Camel TUI Getting Started](../camel-jbang-tui-getting-started.md)

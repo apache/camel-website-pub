@@ -1,5 +1,7 @@
 # Infinispan Embedded
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Read and write from/to Infinispan distributed key/value store and data grid.
 
 ## What’s inside

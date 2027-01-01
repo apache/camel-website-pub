@@ -1,5 +1,7 @@
 # jOOR
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 JVM since2.0.0 Native since3.2.0 ⚠️Deprecated
 
 Evaluate a jOOR (Java compiled once at runtime) expression language.

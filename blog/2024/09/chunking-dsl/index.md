@@ -1,5 +1,7 @@
 # Unlocking Efficient Data Processing with the Chunking DSL
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Otavio Rodolfo Piske in AI
 
 Unlocking Efficient Data Processing with the Chunking DSL

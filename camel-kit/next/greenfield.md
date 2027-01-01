@@ -1,5 +1,7 @@
 # Greenfield workflow
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The greenfield workflow takes a new integration from requirements to generated routes, tests and runtime verification evidence. The agent runs a structured interview, writes a design specification that you approve, decomposes it into tasks, generates the implementation and reports which runtime checks passed, failed or could not run. The design approval is the only human gate: planning, execution and the final static validation proceed under it.
 
 This page follows one example, an order processing integration, through the four stages. See [Stages, approval gate and Iron Laws](pipeline.md) for the stage contracts and [Command reference](commands.md) for every option.

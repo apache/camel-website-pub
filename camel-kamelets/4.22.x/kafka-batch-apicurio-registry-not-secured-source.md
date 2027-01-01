@@ -1,5 +1,7 @@
 # ![kafka batch apicurio registry not secured source](_images/kamelets/kafka-batch-apicurio-registry-not-secured-source.svg) Kafka Batch Not Secured with Apicurio Registry Source
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Provided by: "Apache Software Foundation"**
 
 **Support Level for this Kamelet is: "Preview"**

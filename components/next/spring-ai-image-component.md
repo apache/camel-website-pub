@@ -1,5 +1,7 @@
 # Spring AI Image
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Spring AI Image component generates images from text prompts using any image model supported by [Spring AI](https://docs.spring.io/spring-ai/reference/), including the OpenAI GPT image models, Stability AI, and local models via Ollama.
 
 -   **Category**: AI

@@ -1,5 +1,7 @@
 # CouchDB
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Receive the changes of a CouchDB database from its \_changes feed, and save, get and delete documents in a CouchDB database.
 
 ## What’s inside

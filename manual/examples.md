@@ -1,5 +1,7 @@
 # Examples
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Once you have read about [Getting Started](getting-started.md) and looked at the [Enterprise Integration Patterns](../components/4.22.x/eips/enterprise-integration-patterns.md), you might want to try out some examples.
 
 ## Built-in examples of the Camel CLI

@@ -1,5 +1,7 @@
 # Sample
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Sample EIP lets one message through from time to time, and stops the others. Use it to look at a few messages of a busy route, such as one per second for a dashboard, or every 100th for a check.
 
 ![The sampling throttler receives messages 1, 2 and 3, and lets only message 3 through](_images/eip/Sample.png)

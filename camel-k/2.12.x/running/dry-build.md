@@ -1,5 +1,7 @@
 # Dry Build
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Camel K have been originally designed to immediately execute an Integration. However, since version 2.9 you can split the **build** phase and the **deployment** phase performing a **dry build**.
 
 When you build an Integration, you can add a new annotation, `camel.apache.org/dont-run-after-build: "true"`. This is telling the operator to perform a regular build but not to deploy the application (neither to create any resource associated to it). It basically just compile the application and push the container image to be eventually run later.

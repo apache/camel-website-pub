@@ -1,5 +1,7 @@
 # Reactive Streams
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Exchange messages with Reactive Streams Publishers and Subscribers, such as those of Reactor or RxJava, with backpressure.
 
 ## What’s inside

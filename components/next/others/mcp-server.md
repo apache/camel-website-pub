@@ -1,5 +1,7 @@
 # MCP Server
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Since Camel 4.22**
 
 The camel-mcp-server module exposes Camel routes registered via the [ai-tool](../ai-tool-component.md) and [ai-resource](../ai-resource-component.md) components as tools and resources of a [Model Context Protocol](https://modelcontextprotocol.io) (MCP) server, served over MCP streamable HTTP or stdio (stdin/stdout JSON-RPC). No route is needed for the server itself: add the dependency, configure which tags to expose, and every matching `ai-tool` route becomes an MCP tool and every matching `ai-resource` route an MCP resource or resource template, depending on whether it uses `resourceUri` or `uriTemplate`, discoverable by any MCP client (another Camel application, an IDE, a coding agent).

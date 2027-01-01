@@ -1,5 +1,7 @@
 # DSL Modeline
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 JVM since2.14.0 Nativeunsupported
 
 Support for Camel K style modeline

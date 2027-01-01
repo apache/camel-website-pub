@@ -1,5 +1,7 @@
 # Web3j Ethereum Blockchain
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Ethereum blockchain component uses the [web3j](https://github.com/web3j/web3j) client API and allows you to interact with Ethereum compatible nodes such as:
 
 -   [Geth](https://github.com/ethereum/go-ethereum/wiki/geth)

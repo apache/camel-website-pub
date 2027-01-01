@@ -1,5 +1,7 @@
 # Message
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Camel supports the [Message](http://www.enterpriseintegrationpatterns.com/Message.html) from the [EIP patterns](enterprise-integration-patterns.md) using the [Message](https://www.javadoc.io/doc/org.apache.camel/camel-api/current/org/apache/camel/Message.html) interface.
 
 ![image](_images/eip/MessageSolution.gif)

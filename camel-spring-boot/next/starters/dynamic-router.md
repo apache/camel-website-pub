@@ -1,5 +1,7 @@
 # Dynamic Router
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Route exchanges to the subscribers of a channel whose predicates match, where the subscriptions can change at runtime.
 
 ## What’s inside

@@ -1,5 +1,7 @@
 # Choose a Camel runtime version
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Starting from Camel K version 2 you will be able to use any Camel K Runtime version available which version is above 1.17. In order to use the feature you need to use the [Camel trait](../traits/camel.md).
 
 The `runtime-version` property is quite straightforward to use:

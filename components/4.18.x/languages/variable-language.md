@@ -1,5 +1,7 @@
 # Variable
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Since Camel 4.4**
 
 The Variable Expression Language allows you to extract values of named variables.

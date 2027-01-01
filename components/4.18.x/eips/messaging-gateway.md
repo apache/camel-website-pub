@@ -1,5 +1,7 @@
 # Messaging Gateway
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Camel supports the [Messaging Gateway](https://www.enterpriseintegrationpatterns.com/patterns/messaging/MessagingGateway.html) from the [EIP patterns](enterprise-integration-patterns.md) book.
 
 How do you encapsulate access to the messaging system from the rest of the application?

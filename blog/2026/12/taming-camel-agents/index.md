@@ -1,5 +1,7 @@
 # Taming Camel Agents: See What Your AI Agent Really Did
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Federico Mariani in AI, Howtos
 
 See what your AI agent really did: Camel 4.24 records its model calls, tool calls and messages as OpenTelemetry spans that any tracing tool can show.

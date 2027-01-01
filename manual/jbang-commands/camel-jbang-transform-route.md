@@ -1,5 +1,7 @@
 # camel transform route
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Transform Camel routes to XML, YAML or Java format
 
 Guide: [Camel CLI - Data Transformation](../camel-jbang-transforming.md)

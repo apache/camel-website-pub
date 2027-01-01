@@ -1,5 +1,7 @@
 # Error Handler
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Every route has an error handler. It says what happens when a step fails: whether to try again, whether the caller gets the exception, and where the message goes.
 
 ## Example

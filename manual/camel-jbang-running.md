@@ -1,5 +1,7 @@
 # Camel CLI - Running Camel
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 `camel run` runs one or more route files, a folder, or an existing Maven project. This page covers the options you use most: dev mode, properties and profiles, the HTTP server, contract-first REST, logging, dependencies and Maven repositories, and the runtimes.
 
 For running from GitHub or the clipboard, stub components and inline code, see [Tips and Recipes](camel-jbang-tips.md). Every option is listed in the [camel run reference](jbang-commands/camel-jbang-run.md).

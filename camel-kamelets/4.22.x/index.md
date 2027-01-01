@@ -1,5 +1,7 @@
 # Kamelet Catalog
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 ## Kamelet specification
 
 Kamelets were originally born for Kubernetes and they have eventually moved to be used as Camel core resources. Its specification is a [Kubernetes CRD specification](apis/spec.md). You can use it in your project by using Maven dependency `org.apache.camel.kamelets:camel-kamelets-crds`.

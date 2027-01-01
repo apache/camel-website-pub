@@ -1,5 +1,7 @@
 # Service Activator
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Camel supports the [Service Activator](https://www.enterpriseintegrationpatterns.com/patterns/messaging/MessagingAdapter.html) from the [EIP patterns](enterprise-integration-patterns.md) book.
 
 How can an application design a service to be invoked both via various messaging technologies and via non-messaging techniques?

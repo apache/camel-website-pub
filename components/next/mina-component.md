@@ -1,5 +1,7 @@
 # Mina
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Mina component is a transport mechanism for working with [Apache MINA 2.x](http://mina.apache.org/)
 
 > **Tip**

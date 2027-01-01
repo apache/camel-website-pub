@@ -1,5 +1,7 @@
 # Zookeeper Cluster Service
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Zookeeper Cluster Service starter provides a cluster service implementation using [Apache Zookeeper](https://zookeeper.apache.org/) for distributed coordination in Camel Spring Boot applications.
 
 ## Maven Dependency

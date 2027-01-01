@@ -1,5 +1,7 @@
 # Micrometer Observability
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Spring Boot auto-configuration for Camel Observation.
 
 This starter integrates Camel with Spring Boot’s `ObservationAutoConfiguration`, providing distributed tracing and metrics for Camel routes via the Micrometer Observation API using the Spring Boot native observation infrastructure.

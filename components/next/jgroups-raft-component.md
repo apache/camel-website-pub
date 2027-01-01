@@ -1,5 +1,7 @@
 # JGroups raft
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 [JGroups-raft](http://belaban.github.io/jgroups-raft/) is a [Raft](https://raftconsensus.github.io/) implementation in [JGroups](http://www.jgroups.org/). The **jgroups-raft:** component provides interoperability between camel and a JGroups-raft clusters.
 
 -   **Category**: Clustering, Messaging

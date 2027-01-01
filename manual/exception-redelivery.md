@@ -1,5 +1,7 @@
 # Redelivery
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 When a step throws an exception, Camel can try it again before it gives up. This helps when another system is away for a moment. By default, Camel does _not_ try again.
 
 ## Example

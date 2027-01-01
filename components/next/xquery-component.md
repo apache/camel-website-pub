@@ -1,5 +1,7 @@
 # XQuery
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Camel supports [XQuery](http://www.w3.org/TR/xquery/) component for message transformation
 
 -   **Category**: Transformation

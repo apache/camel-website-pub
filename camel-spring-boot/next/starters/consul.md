@@ -1,5 +1,7 @@
 # Consul
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Read, write and watch keys and events in Consul, and query or register its services, nodes, health checks and sessions.
 
 ## What’s inside

@@ -1,5 +1,7 @@
 # camel get platform-http
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Get embedded HTTP services of Camel integrations
 
 Guide: [Camel CLI - Managing Integrations](../camel-jbang-managing.md)

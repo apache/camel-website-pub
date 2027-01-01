@@ -1,5 +1,7 @@
 # IEC 60870 Client
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 > **Warning**
 > **Deprecated:** This iec60870-client is deprecated and may be removed in a future release.
 

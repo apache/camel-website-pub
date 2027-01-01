@@ -1,5 +1,7 @@
 # Camel K Observability: Distributed Tracing
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Gaëlle Fournier in Camel K, Howtos
 
 Camel K: how to configure Distributed Tracing for an Integration

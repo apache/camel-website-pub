@@ -1,5 +1,7 @@
 # Jackson XML
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Unmarshal an XML payloads to POJOs and back using XMLMapper extension of Jackson
 
 ## What’s inside

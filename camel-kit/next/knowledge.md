@@ -1,5 +1,7 @@
 # Knowledge MCP
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Knowledge MCP server gives the agent release-backed access to Apache Camel documentation, component references, migration guides, CVE advisories, release notes and Jira issues, from a locally cached index rather than a live crawl. Knowledge MCP 0.0.2 accompanies Camel Kit 0.4.1. Its index, built on 2026-09-21, holds 20,367 documents covering the supported 4.18 and 4.22 LTS lines, with release history from 4.18 to 4.22; `camel_docs_index_info` reports the installed corpus.
 
 The server is developed in `knowledge/` in the Camel Kit repository, with its own version line. Source builds use the Maven group `org.apache.camel` and Java package `org.apache.camel.kit.knowledge`. The published 0.0.2 runner retains its original coordinates. `init` configures it automatically; to run it by hand:

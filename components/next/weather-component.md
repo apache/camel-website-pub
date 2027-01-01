@@ -1,5 +1,7 @@
 # Weather
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Weather component is used for polling weather information from [Open Weather Map](http://openweathermap.org) - a site that provides free global weather and forecast information. The information is returned as a json String object.
 
 Camel will poll for updates to the current weather and forecasts once per hour by default. It can also be used to query the weather api based on the parameters defined on the endpoint which is used as producer.

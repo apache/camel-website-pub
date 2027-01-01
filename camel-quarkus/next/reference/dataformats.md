@@ -1,5 +1,7 @@
 # Camel data formats supported on Quarkus
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 There are 52 data formats (0 deprecated, 7 JVM only)
 
      

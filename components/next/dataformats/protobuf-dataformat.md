@@ -1,5 +1,7 @@
 # Protobuf
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Protobuf - Protocol Buffers
 
 "Protocol Buffers - Google’s data interchange format"

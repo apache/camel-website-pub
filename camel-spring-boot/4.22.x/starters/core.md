@@ -1,5 +1,7 @@
 # Core Engine
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Just the Camel Core engine without any core components
 
 ## Maven coordinates

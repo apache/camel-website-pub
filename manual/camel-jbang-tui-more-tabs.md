@@ -1,5 +1,7 @@
 # Camel TUI More Tabs
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The tabs under _More_ (key `0`) that have no page of their own: Kafka, SQL, memory and profiling, and a table with all the others.
 
 See [Observing Integrations](camel-jbang-tui-observe.md) for a table of all tabs.

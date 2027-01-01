@@ -1,5 +1,7 @@
 # camel-rest-openapi-sink-kafka-connector sink configuration
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Connector Description: Load an OpenAPI specification from a URI and call an operation on a HTTP service. The request that is generated respects the rules given in the OpenAPI specification (for example, path parameters and Content-Type).
 
 When using camel-rest-openapi-sink-kafka-connector as sink make sure to use the following Maven dependency to have support for the connector:

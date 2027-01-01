@@ -1,5 +1,7 @@
 # Cedar
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Cedar evaluates embedded authorization policies using `com.cedarpolicy:cedar-java:4.11.0` and its bundled JNI engine. It supports a producer and an `AuthorizationPolicy` bean, preserves the application body, and makes no authorization-server request. The caller supplies principal, action, resource, explicit optional context, and relevant entity data. It complements [SPIFFE identity](spiffe-component.md) and [OpenFGA relationships](openfga-component.md). AWS Verified Permissions and remote policy servers are separate integrations.
 
 -   **Category**: Security

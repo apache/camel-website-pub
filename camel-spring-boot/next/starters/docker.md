@@ -1,5 +1,7 @@
 # Docker
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Manage Docker containers, images and networks, and receive Docker events and container statistics.
 
 ## What’s inside

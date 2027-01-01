@@ -1,5 +1,7 @@
 # Jolokia Starter
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Jolokia Starter integrates [Jolokia](https://jolokia.org/) agent configuration in Spring Boot, wrapping the [Jolokia Spring Support](https://jolokia.org/reference/html/manual/spring.html) with default configurations to let the application work out-of-the-box without manually declaring Jolokia servers.
 
 This starter can be considered an alternative to the [Jolokia JVM agent](https://jolokia.org/reference/html/manual/agents.html). When enabled, it exposes the Jolokia endpoint at `[http://0.0.0.0:8778/jolokia](http://0.0.0.0:8778/jolokia)`.

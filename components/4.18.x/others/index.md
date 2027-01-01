@@ -1,5 +1,7 @@
 # Miscellaneous Components
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Number of Miscellaneous Components: 70 in 69 JAR artifacts (3 deprecated)
 
     

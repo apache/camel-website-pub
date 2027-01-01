@@ -1,5 +1,7 @@
 # AWS Comprehend
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Find out what is in a text with Amazon Comprehend: its language, if it is friendly or angry, which names and places are in it, and if it has personal data.
 
 -   **Category**: Cloud, AI

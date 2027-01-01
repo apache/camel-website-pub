@@ -1,5 +1,7 @@
 # Recipient List
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Camel supports the [Recipient List](https://www.enterpriseintegrationpatterns.com/RecipientList.html) from the [EIP patterns](enterprise-integration-patterns.md).
 
 How do we route a message to a list of dynamically specified recipients?

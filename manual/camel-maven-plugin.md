@@ -1,5 +1,7 @@
 # Camel Maven Plugin
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Camel Maven Plugin runs a Camel application from its Maven project, and prepares it for packaging as a fat jar. Use it in a Maven project, such as one from the [Camel Maven archetypes](camel-maven-archetypes.md); for routes without a Maven project, the [Camel CLI](camel-jbang.md) is the quicker way.
 
  

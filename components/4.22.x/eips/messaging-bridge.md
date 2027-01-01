@@ -1,5 +1,7 @@
 # Messaging Bridge
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Camel supports the [Messaging Bridge](https://www.enterpriseintegrationpatterns.com/patterns/messaging/MessagingBridge.html) from the [EIP patterns](enterprise-integration-patterns.md).
 
 How can multiple messaging systems be connected so that messages available on one are also available on the others?

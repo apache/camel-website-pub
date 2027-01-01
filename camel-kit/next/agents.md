@@ -1,5 +1,7 @@
 # Supported AI agents
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 `camel-kit init --ai <target>` generates the project layout for one coding agent. All targets share the same Markdown skills; `init` adapts them with agent-specific traits and writes the agent’s native configuration, so the workflow is the same everywhere and only the way you invoke it differs.
 
    

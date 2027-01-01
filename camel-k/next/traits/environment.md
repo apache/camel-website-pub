@@ -1,5 +1,7 @@
 # Environment Trait
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The environment trait is used internally to inject standard environment variables in the integration container, such as `NAMESPACE`, `POD_NAME` and others.
 
 This trait is available in the following profiles: **Kubernetes, Knative, OpenShift**.

@@ -1,5 +1,7 @@
 # Throttle
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 How can I throttle messages to ensure that a specific endpoint does not get overloaded, or we don’t exceed an agreed SLA with some external service?
 
 ![image](_images/eip/MessagingAdapterIcon.gif)

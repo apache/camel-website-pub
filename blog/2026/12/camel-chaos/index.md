@@ -1,5 +1,7 @@
 # Chaos in Camel 4.24, part 1: break your routes on purpose, before production does
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Claus Ibsen in Camel, Tooling
 
 Camel 4.24 brings camel-chaos: add faults to a running integration while you develop it, and see whether redelivery, the dead letter channel and the circuit breaker do what you expect.

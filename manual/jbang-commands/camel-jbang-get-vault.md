@@ -1,5 +1,7 @@
 # camel get vault
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 List secrets from security vaults
 
 Guide: [Camel CLI - Diagnostics](../camel-jbang-diagnostics.md)

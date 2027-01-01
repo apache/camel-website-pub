@@ -1,5 +1,7 @@
 # Class
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Create an object of a Java class, and call one of its methods. The method gets the message body, and what it returns is the new body.
 
 This is the same as the [Bean](bean-component.md) component with the name of a class, such as `bean:com.foo.PriceService`. The only difference: `class:` never looks for a bean with that name in the [Registry](../../manual/registry.md).

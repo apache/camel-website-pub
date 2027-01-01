@@ -1,5 +1,7 @@
 # AI Tool
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 JVM since3.39.0 Native since3.39.0
 
 Framework-agnostic consumer endpoint that registers a Camel route as an LLM tool in the shared AiToolRegistry.

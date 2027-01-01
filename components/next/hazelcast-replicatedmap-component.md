@@ -1,5 +1,7 @@
 # Hazelcast Replicated Map
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The [Hazelcast](http://www.hazelcast.com/) Replicated Map component is one of Camel Hazelcast Components which allows you to access a Hazelcast replicated map. A replicated map is a weakly consistent, distributed key-value data structure with no data partition.
 
 -   **Category**: Cache, Clustering

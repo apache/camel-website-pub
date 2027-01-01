@@ -1,5 +1,7 @@
 # Endpoints and URIs
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 An _endpoint_ is one place that a route reads messages from or sends messages to: a directory, a queue, a topic, a web address. You write it as a URI:
 
 ![The endpoint URI file:data/inbox?delay=5000 has three parts: the scheme file selects the File component, the context path data/inbox is the directory to read, and the query has the option delay=5000](_images/endpoint-uri-syntax.svg)

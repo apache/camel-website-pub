@@ -1,5 +1,7 @@
 # JOLT
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Transform JSON to JSON with a JOLT specification.
 
 ## What’s inside

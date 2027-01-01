@@ -1,5 +1,7 @@
 # AWS
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The **aws-** component allows you to work with the [AWS](https://aws.amazon.com/). AWS offers a great palette of different components like cloudwatch, DynamoDB streams, storage service, email and queue services. The main reason to use AWS is its cloud computing platform.
 
 ## AWS components

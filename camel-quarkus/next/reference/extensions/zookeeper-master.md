@@ -1,5 +1,7 @@
 # ZooKeeper Master
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 JVM since1.1.0 Nativeunsupported
 
 Have only a single consumer in a cluster consuming from a given endpoint; with automatic failover if the JVM dies.

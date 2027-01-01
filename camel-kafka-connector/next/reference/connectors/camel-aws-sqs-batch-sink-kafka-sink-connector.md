@@ -1,5 +1,7 @@
 # camel-aws-sqs-batch-sink-kafka-connector sink configuration
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Connector Description: Send Batch message to an AWS SQS Queue.
 
 When using camel-aws-sqs-batch-sink-kafka-connector as sink make sure to use the following Maven dependency to have support for the connector:

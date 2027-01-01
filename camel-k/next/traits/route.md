@@ -1,5 +1,7 @@
 # Route Trait
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Deprecated since2.6.0 WARNING: The Route trait is **deprecated** and will removed in future release versions: use Ingress trait instead.
 
 The Route trait can be used to configure the creation of OpenShift routes for the integration.

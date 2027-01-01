@@ -1,5 +1,7 @@
 # Kamelets Distribution
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Camel K opinionated way of Kamelets distribution is to expect them available on the cluster. You typically develop a Kamelet and then release it in the Integration namespace or the operator namespace. Alternatively you can also deliver them into any other namespace.
 
 There is not a prescribed way how to release the Kamelets on the cluster. It can vary based on each company process. What’s important for the operator, is that they are available when running the Integrations.

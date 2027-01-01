@@ -1,5 +1,7 @@
 # Contributing to Camel K
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 We love contributions!
 
 The [main project](https://github.com/apache/camel-k/) is written in [go](https://golang.org/) and contains some parts written in Java for the [integration runtime](https://github.com/apache/camel-k-runtime/). Camel K is built on top of Kubernetes through **Custom Resource Definitions**.

@@ -1,5 +1,7 @@
 # PubNub
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Camel PubNub component can be used to communicate with the [PubNub](https://www.pubnub.com/) data stream network for connected devices. This component uses pubnub [java library](https://github.com/pubnub/java).
 
 Use cases include:

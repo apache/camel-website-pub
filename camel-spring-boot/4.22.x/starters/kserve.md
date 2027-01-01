@@ -1,5 +1,7 @@
 # KServe
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Provide access to AI model servers with the KServe standard to run inference with remote models
 
 ## What’s inside

@@ -1,5 +1,7 @@
 # camel-counter-source-kafka-connector source configuration
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Connector Description: Generates sequential number events starting from a configurable value, incrementing by a specified step. Useful for testing, scheduled tasks, or creating ordered event sequences.
 
 When using camel-counter-source-kafka-connector as source make sure to use the following Maven dependency to have support for the connector:

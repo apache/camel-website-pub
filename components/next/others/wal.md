@@ -1,5 +1,7 @@
 # Write Ahead Log Strategy for Resume API
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Since Camel 3.20**
 
 The WAL component provides a [resume strategy](../eips/resume-strategies.md) with a write-ahead log: a local file that records which offsets are being stored and which are stored. This strategy works by wrapping another strategy. This increases the reliability of the resume API by ensuring that records are saved locally before being sent to the remote data storage. Thus guaranteeing that records can be recovered in case that system crashes.

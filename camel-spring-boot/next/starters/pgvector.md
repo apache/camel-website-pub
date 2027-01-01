@@ -1,5 +1,7 @@
 # PGVector
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Store, delete and search vector embeddings in a PostgreSQL table with the pgvector extension.
 
 ## What’s inside

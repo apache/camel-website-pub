@@ -1,5 +1,7 @@
 # Writing Integrations in YAML
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 ## Defining a route
 
 A route is collection of elements defined as follows:

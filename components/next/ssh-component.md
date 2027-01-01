@@ -1,5 +1,7 @@
 # SSH
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The SSH component enables access to SSH servers such that you can send an SSH command and process the response.
 
 -   **Category**: File

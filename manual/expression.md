@@ -1,5 +1,7 @@
 # Expressions
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 An _expression_ takes a value out of a message, such as the order number in a header or the price in a JSON body. Many steps of a route need one: `setBody` and `setHeader` for the new value, [Split](../components/4.22.x/eips/split-eip.md) for the list of parts, [Recipient List](../components/4.22.x/eips/recipientList-eip.md) for the places to send to.
 
 When the answer is yes or no, it is a [predicate](predicate.md).

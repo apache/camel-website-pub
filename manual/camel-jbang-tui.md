@@ -1,5 +1,7 @@
 # Camel TUI
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Camel TUI is a terminal dashboard for developing, prototyping and understanding Camel integrations. It finds the integrations that run on your machine and shows them in tabs: the source with inline documentation, the route topology, the messages as they flow through the processors, the history of an exchange step by step, and the JVM underneath. Deeper screens cover Kafka, SQL, memory leaks, JFR and CVE audits.
 
 Start it with `camel tui`.

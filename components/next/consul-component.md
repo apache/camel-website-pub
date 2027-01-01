@@ -1,5 +1,7 @@
 # Consul
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Consul component is a component for integrating your application with [Hashicorp Consul](https://www.consul.io/).
 
 -   **Category**: Cloud, API

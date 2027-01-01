@@ -1,5 +1,7 @@
 # CLI Connector
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Since Camel 3.19**
 
 The camel-cli-connector allows the Camel CLI to be able to manage running Camel integrations.

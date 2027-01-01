@@ -1,5 +1,7 @@
 # AWS Elastic Kubernetes Service (EKS)
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Create, describe, list and delete clusters of Amazon Elastic Kubernetes Service (EKS).
 
 ## What’s inside

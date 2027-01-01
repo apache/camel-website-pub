@@ -1,5 +1,7 @@
 # Key-Value Stores
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 A key-value store is where Camel keeps small things under a key: the results of a [Cache](cache-eip.md), the ids that an [Idempotent Consumer](idempotentConsumer-eip.md) has seen, the unfinished groups of an [Aggregate](aggregate-eip.md), and the values of the [State Store](../state-store-component.md) component. You choose one of twelve stores, from memory to Redis or a database, and it works for all of them.
 
 The stores have the type `KeyValueRepository`. For the interface itself, and to write a store of your own, see [KeyValueRepository](../../../manual/key-value-repository.md).

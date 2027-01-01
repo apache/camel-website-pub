@@ -1,5 +1,7 @@
 # Spring Batch
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Send messages to Spring Batch for further processing.
 
 ## What’s inside

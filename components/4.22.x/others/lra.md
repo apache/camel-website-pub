@@ -1,5 +1,7 @@
 # LRA
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Since Camel 2.21**
 
 The LRA module provides bindings of the [Saga EIP](../eips/saga-eip.md) with any [MicroProfile compatible LRA Coordinator](https://github.com/eclipse/microprofile-lra).

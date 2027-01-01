@@ -1,5 +1,7 @@
 # Camel at ApacheCon North America 2019
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Zoran Regvart in Events
 
 Plenty of Camel at the ApacheCon 2019 in Las Vegas

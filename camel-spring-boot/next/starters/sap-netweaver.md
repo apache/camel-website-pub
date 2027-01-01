@@ -1,5 +1,7 @@
 # SAP NetWeaver
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Send HTTP GET requests to SAP NetWeaver Gateway OData services.
 
 ## What’s inside

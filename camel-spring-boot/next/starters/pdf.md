@@ -1,5 +1,7 @@
 # PDF
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Create PDF documents from text, append text to PDF documents, merge PDF files or extract the text of PDF documents.
 
 ## What’s inside

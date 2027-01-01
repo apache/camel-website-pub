@@ -1,5 +1,7 @@
 # camel-syslog-kafka-connector source configuration
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Connector Description: Receive syslog messages (RFC3164 and RFC5424) over TCP or UDP with Netty 4.x.
 
 When using camel-syslog-kafka-connector as source make sure to use the following Maven dependency to have support for the connector:

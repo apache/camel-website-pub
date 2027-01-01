@@ -1,5 +1,7 @@
 # Spring RabbitMQ - Sending Messages
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 [Back to Spring RabbitMQ Component](../spring-rabbitmq-component.md)
 
 What your route sends, where it goes, and how to wait for a reply.

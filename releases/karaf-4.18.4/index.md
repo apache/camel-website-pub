@@ -1,5 +1,7 @@
 # Apache camel-karaf 4.18.4 Release
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 ## New and Noteworthy
 
 ## Supported Java version

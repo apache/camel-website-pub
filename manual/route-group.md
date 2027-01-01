@@ -1,5 +1,7 @@
 # Route Groups
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 When several routes do one job, give them the same _group_. Then you can see them as one, and stop or start them together. Here, two routes handle orders:
 
 **Java**

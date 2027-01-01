@@ -1,5 +1,7 @@
 # Community Showcase: How to Rewrite 20+ Critical Banking ETL Applications
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Otavio Rodolfo Piske in Community, Usecases
 
 A practical talk on rebuilding critical banking ETL applications safely by validating the old and new systems side by side.

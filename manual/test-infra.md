@@ -1,5 +1,7 @@
 # Test Infrastructure
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Test a route with the real system: a broker, a database or a cloud service. The `camel-test-infra-*` modules start it for your test, most of them in a container with [Testcontainers](https://testcontainers.com/), and stop it afterwards. There are modules for more than 70 systems. You need Docker or Podman.
 
 ## Example

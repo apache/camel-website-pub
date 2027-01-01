@@ -1,5 +1,7 @@
 # Integration
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 An **Integration** describe the application by listing sources, resources, dependencies and by providing configuration options.
 
 ```go

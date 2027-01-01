@@ -1,5 +1,7 @@
 # Camel CLI - Installation Options
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The installer script is the standard way to install the Camel CLI (see [Getting Started](camel-jbang-getting-started.md)). This page covers the other choices: installing a specific version, pinning the version of a project, the container image, and installing with JBang.
 
  

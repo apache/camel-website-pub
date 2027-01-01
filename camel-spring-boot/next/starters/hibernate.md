@@ -1,5 +1,7 @@
 # Hibernate
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Run HQL queries, look up, insert and upsert entities, and poll entities from a relational database with Hibernate ORM.
 
 ## What’s inside

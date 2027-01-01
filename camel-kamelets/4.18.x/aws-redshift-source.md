@@ -1,5 +1,7 @@
 # ![aws redshift source](_images/kamelets/aws-redshift-source.svg) AWS Redshift Source
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Provided by: "Apache Software Foundation"**
 
 **Support Level for this Kamelet is: "Stable"**

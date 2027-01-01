@@ -1,5 +1,7 @@
 # Debezium MongoDB Connector
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Capture the document changes of collections in a MongoDB replica set or sharded cluster with the Debezium MongoDB connector.
 
 ## What’s inside

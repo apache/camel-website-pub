@@ -1,5 +1,7 @@
 # Elasticsearch Low level Rest Client
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Index, get, delete and search documents, and create and delete indices, in Elasticsearch or OpenSearch with the Elasticsearch low-level REST client.
 
 ## What’s inside

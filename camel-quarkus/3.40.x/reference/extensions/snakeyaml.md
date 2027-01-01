@@ -1,5 +1,7 @@
 # SnakeYAML
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 JVM since0.4.0 Native since0.4.0
 
 Marshal and unmarshal Java objects to and from YAML using SnakeYAML

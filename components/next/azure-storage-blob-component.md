@@ -1,5 +1,7 @@
 # Azure Storage Blob Service
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Write files to containers of Azure Blob Storage, and read them.
 
 -   **Category**: Cloud, File

@@ -1,5 +1,7 @@
 # Freemarker
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Render a FreeMarker template with the data of the message and use the text it writes as the new message body.
 
 ## What’s inside

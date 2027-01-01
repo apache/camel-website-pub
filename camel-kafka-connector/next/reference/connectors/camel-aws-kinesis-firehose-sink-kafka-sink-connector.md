@@ -1,5 +1,7 @@
 # camel-aws-kinesis-firehose-sink-kafka-connector sink configuration
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Connector Description: Send message to an AWS Kinesis Firehose Stream.
 
 When using camel-aws-kinesis-firehose-sink-kafka-connector as sink make sure to use the following Maven dependency to have support for the connector:

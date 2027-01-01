@@ -1,5 +1,7 @@
 # Knative
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Knative component provides support for interacting with [Knative](https://knative.dev/).
 
 -   **Category**: Cloud

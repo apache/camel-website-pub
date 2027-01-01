@@ -1,5 +1,7 @@
 # Bindy
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The goal of this component is to allow the parsing/binding of non-structured data (or to be more precise non-XML data)  
 to/from Java Beans that have binding mappings defined with annotations. Using Bindy, you can bind data from sources such as:
 
@@ -314,7 +316,7 @@ BindyCsvDataFormat bindy = new BindyCsvDataFormat(Order.class);
 
 from("direct:handleOrders")
     .marshal(bindy)
-    .transform(simple("HEADER ${date:now:yyyyMMdd}\r\n${body}TRAILER\r\n"))
+    .transform(simple("HEADER ${date:now:yyyyMMdd}\r\n${body}TRAILER\\r\\n"))
     .to("file://outbox");
 ```
 
@@ -347,7 +349,7 @@ from("direct:handleOrders")
         - transform:
             expression:
               simple:
-                expression: "HEADER ${date:now:yyyyMMdd}\r\n${body}TRAILER\r\n"
+                expression: 'HEADER ${date:now:yyyyMMdd}\r\n${body}TRAILER\r\n'
         - to:
             uri: file://outbox
 ```

@@ -1,5 +1,7 @@
 # camel-ceph-sink-kafka-connector sink configuration
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Connector Description: Upload data to an Ceph Bucket managed by a Object Storage Gateway.
 
 When using camel-ceph-sink-kafka-connector as sink make sure to use the following Maven dependency to have support for the connector:

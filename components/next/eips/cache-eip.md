@@ -1,5 +1,7 @@
 # Cache
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Keeps the result of its steps, and uses it for the next message with the same key. Use it for steps that are slow or cost money, such as the call of a web service, when their answer does not change for some time.
 
 -   The key is not in the cache: the steps run, and the body after them goes into the cache.

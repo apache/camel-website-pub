@@ -1,5 +1,7 @@
 # Main
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Since Camel 3.0**
 
 This module is used for running Camel standalone via a main class extended from `camel-main`.

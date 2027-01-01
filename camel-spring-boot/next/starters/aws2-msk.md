@@ -1,5 +1,7 @@
 # AWS Managed Streaming for Apache Kafka (MSK)
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Create, describe, delete and list clusters in Amazon Managed Streaming for Apache Kafka (MSK).
 
 ## What’s inside

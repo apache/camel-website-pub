@@ -1,5 +1,7 @@
 # AWS Simple Queue Service (SQS)
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Since Camel 3.1**
 
 **Both producer and consumer are supported**

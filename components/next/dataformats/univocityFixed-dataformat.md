@@ -1,5 +1,7 @@
 # uniVocity Fixed Length
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 This [Data Format](../../../manual/data-format.md) uses [uniVocity-parsers](https://www.univocity.com/pages/univocity_parsers_tutorial.html) to read and write files where each field has a fixed width.
 
 The same library also has a data format for [CSV](univocityCsv-dataformat.md) and for [TSV](univocityTsv-dataformat.md).

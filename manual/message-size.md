@@ -1,5 +1,7 @@
 # Message Size
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Camel can measure the size of the body and the headers of each message, for each endpoint. Use it to find which route gets or sends big messages, and to handle a big message in another way.
 
 ## See the sizes

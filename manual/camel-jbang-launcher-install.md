@@ -1,5 +1,7 @@
 # Installing the Camel CLI Launcher
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The installer scripts install the [Camel CLI Launcher](camel-jbang-launcher.md), the recommended way to get the Camel CLI. They need only Java, and no package manager or JBang. Once installed, `camel self-update` keeps the CLI up to date. This page covers how to install, pin and upgrade the CLI, nightly builds, where the files go, and how to uninstall.
 
 > **Note**

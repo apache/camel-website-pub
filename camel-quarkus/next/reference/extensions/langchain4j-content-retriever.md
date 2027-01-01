@@ -1,5 +1,7 @@
 # LangChain4j Content Retriever
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 JVM since4.1.0 Native since4.1.0 🧪Experimental
 
 Use Camel endpoints as LangChain4j content retrievers for retrieval-augmented generation

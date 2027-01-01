@@ -1,5 +1,7 @@
 # File Cluster Service
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The File Cluster Service starter provides a cluster service implementation using file-based locking for simple clustering scenarios in Camel Spring Boot applications.
 
 This is suitable for single-machine clustering or shared filesystem scenarios.

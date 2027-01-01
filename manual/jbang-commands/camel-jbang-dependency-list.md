@@ -1,5 +1,7 @@
 # camel dependency list
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Displays all Camel dependencies required to run
 
 Guide: [Camel CLI - Dependencies and Vulnerabilities](../camel-jbang-dependencies.md)

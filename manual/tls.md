@@ -1,5 +1,7 @@
 # TLS
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 TLS has two kinds of files. A **key store** says who you are: your certificate and its private key. A **trust store** says whom you believe: the certificates of the authorities (CA) that sign the certificates of others.
 
 ![Who holds which store. The server has a key store with its certificate and private key, and the client has a trust store with the CA of the server. With mutual TLS, the client also has a key store, and the server a trust store with the CA of the clients.](_images/tls-stores.svg)

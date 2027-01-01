@@ -1,5 +1,7 @@
 # OpenTelemetry
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Since Camel 3.5**
 
 The OpenTelemetry component is used for tracing and timing incoming and outgoing Camel messages using [OpenTelemetry](https://opentelemetry.io/).

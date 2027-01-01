@@ -1,5 +1,7 @@
 # Experimenting extraction from unstructured data with Apache Camel and LangChain4j
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Alexandre Gallice in AI
 
 Give directions about how to turn unstructured data into structured data with Camel and LangChain4j.

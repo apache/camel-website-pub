@@ -1,5 +1,7 @@
 # camel-execute
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 `/camel-execute` is the implementation stage. It runs every task of the implementation plan without pausing: wave by wave, with pre-implementation catalog research, an adversarial review, a spec compliance review and a code quality review per task, a cross-cutting review of the whole project and one runtime verification pass. The output is a runtime-specific project (YAML routes, Citrus tests, application properties, Maven files for Spring Boot and Quarkus, Docker Compose only when external services are needed) and `docs/camel-kit/<pipeline-id>/execution-report.md`.
 
 In a chained run `/camel-plan` invokes it directly. Invoked standalone (`/camel-execute` or `/camel-execute <pipeline-id>`), it reads `implementation-plan.md` and `design-spec.md` from disk, checks their provenance and staleness with `camel-kit doc check`, runs the full loop, writes the report and stops without invoking `/camel-validate`. Stale inputs stop the skill until you choose to regenerate them, abort, or proceed with those exact revisions.

@@ -1,5 +1,7 @@
 # Tar File
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 JVM since0.3.0 Native since0.3.0
 
 Archive files into tarballs or extract files from tarballs.

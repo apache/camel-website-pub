@@ -1,5 +1,7 @@
 # Keda Trait
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The KEDA trait allows you to configure KEDA autoscalers to scale up and down based of events.
 
 This trait is available in the following profiles: **Kubernetes, Knative, OpenShift**.

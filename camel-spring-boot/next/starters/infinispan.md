@@ -1,5 +1,7 @@
 # Infinispan
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Read and write the entries of caches on a remote Infinispan server with the Hot Rod client, and receive their events.
 
 ## What’s inside

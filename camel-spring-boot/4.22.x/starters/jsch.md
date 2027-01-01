@@ -1,5 +1,7 @@
 # SCP
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Copy files to/from remote hosts using the secure copy protocol (SCP).
 
 ## What’s inside

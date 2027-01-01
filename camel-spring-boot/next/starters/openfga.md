@@ -1,5 +1,7 @@
 # OpenFGA
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Check authorization against an OpenFGA store, list and read its relationships, and write or delete relationship tuples.
 
 ## What’s inside

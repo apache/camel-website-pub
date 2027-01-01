@@ -1,5 +1,7 @@
 # Camel GitOps on Cloud
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Pasquale Congiusti in Howtos, Camel K
 
 How to enable a GitOps strategy with Camel K

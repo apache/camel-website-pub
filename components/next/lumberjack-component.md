@@ -1,5 +1,7 @@
 # Lumberjack
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Lumberjack component retrieves logs sent over the network using the Lumberjack protocol, from [Filebeat](https://www.elastic.co/beats/filebeat/), for instance. The network communication can be secured with SSL.
 
 -   **Category**: Monitoring

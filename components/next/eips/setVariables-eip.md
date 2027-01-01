@@ -1,5 +1,7 @@
 # Set Variables
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Sets several [variables](../../../manual/variables.md) in one step. For one variable, use [Set Variable](setVariable-eip.md).
 
 ## Using Set Variables

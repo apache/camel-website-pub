@@ -1,5 +1,7 @@
 # Undertow Spring Security
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Since Camel 3.3**
 
 The Spring Security Provider provides Spring Security token bearer security over the camel-undertow component. To force camel-undertow to use spring security provider:

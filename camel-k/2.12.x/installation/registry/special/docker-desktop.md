@@ -1,5 +1,7 @@
 # Configure a registry on Docker Desktop
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 You can run Camel K integrations on plain Kubernetes using Docker Desktop, for that an external registry is needed and Kubernetes must be enabled.
 
 First, enable Kubernetes by following the instructions in the [official documentation page](https://docs.docker.com/desktop/kubernetes/#enable-kubernetes).

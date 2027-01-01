@@ -1,5 +1,7 @@
 # Weighted Load Balancer
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Sends more messages to some endpoints than to others. Use it when one server is stronger, or to send only a few messages to a new version of a service. It is a policy of the [Load Balance](loadBalance-eip.md) EIP.
 
 ## Example

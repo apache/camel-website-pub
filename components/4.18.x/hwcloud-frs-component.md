@@ -1,5 +1,7 @@
 # Huawei Cloud Face Recognition Service (FRS)
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Since Camel 3.15**
 
 **Only producer is supported**

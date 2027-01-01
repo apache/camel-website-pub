@@ -1,5 +1,7 @@
 # Mina
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Send and receive data over TCP or UDP sockets, or over a pipe within the same JVM, with Apache MINA 2.x.
 
 ## What’s inside

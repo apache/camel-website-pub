@@ -1,5 +1,7 @@
 # Multicast
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 A Multicast sends the same message to several places. Each gets its own copy, and the route goes on when all are done. The places are fixed in the route.
 
 ![The icon of the Recipient List pattern: one message goes to three receivers](_images/eip/RecipientListIcon.gif)

@@ -1,5 +1,7 @@
 # Chaos
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Since Camel 4.24**
 
 The `camel-chaos` module lets a developer turn on faults in a running Camel application, such as "fail 30% of the sends to `kafka:orders` for one minute" or "stall route `poller` for 20 s", and see how the routes cope: whether `onException`, redelivery and the dead letter channel do what they should. A report then says per route how many exchanges completed, failed or were handled by the error handler, and, for a rule with an expectation, how many messages were lost, with a verdict.

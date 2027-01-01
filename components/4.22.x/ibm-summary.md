@@ -1,5 +1,7 @@
 # IBM
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The **ibm-** component allows you to work with the [IBM](https://cloud.ibm.com/). IBM offers a great palette of different components like Cloud Object Storage, Watson, Event Stream etc.
 
 ## IBM components

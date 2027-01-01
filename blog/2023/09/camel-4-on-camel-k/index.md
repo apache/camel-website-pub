@@ -1,5 +1,7 @@
 # Camel 4 on Camel K
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Pasquale Congiusti in Releases, Camel K
 
 Camel K Runtime 3.2.0 release, aka, how to run Camel 4 with Camel K.

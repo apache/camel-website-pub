@@ -1,5 +1,7 @@
 # Kubernetes
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Since Camel 2.17**
 
 The Kubernetes components integrate your application with Kubernetes standalone or on top of Openshift.

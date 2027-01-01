@@ -1,5 +1,7 @@
 # AWS 2 Athena
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 JVM since1.0.0 Native since1.0.0
 
 Access AWS Athena service using AWS SDK version 2.x.

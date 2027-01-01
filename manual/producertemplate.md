@@ -1,5 +1,7 @@
 # ProducerTemplate
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 With a `ProducerTemplate`, your Java code sends a message to any Camel [endpoint](endpoint.md), such as a queue, or calls a route and gets its answer.
 
 ## Example

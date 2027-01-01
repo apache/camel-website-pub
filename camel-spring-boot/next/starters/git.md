@@ -1,5 +1,7 @@
 # Git
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Run git operations, such as clone, commit, push and pull, on a local repository with JGit, and receive its commits, branches and tags.
 
 ## What’s inside

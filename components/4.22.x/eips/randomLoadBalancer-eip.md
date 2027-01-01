@@ -1,5 +1,7 @@
 # Random Load Balancer
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Random mode for the [Load Balancer](loadBalance-eip.md) EIP.
 
 The destination endpoints are selected randomly. This is a well-known and classic policy, which spreads the load randomly.

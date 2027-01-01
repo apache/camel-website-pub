@@ -1,5 +1,7 @@
 # Logger
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 How can I log the processing of a [Message](message.md)?
 
 Camel provides many ways to log the fact that you are processing a message. Here are just a few examples:

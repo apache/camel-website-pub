@@ -1,5 +1,7 @@
 # ActiveMQ 5.x
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Send messages to (or consume from) Apache ActiveMQ 5.x. This component extends the Camel JMS component.
 
 ## What’s inside

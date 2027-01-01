@@ -1,5 +1,7 @@
 # camel doctor
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Checks the environment and reports potential issues
 
 Guide: [Installing the Camel CLI Launcher](../camel-jbang-launcher-install.md)

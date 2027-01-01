@@ -1,5 +1,7 @@
 # FOP
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Render messages into PDF and other output formats supported by Apache FOP.
 
 ## What’s inside

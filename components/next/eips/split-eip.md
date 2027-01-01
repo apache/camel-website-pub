@@ -1,5 +1,7 @@
 # Split
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Takes a message with many elements apart, such as an order with its items or a file with its lines, and runs the steps in it once for each element.
 
 ![A new order with three items goes through a splitter, and comes out as three messages with an order item each](_images/eip/Sequencer.gif)

@@ -1,5 +1,7 @@
 # Kafka Share
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Consume messages from Apache Kafka topics as a queue, using a share group.
 
 ## What’s inside

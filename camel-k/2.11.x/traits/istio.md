@@ -1,5 +1,7 @@
 # Istio Trait
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Istio trait allows configuring properties related to the Istio service mesh, such as sidecar injection and outbound IP ranges.
 
 This trait is available in the following profiles: **Kubernetes, Knative, OpenShift**.

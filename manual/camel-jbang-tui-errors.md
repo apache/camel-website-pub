@@ -1,5 +1,7 @@
 # Camel TUI Errors and Health
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 What to look at when an integration fails, or is not ready: the errors with their context, the health checks, its HTTP endpoints, and its process.
 
 See [Observing Integrations](camel-jbang-tui-observe.md) for a table of all tabs.

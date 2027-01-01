@@ -1,5 +1,7 @@
 # RSS
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The RSS component is used for polling RSS feeds. By default, Camel will poll the feed every 500 milliseconds (the `delay` option).
 
 -   **Category**: Document

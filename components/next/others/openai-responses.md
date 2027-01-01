@@ -1,5 +1,7 @@
 # OpenAI - Responses API Operation
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 [Back to OpenAI Component](../openai-component.md)
 
 The `responses` operation calls the OpenAI Responses API (non-streaming). It supports the same text and image input ergonomics as `chat-completion` and also accepts PDF bodies, which are sent as `input_file` content together with the `userMessage` prompt. A PDF is recognized by the `CamelOpenAIMediaType` header, a content-type header or the `.pdf` file name. The operation maps `systemMessage` to API `instructions`, sends `developerMessage` / `CamelOpenAIDeveloperMessage` as a developer message before the user input, and exposes `CamelOpenAIResponseId` plus token usage headers. Use `previousResponseId` / `CamelOpenAIPreviousResponseId` for server-side conversation state, or `conversationId` / `CamelOpenAIConversationId` to run the request in a conversation created with the OpenAI Conversations API, which keeps its items across exchanges. The API does not accept both at once.

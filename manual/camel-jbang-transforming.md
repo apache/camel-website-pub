@@ -1,5 +1,7 @@
 # Camel CLI - Data Transformation
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Camel CLI helps you write the data mapping of a route: try an expression, a template, a component or a data format on a sample message, and see the result change as you edit. It also converts routes between the YAML, XML and Java DSLs, and DataWeave scripts to DataSonnet. For the full overview, see [Camel CLI](camel-jbang.md).
 
 ## Transforming messages (data mapping)

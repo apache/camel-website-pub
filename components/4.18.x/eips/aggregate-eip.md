@@ -1,5 +1,7 @@
 # Aggregate
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The [Aggregator](http://www.enterpriseintegrationpatterns.com/Aggregator.html) from the [EIP patterns](enterprise-integration-patterns.md) allows you to combine a number of messages into a single message.
 
 How do we combine the results of individual, but related, messages so that they can be processed as a whole?

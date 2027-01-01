@@ -1,5 +1,7 @@
 # camel get inflight
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Get inflight messages of Camel integrations
 
 Guide: [Camel CLI - Diagnostics](../camel-jbang-diagnostics.md)

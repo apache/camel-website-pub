@@ -1,5 +1,7 @@
 # TOON
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The TOON data format marshals JSON-compatible Java values to [TOON (Token-Oriented Object Notation)](https://github.com/toon-format/spec) and unmarshals TOON text back to a Java object graph.
 
 TOON is a compact, human-readable encoding of the JSON data model. It is designed as an alternative textual representation of JSON values rather than as a general-purpose serialization format. This Camel data format is a **Preview** component for Camel 4.23.x.

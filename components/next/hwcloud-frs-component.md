@@ -1,5 +1,7 @@
 # Huawei Cloud Face Recognition Service (FRS)
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Huawei Cloud Face Recognition Service component allows you to integrate with [Face Recognition Service](https://support.huaweicloud.com/intl/en-us/productdesc-face/face_01_0001.html) provided by Huawei Cloud.
 
 -   **Category**: Cloud, Messaging

@@ -1,5 +1,7 @@
 # Camel CLI - Dependencies and Vulnerabilities
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Which libraries your integration needs, and whether they are outdated or have known vulnerabilities (CVEs). The commands work with the files of an integration, and with a Maven project.
 
  

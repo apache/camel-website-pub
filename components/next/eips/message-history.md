@@ -1,5 +1,7 @@
 # Message History
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Camel can remember each step that a message goes through. When a message fails, you see this list in the log, as a stack trace of the route. It is the [Message History](https://www.enterpriseintegrationpatterns.com/patterns/messaging/MessageHistory.html) from the [EIP patterns](enterprise-integration-patterns.md).
 
 ## What You See in the Log

@@ -1,5 +1,7 @@
 # Camel CLI Launcher
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Camel CLI Launcher is the Camel CLI without JBang: a distribution with scripts to run it, and a self-contained executable JAR. It is what the installer script installs (see [Installing the Camel CLI Launcher](camel-jbang-launcher-install.md)), and what the Camel Wrapper runs. Use this page to run the launcher by hand, and to learn how it starts fast.
 
 Download it from [Maven Central](https://repo1.maven.org/maven2/org/apache/camel/camel-launcher/): the distribution is `camel-launcher-<version>-bin.zip` or `camel-launcher-<version>-bin.tar.gz`, and the executable JAR is `camel-launcher-<version>.jar`.

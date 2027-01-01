@@ -1,5 +1,7 @@
 # Alibaba EventBridge
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Alibaba Cloud EventBridge component allows you to publish CloudEvents to an EventBridge event bus.
 
 -   **Category**: Cloud, Messaging

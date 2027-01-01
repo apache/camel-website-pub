@@ -1,5 +1,7 @@
 # Camel CLI - Testing Plugin
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Write and run automated tests for Camel integrations using the [Citrus](https://citrusframework.org/) test framework.
 
 The `camel test` commands are provided by the `test` plugin. The Camel CLI installer has it built in, and a Camel CLI installed with JBang adds it the first time you run `camel test`. To add it ahead of time:

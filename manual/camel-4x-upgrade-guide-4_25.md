@@ -1,16 +1,18 @@
 # Apache Camel 4.x Upgrade Guide
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 This document is for helping you upgrade your Apache Camel application from Camel 4.x to 4.y. For example, if you are upgrading Camel 4.0 to 4.2, then you should follow the guides from both 4.0 to 4.1 and 4.1 to 4.2.
 
 > **Note**
 > [The Camel Upgrade Recipes project](https://github.com/apache/camel-upgrade-recipes/) provides automated assistance for some common migration tasks. Note that manual migration is still required. See the [documentation](camel-upgrade-recipes-tool.md) page for details.
 
-580 entries in this guide:
+581 entries in this guide:
 
 -   205 Breaking
 -   335 Behavior change
 -   23 Deprecation
--   17 Good to know
+-   18 Good to know
 
 ## Upgrading Camel 4.24 to 4.25
 
@@ -1384,6 +1386,14 @@ The `setAttachment` function of the Simple language now always stores the value 
 Loading the content from a file or the classpath by writing `resource:` in the function works as before, with a fixed location such as `${setAttachment(mydata.xml,resource:file:/inbox/mydata.xml)}` or with one built from a variable such as `${setAttachment(mydata.xml,resource:file:${variable.fileName})}`. A route that wrote a location without the `resource:` prefix, such as `${setAttachment(mydata.xml,file:/inbox/mydata.xml)}`, now stores that text.
 
 Note that the content of a `resource:` location is read as text and evaluated as a Simple expression, whereas the removed behavior read the location as raw bytes. Adding the `resource:` prefix therefore suits text content without `${…​}` in it: a binary file (such as a PDF, an image or a zip file) can be corrupted, and a `${…​}` in the file is evaluated. For binary content, or content to keep as it is, set a `java.io.File`, a `byte[]` or a stream as the value instead, for example `${setAttachment(mydata.pdf,${variable.myFile})}`.
+
+### camel-aws-bedrock - the modelId option has no list of values, and any inference profile prefix works
+
+Good to know
+
+The `modelId` option of `aws-bedrock` and `aws-bedrock-agent-runtime` no longer has a list of values in the catalog, as AWS adds and removes models all the time. `camel validate` and the other tools that use the catalog reported an error for a model that was not in the list. They now accept any value, so they also no longer find a model ID with a typing error: AWS answers with an error for it when the route calls the model.
+
+The `invokeTextModel` and `invokeTextModelStreaming` operations of `aws-bedrock` now work with any prefix of an inference profile ID, such as `global.` or `jp.`. Before, they only knew `us.`, `eu.`, `apac.` and `us-gov.`, and failed with another one.
 
 ### camel-aws-cloudtrail - the default delay of the consumer is 5 seconds
 

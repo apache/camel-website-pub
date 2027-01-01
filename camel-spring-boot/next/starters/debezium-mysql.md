@@ -1,5 +1,7 @@
 # Debezium MySQL Connector
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Capture the row changes of tables in a MySQL database with the Debezium MySQL connector.
 
 ## What’s inside

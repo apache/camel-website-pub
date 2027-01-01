@@ -1,5 +1,7 @@
 # TensorFlow Serving
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The TensorFlow Serving component provides support for invoking the [TensorFlow Serving Client API (gRPC)](https://github.com/tensorflow/serving/blob/2.18.0/tensorflow_serving/apis/prediction_service.proto). It enables Camel to access [TensorFlow Serving model servers](https://www.tensorflow.org/tfx/guide/serving) to run inference with TensorFlow saved models remotely.
 
 -   **Category**: AI

@@ -1,5 +1,7 @@
 # Twilio
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Twilio component provides access to Version 2010-04-01 of Twilio REST APIs accessible using [Twilio Java SDK](https://github.com/twilio/twilio-java).
 
 -   **Category**: API, Messaging, Cloud

@@ -1,5 +1,7 @@
 # ActiveMQ 6.x
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Send messages to and consume messages from Apache ActiveMQ Classic 6.x brokers, using the JMS component with the ActiveMQ Classic client.
 
 ## What’s inside

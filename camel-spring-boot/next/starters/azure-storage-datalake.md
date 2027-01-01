@@ -1,5 +1,7 @@
 # Azure Storage Data Lake Service
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Sends and receives files to/from Azure Data Lake Storage.
 
 ## What’s inside

@@ -1,5 +1,7 @@
 # Infinispan Embedded
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Read and write the entries of caches of an Infinispan cache manager embedded in the application, and receive their events.
 
 ## What’s inside

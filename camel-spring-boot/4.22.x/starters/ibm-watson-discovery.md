@@ -1,5 +1,7 @@
 # IBM Watson Discovery
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Perform document understanding and search using IBM Watson Discovery
 
 ## What’s inside

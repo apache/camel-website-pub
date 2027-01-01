@@ -1,5 +1,7 @@
 # Deep Java Library
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The **Deep Java Library** component is used to infer deep learning models from message exchanges data. This component uses the [Deep Java Library](https://djl.ai/) as the underlying library.
 
 -   **Category**: AI

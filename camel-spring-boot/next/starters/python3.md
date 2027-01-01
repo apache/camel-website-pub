@@ -1,5 +1,7 @@
 # Python 3
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Evaluates a Python 3 expression
 
 ## What’s inside

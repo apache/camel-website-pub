@@ -1,5 +1,7 @@
 # OpenFeature
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The OpenFeature component evaluates feature flags using the [OpenFeature specification](https://openfeature.dev/) with [flagd](https://flagd.dev/) as the default provider.
 
 It supports boolean flags for toggle and detour patterns, and string flags for A/B testing, fractional targeting, and targeted rollout.

@@ -1,5 +1,7 @@
 # Resumable
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Resumable EIP allows consuming data from the last known offset after a restart, using a resume strategy to track and restore the position.
 
 This is useful when consuming large data sources where you want to avoid reprocessing data that has already been consumed. The resume strategy points the consumer to the exact offset to resume operations.

@@ -1,5 +1,7 @@
 # CamelTypeConverter
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 ## Description
 
 CamelTypeConverter converts the key or the value of a record to another Java type using the [Camel type converters](../../../../manual/type-converter.md), for example a `byte[]` or a Camel stream into a `String`, or a Kafka Connect `Struct` into a `Map`.

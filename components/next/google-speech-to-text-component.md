@@ -1,5 +1,7 @@
 # Google Cloud Speech To Text
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Turn speech into text. You give Google a short audio file, and get the words in it.
 
 -   **Category**: Cloud, AI

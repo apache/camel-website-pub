@@ -1,5 +1,7 @@
 # MINA SFTP
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Read files from an SFTP server, and write files to it. SFTP works over SSH, so all is encrypted.
 
 This component does the same as [SFTP](sftp-component.md), with another library: Apache MINA SSHD and not JSch. To change a route, write `mina-sftp:` in place of `sftp:`. It has no proxy and no Kerberos login. See [Change from SFTP to MINA SFTP](others/mina-sftp-migration.md) for the other differences.

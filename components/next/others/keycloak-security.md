@@ -1,5 +1,7 @@
 # Keycloak Security Policies
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Keycloak security policy provides route-level authorization using Keycloak authentication and authorization services.
 
 For an overview of the Keycloak component, see [Keycloak Component](../keycloak-component.md).

@@ -1,5 +1,7 @@
 # Languages
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Camel K supports multiple languages for writing integrations:
 
 Table 1. Supported Languages  

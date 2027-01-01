@@ -1,5 +1,7 @@
 # Bind Pipes with kamel CLI
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 You may be already familiar of the [`kamel run`](../running/running-cli.md) CLI command. The CLI has a similar command thought to easily interact with Pipe custom resource: `kamel bind`.
 
 The command will allow to easily create and submit a Pipe with a few line of code:

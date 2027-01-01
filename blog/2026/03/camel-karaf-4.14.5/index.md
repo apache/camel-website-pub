@@ -1,5 +1,7 @@
 # Camel Karaf 4.14.5 Released
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by JB Onofré in Releases
 
 Camel Karaf 4.14.5 Released

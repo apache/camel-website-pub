@@ -1,12 +1,8 @@
 # Azure Event Grid
 
-The Azure Event Grid component provides the capability to publish events to [Azure Event Grid](https://learn.microsoft.com/en-us/azure/event-grid/overview) topics using [CloudEvents](https://learn.microsoft.com/en-us/azure/event-grid/cloud-event-schema).
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
 
-Azure Event Grid is an eventing service for the cloud that enables event-driven architectures. It provides event routing from any source to any destination with rich filtering capabilities.
-
-**Prerequisites**
-
-You must have a valid Microsoft Azure account and an Event Grid topic. More information is available at the [Azure Event Grid documentation](https://learn.microsoft.com/en-us/azure/event-grid/).
+Tell other systems that something has happened, with events for a topic of Azure Event Grid.
 
 -   **Category**: Cloud, Messaging
 -   **Use it as**: Producer only (`to`)
@@ -42,51 +38,33 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## URI Format
-
-```text
-azure-eventgrid:topicEndpoint
-```
-
 Jump to: [Endpoint Options](#_generated_endpoint) (7) | [Component Options](#_generated_component) (8) | [Message Headers](#_generated_headers) (4) | [Message Body](#_generated_body)
 
-## Authentication
+## Example
 
-The component supports the following credential types via the `credentialType` option:
-
-ACCESS\_KEY
-
-Uses the Event Grid topic access key for authentication (default). Set the `accessKey` option with your topic key.
-
-TOKEN\_CREDENTIAL
-
-Uses a `TokenCredential` implementation (e.g., Azure Identity `DefaultAzureCredential`). Set the `tokenCredential` option.
-
-AZURE\_IDENTITY
-
-Uses Azure Identity default credential chain automatically.
-
-An explicit `credentialType` of `AZURE_IDENTITY` or `TOKEN_CREDENTIAL` is kept when the `accessKey` or `azureKeyCredential` option is also set: the access key is then not used.
-
-## Usage
-
-### Sending events
-
-The producer publishes events as CloudEvents to the configured Event Grid topic endpoint:
+This route sends an event for each new order:
 
 **Java**
 
 ```java
-from("direct:start")
-    .to("azure-eventgrid:https://my-topic.eastus-1.eventgrid.azure.net/api/events?accessKey=RAW(myKey)");
+from("direct:order")
+    .setHeader("CamelAzureEventGridEventType", constant("Shop.OrderCreated"))
+    .setHeader("CamelAzureEventGridSubject", simple("orders/${header.orderId}"))
+    .to("azure-eventgrid:https://shop.westeurope-1.eventgrid.azure.net/api/events");
 ```
 
 **XML**
 
 ```xml
 <route>
-    <from uri="direct:start"/>
-    <to uri="azure-eventgrid:https://my-topic.eastus-1.eventgrid.azure.net/api/events?accessKey=RAW(myKey)"/>
+  <from uri="direct:order"/>
+  <setHeader name="CamelAzureEventGridEventType">
+    <constant>Shop.OrderCreated</constant>
+  </setHeader>
+  <setHeader name="CamelAzureEventGridSubject">
+    <simple>orders/${header.orderId}</simple>
+  </setHeader>
+  <to uri="azure-eventgrid:https://shop.westeurope-1.eventgrid.azure.net/api/events"/>
 </route>
 ```
 
@@ -95,28 +73,136 @@ from("direct:start")
 ```yaml
 - route:
     from:
-      uri: direct:start
+      uri: direct:order
       steps:
+        - setHeader:
+            name: CamelAzureEventGridEventType
+            expression:
+              constant:
+                expression: Shop.OrderCreated
+        - setHeader:
+            name: CamelAzureEventGridSubject
+            expression:
+              simple:
+                expression: "orders/${header.orderId}"
         - to:
-            uri: azure-eventgrid:https://my-topic.eastus-1.eventgrid.azure.net/api/events
-            parameters:
-              accessKey: "RAW(myKey)"
+            uri: azure-eventgrid:https://shop.westeurope-1.eventgrid.azure.net/api/events
 ```
 
-### The data of the event
+After the colon, you have the endpoint of your topic. You find it in the portal, and it ends with `/api/events`. The body is the data of the event.
 
-The message body is the data of the CloudEvent:
+> **Warning**
+> The topic must have the schema _CloudEvents v1.0_. You choose this when you create it, and the default is another one.
 
--   A `Map` or a POJO is serialized to JSON by the Azure SDK, and a number becomes a JSON number.
-    
--   Text that is a JSON object or array is sent as it is, and other text as a JSON string.
-    
--   Bytes, a stream or a file (also the file of a file consumer) are sent as binary data, in the `data_base64` field of the CloudEvent. To send JSON held in bytes or a stream as JSON, convert it to a `String` first, for example with `convertBodyTo(String.class)`.
-    
--   A `List` is sent as one event per element.
-    
+These headers describe the event. Others use them to choose the events that they want:
 
-A message without a body fails. The source of the events is `/camel`. The `CamelAzureEventGridEventType`, `CamelAzureEventGridSubject`, `CamelAzureEventGridId` and `CamelAzureEventGridEventTime` headers set the type, the subject, the id and the time of the events; without them the type is `Camel.Event`, the subject `/camel/event`, the id a random UUID and the time the current time. The `CamelAzureEventGridId` header is only used for a single event: each event of a `List` gets its own random UUID, as the id of a CloudEvent must be unique for its source.
+  
+| Header | What it is | When you do not set it |
+| --- | --- | --- |
+| `CamelAzureEventGridEventType` | What has happened | `Camel.Event` |
+| `CamelAzureEventGridSubject` | What it is about | `/camel/event` |
+| `CamelAzureEventGridId` | The ID of the event. It is not used for a `List` | A random UUID |
+| `CamelAzureEventGridEventTime` | When it has happened, as an `OffsetDateTime` | Now |
+
+The source of the events is always `/camel`.
+
+## The Body
+
+ 
+| Your body | The data of the event |
+| --- | --- |
+| A `Map` or an object | JSON |
+| Text with a JSON object or array | The same JSON |
+| Other text | A JSON string |
+| Bytes, a stream or a file | Binary data, in the field `data_base64` |
+| A `List` | One event for each element, all with the same type and subject |
+| Nothing | The producer fails |
+> **Caution**
+> A JSON file counts as binary data. To send it as JSON, turn it into text first:
+
+**Java**
+
+```java
+from("file:orders")
+    .convertBodyTo(String.class)
+    .to("azure-eventgrid:https://shop.westeurope-1.eventgrid.azure.net/api/events");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="file:orders"/>
+  <convertBodyTo type="String"/>
+  <to uri="azure-eventgrid:https://shop.westeurope-1.eventgrid.azure.net/api/events"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: file:orders
+      steps:
+        - convertBodyTo:
+            type: String
+        - to:
+            uri: azure-eventgrid:https://shop.westeurope-1.eventgrid.azure.net/api/events
+```
+
+## Get Events
+
+This component only sends. To get events, let Event Grid deliver them to a place that Camel can read. You set this up with an _event subscription_ in Azure:
+
+ 
+| Deliver to | Read it with |
+| --- | --- |
+| A queue | [Storage Queue](azure-storage-queue-component.md) or [Service Bus](azure-servicebus-component.md) |
+| An event hub | [Event Hubs](azure-eventhubs-component.md) |
+
+This is also how you hear about new files in [Blob Storage](azure-storage-blob-component.md).
+
+## Login
+
+Tell Camel to log in the same way as the Azure command line:
+
+```properties
+camel.component.azure-eventgrid.credential-type = AZURE_IDENTITY
+```
+
+This works on your own machine after `az login`, and in Azure with the managed identity of the place where it runs. Your user or the identity needs the role _EventGrid Data Sender_. The role _Owner_ is not enough.
+
+Without this line, Camel wants the key of the topic, in the option `accessKey`. With this line, it does not use the key.
+
+See [Login](azure-summary.md#_login) on the Azure page for the details.
+
+## Try It Without an Account
+
+The Camel CLI starts a server on your machine that behaves like Azure. It needs Docker:
+
+```bash
+camel infra run azure event-grid
+```
+
+The command prints the values that you need: the `topicEndpoint` for your endpoint, and the `topicAccessKey` for the login:
+
+```properties
+camel.component.azure-eventgrid.access-key = THE-TOPIC-ACCESS-KEY
+```
+
+The server has its own certificate for HTTPS, and Java must trust it. Use the `trustStore` and the `trustStorePassword` that the command prints:
+
+```bash
+export JAVA_TOOL_OPTIONS="-Djavax.net.ssl.trustStore=THE-TRUST-STORE -Djavax.net.ssl.trustStorePassword=THE-PASSWORD"
+camel run events.camel.yaml
+```
+
+Run your route once without this line first. Otherwise, Camel cannot download what it needs, as Java then trusts only this server.
+
+## Your Own Client
+
+When there is exactly one `EventGridPublisherClient` in the registry, Camel uses it, and sends all events to the topic that it was made for. See [Your Own Client](azure-summary.md#_your_own_client) on the Azure page.
 
 ## Configuring Options
 

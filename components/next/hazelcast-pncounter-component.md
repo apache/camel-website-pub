@@ -1,5 +1,7 @@
 # Hazelcast PN Counter
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The [Hazelcast](http://www.hazelcast.com/) PN Counter component is one of Camel Hazelcast Components which allows you to access a Hazelcast PN Counter (CRDT counter). A PN Counter is a Conflict-free Replicated Data Type (CRDT) that provides a distributed counter with eventual consistency guarantees.
 
 It replaces most of the hazelcast-atomicvalue component, which Camel no longer has: get, increment, decrement, getAndAdd and destroy, but not the compare method.

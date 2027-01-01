@@ -1,5 +1,7 @@
 # Apache Camel Releases
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Release feed for Apache Camel and related projects.
 
 releases[131]{title,link,pubDate,description}:

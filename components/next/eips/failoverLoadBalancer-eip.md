@@ -1,5 +1,7 @@
 # Failover Load Balancer
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Sends the message to the first endpoint. When this fails, it tries the next one, until one works. It is a policy of the [Load Balance](loadBalance-eip.md) EIP.
 
 ## Example

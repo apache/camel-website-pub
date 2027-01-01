@@ -1,5 +1,7 @@
 # JSON Jackson 3
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Since Camel 4.19**
 
 Jackson 3 is a Data Format that uses the [Jackson 3 Library](https://github.com/FasterXML/jackson)

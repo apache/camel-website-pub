@@ -1,5 +1,7 @@
 # Lucene
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Index messages into an Apache Lucene index and search the index with Lucene queries.
 
 ## What’s inside

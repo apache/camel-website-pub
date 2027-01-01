@@ -1,5 +1,7 @@
 # camel kubernetes export
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Export as Maven project that contains a Kubernetes deployment manifest
 
 Guide: [Camel CLI - Kubernetes Plugin](../camel-jbang-kubernetes.md)

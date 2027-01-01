@@ -1,5 +1,7 @@
 # CometD
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Publish messages to web clients and receive their messages with the CometD/Bayeux protocol, through an embedded Jetty server.
 
 ## What’s inside

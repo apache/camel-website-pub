@@ -1,5 +1,7 @@
 # AWS Textract
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Read the text in pictures and scanned documents with Amazon Textract, also with its tables, forms, invoices and receipts.
 
 -   **Category**: Cloud, Document

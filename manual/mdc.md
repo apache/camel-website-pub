@@ -1,5 +1,7 @@
 # Mapped Diagnostic Context (MDC)
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 With many messages at the same time, the log lines of one message are mixed with those of the others. The _Mapped Diagnostic Context_ (MDC) of the logging framework puts values, such as the id of the order, on every log line, so you can search for them.
 
 ## Example

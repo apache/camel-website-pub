@@ -1,5 +1,7 @@
 # Robot Framework
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Run Robot Framework test suites, passing the message body, headers and variables to the test cases as Robot Framework variables.
 
 ## What’s inside

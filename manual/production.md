@@ -1,5 +1,7 @@
 # Going to Production
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The defaults of Camel suit most applications. This page is about the few that depend on where and how you run it, and that are better changed before the first incident than after it. Start with this file, and then read why:
 
 ```properties

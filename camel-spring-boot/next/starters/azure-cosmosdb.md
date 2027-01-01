@@ -1,5 +1,7 @@
 # Azure CosmosDB
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Store, read and query items in Azure Cosmos DB, and receive the changes of a container from its change feed.
 
 ## What’s inside

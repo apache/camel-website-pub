@@ -1,5 +1,7 @@
 # Dapr
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Dapr component which interfaces with Dapr Building Blocks.
 
 ## What’s inside

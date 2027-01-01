@@ -1,5 +1,7 @@
 # Olingo4
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Read, create, update and delete the resources of OData 4.0 services using the Apache Olingo client.
 
 ## What’s inside

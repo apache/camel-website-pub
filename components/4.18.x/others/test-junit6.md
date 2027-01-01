@@ -1,5 +1,7 @@
 # Test JUnit6
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Since Camel 4.17**
 
 The `camel-test-junit6` module is used for unit testing Camel with JUnit 6.

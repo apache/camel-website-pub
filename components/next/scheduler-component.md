@@ -1,5 +1,7 @@
 # Scheduler
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Starts a route again and again, with a pause in between. It is like the [Timer](timer-component.md) component, and can do more: several threads for each name, run again at once while there is work, and wait longer when there is none.
 
 > **Tip**

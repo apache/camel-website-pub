@@ -1,5 +1,7 @@
 # TLS Registry
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 JVM since3.36.0 Native since3.36.0 🧪Experimental
 
 Configuration bridge for the Quarkus TLS registry and Camel SSLContextParameters

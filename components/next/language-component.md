@@ -1,5 +1,7 @@
 # Language
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Language component allows you to send `Exchange` to an endpoint which executes a script by any of the supported Languages in Camel.
 
 By having a component to execute language scripts, it allows more dynamic routing capabilities. For example, by using the Routing Slip or [Dynamic Router](eips/dynamicRouter-eip.md) EIPs you can send messages to `language` endpoints where the script is dynamically defined as well.

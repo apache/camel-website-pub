@@ -1,5 +1,7 @@
 # The Camel website, rebuilt for humans and for AI
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Claus Ibsen, Adriano Machado in Community
 
 camel.apache.org has a new design and a new job: tell a person, or an AI agent, what Camel is and get them to a running route in a minute. What changed, and what comes next.

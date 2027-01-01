@@ -1,5 +1,7 @@
 # camel-google-vertexai-sink-kafka-connector sink configuration
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Connector Description: Send data to Google Vertex AI for generating content with generative AI models.
 
 When using camel-google-vertexai-sink-kafka-connector as sink make sure to use the following Maven dependency to have support for the connector:

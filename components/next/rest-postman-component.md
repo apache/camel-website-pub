@@ -1,5 +1,7 @@
 # REST Postman
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The REST Postman component configures rest producers and contract-first rest consumers from a [Postman Collection](https://learning.postman.com/docs/collections/collections-overview/), and delegates to a component implementing the _RestProducerFactory_ interface. Currently, known working components are:
 
 -   [http](http-component.md)

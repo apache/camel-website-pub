@@ -1,5 +1,7 @@
 # Wire Tap
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 A Wire Tap sends a copy of the message to another place, and the route goes on without waiting for it. Use it for work that must not slow down the route, such as an audit log, statistics or a test system. It is the [Wire Tap](https://www.enterpriseintegrationpatterns.com/patterns/messaging/WireTap.html) from the [EIP patterns](enterprise-integration-patterns.md).
 
 ![A message goes from the source to the destination, and the wire tap between them sends a copy to another channel](_images/eip/WireTap.gif)

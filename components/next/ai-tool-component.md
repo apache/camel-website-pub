@@ -1,5 +1,7 @@
 # AI Tool
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The AI Tool component exposes Camel routes as tools that AI models can call. Any AI producer component (such as [LangChain4j Agent](langchain4j-agent-component.md) or [Spring AI Chat](spring-ai-chat-component.md)) discovers registered tools using tag-based filtering.
 
 -   **Category**: AI

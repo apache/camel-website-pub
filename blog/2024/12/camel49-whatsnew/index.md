@@ -1,5 +1,7 @@
 # Apache Camel 4.9 What's New
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Claus Ibsen, Pasquale Congiusti, Tadayoshi Sato in Releases, Camel
 
 Details of what we have done in the Camel 4.9 release.

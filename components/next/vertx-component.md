@@ -1,5 +1,7 @@
 # Vert.x
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Vert.x component is for working with the [Vertx](http://vertx.io/) [EventBus](https://vertx.io/docs/vertx-core/java/#event_bus).
 
 The vertx [EventBus](https://vertx.io/docs/vertx-core/java/#event_bus) sends and receives Java objects that it has a message codec for: a `String`, a byte array, a number or a boolean, a `JsonObject`, a `JsonArray`, a `Buffer`, or a `Serializable` object.

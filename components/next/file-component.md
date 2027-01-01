@@ -1,5 +1,7 @@
 # File
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Read the files of a folder, and write messages to files.
 
 -   **Category**: File, Core

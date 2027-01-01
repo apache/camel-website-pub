@@ -1,5 +1,7 @@
 # HTTP - Authentication and TLS
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 [Back to the HTTP component](../http-component.md)
 
 Send a user and password or a token, and call services with certificates of your own.

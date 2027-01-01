@@ -1,5 +1,7 @@
 # Round 2: a real-world example set, a step-by-step benchmark, and 31 more Camel fixes
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Claus Ibsen in AI, Tooling
 
 The second round of the local-model benchmark moved from thirteen beginner examples to a ladder of real-world ones with a web shop running through them, added a step-by-step mode that works the way developers do, and produced 33 issues, 31 of them fixed in Camel 4.23. Step-by-step went from 81 to 92 percent; one-shot reached 10 of 10 at least once.

@@ -1,5 +1,7 @@
 # AWS Simple Queue Service (SQS)
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Send messages to and receive messages from a queue of Amazon Simple Queue Service (SQS).
 
 ## What’s inside

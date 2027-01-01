@@ -1,5 +1,7 @@
 # Split
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 How can we process a message if it contains multiple elements, each of which may have to be processed in a different way?
 
 ![image](_images/eip/Sequencer.gif)

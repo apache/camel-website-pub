@@ -1,5 +1,7 @@
 # Testing the Camel Kafka Connector
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 ## Table of Contents
 
 -   [Running The Tests](#running-the-tests)

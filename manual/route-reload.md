@@ -1,5 +1,7 @@
 # Route Reload
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 While you write a route, Camel can watch your files: you save, and the new version of the route runs about two seconds later, without a restart.
 
 > **Warning**

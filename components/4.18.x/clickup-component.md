@@ -1,5 +1,7 @@
 # ClickUp
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Since Camel 4.9**
 
 This component is for receiving events from ClickUp.

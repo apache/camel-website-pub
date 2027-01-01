@@ -1,5 +1,7 @@
 # Browse
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Keep the messages sent to the endpoint in memory, so that tests, tools and the developer console can browse them.
 
 ## What’s inside

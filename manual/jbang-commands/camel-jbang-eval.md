@@ -1,5 +1,7 @@
 # camel eval
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Evaluate Camel expressions and scripts
 
 Guide: [Camel CLI - Data Transformation](../camel-jbang-transforming.md)

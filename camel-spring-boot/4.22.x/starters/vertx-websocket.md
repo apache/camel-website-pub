@@ -1,5 +1,7 @@
 # Vert.x WebSocket
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Expose WebSocket endpoints and connect to remote WebSocket servers using Vert.x
 
 ## What’s inside

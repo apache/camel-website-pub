@@ -1,5 +1,7 @@
 # Huawei Distributed Message Service (DMS)
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 To integrate with a fully managed, high-performance message queuing service on Huawei Cloud
 
 ## What’s inside

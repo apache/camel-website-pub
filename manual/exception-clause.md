@@ -1,5 +1,7 @@
 # Exception Clause
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 An _exception clause_ (`onException`) says what to do when a step of a route throws a certain exception: which steps to run, what the caller gets, and how many times to try again.
 
 ## Example

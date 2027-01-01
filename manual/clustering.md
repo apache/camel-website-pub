@@ -1,5 +1,7 @@
 # Clustering
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 You run three instances of your application, and a timer in it now fires three times. Let the instances elect a **leader**, and only the leader runs the route. When the leader goes away, another instance takes over.
 
 ![How another node takes over. When the leader stops, it gives the leadership up, and another node works after 1 to 3 seconds. When the leader crashes, the others only notice after some time without a sign of it, 3 to 124 seconds, and nobody works until then.](_images/cluster-takeover.svg)

@@ -1,5 +1,7 @@
 # MCP Server
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 JVM since3.39.0 Native since3.39.0
 
 The MCP Server extension exposes Camel routes registered via the `ai-tool` component as tools of a Model Context Protocol (MCP) server, served through the quarkiverse [quarkus-mcp-server](https://docs.quarkiverse.io/quarkus-mcp-server/dev/index.html) extension. No route is needed for the server itself: add the extension, tag the `ai-tool` routes to expose, and any MCP client (another Camel application, an IDE, a coding agent) can discover and call them.

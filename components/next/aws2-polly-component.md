@@ -1,5 +1,7 @@
 # AWS Polly
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Turn text into speech with Amazon Polly.
 
 -   **Category**: Cloud, AI

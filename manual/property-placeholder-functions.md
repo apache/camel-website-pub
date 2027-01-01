@@ -1,5 +1,7 @@
 # Property Placeholder Functions
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 A [property placeholder](using-propertyplaceholder.md), such as `{{shop.name}}`, gets its value from your properties. With a function in front, such as `{{env:SHOP_NAME}}`, it gets the value from somewhere else.
 
 ## Example

@@ -1,5 +1,7 @@
 # Camel K Operator Monitoring
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 In this chapter we provide some example how to provide a monitoring based on Prometheus for your Camel K operator main metrics.
 
 > **Warning**

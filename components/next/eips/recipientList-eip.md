@@ -1,5 +1,7 @@
 # Recipient List
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Sends a copy of the message to each endpoint of a list. The list comes from an expression, so it can be another one for each message.
 
 ![A recipient list sends a copy of the message to A, B and D, and not to C](_images/eip/RecipientList.gif)

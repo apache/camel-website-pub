@@ -1,5 +1,7 @@
 # Threading Model
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 A route runs in the thread of its consumer, from the first step to the last. Only a few steps hand the message to another thread, and they use a thread pool of Camel for this. This page shows which thread runs what, and how to set the size of the pools.
 
 ## Which Thread Runs My Route?

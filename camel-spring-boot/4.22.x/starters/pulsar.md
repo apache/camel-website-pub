@@ -1,5 +1,7 @@
 # Pulsar
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Send and receive messages from/to Apache Pulsar messaging system.
 
 ## What’s inside

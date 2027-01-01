@@ -1,5 +1,7 @@
 # Camel Monitor Operator
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Pasquale Congiusti in Camel K, Howtos, Tooling
 
 Build your Camel workload with Camel K Operator and make advanced monitoring with Camel Monitor Operator

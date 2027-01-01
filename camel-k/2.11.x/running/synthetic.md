@@ -1,5 +1,7 @@
 # Synthetic Integrations
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 > **Warning**
 > the feature is deprecated and replaced by [Camel Dashboard monitoring](https://camel-tooling.github.io/camel-dashboard/docs/) instead, see the new project official documentation.
 

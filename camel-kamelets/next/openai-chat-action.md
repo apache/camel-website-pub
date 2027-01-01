@@ -1,5 +1,7 @@
 # ![openai chat action](_images/kamelets/openai-chat-action.svg) OpenAI Chat Action
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Provided by: "Apache Software Foundation"**
 
 **Support Level for this Kamelet is: "Preview"**

@@ -1,5 +1,7 @@
 # MINA SFTP Migration from JSch
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 [Back to MINA SFTP Component](../mina-sftp-component.md)
 
 Users migrating from the JSch-based `sftp` component can switch by changing only the URI scheme from `sftp://` to `mina-sftp://`:

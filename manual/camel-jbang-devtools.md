@@ -1,5 +1,7 @@
 # Camel CLI - Development Tools
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Camel CLI has tools for the daily work on an integration: send messages to its routes and receive the messages it sends, keep the dependencies of a project in step with its routes, run routes as terminal scripts, and set up JDBC data sources. For Java beans and dependency injection, see [Java Beans](camel-jbang-beans.md).
 
 For debugging, see [Debugging](camel-jbang-debugging.md). For data transformation, see [Data Transformation](camel-jbang-transforming.md).

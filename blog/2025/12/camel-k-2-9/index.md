@@ -1,5 +1,7 @@
 # Camel K 2.9.0
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Pasquale Congiusti in Releases, Camel K
 
 What's new in Camel K 2.9.0!

@@ -1,5 +1,7 @@
 # Hibernate
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Hibernate component provides integration with relational databases using **Hibernate ORM 8**.
 
 The component uses Hibernate’s native `SessionFactory`, `Session`, `StatelessSession`, `SelectionQuery`, and `MutationQuery` APIs.

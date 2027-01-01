@@ -1,5 +1,7 @@
 # JTE
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The **jte:** component allows for processing a message using a [JTE](https://jte.gg/) template. The JTE is a Java Template Engine, which means you write templates that resemble Java code, which in fact gets transformed into .java source files that gets compiled to have very fast performance.
 
 Only use this component if you are familiar with Java programming.

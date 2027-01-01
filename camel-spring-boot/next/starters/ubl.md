@@ -1,5 +1,7 @@
 # UBL
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Marshal and unmarshal UBL 2.1 (Universal Business Language) documents.
 
 ## What’s inside

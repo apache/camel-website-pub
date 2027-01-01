@@ -1,5 +1,7 @@
 # Camel TUI: A Low-Code YAML Editor in Your Terminal
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Claus Ibsen in Tooling
 
 The Camel TUI now includes a built-in YAML DSL editor with intelligent Tab completion, validation on save, and support for four AI providers in the AI prompt panel.

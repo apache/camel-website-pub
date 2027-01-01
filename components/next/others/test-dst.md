@@ -1,5 +1,7 @@
 # Test DST
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Since Camel 4.24**
 
 The `camel-test-dst` module runs the real code of a Camel consumer under a deterministic, seeded, virtual-time scheduler. Only the external system is faked. A test runs thousands of seeds in seconds, and a failing seed replays with the same step trace.

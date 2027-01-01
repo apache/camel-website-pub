@@ -1,5 +1,7 @@
 # Remote Debugging Camel-K
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 In this article, we describe the steps needed to be able to remotely debug the Camel-K operator directly from the K8s cluster. By doing so, you are sure that the operator is executed in the same context as your target environment, which is not the case if the operator is launched on the local machine.
 
 ## Publish the image

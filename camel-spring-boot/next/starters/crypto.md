@@ -1,5 +1,7 @@
 # Crypto (JCE)
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Sign message bodies and verify their signatures with java.security.Signature of the Java Cryptography Architecture.
 
 ## What’s inside

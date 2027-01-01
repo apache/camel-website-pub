@@ -1,5 +1,7 @@
 # Echonect: Fifteen Years on Apache Camel
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Andriy Andrunevchyn in Community, Usecases
 
 A five-part, fifteen-year story of building and running Echonect, one of Europe's larger SMS gateways, on Apache Camel. From a twelve-month rebuild deadline in 2011 to 500+ messages per second per node today, and the boring, durable engineering that kept it running.

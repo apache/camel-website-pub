@@ -1,5 +1,7 @@
 # Governed AI Agents
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 An AI agent decides which tools to call, and a tool can do real work: issue a refund, read a customer record, delete a file. The model is not a security boundary. A prompt injection, a confused model or a wrong caller can all ask for the wrong tool call.
 
 So the decision about what an agent may do sits below the model, on the tool call itself. In Camel a tool is a route, and the route that does the work also checks:

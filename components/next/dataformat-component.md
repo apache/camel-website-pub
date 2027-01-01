@@ -1,5 +1,7 @@
 # Data Format
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Data Format component allows using [Data Format](../../manual/data-format.md) as a Camel Component.
 
 -   **Category**: Core, Transformation

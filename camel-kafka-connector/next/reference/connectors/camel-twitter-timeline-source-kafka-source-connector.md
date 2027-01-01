@@ -1,5 +1,7 @@
 # camel-twitter-timeline-source-kafka-connector source configuration
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Connector Description: Allows to get tweets from the timeline of a specific user from Twitter.
 
 When using camel-twitter-timeline-source-kafka-connector as source make sure to use the following Maven dependency to have support for the connector:

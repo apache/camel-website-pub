@@ -1,5 +1,7 @@
 # Google Firestore
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Read and write documents in Google Firestore, and get a message when one of them changes.
 
 -   **Category**: Cloud, Database

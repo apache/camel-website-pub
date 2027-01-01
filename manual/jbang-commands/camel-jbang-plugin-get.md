@@ -1,5 +1,7 @@
 # camel plugin get
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Get installed plugins
 
 Guide: [Camel CLI - Plugins](../camel-jbang-plugins.md)

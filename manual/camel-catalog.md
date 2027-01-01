@@ -1,5 +1,7 @@
 # Camel Catalog
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Camel catalog knows everything in a Camel release: every component, data format, language and EIP, with all their options and their documentation. Use it to write a tool for Camel, such as an editor, a validator or an AI agent. It does not start Camel.
 
 ## Example

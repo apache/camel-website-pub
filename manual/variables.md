@@ -1,5 +1,7 @@
 # Variables
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 A variable keeps a value under a name, beside the message. Use it for what the route needs later, but the next system must not get: unlike headers, Camel does not send variables to other systems. Which one to use is in [Headers, exchange properties or variables](exchange.md#_headers_exchange_properties_or_variables).
 
 ## Example

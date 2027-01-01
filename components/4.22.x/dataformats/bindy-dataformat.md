@@ -1,5 +1,7 @@
 # Bindy
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Since Camel 2.0**
 
 The goal of this component is to allow the parsing/binding of non-structured data (or to be more precise non-XML data)  

@@ -1,5 +1,7 @@
 # Rest DSL - Configuration
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 [Back to Rest DSL](rest-dsl.md)
 
 These options are for all REST services of the application.

@@ -1,5 +1,7 @@
 # MDC Logging
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Spring Boot auto-configuration for Camel MDC (Mapped Diagnostic Context) logging.
 
 This starter automatically configures Camel’s MDC support so that logging frameworks (Logback, Log4j2) include Camel context information such as exchange ID, route ID, and message ID in every log line. This makes it easy to correlate log entries across routes and exchanges.

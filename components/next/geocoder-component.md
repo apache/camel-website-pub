@@ -1,5 +1,7 @@
 # Geocoder
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Geocoder component is used for looking up geocodes (latitude and longitude) for a given address, or reverse lookup.
 
 The component uses either a hosted [Nominatim server](https://github.com/openstreetmap/Nominatim) or the [Java API for Google Geocoder](https://code.google.com/p/geocoder-java/) library.

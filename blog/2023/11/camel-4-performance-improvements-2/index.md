@@ -1,5 +1,7 @@
 # The Rise and Fall of the Performance Monsters
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Otavio Rodolfo Piske in Camel
 
 The Rise and Fall of the Performance Monsters

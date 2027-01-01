@@ -1,5 +1,7 @@
 # camel kubernetes traits
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 List the traits that configure the Kubernetes manifest, or the options of one trait
 
 Guide: [Camel CLI - Kubernetes Plugin](../camel-jbang-kubernetes.md)

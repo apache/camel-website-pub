@@ -1,5 +1,7 @@
 # Easier migration with Apache Camel
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Jiří Ondrušek in Howtos
 
 Introducing Camel Upgrade Recipes - A tool to make Apache Camel version upgrades easier.

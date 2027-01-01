@@ -1,5 +1,7 @@
 # Request Reply and Event Message
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Does the sender of a message wait for an answer? That is the difference between the two patterns [Request Reply](https://www.enterpriseintegrationpatterns.com/patterns/messaging/RequestReply.html) and [Event Message](https://www.enterpriseintegrationpatterns.com/patterns/messaging/EventMessage.html) of the [EIP patterns](enterprise-integration-patterns.md).
 
 In Camel, the [exchange pattern](../../../manual/exchange-pattern.md) says which one it is: `InOut` for request-reply, `InOnly` for an event.

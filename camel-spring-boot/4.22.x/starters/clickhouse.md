@@ -1,5 +1,7 @@
 # ClickHouse
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Interact with ClickHouse, the high-performance columnar OLAP database, for high-throughput ingestion and OLAP queries.
 
 ## What’s inside

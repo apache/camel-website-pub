@@ -1,5 +1,7 @@
 # Transform Data Type
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Camel supports the [Message Translator](http://www.enterpriseintegrationpatterns.com/MessageTranslator.html) from the [EIP patterns](enterprise-integration-patterns.md).
 
 How can systems using different data formats communicate with each other using messaging?

@@ -1,5 +1,7 @@
 # OpenAI - Batch API Operations
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 [Back to OpenAI Component](../openai-component.md)
 
 The Batch API runs requests offline at half the price of the synchronous API, against a separate rate limit, and returns the answers within 24 hours as a file. It suits work nobody waits for: overnight enrichment, embedding backfills, moderation backlogs and prompt regression runs.

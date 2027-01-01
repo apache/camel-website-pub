@@ -1,5 +1,7 @@
 # camel test agent run
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Runs tests on the agent server
 
 Guide: [Camel CLI - Testing Plugin](../camel-jbang-test.md)

@@ -1,5 +1,7 @@
 # AI
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 AI and Camel meet in two places: in the integrations you run, and in the tools you build them with. This page helps you find the right one.
 
 ## AI in your integrations

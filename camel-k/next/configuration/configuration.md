@@ -1,5 +1,7 @@
 # Configure Integrations
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Camel K is highly configurable and attempts to be as much as automatic as possible in order to provide a nice development experience. However, as soon as you start playing harder you will need to provide more tuning to your applications. In this section we’re exploring specifically Integration configuration, make sure not to get confused with the [Builds configuration](../installation/builds.md) section, which influences the general building and publishing behavior.
 
 We can distinguish a series of different configurations for an Integration:

@@ -1,5 +1,7 @@
 # Inflight Exchanges
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 An exchange is _inflight_ from the moment a route creates it until it is done, successfully or not. Camel knows which ones these are. So you can find a message that is stuck, and see what a shutdown waits for.
 
 ## Find a Stuck Message

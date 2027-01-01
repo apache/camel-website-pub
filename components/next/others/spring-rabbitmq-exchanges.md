@@ -1,5 +1,7 @@
 # Spring RabbitMQ - Exchanges and Queues
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 [Back to Spring RabbitMQ Component](../spring-rabbitmq-component.md)
 
 How Camel makes the exchanges and queues, and how to use the ones that you have already.

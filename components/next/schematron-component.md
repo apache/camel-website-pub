@@ -1,5 +1,7 @@
 # Schematron
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 [Schematron](http://www.schematron.com/index.html) is an XML-based language for validating XML instance documents. It is used to make assertions about data in an XML document, and it is also used to express operational and business rules. Schematron is an [ISO Standard](http://standards.iso.org/ittf/PubliclyAvailableStandards/index.html). The schematron component uses the leading [implementation](http://www.schematron.com/implementation.html) of ISO schematron. It is an XSLT based implementation. The schematron rules are run through [three XSLT pipelines](http://www.schematron.com/implementation.html), which generates a final XSLT which will be used as the basis for running the assertion against the XML document. The component is written in a way that Schematron rules are loaded at the start of the endpoint (only once) this is to minimize the overhead of instantiating a Java Templates object representing the rules.
 
 -   **Category**: Validation

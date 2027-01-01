@@ -1,5 +1,7 @@
 # Using custom Camel components
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Guidelines for integrating custom or third-party Apache Camel components with Camel Quarkus.
 
 ## Overview

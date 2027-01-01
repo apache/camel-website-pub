@@ -1,5 +1,7 @@
 # Template Engines
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 A template is a text with gaps, such as an e-mail. A template engine fills in the gaps with the data of the message, and the text becomes the new message body.
 
 This route makes an e-mail from an order in JSON:

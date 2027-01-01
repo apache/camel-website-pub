@@ -1,5 +1,7 @@
 # Deployer Trait
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The deployer trait is responsible for deploying the resources owned by the integration, and can be used to explicitly select the underlying controller that will manage the integration pods.
 
 This trait is available in the following profiles: **Kubernetes, Knative, OpenShift**.

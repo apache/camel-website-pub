@@ -1,5 +1,7 @@
 # Shiro
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Since Camel 2.5**
 
 The Shiro Security component in Camel is a security-focused component, based on the Apache Shiro security project.

@@ -1,5 +1,7 @@
 # Log Data
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Write a message to the log as it is at this step: the body, the headers, or all that the exchange has. It can also write how many messages come through.
 
 To write a text of your own, such as `Order 42 is paid`, use the [Log EIP](eips/log-eip.md).

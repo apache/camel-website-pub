@@ -1,5 +1,7 @@
 # AWS Kinesis
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Write records to a data stream in Amazon Kinesis, and read them. A stream keeps its records for a day or longer, so many applications can read the same ones, and read them again.
 
 -   **Category**: Cloud, Messaging

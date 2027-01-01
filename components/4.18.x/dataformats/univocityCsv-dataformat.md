@@ -1,5 +1,7 @@
 # uniVocity CSV
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Since Camel 2.15**
 
 This [Data Format](../../../manual/data-format.md) uses [uniVocity-parsers](https://www.univocity.com/pages/univocity_parsers_tutorial.html) for reading and writing three kinds of tabular data text files:

@@ -1,5 +1,7 @@
 # camel get history
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 History of latest completed exchange
 
 Guide: [Camel CLI - Logs, History and Tracing](../camel-jbang-tracing.md)

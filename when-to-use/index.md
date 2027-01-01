@@ -1,5 +1,7 @@
 # When to use Apache Camel
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 ## The short answer
 
 Use Apache Camel when you need to move data between two or more systems and you want the protocol handling, error recovery, and transformation logic handled for you. You describe _what_ should happen — Camel handles _how_.
@@ -89,7 +91,7 @@ Collect telemetry from IoT devices via MQTT, CoAP, or HTTP. Filter, aggregate, a
 
 Use a model as one step in a route: triage incoming emails, classify and route support tickets, or take the data out of a document. The OpenAI, LangChain4j and Spring AI components call the model, and the route around it does what it does for every other step: retries, error handling and tracing.
 
-It works the other way too. An AI agent can call your routes as tools over MCP, or work with them as agents over A2A, and a policy decides what each caller may do. Parts of this are still Preview. See [Camel and AI](../ai/).
+It works the other way too. An AI agent can call your routes as tools over MCP, or work with them as agents over A2A, and a policy decides what each caller may do. Parts of this are still Preview. See [Camel and AI](../ai/index.md).
 
 ## Common integration patterns
 
@@ -193,4 +195,4 @@ Managed platforms (MuleSoft, Dell Boomi, Informatica) provide a cloud-hosted env
 -   [Spring Boot Examples](https://github.com/apache/camel-spring-boot-examples) — Spring Boot integration examples
 -   [Quarkus Examples](https://github.com/apache/camel-quarkus-examples) — Quarkus integration examples
 
-**Read next:** [Features](../features/index.md), the parts you don’t have to write, or [who uses Camel](../community/user-stories/index.md). Part of [Why Camel](../why-camel/).
+**Read next:** [Features](../features/index.md), the parts you don’t have to write, or [who uses Camel](../community/user-stories/index.md). Part of [Why Camel](../why-camel/index.md).

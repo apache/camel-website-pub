@@ -1,5 +1,7 @@
 # Topic Load Balancer
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Sends each message to all the endpoints, one after the other. Each one gets a copy. It is a policy of the [Load Balance](loadBalance-eip.md) EIP.
 
 > **Tip**

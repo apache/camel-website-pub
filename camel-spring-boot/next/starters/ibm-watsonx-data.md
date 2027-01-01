@@ -1,5 +1,7 @@
 # IBM watsonx.data
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Manage the catalogs, schemas, tables, engines and storage registrations of an IBM watsonx.data lakehouse.
 
 ## What’s inside

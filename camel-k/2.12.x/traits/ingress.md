@@ -1,5 +1,7 @@
 # Ingress Trait
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Ingress trait can be used to expose the service associated with the integration to the outside world with a Kubernetes Ingress.
 
 It’s enabled by default whenever a Service is added to the integration (through the `service` trait).

@@ -1,5 +1,7 @@
 # What is Apache Camel?
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 ## Apache Camel is an integration framework
 
 It connects your applications, services, APIs, and data — whether they live in the cloud, on-premise, or both. You describe what should happen — read from Kafka, transform the data, write to a database — and Camel handles the protocols, formats, and error handling. With 350+ ready-made connectors and 65+ proven integration patterns, you write the logic once and run it on Spring Boot, Quarkus, or standalone. Routes can be written in Java, YAML, or XML — or designed visually with Kaoto or Karavan.
@@ -106,7 +108,7 @@ Apache Camel has been running in production for nearly two decades. [Organizatio
 
 **Give AI agents your routes as tools.** An agent calls a route over MCP or A2A, and the route can add retries, access control and tracing. This is newer, and parts of it are still Preview.
 
-[Camel and AI →](../ai/)
+[Camel and AI →](../ai/index.md)
 
 ## The numbers
 
@@ -123,7 +125,7 @@ Apache Camel has been running in production for nearly two decades. [Organizatio
 
 ## Try it in 60 seconds
 
-You need Java 21 or later.
+You need Java 21 or later. The latest release is **4.24.0**, and the supported LTS releases are **4.22.3** and **4.18.6**. See [Downloads](../download/index.md) for all of them.
 
 ```bash
 # Install the Camel CLI (on Windows: irm https://camel.apache.org/install.ps1 | iex)
@@ -191,4 +193,4 @@ Apache Camel is free and open source. Commercial support with SLAs is available 
 
 [See companies offering commercial Camel support →](../manual/commercial-camel-offerings.md)
 
-**Read next:** [When to use Apache Camel](../when-to-use/index.md), the problems it fits and when another tool is better. Part of [Why Camel](../why-camel/).
+**Read next:** [When to use Apache Camel](../when-to-use/index.md), the problems it fits and when another tool is better. Part of [Why Camel](../why-camel/index.md).

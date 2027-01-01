@@ -1,5 +1,7 @@
 # InfluxDB2
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Interact with InfluxDB v2, a time series database.
 
 ## What’s inside

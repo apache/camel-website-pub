@@ -1,5 +1,7 @@
 # Kamelets Trait
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The kamelets trait is a platform trait used to inject Kamelets into the integration runtime.
 
 This trait is available in the following profiles: **Kubernetes, Knative, OpenShift**.

@@ -1,5 +1,7 @@
 # Integration Test
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 An integration test usually starts a complete Camel application, and verifies how it works with the systems around it: data stores, message brokers and third-party services.
 
 Unit tests and integration tests complement each other. Unit tests check the logic of the routes quickly, in isolation; integration tests check that the application works with the real systems.

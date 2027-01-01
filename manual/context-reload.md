@@ -1,5 +1,7 @@
 # Context Reload
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 A password in a vault changes, and your application still has the old one. With a context reload, Camel reads its properties and secrets again, gives the new values to the components, and starts the routes again. The application keeps running.
 
 Most often, you do not call it yourself: Camel does it when a secret changes in AWS, Azure, Google or another vault. See [When a secret changes](vaults.md#_when_a_secret_changes) for how to turn this on.

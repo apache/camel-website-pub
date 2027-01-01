@@ -1,5 +1,7 @@
 # Infinispan Embedded
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 This component allows you to interact with [Infinispan](http://infinispan.org/) distributed data grid / cache. Infinispan is an extremely scalable, highly available key/value data store and data grid platform written in Java.
 
 The `camel-infinispan-embedded` component includes the following features:

@@ -1,5 +1,7 @@
 # Data Formats
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 A Camel [data format](../../../manual/data-format.md) converts a message body between a serialized form, such as JSON, CSV, HL7 or syslog text, and another representation, usually Java objects. To _marshal_ is to write the body in the serialized form, to _unmarshal_ is to parse the serialized form.
 
 Every connector, Kamelet-based or component-based, can apply a data format to the body of each message it moves, with configuration only.

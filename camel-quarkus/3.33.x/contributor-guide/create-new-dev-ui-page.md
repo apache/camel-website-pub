@@ -1,5 +1,7 @@
 # Create a new Dev UI page
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 This guide outlines how to create new Quarkus Dev UI pages for Camel Quarkus extensions.
 
 ## Creating general Dev UI pages

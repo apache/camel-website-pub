@@ -1,5 +1,7 @@
 # Camel Quarkus Configuration Tips
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Alexandre Gallice in Camel Quarkus
 
 Camel Quarkus Configuration Tips

@@ -1,5 +1,7 @@
 # Stitch
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Stitch is a cloud ETL service that integrates various data sources into a central data warehouse through various integrations.
 
 ## What’s inside

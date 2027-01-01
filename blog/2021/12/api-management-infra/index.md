@@ -1,5 +1,7 @@
 # A high-security API management infrastructure using Apache Camel
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Yang Xie in Usecases
 
 How a high-security API management infrastructure is implemented using Camel and Keycloak

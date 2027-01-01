@@ -1,5 +1,7 @@
 # Which One Should I Use?
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Camel often has several components, languages or data formats for the same job. This page helps you to pick one. Where a row says that it is the default, start with it. Take another one only when its reason is yours.
 
 ## HTTP

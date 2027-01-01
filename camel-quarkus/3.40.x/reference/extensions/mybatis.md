@@ -1,5 +1,7 @@
 # MyBatis
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 JVM since1.1.0 Native since2.8.0
 
 Performs a query, poll, insert, update or delete in a relational database using MyBatis.

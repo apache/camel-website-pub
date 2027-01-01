@@ -1,5 +1,7 @@
 # Event
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Event component allows you to subscribe to Camel internal events such as route lifecycle events and exchange events. The component leverages Camel’s existing `EventNotifier` mechanism to receive events and dispatch them as exchanges into a route.
 
 -   **Category**: Core, Monitoring

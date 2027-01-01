@@ -1,5 +1,7 @@
 # Multicast
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Multicast EIP allows routing **the same** message to a number of [endpoints](../../../manual/endpoint.md) and process them in a different way.
 
 ![image](_images/eip/RecipientListIcon.gif)

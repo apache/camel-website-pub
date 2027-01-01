@@ -1,5 +1,7 @@
 # Micrometer Observability 2
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Since Camel 4.15**
 
 This module is the implementation of the common `camel-telemetry` interface based on [Micrometer Application Observability](https://micrometer.io/) technology. The name used here as `Micrometer Observability 2` is done to distinguish on the existing `camel-observation` component which was based on an older Camel tracing and Micrometer Observability specification. You’re invited to start replacing the older `camel-observation` with this one instead as it may become the default component in future version of Camel.

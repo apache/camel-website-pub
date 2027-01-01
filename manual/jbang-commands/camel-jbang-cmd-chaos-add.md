@@ -1,5 +1,7 @@
 # camel cmd chaos-add
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Add chaos rules to a running integration (camel-chaos, for development only)
 
 Guide: [Camel CLI - Chaos Commands](../camel-jbang-chaos.md)

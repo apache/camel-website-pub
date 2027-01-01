@@ -1,5 +1,7 @@
 # Tahu Edge Node / Device
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Publish the Sparkplug B messages of Edge Nodes and Devices to MQTT servers using Eclipse Tahu.
 
 ## What’s inside

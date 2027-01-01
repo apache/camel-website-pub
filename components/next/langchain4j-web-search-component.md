@@ -1,5 +1,7 @@
 # LangChain4j Web Search
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The LangChain4j Web Search component provides support for web searching using the [LangChain4j](https://docs.langchain4j.dev/) Web Search Engines.
 
 -   **Category**: AI

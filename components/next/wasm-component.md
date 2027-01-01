@@ -1,5 +1,7 @@
 # Wasm
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 [WebAssembly (Wasm)](https://webassembly.org) is a portable bytecode format that languages such as Rust, Go, C and C++ compile to. [WASI](https://wasi.dev) is the system interface those programs use for their standard input, output, arguments and environment.
 
 The Wasm component runs a WASI Preview 1 _command module_ (a program with a `_start` function) as a processor: the message body is the standard input of the program, and what the program writes to its standard output becomes the message body. Any program built for WASI Preview 1 can be used as it is, without a Camel specific API. The module runs inside the JVM on [Endive](https://github.com/bytecodealliance/endive), a WebAssembly runtime written in Java, so no native code or external process is involved.

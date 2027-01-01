@@ -1,5 +1,7 @@
 # Reactive Streams
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Reactive Streams component allows you to exchange messages with reactive stream processing libraries compatible with the [reactive streams](http://www.reactive-streams.org/) standard.
 
 The component supports backpressure and has been tested using the [reactive streams technology compatibility kit (TCK)](https://github.com/reactive-streams/reactive-streams-jvm/tree/master/tck).

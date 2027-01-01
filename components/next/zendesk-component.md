@@ -1,5 +1,7 @@
 # Zendesk
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Zendesk component provides access to all the zendesk.com APIs accessible using [zendesk-java-client](https://github.com/cloudbees/zendesk-java-client). It allows producing messages to manage Zendesk ticket, user, organization, etc.
 
 -   **Category**: Cloud, API, SaaS

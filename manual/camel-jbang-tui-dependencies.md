@@ -1,5 +1,7 @@
 # Camel TUI Dependencies and Upgrades
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 These tabs are about the libraries of an integration: their known vulnerabilities, their newer versions, an upgrade of Camel, and what the Camel catalog has. They are under _More_.
 
 See [Observing Integrations](camel-jbang-tui-observe.md) for a table of all tabs.

@@ -1,5 +1,7 @@
 # Validate
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Checks a message before the route works with it. When it is not valid, the route stops with an error.
 
 ## Example

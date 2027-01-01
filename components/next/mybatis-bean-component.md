@@ -1,5 +1,7 @@
 # MyBatis Bean
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Read and write the rows of a database with a [MyBatis](https://mybatis.org/mybatis-3/) mapper: a Java interface that has the SQL in annotations. Your route calls its methods.
 
 > **Tip**

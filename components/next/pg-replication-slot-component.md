@@ -1,5 +1,7 @@
 # PostgreSQL Replication Slot
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 This is a component for Apache Camel that allows consuming from PostgreSQL replication slots. The component works with PostgreSQL 10 or later.
 
 -   **Category**: Database

@@ -1,5 +1,7 @@
 # HL7
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Marshal and unmarshal HL7 (Health Care) model objects using the HL7 MLLP codec
 
 ## What’s inside

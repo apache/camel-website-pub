@@ -1,5 +1,7 @@
 # Generating SBOMs
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 A Software Bill of Materials (SBOM) is a machine-readable list of every component in your software: the direct dependencies, the transitive dependencies, and their versions. SBOMs are a key building block of supply chain security: tools read them to scan for known vulnerabilities and to check licenses.
 
 The EU Cyber Resilience Act (CRA) requires an SBOM for software sold in the EU, and US Executive Order 14028 makes SBOMs a federal procurement expectation. Many organizations now treat SBOM generation as a hard requirement.

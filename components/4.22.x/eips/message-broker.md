@@ -1,5 +1,7 @@
 # Message Broker
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Camel supports the [Message Broker](https://www.enterpriseintegrationpatterns.com/patterns/messaging/MessageBroker.html) from the [EIP patterns](enterprise-integration-patterns.md) book.
 
 How can you decouple the destination of a message from the sender and maintain central control over the flow of messages?

@@ -1,5 +1,7 @@
 # Convert Body To
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The ConvertBodyTo EIP allows you to transform the message body to a different type.
 
 The Convert Body To eip supports the following options which are listed below.

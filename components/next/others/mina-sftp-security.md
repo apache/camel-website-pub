@@ -1,5 +1,7 @@
 # MINA SFTP - Security
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 [Back to MINA SFTP Component](../mina-sftp-component.md)
 
 How to be sure that you talk to the right server, and which algorithms to use.

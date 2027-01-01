@@ -1,5 +1,7 @@
 # BeanIO
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 JVM since3.8.0 Native since3.16.0
 
 Marshal and unmarshal Java beans to and from flat files (such as CSV, delimited, or fixed length formats)

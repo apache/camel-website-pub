@@ -1,5 +1,7 @@
 # Receiving Messages in a Java Class
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 With `@Consume` on a method, Camel calls the method for each message. No route is needed. This is also called _POJO consuming_.
 
 ```java

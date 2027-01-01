@@ -1,5 +1,7 @@
 # Azure Storage Blob Service
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Store, retrieve and manage blobs in Azure Blob Storage.
 
 ## What’s inside

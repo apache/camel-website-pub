@@ -1,5 +1,7 @@
 # Health Trait
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The health trait is responsible for configuring the container probes on the Integration container.
 
 > **Note**

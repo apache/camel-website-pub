@@ -1,5 +1,7 @@
 # camel update check
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Check what an update of a Camel project to a newer version brings, without changing the project
 
 Guide: [Camel CLI - Versions and Upgrades](../camel-jbang-upgrade.md)

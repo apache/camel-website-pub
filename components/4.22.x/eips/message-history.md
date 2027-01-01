@@ -1,5 +1,7 @@
 # Message History
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Camel supports the [Message History](https://www.enterpriseintegrationpatterns.com/patterns/messaging/MessageHistory.html) from the [EIP patterns](enterprise-integration-patterns.md) book.
 
 The Message History from the EIP patterns allows for analyzing and debugging the flow of messages in a loosely coupled system.

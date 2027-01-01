@@ -1,5 +1,7 @@
 # Fault Tolerance EIP
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 This component supports the [Circuit Breaker](circuitBreaker-eip.md) EIP with the [MicroProfile Fault Tolerance](../others/microprofile-fault-tolerance.md) library.
 
 ## Options

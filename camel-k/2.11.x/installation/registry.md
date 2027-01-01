@@ -1,5 +1,7 @@
 # Configuring Registry
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Every Camel K installation needs a container registry that will be used to host integration container images. This is required to host the images that will be used by Kubernetes to execute the Camel application you’ve built.
 
 ![Container registry in action](../_images/architecture/camel-k-registry.svg)

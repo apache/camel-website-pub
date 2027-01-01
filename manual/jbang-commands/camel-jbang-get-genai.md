@@ -1,5 +1,7 @@
 # camel get genai
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Display the model calls, agent runs and tool calls of the Camel AI components
 
 Guide: [Camel CLI - Managing Integrations](../camel-jbang-managing.md)

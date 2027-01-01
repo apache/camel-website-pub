@@ -1,5 +1,7 @@
 # camel-aws-ddb-streams-source-kafka-connector source configuration
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Connector Description: Receive events from Amazon DynamoDB Streams.
 
 When using camel-aws-ddb-streams-source-kafka-connector as source make sure to use the following Maven dependency to have support for the connector:

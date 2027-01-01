@@ -1,5 +1,7 @@
 # Google Pubsub
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Send messages to Google Cloud Pub/Sub topics and receive messages from Pub/Sub subscriptions.
 
 ## What’s inside

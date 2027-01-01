@@ -1,5 +1,7 @@
 # Standard Operating Procedures
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 > **Note**
 > The following guide uses the terminology from the [Site Reliability Engineer](https://sre.google/sre-book/service-level-objectives/) book.
 

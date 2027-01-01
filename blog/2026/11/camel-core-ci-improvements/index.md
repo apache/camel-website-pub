@@ -1,5 +1,7 @@
 # Scaling the Apache Camel Core CI: From a Few Green Builds a Year to Reliable Faster Feedback
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Aurélien Pupier in Community
 
 A year ago the Camel Core CI on Jenkins had between one and four green builds per year. Here is how we made it stable and faster to support more branches, more pull requests and more changes.

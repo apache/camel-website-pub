@@ -1,5 +1,7 @@
 # MongoDB GridFS
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 JVM since1.0.0 Native since1.0.0
 
 Store, read and remove files in a MongoDB GridFS bucket, and receive the files that are uploaded to it.

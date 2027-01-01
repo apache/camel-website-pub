@@ -1,5 +1,7 @@
 # Microsoft Teams
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Microsoft Teams component reads the new messages of a Teams channel and posts messages to it, through [Microsoft Graph](https://learn.microsoft.com/en-us/graph/api/resources/teams-api-overview). A Teams Workflows webhook can also be used to post.
 
 -   **Category**: Chat

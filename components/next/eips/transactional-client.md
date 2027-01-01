@@ -1,5 +1,7 @@
 # Transactional Client
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 In a transaction, all changes happen, or none of them. The most common use is a route that changes more than one row in a database, or that reads a message from a queue and stores it in a database. It is the [Transactional Client](https://www.enterpriseintegrationpatterns.com/TransactionalClient.html) from the [EIP patterns](enterprise-integration-patterns.md).
 
 ![When both updates work, the transaction commits. When the second update fails, the transaction rolls back, and the first change is gone too](_images/eip/transaction-steps.svg)

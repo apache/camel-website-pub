@@ -1,5 +1,7 @@
 # Apache Camel AI: Inference via Model Serving #1: TorchServe
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Tadayoshi Sato in AI
 
 Discover how to use Camel TorchServe component to effortlessly run AI model inference on TorchServe within your Camel application

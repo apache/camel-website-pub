@@ -1,5 +1,7 @@
 # Hashicorp Vault
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 JVM since2.11.0 Native since3.15.0
 
 Manage secrets in HashiCorp Vault Service

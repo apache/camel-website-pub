@@ -1,5 +1,7 @@
 # LDIF
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The LDIF component allows you to do updates on an LDAP server from an LDIF body content.
 
 This component uses a basic URL syntax to access the server. It uses the Apache DS LDAP library to process the LDIF. After processing the LDIF, the response body will be a list of statuses for success/failure of each entry.

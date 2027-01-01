@@ -1,5 +1,7 @@
 # JMS - Message Mapping
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 [Back to JMS Component](../jms-component.md)
 
 How the body and the headers of a Camel message become a JMS message, and back.

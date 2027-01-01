@@ -1,5 +1,7 @@
 # Kudu
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Insert, update, upsert, delete and scan rows of Apache Kudu tables, and create tables.
 
 ## What’s inside

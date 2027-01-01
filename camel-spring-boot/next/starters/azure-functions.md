@@ -1,5 +1,7 @@
 # Azure Functions
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Invoke and manage Azure Functions.
 
 ## What’s inside

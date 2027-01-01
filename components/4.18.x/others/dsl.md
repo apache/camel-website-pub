@@ -1,5 +1,7 @@
 # DSL
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 ## DSL components
 
 See the following for usage of each component:

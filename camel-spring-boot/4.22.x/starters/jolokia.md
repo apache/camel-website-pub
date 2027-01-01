@@ -1,5 +1,7 @@
 # Jolokia
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Spring Boot auto-configuration for Camel Jolokia integration.
 
 The Jolokia Starter integrates [Jolokia](https://jolokia.org/) agent configuration in Spring Boot, wrapping the [Jolokia Spring Support](https://jolokia.org/reference/html/manual/spring.html) with default configurations to let the application work out-of-the-box without manually declaring Jolokia servers.

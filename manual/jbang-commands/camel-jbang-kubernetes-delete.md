@@ -1,5 +1,7 @@
 # camel kubernetes delete
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Delete Camel application from Kubernetes. This operation will delete all resources associated to this app, such as: Deployment, Routes, Services, etc. filtering by label "app.kubernetes.io/name=<name>".
 
 Guide: [Camel CLI - Kubernetes Plugin](../camel-jbang-kubernetes.md)

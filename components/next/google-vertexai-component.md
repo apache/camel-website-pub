@@ -1,5 +1,7 @@
 # Google Vertex AI
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Ask the AI models in Google Cloud: Gemini, Claude and others. They write text, make pictures, look at pictures, and turn text into embeddings for a search.
 
 -   **Category**: AI, Cloud

@@ -1,5 +1,7 @@
 # camel plugin
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Manage plugins that add sub-commands to this CLI
 
 Guide: [Camel CLI - Plugins](../camel-jbang-plugins.md)

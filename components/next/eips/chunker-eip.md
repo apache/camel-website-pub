@@ -1,5 +1,7 @@
 # Chunk
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Chunk EIP chunks a text, or a document such as a PDF or a Word file, into segments of bounded size, so that each segment can be embedded and stored in a [vector database](https://en.wikipedia.org/wiki/Vector_database) for [retrieval-augmented generation (RAG)](https://en.wikipedia.org/wiki/Retrieval-augmented_generation).
 
 It replaces the message body with the segments, in order, as a `java.util.List`. The chunker has no nested steps: send the `List` to an endpoint that takes a batch, or split it with the [Split EIP](split-eip.md) to process each segment on its own.

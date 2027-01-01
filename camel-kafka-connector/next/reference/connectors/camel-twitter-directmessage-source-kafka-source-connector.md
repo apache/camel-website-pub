@@ -1,5 +1,7 @@
 # camel-twitter-directmessage-source-kafka-connector source configuration
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Connector Description: Allows to get all direct messages for your Twitter account.
 
 When using camel-twitter-directmessage-source-kafka-connector as source make sure to use the following Maven dependency to have support for the connector:

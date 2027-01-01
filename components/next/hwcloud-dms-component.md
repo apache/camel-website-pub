@@ -1,5 +1,7 @@
 # Huawei Distributed Message Service (DMS)
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Huawei Cloud Distributed Message Service (DMS) component allows you to integrate with [DMS](https://www.huaweicloud.com/intl/en-us/product/dms.html) provided by Huawei Cloud.
 
 -   **Category**: Cloud

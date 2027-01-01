@@ -1,5 +1,7 @@
 # Dynamic Router
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 A Dynamic Router sends a message from one endpoint to the next, and asks after each one: where to now? It is the [Dynamic Router](https://www.enterpriseintegrationpatterns.com/patterns/messaging/DynamicRouter.html) from the [EIP patterns](enterprise-integration-patterns.md).
 
 ![A dynamic router sends each message to one of the output channels A, B and C, by the rules in its rule base; the receivers change the rules over a control channel](_images/eip/DynamicRouter.gif)

@@ -1,5 +1,7 @@
 # Huawei Cloud
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Camel components for [Huawei Cloud Services](https://www.huaweicloud.com/intl/en-us/) which provides connectivity to Huawei Cloud services from Camel.
 
 ## Huawei Cloud components

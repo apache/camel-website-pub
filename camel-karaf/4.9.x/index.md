@@ -1,5 +1,7 @@
 # Support for Apache Karaf
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Apache Camel Karaf is for running Camel in the [Apache Karaf](http://karaf.apache.org) OSGi container.
 
 It includes:

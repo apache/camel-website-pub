@@ -1,5 +1,7 @@
 # Atom
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Atom component is used for polling Atom feeds.
 
 Camel will poll the feed every 500 milliseconds by default (the `delay` option).  

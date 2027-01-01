@@ -1,5 +1,7 @@
 # Mustache
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Mustache component allows for processing a message using a [Mustache](http://mustache.github.io/) template. This can be ideal when using Templating to generate responses for requests.
 
 -   **Category**: Transformation

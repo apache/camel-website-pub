@@ -1,5 +1,7 @@
 # IBM Watson Language
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 JVM since3.30.0 Native since3.35.0 ⚠️Deprecated
 
 Analyze text and web pages with IBM Watson Natural Language Understanding.

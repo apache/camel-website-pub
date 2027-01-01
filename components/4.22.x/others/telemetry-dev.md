@@ -1,5 +1,7 @@
 # Telemetry Dev
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Since Camel 4.11**
 
 This module is a basic implementation of the common `camel-telemetry` interface. You can use this component as a basic tracing component when you can’t use any other production grade telemetry component in order to troubleshoot or test the telemetry of your application.

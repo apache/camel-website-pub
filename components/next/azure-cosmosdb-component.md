@@ -1,10 +1,8 @@
 # Azure CosmosDB
 
-[Azure Cosmos DB](https://azure.microsoft.com/en-us/services/cosmos-db/) is Microsoft’s globally distributed, multimodel database service for operational and analytics workloads. It offers multi-mastering feature by automatically scaling throughput, compute, and storage. This component interacts with Azure CosmosDB through Azure SQL API.
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
 
-Prerequisites
-
-You must have a valid Azure Cosmos DB account. More information is available at [Azure Documentation Portal](https://docs.microsoft.com/azure/).
+Store JSON documents in Azure Cosmos DB, read them, and react when they change. The component works with accounts of the type _Azure Cosmos DB for NoSQL_.
 
 -   **Category**: Cloud, Database
 -   **Use it as**: Consumer (`from`) and producer (`to`)
@@ -49,117 +47,29 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## URI Format
-
-```text
-azure-cosmosdb://[databaseName][/containerName][?options]
-```
-
 Jump to: [Endpoint Options](#_generated_endpoint) (34) | [Component Options](#_generated_component) (32) | [Message Headers](#_generated_headers) (23) | [Message Body](#_generated_body)
 
-In case of the consumer, `databaseName`, `containerName` are required, In case of the producer, it depends on the operation that being requested, for example if operation is on a database level, e.b: deleteDatabase, only `databaseName` is required, but in case of operation being requested in container level, e.g: readItem, then `databaseName` and `containerName` are required.
+## Example
 
-You can append query options to the URI in the following format, `?options=value&option2=value&`…​
-
-## Usage
-
-### Authentication Information
-
-To use this component, you have two options to provide the required Azure authentication information:
-
--   Provide `accountKey` and `databaseEndpoint` for your Azure CosmosDB account. The account key can be generated through your CosmosDB Azure portal.
-    
--   Provide a [CosmosAsyncClient](https://docs.microsoft.com/en-us/java/api/com.azure.cosmos.cosmosasyncclient?view=azure-java-stable) instance which can be provided into `cosmosAsyncClient`.
-    
-
-### Connection mode
-
-The client that the component builds from `databaseEndpoint` works in the direct mode by default: it connects over TCP to the replicas of the account. With `connectionMode=GATEWAY`, it sends its requests over HTTPS to the gateway of the account instead, as needed behind a firewall that lets HTTPS only through, or with an emulator that serves the gateway mode only. The option does not apply to a client set in `cosmosAsyncClient`.
-
-### Async Consumer and Producer
-
-This component implements the async Consumer and producer.
-
-This allows camel route to consume and produce events asynchronously without blocking any threads.
-
-### Consumer health check
-
-When Cosmos DB cannot be reached yet, the lease container does not exist yet or a role assignment has not propagated yet, the change feed processor of a consumer cannot start. The consumer then tries to start it again, with a backoff of 1 to 30 seconds, until it starts or the consumer stops, and meanwhile the route and the consumer are started. With the consumer health checks of Camel enabled, the readiness check of the consumer of the route (`consumer:<routeId>`) is the initial state of the health checks (`camel.health.initial-state`, DOWN by default) while the first attempt runs, DOWN with the failure of the last attempt and the number of failed attempts (`failed.starts`) while it cannot start, and UP once it has started. It does not follow what the change feed processor does after it started. As for any consumer check, camel-health asks it only for a route that starts with the CamelContext, and `camel.health.exclude-pattern=consumer:<routeId>` leaves it out.
-
-### Azure CosmosDB Producer operations
-
-Camel Azure CosmosDB component provides a wide range of operations on the producer side:
-
-**Operations on the service level**
-
-For these operations, `databaseName` is **required** except for `queryDatabases` and `listDatabases` operations.
-
- 
-| Operation | Description |
-| --- | --- |
-| `listDatabases` | Gets a list of all databases as `List<CosmosDatabaseProperties>` set in the exchange message body. |
-| `createDatabase` | Create a database in the specified Azure CosmosDB account. |
-| `queryDatabases` | **`query` is required** Execute an SQL query against the service level in order for example return only a small subset of the databases list. It will set `List<CosmosDatabaseProperties>` set in the exchange message body. |
-
-**Operations on the database level**
-
-For these operations, `databaseName` is **required** for all operations here and `containerName` only for `createContainer` and `queryContainers`.
-
- 
-| Operation | Description |
-| --- | --- |
-| `deleteDatabase` | Delete a database from the Azure CosmosDB account. |
-| `createContainer` | Create a container in the specified Azure CosmosDB database. |
-| `replaceDatabaseThroughput` | Replace the throughput for the specified Azure CosmosDB database. |
-| `listContainers` | Gets a list of all containers in the specified database as `List<CosmosContainerProperties>` set in the exchange message body. |
-| `queryContainers` | **`query` is required** Executes an SQL query against the database level in order for example return only a small subset of the container list for the specified database. It will set `List<CosmosContainerProperties>` set in the exchange message body. |
-
-**Operations on the container level**
-
-For these operations, `databaseName` and `containerName` is **required** for all operations here.
-
- 
-| Operation | Description |
-| --- | --- |
-| `deleteContainer` | Delete a container from the specified Azure CosmosDB database. |
-| `replaceContainerThroughput` | Replace the throughput for the specified Azure CosmosDB container. |
-| `createItem` | **`itemPartitionKey` is required** Creates an item in the specified container, it accepts POJO or key value as `Map<String, ?>`, or the JSON of the item (see below). |
-| `upsertItem` | **`itemPartitionKey` is required** Creates an item in the specified container if it doesn’t exist otherwise overwrite it if it exists, it accepts POJO or key value as `Map<String, ?>`, or the JSON of the item (see below). |
-| `replaceItem` | **`itemPartitionKey` and `itemId` are required** Overwrites an item in the specified container, it accepts POJO or key value as `Map<String, ?>`, or the JSON of the item (see below). |
-| `deleteItem` | **`itemPartitionKey` and `itemId` are required** Deletes an item in the specified container. |
-| `readItem` | **`itemPartitionKey` and `itemId` are required** Gets an item in the specified container as `Map<String,?>` set in the exchange body message. |
-| `readAllItems` | **`itemPartitionKey`** Gets a list of items in the specified container per the `itemPartitionKey` as `List<Map<String,?>>` set in the exchange body message. |
-| `queryItems` | **`query` is required** Execute an SQL query against the container level in order, for example, return only matching items per the SQL query. It will set `List<Map<String,>?>` in the exchange message body. |
-
-The message body of `createItem`, `upsertItem` and `replaceItem` is one item: a POJO or a `Map<String, ?>`, which the Azure SDK serializes with Jackson, or the JSON of the item as a `String`, a `byte[]`, a stream or a file (such as the body of the file consumer), which the component parses into a `Map` first. After the operation, the message body is the item as written by Cosmos DB, with its system fields such as `_etag`: a `Map` for a `Map` or JSON body, and the class of the POJO for a POJO. With `contentResponseOnWriteEnabled=false` there is no message body.
-
-A `byte[]`, an `InputStream` or a file is read as bytes, in which Jackson detects JSON in UTF-8, UTF-16 or UTF-32. For JSON in another charset, such as a file that the file consumer reads with `charset=ISO-8859-1`, convert the body to a `String` first, for example with `convertBodyTo(String.class)`, which reads the file with its charset.
-
-These operations write one item: a `List` body, or JSON that is not an object (such as a JSON array), fails with an `IllegalArgumentException`. To write several items, send each item in its own exchange, for example with the Split EIP.
-
-Refer to the example section in this page to learn how to use these operations into your camel application.
-
-## Examples
-
-### Consuming records from a specific container
-
-For example, to consume records from a specific container in a specific database to a file, use the following snippet. The consumer gives a `List` of the changed items as `Map`, so marshal it to JSON before writing it:
+This route stores an order. The body is JSON, such as `{"id": "1001", "customer": "acme", "total": 250}`:
 
 **Java**
 
 ```java
-from("azure-cosmosdb://camelDb/myContainer?accountKey=MyaccountKey&databaseEndpoint=https//myazure.com:443&leaseDatabaseName=myLeaseDB&createLeaseDatabaseIfNotExists=true&createLeaseContainerIfNotExists=true")
-    .marshal().json()
-    .to("file://directory");
+from("direct:order")
+    .setHeader("CamelAzureCosmosDbItemPartitionKey", jq(".customer"))
+    .to("azure-cosmosdb:shop/orders?operation=upsertItem");
 ```
 
 **XML**
 
 ```xml
 <route>
-    <from uri="azure-cosmosdb://camelDb/myContainer?accountKey=MyaccountKey&amp;databaseEndpoint=https//myazure.com:443&amp;leaseDatabaseName=myLeaseDB&amp;createLeaseDatabaseIfNotExists=true&amp;createLeaseContainerIfNotExists=true"/>
-    <marshal><json/></marshal>
-    <to uri="file://directory"/>
+  <from uri="direct:order"/>
+  <setHeader name="CamelAzureCosmosDbItemPartitionKey">
+    <jq>.customer</jq>
+  </setHeader>
+  <to uri="azure-cosmosdb:shop/orders?operation=upsertItem"/>
 </route>
 ```
 
@@ -168,81 +78,81 @@ from("azure-cosmosdb://camelDb/myContainer?accountKey=MyaccountKey&databaseEndpo
 ```yaml
 - route:
     from:
-      uri: azure-cosmosdb://camelDb/myContainer
-      parameters:
-        accountKey: MyaccountKey
-        databaseEndpoint: "https//myazure.com:443"
-        leaseDatabaseName: myLeaseDB
-        createLeaseDatabaseIfNotExists: true
-        createLeaseContainerIfNotExists: true
+      uri: direct:order
       steps:
-        - marshal:
-            json: {}
+        - setHeader:
+            name: CamelAzureCosmosDbItemPartitionKey
+            expression:
+              jq:
+                expression: .customer
         - to:
-            uri: file://directory
-```
-
-### Operations
-
--   `listDatabases`:
-    
-
-**Java**
-
-```java
-from("direct:start")
-    .to("azure-cosmosdb://?operation=listDatabases")
-    .to("mock:result");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:start"/>
-  <to uri="azure-cosmosdb://?operation=listDatabases"/>
-  <to uri="mock:result"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - to:
-            uri: azure-cosmosdb://
+            uri: azure-cosmosdb:shop/orders
             parameters:
-              operation: listDatabases
-        - to:
-            uri: mock:result
+              operation: upsertItem
 ```
 
--   `createDatabase`:
+After the colon, you have the name of the database and of the container. Both must exist. The address of your account is in `application.properties`:
+
+```properties
+camel.component.azure-cosmosdb.credential-type = AZURE_IDENTITY
+camel.component.azure-cosmosdb.database-endpoint = https://myaccount.documents.azure.com:443/
+```
+
+-   **An item** needs an `id`, which is a text.
     
+-   **The partition key** is the field that Cosmos DB uses to spread the items. You choose it when you create the container, here `/customer`. The header must have the same value as this field of the item.
+    
+-   **The body** can be JSON, a `Map` or an object of your own class. It is one item, so [split](eips/split-eip.md) a list first.
+    
+-   **Afterwards**, the body is the item as it is stored, with a few more fields, such as `_etag`. When you do not need it, set `contentResponseOnWriteEnabled=false`, which saves traffic. The body is then empty.
+    
+
+`upsertItem` replaces an item that exists already. `createItem` fails instead.
+
+## Read Items
+
+When you know the ID and the partition key, `readItem` is the fastest and cheapest way. `queryItems` finds items with SQL:
 
 **Java**
 
 ```java
-from("direct:start")
-    .setHeader("CamelAzureCosmosDbDatabaseName", constant("myDb"))
-    .to("azure-cosmosdb://?operation=createDatabase")
-    .to("mock:result");
+from("direct:readOrder")
+    .setHeader("CamelAzureCosmosDbItemId", simple("${header.orderId}"))
+    .setHeader("CamelAzureCosmosDbItemPartitionKey", simple("${header.customer}"))
+    .to("azure-cosmosdb:shop/orders?operation=readItem")
+    .log("The total is ${body[total]}");
+
+from("direct:bigOrders")
+    .setHeader("CamelAzureCosmosDbQuery",
+        constant("SELECT * FROM c WHERE c.total > 1000"))
+    .to("azure-cosmosdb:shop/orders?operation=queryItems")
+    .log("${body.size} big orders");
 ```
 
 **XML**
 
 ```xml
-<route>
-  <from uri="direct:start"/>
-  <setHeader name="CamelAzureCosmosDbDatabaseName">
-    <constant>myDb</constant>
-  </setHeader>
-  <to uri="azure-cosmosdb://?operation=createDatabase"/>
-  <to uri="mock:result"/>
-</route>
+<routes>
+  <route>
+    <from uri="direct:readOrder"/>
+    <setHeader name="CamelAzureCosmosDbItemId">
+      <simple>${header.orderId}</simple>
+    </setHeader>
+    <setHeader name="CamelAzureCosmosDbItemPartitionKey">
+      <simple>${header.customer}</simple>
+    </setHeader>
+    <to uri="azure-cosmosdb:shop/orders?operation=readItem"/>
+    <log message="The total is ${body[total]}"/>
+  </route>
+  <route>
+    <from uri="direct:bigOrders"/>
+    <setHeader name="CamelAzureCosmosDbQuery">
+      <constant>SELECT * FROM c WHERE c.total > 1000</constant>
+    </setHeader>
+    <to uri="azure-cosmosdb:shop/orders?operation=queryItems"/>
+    <log message="${body.size} big orders"/>
+  </route>
+</routes>
 ```
 
 **YAML**
@@ -250,591 +160,67 @@ from("direct:start")
 ```yaml
 - route:
     from:
-      uri: direct:start
+      uri: direct:readOrder
       steps:
         - setHeader:
-            name: CamelAzureCosmosDbDatabaseName
+            name: CamelAzureCosmosDbItemId
             expression:
-              constant:
-                expression: myDb
+              simple:
+                expression: "${header.orderId}"
+        - setHeader:
+            name: CamelAzureCosmosDbItemPartitionKey
+            expression:
+              simple:
+                expression: "${header.customer}"
         - to:
-            uri: azure-cosmosdb://
+            uri: azure-cosmosdb:shop/orders
             parameters:
-              operation: createDatabase
-        - to:
-            uri: mock:result
-```
-
--   `deleteDatabase`:
-    
-
-**Java**
-
-```java
-from("direct:start")
-    .setHeader("CamelAzureCosmosDbDatabaseName", constant("myDb"))
-    .to("azure-cosmosdb://?operation=deleteDatabase")
-    .to("mock:result");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:start"/>
-  <setHeader name="CamelAzureCosmosDbDatabaseName">
-    <constant>myDb</constant>
-  </setHeader>
-  <to uri="azure-cosmosdb://?operation=deleteDatabase"/>
-  <to uri="mock:result"/>
-</route>
-```
-
-**YAML**
-
-```yaml
+              operation: readItem
+        - log:
+            message: "The total is ${body[total]}"
 - route:
     from:
-      uri: direct:start
+      uri: direct:bigOrders
       steps:
-        - setHeader:
-            name: CamelAzureCosmosDbDatabaseName
-            expression:
-              constant:
-                expression: myDb
-        - to:
-            uri: azure-cosmosdb://
-            parameters:
-              operation: deleteDatabase
-        - to:
-            uri: mock:result
-```
-
--   `createContainer`:
-    
-
-**Java**
-
-```java
-from("direct:start")
-    .setHeader("CamelAzureCosmosDbDatabaseName", constant("databaseName"))
-    .setHeader("CamelAzureCosmosDbContainerName", constant("containerName"))
-    .setHeader("CamelAzureCosmosDbContainerPartitionKeyPath", constant("path"))
-    .setHeader("CamelAzureCosmosDbCreateDatabaseIfNotExist", constant(true))
-    .to("azure-cosmosdb://?operation=createContainer")
-    .to("mock:result");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:start"/>
-  <setHeader name="CamelAzureCosmosDbDatabaseName">
-    <constant>databaseName</constant>
-  </setHeader>
-  <setHeader name="CamelAzureCosmosDbContainerName">
-    <constant>containerName</constant>
-  </setHeader>
-  <setHeader name="CamelAzureCosmosDbContainerPartitionKeyPath">
-    <constant>path</constant>
-  </setHeader>
-  <setHeader name="CamelAzureCosmosDbCreateDatabaseIfNotExist">
-    <constant>true</constant>
-  </setHeader>
-  <to uri="azure-cosmosdb://?operation=createContainer"/>
-  <to uri="mock:result"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - setHeader:
-            name: CamelAzureCosmosDbDatabaseName
-            expression:
-              constant:
-                expression: databaseName
-        - setHeader:
-            name: CamelAzureCosmosDbContainerName
-            expression:
-              constant:
-                expression: containerName
-        - setHeader:
-            name: CamelAzureCosmosDbContainerPartitionKeyPath
-            expression:
-              constant:
-                expression: path
-        - setHeader:
-            name: CamelAzureCosmosDbCreateDatabaseIfNotExist
-            expression:
-              constant:
-                expression: "true"
-        - to:
-            uri: azure-cosmosdb://
-            parameters:
-              operation: createContainer
-        - to:
-            uri: mock:result
-```
-
--   `deleteContainer`:
-    
-
-**Java**
-
-```java
-from("direct:start")
-    .setHeader("CamelAzureCosmosDbDatabaseName", constant("databaseName"))
-    .setHeader("CamelAzureCosmosDbContainerName", constant("containerName"))
-    .to("azure-cosmosdb://?operation=deleteContainer")
-    .to("mock:result");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:start"/>
-  <setHeader name="CamelAzureCosmosDbDatabaseName">
-    <constant>databaseName</constant>
-  </setHeader>
-  <setHeader name="CamelAzureCosmosDbContainerName">
-    <constant>containerName</constant>
-  </setHeader>
-  <to uri="azure-cosmosdb://?operation=deleteContainer"/>
-  <to uri="mock:result"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - setHeader:
-            name: CamelAzureCosmosDbDatabaseName
-            expression:
-              constant:
-                expression: databaseName
-        - setHeader:
-            name: CamelAzureCosmosDbContainerName
-            expression:
-              constant:
-                expression: containerName
-        - to:
-            uri: azure-cosmosdb://
-            parameters:
-              operation: deleteContainer
-        - to:
-            uri: mock:result
-```
-
--   `replaceDatabaseThroughput`:
-    
-
-_Java-only: requires SDK ThroughputProperties object_
-
-```java
-from("direct:start")
-    .process(exchange -> {
-        exchange.getIn().setHeader("CamelAzureCosmosDbDatabaseName", "databaseName");
-        exchange.getIn().setHeader("CamelAzureCosmosDbThroughputProperties",
-                ThroughputProperties.createManualThroughput(700));
-    })
-    .to("azure-cosmosdb://?operation=replaceDatabaseThroughput")
-    .to("mock:result");
-```
-
--   `queryContainers`:
-    
-
-**Java**
-
-```java
-from("direct:start")
-    .setHeader("CamelAzureCosmosDbDatabaseName", constant("databaseName"))
-    .setHeader("CamelAzureCosmosDbQuery", constant("SELECT * from c where c.id = 'myAwesomeContainer'"))
-    .to("azure-cosmosdb://?operation=queryContainers")
-    .to("mock:result");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:start"/>
-  <setHeader name="CamelAzureCosmosDbDatabaseName">
-    <constant>databaseName</constant>
-  </setHeader>
-  <setHeader name="CamelAzureCosmosDbQuery">
-    <constant>SELECT * from c where c.id = 'myAwesomeContainer'</constant>
-  </setHeader>
-  <to uri="azure-cosmosdb://?operation=queryContainers"/>
-  <to uri="mock:result"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - setHeader:
-            name: CamelAzureCosmosDbDatabaseName
-            expression:
-              constant:
-                expression: databaseName
         - setHeader:
             name: CamelAzureCosmosDbQuery
             expression:
               constant:
-                expression: "SELECT * from c where c.id = 'myAwesomeContainer'"
+                expression: "SELECT * FROM c WHERE c.total > 1000"
         - to:
-            uri: azure-cosmosdb://
-            parameters:
-              operation: queryContainers
-        - to:
-            uri: mock:result
-```
-
--   `createItem`:
-    
-
-**Java**
-
-```java
-from("direct:start")
-    .setHeader("CamelAzureCosmosDbDatabaseName", constant("databaseName"))
-    .setHeader("CamelAzureCosmosDbContainerName", constant("containerName"))
-    .setHeader("CamelAzureCosmosDbContainerPartitionKeyPath", constant("partition"))
-    .setHeader("CamelAzureCosmosDbItemPartitionKey", constant("test-1"))
-    .setBody(constant("{\"id\":\"test-id-1\",\"partition\":\"test-1\",\"field1\":\"awesome!\"}"))
-    .to("azure-cosmosdb://?operation=createItem")
-    .to("mock:result");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:start"/>
-  <setHeader name="CamelAzureCosmosDbDatabaseName">
-    <constant>databaseName</constant>
-  </setHeader>
-  <setHeader name="CamelAzureCosmosDbContainerName">
-    <constant>containerName</constant>
-  </setHeader>
-  <setHeader name="CamelAzureCosmosDbContainerPartitionKeyPath">
-    <constant>partition</constant>
-  </setHeader>
-  <setHeader name="CamelAzureCosmosDbItemPartitionKey">
-    <constant>test-1</constant>
-  </setHeader>
-  <setBody>
-    <constant>{"id":"test-id-1","partition":"test-1","field1":"awesome!"}</constant>
-  </setBody>
-  <to uri="azure-cosmosdb://?operation=createItem"/>
-  <to uri="mock:result"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - setHeader:
-            name: CamelAzureCosmosDbDatabaseName
-            expression:
-              constant:
-                expression: databaseName
-        - setHeader:
-            name: CamelAzureCosmosDbContainerName
-            expression:
-              constant:
-                expression: containerName
-        - setHeader:
-            name: CamelAzureCosmosDbContainerPartitionKeyPath
-            expression:
-              constant:
-                expression: partition
-        - setHeader:
-            name: CamelAzureCosmosDbItemPartitionKey
-            expression:
-              constant:
-                expression: "test-1"
-        - setBody:
-            expression:
-              constant:
-                expression: '{"id":"test-id-1","partition":"test-1","field1":"awesome!"}'
-        - to:
-            uri: azure-cosmosdb://
-            parameters:
-              operation: createItem
-        - to:
-            uri: mock:result
-```
-
--   `replaceItem`:
-    
-
-**Java**
-
-```java
-from("direct:start")
-    .setHeader("CamelAzureCosmosDbDatabaseName", constant("databaseName"))
-    .setHeader("CamelAzureCosmosDbContainerName", constant("containerName"))
-    .setHeader("CamelAzureCosmosDbItemPartitionKey", constant("test-1"))
-    .setHeader("CamelAzureCosmosDbItemId", constant("test-id-1"))
-    .setBody(constant("{\"id\":\"test-id-1\",\"partition\":\"test-1\",\"field1\":\"awesome!\"}"))
-    .to("azure-cosmosdb://?operation=replaceItem")
-    .to("mock:result");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:start"/>
-  <setHeader name="CamelAzureCosmosDbDatabaseName">
-    <constant>databaseName</constant>
-  </setHeader>
-  <setHeader name="CamelAzureCosmosDbContainerName">
-    <constant>containerName</constant>
-  </setHeader>
-  <setHeader name="CamelAzureCosmosDbItemPartitionKey">
-    <constant>test-1</constant>
-  </setHeader>
-  <setHeader name="CamelAzureCosmosDbItemId">
-    <constant>test-id-1</constant>
-  </setHeader>
-  <setBody>
-    <constant>{"id":"test-id-1","partition":"test-1","field1":"awesome!"}</constant>
-  </setBody>
-  <to uri="azure-cosmosdb://?operation=replaceItem"/>
-  <to uri="mock:result"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - setHeader:
-            name: CamelAzureCosmosDbDatabaseName
-            expression:
-              constant:
-                expression: databaseName
-        - setHeader:
-            name: CamelAzureCosmosDbContainerName
-            expression:
-              constant:
-                expression: containerName
-        - setHeader:
-            name: CamelAzureCosmosDbItemPartitionKey
-            expression:
-              constant:
-                expression: "test-1"
-        - setHeader:
-            name: CamelAzureCosmosDbItemId
-            expression:
-              constant:
-                expression: "test-id-1"
-        - setBody:
-            expression:
-              constant:
-                expression: '{"id":"test-id-1","partition":"test-1","field1":"awesome!"}'
-        - to:
-            uri: azure-cosmosdb://
-            parameters:
-              operation: replaceItem
-        - to:
-            uri: mock:result
-```
-
--   `deleteItem`:
-    
-
-**Java**
-
-```java
-from("direct:start")
-    .setHeader("CamelAzureCosmosDbDatabaseName", constant("databaseName"))
-    .setHeader("CamelAzureCosmosDbContainerName", constant("containerName"))
-    .setHeader("CamelAzureCosmosDbItemPartitionKey", constant("test-1"))
-    .setHeader("CamelAzureCosmosDbItemId", constant("test-id-1"))
-    .to("azure-cosmosdb://?operation=deleteItem")
-    .to("mock:result");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:start"/>
-  <setHeader name="CamelAzureCosmosDbDatabaseName">
-    <constant>databaseName</constant>
-  </setHeader>
-  <setHeader name="CamelAzureCosmosDbContainerName">
-    <constant>containerName</constant>
-  </setHeader>
-  <setHeader name="CamelAzureCosmosDbItemPartitionKey">
-    <constant>test-1</constant>
-  </setHeader>
-  <setHeader name="CamelAzureCosmosDbItemId">
-    <constant>test-id-1</constant>
-  </setHeader>
-  <to uri="azure-cosmosdb://?operation=deleteItem"/>
-  <to uri="mock:result"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - setHeader:
-            name: CamelAzureCosmosDbDatabaseName
-            expression:
-              constant:
-                expression: databaseName
-        - setHeader:
-            name: CamelAzureCosmosDbContainerName
-            expression:
-              constant:
-                expression: containerName
-        - setHeader:
-            name: CamelAzureCosmosDbItemPartitionKey
-            expression:
-              constant:
-                expression: "test-1"
-        - setHeader:
-            name: CamelAzureCosmosDbItemId
-            expression:
-              constant:
-                expression: "test-id-1"
-        - to:
-            uri: azure-cosmosdb://
-            parameters:
-              operation: deleteItem
-        - to:
-            uri: mock:result
-```
-
--   `queryItems`:
-    
-
-**Java**
-
-```java
-from("direct:start")
-    .setHeader("CamelAzureCosmosDbDatabaseName", constant("databaseName"))
-    .setHeader("CamelAzureCosmosDbContainerName", constant("containerName"))
-    .setHeader("CamelAzureCosmosDbQuery", constant("SELECT c.id,c.field2,c.field1 from c where c.id = 'test-id-1'"))
-    .to("azure-cosmosdb://?operation=queryItems")
-    .to("mock:result");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:start"/>
-  <setHeader name="CamelAzureCosmosDbDatabaseName">
-    <constant>databaseName</constant>
-  </setHeader>
-  <setHeader name="CamelAzureCosmosDbContainerName">
-    <constant>containerName</constant>
-  </setHeader>
-  <setHeader name="CamelAzureCosmosDbQuery">
-    <constant>SELECT c.id,c.field2,c.field1 from c where c.id = 'test-id-1'</constant>
-  </setHeader>
-  <to uri="azure-cosmosdb://?operation=queryItems"/>
-  <to uri="mock:result"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - setHeader:
-            name: CamelAzureCosmosDbDatabaseName
-            expression:
-              constant:
-                expression: databaseName
-        - setHeader:
-            name: CamelAzureCosmosDbContainerName
-            expression:
-              constant:
-                expression: containerName
-        - setHeader:
-            name: CamelAzureCosmosDbQuery
-            expression:
-              constant:
-                expression: "SELECT c.id,c.field2,c.field1 from c where c.id = 'test-id-1'"
-        - to:
-            uri: azure-cosmosdb://
+            uri: azure-cosmosdb:shop/orders
             parameters:
               operation: queryItems
-        - to:
-            uri: mock:result
+        - log:
+            message: "${body.size} big orders"
 ```
 
-### Azure CosmosDB Consumer
+`readItem` gives a `Map`, and the route fails when there is no such item. `queryItems` gives a `List` of maps, which is empty when nothing was found.
 
-Camel Azure CosmosDB uses [ChangeFeed pattern](https://docs.microsoft.com/en-us/azure/cosmos-db/change-feed-design-patterns) to capture a feed of events and feed them into the Camel in an Async manner, something similar to the Change Data Capture (CDC) design pattern. However, it doesn’t capture deletions as these are removed from the feed as well.
+> **Warning**
+> A query has no parameters. Do not put a value into it that comes from outside, or somebody can read other items with it. Use `readItem` for such a value, or `readAllItems`, which reads all items with one partition key.
 
-To use the Camel Azure CosmosDB, `containerName` and `databaseName` are required. However, there are more options that need to be set to use this feature:
+## React to Changes
 
--   `leaseDatabaseName`: Sets the lease database where the `leaseContainerName` will be stored. If it is not specified, this component will store the lease container in the same database that is specified in databaseName. It will be auto-created if `createLeaseDatabaseIfNotExists` is set to true.
-    
--   `leaseContainerName`: Sets the lease container which acts as a state storage and coordinates processing the change feed across multiple workers. The lease container can be stored in the same account as the monitored container or in a separate account. It will be auto-created if `createLeaseContainerIfNotExists` is set to true. If not specified, this component will create container called `camel-lease`.
-    
--   `hostName`: Sets the hostname. The host: a host is an application instance that uses the change feed processor to listen for changes. Multiple instances with the same lease configuration can run in parallel, but each instance should have a different instance name. If not specified, this will be a generated random hostname.
-    
--   `changeFeedProcessorOptions`: Sets additional options for the change feed processor.
-    
-
-The consumer will set `List<Map<String,>>` in exchange message body which reflect the list of items in a single feed.
-
-#### Example
-
-For example, to listen to the events in `myContainer` container in `myDb`:
+This route gets each order that is new or has changed:
 
 **Java**
 
 ```java
-from("azure-cosmosdb://myDb/myContainer?leaseDatabaseName=myLeaseDb&createLeaseDatabaseIfNotExists=true&createLeaseContainerIfNotExists=true")
-    .to("mock:result");
+from("azure-cosmosdb:shop/orders?createLeaseContainerIfNotExists=true")
+    .split(body())
+        .log("${body[id]} has changed");
 ```
 
 **XML**
 
 ```xml
 <route>
-    <from uri="azure-cosmosdb://myDb/myContainer?leaseDatabaseName=myLeaseDb&amp;createLeaseDatabaseIfNotExists=true&amp;createLeaseContainerIfNotExists=true"/>
-    <to uri="mock:result"/>
+  <from uri="azure-cosmosdb:shop/orders?createLeaseContainerIfNotExists=true"/>
+  <split>
+    <simple>${body}</simple>
+    <log message="${body[id]} has changed"/>
+  </split>
 </route>
 ```
 
@@ -843,31 +229,142 @@ from("azure-cosmosdb://myDb/myContainer?leaseDatabaseName=myLeaseDb&createLeaseD
 ```yaml
 - route:
     from:
-      uri: azure-cosmosdb://myDb/myContainer
+      uri: azure-cosmosdb:shop/orders
       parameters:
-        leaseDatabaseName: myLeaseDb
-        createLeaseDatabaseIfNotExists: true
         createLeaseContainerIfNotExists: true
       steps:
-        - to:
-            uri: mock:result
+        - split:
+            expression:
+              simple:
+                expression: "${body}"
+            steps:
+              - log:
+                  message: "${body[id]} has changed"
 ```
 
-## Important Development Notes
+The body is a `List` with up to 100 items, each as a `Map`. You get the item as it is now, and not what has changed in it. When an item changes twice within a short time, you may get only the last state.
 
-When developing on this component, in addition to the mocked unit tests, you **will need to run the integration tests with every change you make or even client upgrade as the Azure client can break things even on minor versions upgrade.** The integration tests run against a local [Floci AZ](https://github.com/floci-io/floci-az) container, which needs Docker. To run them, on this component directory, run the following maven command:
+> **Warning**
+> You do not hear about deleted items. Let your application mark an item as deleted first, with a field of its own.
+
+**The place is stored** in a second container, `camel-lease`. So after a restart, Camel goes on from there. With the login `AZURE_IDENTITY`, Camel cannot create this container. Create it yourself, with the partition key `/id`, and leave out the option.
+
+**The first time**, Camel gets only the changes from now on. To get all items that are there already, add `changeFeedProcessorOptions=#fromStart` to the endpoint, and this to `application.properties`:
+
+```properties
+camel.beans.fromStart = #class:com.azure.cosmos.models.ChangeFeedProcessorOptions
+camel.beans.fromStart.startFromBeginning = true
+```
+
+**Several instances** of your application share the work, when they use the same container for their places. Another application that needs all changes too must use its own, with `leaseContainerName`.
+
+### When Something Goes Wrong
+
+When your route fails, Camel gets the **whole list again** some seconds later, until your route works. The changes after it wait. So one bad item can stop everything.
+
+This is also so when only one item in the splitter fails: the others are still done, and then done again with the next try. So let a [Dead Letter Channel](eips/dead-letter-channel.md) keep the items that fail. They then count as done, and the list does not come again. And make sure that it does no harm when your route gets an item twice.
+
+### When Cosmos DB Is Down
+
+When Camel cannot reach Cosmos DB at the start, or the container for the places is missing, your application starts anyway. Camel tries again, after 1 second at first and later every 30 seconds.
+
+With the [health checks](../../manual/health-check.md) for consumers, the application is not ready until this has worked, and the check shows the last error. After that, the check does not look at the connection again.
+
+## All Operations
+
+Set the operation with the option `operation`, or for one message with the header `CamelAzureCosmosDbOperation`. The names of all headers start with `CamelAzureCosmosDb`, which is left out here. Each one has an option with the same name.
+
+  
+| Operation | What it does | Headers that it needs |
+| --- | --- | --- |
+| **Items** |
+| `createItem` | Stores a new item. Fails when there is one with this ID | `ItemPartitionKey` |
+| `upsertItem` | Stores an item, and replaces an old one | `ItemPartitionKey` |
+| `replaceItem` | Replaces an item. Fails when there is none | `ItemId`, `ItemPartitionKey` |
+| `readItem` | Reads one item | `ItemId`, `ItemPartitionKey` |
+| `readAllItems` | Reads all items with one partition key | `ItemPartitionKey` |
+| `queryItems` | Finds items | `Query` |
+| `deleteItem` | Deletes an item | `ItemId`, `ItemPartitionKey` |
+| **Containers** |
+| `listContainers`, `queryContainers` | Lists the containers of a database | `Query` for the second one |
+| `createContainer` | Creates a container | `ContainerPartitionKeyPath`, such as `/customer` |
+| `replaceContainerThroughput` | Changes what the container may use | `ThroughputProperties` |
+| `deleteContainer` | **Deletes a container with all its items** |  |
+| **Databases** |
+| `listDatabases`, `queryDatabases` | Lists the databases | `Query` for the second one |
+| `createDatabase` | Creates a database |  |
+| `replaceDatabaseThroughput` | Changes what the database may use | `ThroughputProperties` |
+| `deleteDatabase` | **Deletes a database with all its containers** |  |
+
+The headers `DatabaseName` and `ContainerName` replace the names in the endpoint. Without an operation, Camel lists the databases.
+
+`ThroughputProperties` is an object of the Azure library, such as `ThroughputProperties.createManualThroughput(700)`.
+
+> **Note**
+> A text or a file as the body must be in UTF-8. For another charset, use `convertBodyTo` with the type `String` first.
+
+## Login
+
+Tell Camel to log in the same way as the Azure command line:
+
+```properties
+camel.component.azure-cosmosdb.credential-type = AZURE_IDENTITY
+```
+
+This works on your own machine after `az login`, and in Azure with the managed identity of the place where it runs.
+
+Cosmos DB has roles of its own, which you do not find with the other roles in the portal. Your user or the identity needs the role _Cosmos DB Built-in Data Contributor_:
 
 ```bash
-mvn verify
+az cosmosdb sql role assignment create --resource-group shop --account-name myaccount \
+  --role-definition-name "Cosmos DB Built-in Data Contributor" \
+  --principal-id THE-ID-OF-THE-USER-OR-IDENTITY --scope "/"
 ```
 
-Floci AZ does not emulate the change feed, the throughput of the databases, and the queries of the databases and containers, so six tests run against an Azure Cosmos DB account only: `CosmosDbConsumerIT`, `CosmosDbContainerOperationsIT.testCaptureChangeFeed`, `CosmosDbProducerIT.testReplaceDatabaseThroughput`, `CosmosDbProducerIT.testQueryContainers`, `CosmosDbClientOperationsIT.testQueryAndReadAllDatabases` and `CosmosDbDatabaseOperationsIT.testQueryAndReadAllContainers`. To run all the integration tests against an account in Azure, run the following maven command instead:
+This role is only for items. To create or delete databases and containers from Camel, you need the key of the account. This is also the default, when you do not set the `credential-type`:
+
+```properties
+camel.component.azure-cosmosdb.account-key = {{env:COSMOS_KEY}}
+```
+
+See [Login](azure-summary.md#_login) on the Azure page for the details.
+
+## Behind a Firewall
+
+By default, Camel opens connections directly to the servers that have your data, on many ports. This is fast, but a firewall may stop it. With `connectionMode=GATEWAY`, everything goes over HTTPS and one address.
+
+## Try It Without an Account
+
+The Camel CLI starts a server on your machine that behaves like Azure. It needs Docker:
 
 ```bash
-mvn verify -Dendpoint={{dbaddress}} -DaccessKey={{accessKey}}
+camel infra run azure cosmos-db
 ```
 
-Whereby `endpoint` is your Azure CosmosDB endpoint name and `accessKey` is the access key being generated from Azure CosmosDB portal.
+The command prints the `accessKey`. Tell Camel to use the server, and to create the database and the container:
+
+```properties
+camel.component.azure-cosmosdb.database-endpoint = https://localhost:4577
+camel.component.azure-cosmosdb.account-key = THE-ACCESS-KEY
+camel.component.azure-cosmosdb.connection-mode = GATEWAY
+camel.component.azure-cosmosdb.create-database-if-not-exists = true
+camel.component.azure-cosmosdb.create-container-if-not-exists = true
+camel.component.azure-cosmosdb.container-partition-key-path = /customer
+```
+
+The server has its own certificate. These two variables let the Azure library accept it. They are only for tests:
+
+```bash
+export COSMOS_EMULATOR_HOST=localhost
+export COSMOS_EMULATOR_SERVER_CERTIFICATE_VALIDATION_DISABLED=true
+camel run orders.camel.yaml
+```
+
+This server does not tell you about changes. To try a route that reacts to changes, use the [emulator of Microsoft](https://learn.microsoft.com/azure/cosmos-db/emulator-linux) in the same way, on its port 8081.
+
+## Your Own Client
+
+When there is exactly one `CosmosAsyncClient` in the registry, Camel uses it, and none of the options for the address and the login. See [Your Own Client](azure-summary.md#_your_own_client) on the Azure page.
 
 ## Configuring Options
 

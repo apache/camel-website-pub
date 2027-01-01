@@ -1,5 +1,7 @@
 # Git
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Git component allows you to work with a generic Git repository.
 
 -   **Category**: File

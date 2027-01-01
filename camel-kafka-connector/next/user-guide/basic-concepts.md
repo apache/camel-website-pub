@@ -1,5 +1,7 @@
 # Basic Concepts
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 In this section we’ll explain the basic concepts of Kafka Connect and Camel and how we can create a relation between the two frameworks
 
 As reported on the Apache Kafka website: _Kafka Connect is a tool for scalable and reliably data streaming between Apache Kafka and other systems. It makes it simple to quickly define connectors that move large collections of data into and out of Kafka. Kafka Connect can ingest entire databases or collect metrics from all your application servers into Kafka topics, making the data available for stream processing with low latency. An export job can deliver data from Kafka topics into secondary storage and query systems or into batch systems for offline analysis._

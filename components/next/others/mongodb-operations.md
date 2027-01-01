@@ -1,5 +1,7 @@
 # MongoDB - Operations
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 [Back to MongoDB Component](../mongodb-component.md)
 
 Each operation with an example. The documents, queries and changes are JSON here, which works in Java, XML and YAML. In Java, you can also use the builders of MongoDB.

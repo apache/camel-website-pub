@@ -1,5 +1,7 @@
 # AWS S3 - Reading Objects
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 [Back to AWS S3 Component](../aws2-s3-component.md)
 
 How to choose the objects that your route reads, and what to do with them afterwards.

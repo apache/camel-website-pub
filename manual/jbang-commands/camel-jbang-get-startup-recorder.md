@@ -1,5 +1,7 @@
 # camel get startup-recorder
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Display startup recording
 
 Guide: [Camel CLI - Diagnostics](../camel-jbang-diagnostics.md)

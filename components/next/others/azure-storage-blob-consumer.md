@@ -1,5 +1,7 @@
 # Azure Storage Blob - Reading Blobs
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 [Back to Azure Storage Blob Component](../azure-storage-blob-component.md)
 
 ## Move a Blob When It Is Done

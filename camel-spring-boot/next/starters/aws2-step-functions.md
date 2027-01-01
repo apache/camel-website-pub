@@ -1,5 +1,7 @@
 # AWS StepFunctions
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Manage the state machines and activities of AWS Step Functions, and start, stop and inspect their executions.
 
 ## What’s inside

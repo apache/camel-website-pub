@@ -1,5 +1,7 @@
 # camel get chaos
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Get the chaos rules of running integrations, or their report (camel-chaos)
 
 Guide: [Camel CLI - Chaos Commands](../camel-jbang-chaos.md)

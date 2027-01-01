@@ -1,5 +1,7 @@
 # Apache Camel on top-5 in the ASF annual 2019 report
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Claus Ibsen in Camel
 
 ASF Annual Report 2019 with highlights of Camel in the top-5 category

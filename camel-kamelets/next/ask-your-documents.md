@@ -1,5 +1,7 @@
 # Ask questions about your own documents
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 This page shows how to build, with Kamelets and a few steps of Camel, a flow that answers questions from your own documents: a question goes in, and the answer comes back, written by an AI model from the documents that match the question best. This is often called retrieval-augmented generation (RAG).
 
 It uses:

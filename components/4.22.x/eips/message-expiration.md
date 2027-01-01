@@ -1,5 +1,7 @@
 # Message Expiration
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Camel supports the [Message Expiration](https://www.enterpriseintegrationpatterns.com/patterns/messaging/MessageExpiration.html) from the [EIP patterns](enterprise-integration-patterns.md).
 
 How can a sender indicate when a message should be considered stale and thus should not be processed?

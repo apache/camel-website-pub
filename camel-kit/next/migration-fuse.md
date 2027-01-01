@@ -1,5 +1,7 @@
 # JBoss Fuse migration
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Camel Kit modernizes JBoss Fuse 6.x and 7.x projects to Camel 4 with YAML DSL routes. This migration pack handles Red Hat-specific components, dependencies with `redhat-` or `fuse-` version qualifiers, and Fuse-specific configurations that differ from upstream Apache Camel.
 
 > **Note**

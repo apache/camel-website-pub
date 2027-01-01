@@ -1,5 +1,7 @@
 # Cron
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 JVM since1.0.0 Native since1.0.0
 
 Trigger events at the times of a cron expression, using a cron implementation such as camel-quartz or camel-spring.

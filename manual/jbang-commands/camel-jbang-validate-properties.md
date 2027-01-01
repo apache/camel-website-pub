@@ -1,5 +1,7 @@
 # camel validate properties
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Validate Camel configuration in properties files
 
 Guide: [Camel CLI - Validation](../camel-jbang-validation.md)

@@ -1,5 +1,7 @@
 # camel ps
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 List running Camel integrations
 
 Guide: [Camel CLI - Managing Integrations](../camel-jbang-managing.md)

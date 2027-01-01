@@ -1,5 +1,7 @@
 # Google Mail
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Send, read and manage the messages, drafts, threads and labels of a Google Mail (Gmail) mailbox with the Gmail API.
 
 ## What’s inside

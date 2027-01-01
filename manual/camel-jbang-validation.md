@@ -1,5 +1,7 @@
 # Camel CLI - Validation
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The `camel validate` commands check Camel source files for mistakes without running them: the YAML DSL schema, endpoint URIs, Simple expressions, bean references and `camel.*` configuration keys, against the Camel catalog. They are provided by the `validate` plugin. The Camel CLI installer has it built in. A Camel CLI installed with JBang adds it the first time you run `camel validate`. To add it ahead of time:
 
 ```bash

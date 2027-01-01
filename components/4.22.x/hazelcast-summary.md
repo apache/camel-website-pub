@@ -1,5 +1,7 @@
 # Hazelcast
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Since Camel 2.7**
 
 The **hazelcast-** component allows you to work with the [Hazelcast](http://www.hazelcast.com) distributed data grid / cache. Hazelcast is an in-memory data grid, entirely written in Java (single jar). It offers a great palette of different data stores like map, multimap (same key, n values), queue, list and atomic number. The main reason to use Hazelcast is its simple cluster support. If you have enabled multicast on your network, you can run a cluster with a hundred nodes with no extra configuration. Hazelcast can simply configure to add additional features like n copies between nodes (default is 1), cache persistence, network configuration (if needed), near cache, eviction, and so on. For more information, consult the Hazelcast documentation on [http://www.hazelcast.com/docs.jsp](http://www.hazelcast.com/docs.jsp).

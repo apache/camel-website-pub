@@ -1,5 +1,7 @@
 # Camel Component Maven Plugin
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Camel Component Maven Plugin generates the metadata and Java code that Camel needs for a component, data format, language or dev console that you write yourself, outside the Camel project. With it, Camel discovers your component by its name, and configures it without reflection; tools such as the Camel CLI and IDEs read its options.
 
 The plugin reads the Camel annotations of your classes, such as `@Component`, `@UriEndpoint`, `@UriParam`, `@UriPath` and `@Metadata`. The [Camel Maven Archetypes](camel-maven-archetypes.md) for components, data formats and API components create a project with the annotations and the plugin already set up. See also [Writing Components](writing-components.md).

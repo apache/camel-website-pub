@@ -1,5 +1,7 @@
 # Alibaba Object Storage Service (OSS)
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Store and retrieve objects in Alibaba Cloud Object Storage Service (OSS).
 
 ## What’s inside

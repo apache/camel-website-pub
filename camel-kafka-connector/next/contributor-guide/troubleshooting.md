@@ -1,5 +1,7 @@
 # Troubleshooting the Camel Kafka Connector
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 This page describes some common pitfalls when deploying the connectors.
 
 ## Table of Contents

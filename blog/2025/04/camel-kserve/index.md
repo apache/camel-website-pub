@@ -1,5 +1,7 @@
 # Apache Camel AI: Inference via Model Serving #3: KServe
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Tadayoshi Sato in AI
 
 Learn how to leverage the Camel KServe component in your Camel application for seamless AI model inference with KServe-compliant model servers

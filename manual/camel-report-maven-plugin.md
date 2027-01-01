@@ -1,5 +1,7 @@
 # Camel Report Maven Plugin
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Camel Report Maven Plugin checks a Maven project for mistakes in its Camel routes, for vulnerable dependencies, and for routes that its tests do not cover. Use it in the build, or in CI.
 
  

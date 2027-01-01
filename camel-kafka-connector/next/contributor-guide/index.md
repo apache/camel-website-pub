@@ -1,5 +1,7 @@
 # Contributing to Camel-Kafka-connector
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 First of all, thank you for having an interest in contributing to Camel-Kafka-connector.
 
 The Apache Camel community is a great group of contributors and Camel-Kafka-connector is the newer subproject in the ecosystem.

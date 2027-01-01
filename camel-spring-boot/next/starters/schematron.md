@@ -1,5 +1,7 @@
 # Schematron
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Validate XML payloads against ISO Schematron rules and report the result in SVRL.
 
 ## What’s inside

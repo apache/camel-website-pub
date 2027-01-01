@@ -1,5 +1,7 @@
 # camel run
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Run as local Camel integration
 
 Guide: [Camel CLI - Running Camel](../camel-jbang-running.md)

@@ -1,5 +1,7 @@
 # Groovy
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Camel has support for using [Groovy](http://www.groovy-lang.org/).
 
 For example, you can use Groovy in a [Predicate](../../../manual/predicate.md) with the [Message Filter](../eips/filter-eip.md) EIP.

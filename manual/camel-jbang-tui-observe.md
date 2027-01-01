@@ -1,5 +1,7 @@
 # Camel TUI Observing Integrations
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The TUI shows what a running integration is doing: every exchange as it happens, the full history of a message through the routes, the errors with their context, the traces, and the JVM underneath.
 
 ## Which Tab Do I Need?

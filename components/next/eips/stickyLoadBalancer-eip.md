@@ -1,5 +1,7 @@
 # Sticky Load Balancer
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Sends all messages with the same key to the same endpoint, such as all orders of one customer. Use it when the endpoint keeps something in memory for the key, or when the messages of a key must stay in order. It is a policy of the [Load Balance](loadBalance-eip.md) EIP.
 
 ## Example

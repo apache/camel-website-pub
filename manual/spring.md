@@ -1,5 +1,7 @@
 # Spring
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 For a new application, use Camel on Spring Boot. Camel also runs in a Spring application without Spring Boot, and with classic Spring XML files.
 
 ## Spring Boot

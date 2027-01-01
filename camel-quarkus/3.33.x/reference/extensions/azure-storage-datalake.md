@@ -1,5 +1,7 @@
 # Azure storage datalake service
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 JVM since1.8.0 Native since3.24.0
 
 Camel Azure Datalake Gen2 Component

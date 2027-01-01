@@ -1,5 +1,7 @@
 # camel-mongodb-changes-stream-source-kafka-connector source configuration
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Connector Description: Consume Changes from MongoDB Collection in streaming mode.
 
 When using camel-mongodb-changes-stream-source-kafka-connector as source make sure to use the following Maven dependency to have support for the connector:

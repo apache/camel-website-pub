@@ -1,5 +1,7 @@
 # Spring AI Vector Store
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Store, delete and search documents in a vector database with Spring AI.
 
 ## What’s inside

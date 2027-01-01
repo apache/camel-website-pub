@@ -1,5 +1,7 @@
 # Camel K Operator Monitoring
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Camel K Operator monitoring architecture relies on [Prometheus](https://prometheus.io) and the eponymous operator.
 
 The [Prometheus Operator](https://prometheus-operator.dev) serves to make running Prometheus on top of Kubernetes as easy as possible, while preserving Kubernetes-native configuration options.

@@ -1,5 +1,7 @@
 # OpenTelemetry Metrics
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The OpenTelemetry Metrics component allows the collection of various metrics directly from Camel routes. Supported metric types are [counter](#OpenTelemetryComponent-counter), [summary](#OpenTelemetryComponent-summary), and [timer](#OpenTelemetryComponent-timer).
 
 -   **Category**: Monitoring

@@ -1,5 +1,7 @@
 # camel status
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The state of a running Camel integration in one call: where it runs and its files, its routes, health, last errors and last reload, its JVM, and the end of its log
 
 Guide: [Camel CLI - Managing Integrations](../camel-jbang-managing.md)

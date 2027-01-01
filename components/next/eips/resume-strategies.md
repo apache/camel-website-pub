@@ -1,5 +1,7 @@
 # Resume Strategies
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 A resume strategy remembers how far a route has read, so that after a restart the consumer goes on from there instead of starting again. The position is called the _offset_: a byte position in a file, a record in a Kafka partition, or the last row read from a database.
 
 The work is divided in three:

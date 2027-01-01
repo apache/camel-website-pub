@@ -1,5 +1,7 @@
 # Vert.x WebSocket
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Receive and send WebSocket messages with Vert.x, as a WebSocket server or as a client of a remote WebSocket server.
 
 ## What’s inside

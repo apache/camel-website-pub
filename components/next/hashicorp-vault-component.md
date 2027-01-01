@@ -1,5 +1,7 @@
 # HashiCorp Vault
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The hashicorp-vault component that integrates [HashiCorp Vault](https://www.vaultproject.io/).
 
 -   **Category**: Cloud, Cloud

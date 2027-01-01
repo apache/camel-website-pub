@@ -1,5 +1,7 @@
 # PostgreSQL Replication Slot
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Poll for PostgreSQL Write-Ahead Log (WAL) records using Streaming Replication Slots.
 
 ## What’s inside

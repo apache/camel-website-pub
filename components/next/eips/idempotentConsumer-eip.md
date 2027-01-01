@@ -1,5 +1,7 @@
 # Idempotent Consumer
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 An Idempotent Consumer processes each message only once. It takes an id from the message and remembers it. When a message with the same id comes again, the steps in its block do not run.
 
 Duplicates are normal in messaging: a sender tries again after a timeout, or a broker delivers a message again after a restart. When a second payment or a second mail is a problem, use an Idempotent Consumer. It is the [Idempotent Receiver](https://www.enterpriseintegrationpatterns.com/patterns/messaging/IdempotentReceiver.html) from the [EIP patterns](enterprise-integration-patterns.md).

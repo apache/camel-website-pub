@@ -1,5 +1,7 @@
 # Exposing Routes to AI Agents
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 An AI agent is only as useful as the systems it can reach. A Camel integration can offer its routes to agents, so an agent calls a route as its tool and the route does the integration work: the connection to the backend, retries, error handling, security checks and tracing, as for any other route.
 
 This page shows the ways a Camel integration exposes its routes to AI agents, and links to the component pages for the details. To give your AI coding assistant Camel knowledge while you write routes, which is another thing, see [Camel CLI MCP Server](camel-jbang-mcp.md) instead.

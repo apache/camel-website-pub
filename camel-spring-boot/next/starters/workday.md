@@ -1,5 +1,7 @@
 # Workday
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Read custom reports through Workday Report-as-a-Service (RaaS) and resources of the Workday REST API.
 
 ## What’s inside

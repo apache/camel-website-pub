@@ -1,5 +1,7 @@
 # AWS Elastic Container Service (ECS)
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Create, look at and delete the clusters of Amazon ECS. A cluster is a group of containers that belong together.
 
 -   **Category**: Cloud, Management

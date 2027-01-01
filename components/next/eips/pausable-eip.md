@@ -1,5 +1,7 @@
 # Pausable
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Stop reading messages while another system is down, and go on when it is back. The messages stay in Kafka in the meantime, and none is lost. It works only with the [Kafka](../kafka-component.md) component.
 
 ## Example

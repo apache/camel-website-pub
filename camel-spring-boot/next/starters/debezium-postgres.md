@@ -1,5 +1,7 @@
 # Debezium PostgreSQL Connector
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Capture the row changes of tables in a PostgreSQL database with the Debezium PostgreSQL connector.
 
 ## What’s inside

@@ -1,5 +1,7 @@
 # Graceful Shutdown
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 When Camel stops, it takes no new messages, and lets the messages that are in the routes finish. This is on by default. What you must decide is how long it may take.
 
 ## What Happens When Camel Stops

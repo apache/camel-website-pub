@@ -1,5 +1,7 @@
 # camel cmd span
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Display OpenTelemetry spans from running Camel integrations
 
 Guide: [Camel CLI - Logs, History and Tracing](../camel-jbang-tracing.md)

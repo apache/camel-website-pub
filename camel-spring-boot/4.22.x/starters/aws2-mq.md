@@ -1,5 +1,7 @@
 # AWS MQ
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Send messages to AWS MQ.
 
 ## What’s inside

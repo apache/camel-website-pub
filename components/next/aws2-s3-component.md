@@ -1,5 +1,7 @@
 # AWS S3 Storage Service
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Read files from [Amazon S3](https://aws.amazon.com/s3), and store files there. It also works with other stores that have the same API, such as MinIO and Dell ECS.
 
 In S3, a file is called an _object_. It is in a _bucket_, and its name is its _key_, such as `invoices/2027/1001.pdf`. There are no real folders: they are only a part of the key.

@@ -1,5 +1,7 @@
 # Spring AI Chat
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Perform chat operations using Spring AI.
 
 ## What’s inside

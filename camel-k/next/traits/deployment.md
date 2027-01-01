@@ -1,5 +1,7 @@
 # Deployment Trait
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Deployment trait is responsible for generating the Kubernetes deployment that will make sure the integration will run in the cluster.
 
 This trait is available in the following profiles: **Kubernetes, Knative, OpenShift**.

@@ -1,5 +1,7 @@
 # IBM Cloud Object Storage
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The IBM COS component supports storing and retrieving objects from/to [IBM Cloud Object Storage](https://www.ibm.com/cloud/object-storage).
 
 Prerequisites

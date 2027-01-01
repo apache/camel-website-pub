@@ -1,5 +1,7 @@
 # KServe
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Since Camel 4.10**
 
 **Only producer is supported**

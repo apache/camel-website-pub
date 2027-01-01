@@ -1,5 +1,7 @@
 # Ref
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Send messages to, or receive messages from, an endpoint that is looked up by name in the Camel registry.
 
 ## What’s inside

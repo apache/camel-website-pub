@@ -1,5 +1,7 @@
 # camel cmd route-dump
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Dump Camel route in XML, YAML, or Java DSL format
 
 Guide: [Camel CLI - Diagnostics](../camel-jbang-diagnostics.md)

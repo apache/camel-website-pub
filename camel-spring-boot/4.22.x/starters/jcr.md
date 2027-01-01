@@ -1,5 +1,7 @@
 # JCR
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Read and write nodes to/from a JCR compliant content repository.
 
 ## What’s inside

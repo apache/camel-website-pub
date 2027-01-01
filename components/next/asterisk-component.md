@@ -1,5 +1,7 @@
 # Asterisk
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Asterisk component allows you to work easily with an Asterisk PBX Server [http://www.asterisk.org/](http://www.asterisk.org/) using [asterisk-java](https://asterisk-java.org/)
 
 This component helps to interface with [Asterisk Manager Interface](http://www.voip-info.org/wiki-Asterisk+manager+API)

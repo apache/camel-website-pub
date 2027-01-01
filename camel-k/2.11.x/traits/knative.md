@@ -1,5 +1,7 @@
 # Knative Trait
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Deprecated since2.11.0 The Knative trait automatically discovers addresses of Knative resources and inject them into the running integration.
 
 The Camel Knative component will then use the full configuration to configure the routes.

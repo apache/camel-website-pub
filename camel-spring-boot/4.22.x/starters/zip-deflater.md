@@ -1,5 +1,7 @@
 # GZip Deflater
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Compress and decompress messages using java.util.zip.GZIP\*Stream
 
 ## What’s inside

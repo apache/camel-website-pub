@@ -1,5 +1,7 @@
 # Google Cloud Text To Speech
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Synthesize speech from text using the Google Cloud Text-to-Speech API
 
 ## What’s inside

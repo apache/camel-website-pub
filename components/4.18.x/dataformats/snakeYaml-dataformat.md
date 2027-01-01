@@ -1,5 +1,7 @@
 # YAML SnakeYAML
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Since Camel 2.17**
 
 YAML is a Data Format to marshal and unmarshal Java objects to and from [YAML](http://www.yaml.org/).

@@ -1,5 +1,7 @@
 # Hazelcast Instance
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Receive an event when a member joins or leaves a Hazelcast cluster.
 
 ## What’s inside

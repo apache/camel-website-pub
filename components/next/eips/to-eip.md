@@ -1,5 +1,7 @@
 # To
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The To EIP sends the message to an [endpoint](../../../manual/endpoint.md), such as a queue, a web service or another route. It is the EIP that you will use most. Its endpoint is always the same. When it depends on the message, use [To D](toD-eip.md).
 
 ## Example

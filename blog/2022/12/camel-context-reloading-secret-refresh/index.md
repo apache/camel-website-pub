@@ -1,5 +1,7 @@
 # Load properties from Vault/Secrets cloud services: introducing Camel Context automatic refresh on secrets updates
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Andrea Cosentino in Camel
 
 Starting from Camel 3.19.0 we are able to reload automatically the camel context on secret updates events

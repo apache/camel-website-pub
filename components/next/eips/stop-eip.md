@@ -1,5 +1,7 @@
 # Stop
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Stop ends the routing of a message: the steps after it do not run.
 
 This is not an error. The message is done, as if it had reached the end of the route: a file is moved to the `.camel` folder, a message is taken from the queue, a transaction is committed, and the caller of an HTTP service gets the message as it is at the Stop. To end the route with an error, use [Throw Exception](throwException-eip.md).

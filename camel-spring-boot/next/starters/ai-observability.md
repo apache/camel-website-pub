@@ -1,5 +1,7 @@
 # AI Observability
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Spring Boot auto-configuration for Camel GenAI observability.
 
 Add this starter to opt in to GenAI observability for Camel AI producers. It brings `camel-ai-observability`, so the AI producers emit OpenTelemetry spans and Micrometer metrics once a tracing or metrics backend is on the classpath as well, for example `camel-opentelemetry2-starter`. `camel-observability-services-starter` does not include it: add this starter as well when the application uses it.

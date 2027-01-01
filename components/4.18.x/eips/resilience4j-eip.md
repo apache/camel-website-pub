@@ -1,5 +1,7 @@
 # Resilience4j EIP
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Resilience4j EIP provides integration with Resilience4j [Resilience4j](https://resilience4j.readme.io/) to be used as [Circuit Breaker](circuitBreaker-eip.md) in the Camel routes.
 
 ## Configuration options

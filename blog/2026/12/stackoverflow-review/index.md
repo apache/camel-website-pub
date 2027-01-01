@@ -1,5 +1,7 @@
 # What 4,300 Stack Overflow questions taught us about Camel
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Federico Mariani, Claus Ibsen in Community, AI
 
 In November we checked 4,300 Stack Overflow questions against the Camel code: what we learned, what we fixed, and what is open for you to pick up.

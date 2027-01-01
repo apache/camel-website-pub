@@ -1,5 +1,7 @@
 # Flatpack
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Flatpack component supports fixed width and delimited file parsing via the [FlatPack library](http://flatpack.sourceforge.net).  
 **Notice:** This component only supports consuming from flatpack files to Object model. You can not (yet) write from Object model to flatpack format.
 

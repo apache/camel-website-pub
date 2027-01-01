@@ -1,5 +1,7 @@
 # camel dependency outdated
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Lists the dependencies with newer versions, or a version other than the one Camel brings
 
 Guide: [Camel CLI - Dependencies and Vulnerabilities](../camel-jbang-dependencies.md)

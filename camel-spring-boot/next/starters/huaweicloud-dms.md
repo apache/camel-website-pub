@@ -1,5 +1,7 @@
 # Huawei Distributed Message Service (DMS)
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Create, update, query, list and delete Kafka and RabbitMQ instances of Huawei Cloud Distributed Message Service (DMS).
 
 ## What’s inside

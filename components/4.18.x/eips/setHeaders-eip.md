@@ -1,5 +1,7 @@
 # Set Headers
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The SetHeaders EIP is used for setting multiple [message](message.md) headers at the same time.
 
 ## Options

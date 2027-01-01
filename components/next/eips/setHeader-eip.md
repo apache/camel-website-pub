@@ -1,5 +1,7 @@
 # Set Header
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Sets a header of the message. Many components read headers, such as `CamelFileName` for the name of a file, and send the others with the message, such as in an HTTP request. For several headers, use [Set Headers](setHeaders-eip.md).
 
 For a value that only this route needs, use a [variable](setVariable-eip.md). It is not sent to other systems.

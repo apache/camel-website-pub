@@ -1,5 +1,7 @@
 # Camel CLI - Tips and Recipes
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Shortcuts and techniques for `camel run` and `camel init` that save time once you know the basics.
 
  

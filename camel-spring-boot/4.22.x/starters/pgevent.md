@@ -1,5 +1,7 @@
 # PostgreSQL Event
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Send and receive PostgreSQL events via LISTEN and NOTIFY commands.
 
 ## What’s inside

@@ -1,5 +1,7 @@
 # Kubernetes Cluster Service
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Kubernetes Cluster Service starter provides a cluster service implementation using Kubernetes native mechanisms for clustering in Camel Spring Boot applications.
 
 This implementation uses Kubernetes ConfigMaps or Leases for leader election.

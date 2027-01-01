@@ -1,5 +1,7 @@
 # Springdoc
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Spring Boot auto-configuration for Camel Springdoc integration.
 
 This starter integrates Camel REST DSL routes with [Springdoc OpenAPI](https://springdoc.org), making Camel REST endpoints appear in the Springdoc-generated OpenAPI specification alongside Spring MVC or WebFlux endpoints.

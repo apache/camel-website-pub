@@ -1,5 +1,7 @@
 # CamelContext Auto Configuration
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 You can change the [CamelContext](camelcontext.md) without code that creates it. Camel Main, the Camel CLI, Spring Boot and Quarkus do two things when they start:
 
 1.  They set the options from `application.properties`, such as `camel.main.name`.

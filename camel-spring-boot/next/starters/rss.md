@@ -1,5 +1,7 @@
 # RSS
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Poll an RSS feed and receive its entries as ROME SyndFeed objects.
 
 ## What’s inside

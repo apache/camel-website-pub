@@ -1,5 +1,7 @@
 # Webhook
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Webhook meta-component allows other Camel components to configure webhooks on a remote webhook provider and listen for them.
 
 The following components currently provide webhook endpoints:

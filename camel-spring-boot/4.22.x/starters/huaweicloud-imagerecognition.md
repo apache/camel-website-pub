@@ -1,5 +1,7 @@
 # Huawei Cloud Image Recognition
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 To identify objects, scenes, and concepts in images on Huawei Cloud
 
 ## What’s inside

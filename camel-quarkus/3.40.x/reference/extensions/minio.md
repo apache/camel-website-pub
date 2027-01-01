@@ -1,5 +1,7 @@
 # Minio
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 JVM since1.5.0 Native since1.6.0
 
 Store and retrieve objects from Minio Storage Service using Minio SDK.

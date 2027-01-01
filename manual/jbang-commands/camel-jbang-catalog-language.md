@@ -1,5 +1,7 @@
 # camel catalog language
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 List expression languages from the Camel Catalog
 
 Guide: [Camel CLI - Getting Started](../camel-jbang-getting-started.md)

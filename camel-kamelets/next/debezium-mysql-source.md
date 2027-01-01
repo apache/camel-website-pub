@@ -1,5 +1,7 @@
 # ![debezium mysql source](_images/kamelets/debezium-mysql-source.svg) Debezium MySQL Source
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Provided by: "Apache Software Foundation"**
 
 **Support Level for this Kamelet is: "Preview"**

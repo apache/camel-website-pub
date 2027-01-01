@@ -1,5 +1,7 @@
 # uniVocity TSV
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 This [Data Format](../../../manual/data-format.md) uses [uniVocity-parsers](https://www.univocity.com/pages/univocity_parsers_tutorial.html) to read and write TSV (Tab Separated Values), where the values are separated by a tab.
 
 The same library also has a data format for [CSV](univocityCsv-dataformat.md) and for [fixed-width](univocityFixed-dataformat.md).

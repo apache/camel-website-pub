@@ -1,5 +1,7 @@
 # Huawei Identity and Access Management (IAM)
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 To securely manage users on Huawei Cloud
 
 ## What’s inside

@@ -1,5 +1,7 @@
 # AWS Elastic Compute Cloud (EC2)
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Launch, start, stop, reboot, terminate, describe, monitor and tag instances in AWS Elastic Compute Cloud (EC2).
 
 ## What’s inside

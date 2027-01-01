@@ -1,5 +1,7 @@
 # AI Guardrail
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The AI Guardrail component makes a Camel route a guardrail: it checks the user text before it reaches an AI model (`type=input`), or the answer of the model (`type=output`). Guardrails are attached by tag, like [AI Tool](ai-tool-component.md) routes.
 
 The outcomes and the chain rules are those of LangChain4j, and the routes run as LangChain4j `InputGuardrail` and `OutputGuardrail`. Use a route for what a guardrail class cannot do, such as asking a moderation service.

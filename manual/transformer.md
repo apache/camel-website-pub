@@ -1,5 +1,7 @@
 # Transformer
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 A route can declare the type of data that it takes. When a message comes in with another type, Camel looks for a _transformer_ between the two types, and runs it before the first step. The route itself has no code for the other format.
 
 This is useful when one route gets the same data in several formats. For a transformation in one place of one route, a step such as [Unmarshal](../components/4.22.x/eips/unmarshal-eip.md) or [To](../components/4.22.x/eips/to-eip.md) with a mapping component is easier to read. [Messages and Data Transformation](message-transformation.md) compares all the ways.

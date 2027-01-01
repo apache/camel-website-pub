@@ -1,5 +1,7 @@
 # LangChain4j Chunker
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Since Camel 4.25**
 
 This module provides the [Chunk EIP](../eips/chunker-eip.md), which chunks a text, or a document such as a PDF or a Word file, into segments of bounded size for embedding and [retrieval-augmented generation (RAG)](https://en.wikipedia.org/wiki/Retrieval-augmented_generation), with the [document splitters](https://docs.langchain4j.dev/tutorials/rag/#document-splitter) and [document parsers](https://docs.langchain4j.dev/tutorials/rag/#document-parser) of LangChain4j.

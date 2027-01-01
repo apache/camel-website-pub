@@ -1,5 +1,7 @@
 # JGroups
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Exchange messages with JGroups clusters.
 
 ## What’s inside

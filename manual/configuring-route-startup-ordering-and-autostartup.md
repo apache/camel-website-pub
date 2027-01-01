@@ -1,5 +1,7 @@
 # Configuring Route Startup Order and Auto-startup
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 When Camel starts, it starts all routes, in the order in which they are defined. You can change both: which routes start, and in which order.
 
 ## Do Not Start a Route

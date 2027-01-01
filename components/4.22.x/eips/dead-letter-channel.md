@@ -1,5 +1,7 @@
 # Dead Letter Channel
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Camel supports the [Dead Letter Channel](http://www.enterpriseintegrationpatterns.com/DeadLetterChannel.html) from the [EIP patterns](enterprise-integration-patterns.md) using the [DeadLetterChannel](https://www.javadoc.io/doc/org.apache.camel/camel-core-processor/current/org/apache/camel/processor/errorhandler/DeadLetterChannel.html) processor, which is an [Error Handler](../../../manual/error-handler.md).
 
 ![image](_images/eip/DeadLetterChannelSolution.gif)

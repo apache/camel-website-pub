@@ -1,5 +1,7 @@
 # SWIFT MX
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Since Camel 3.20**
 
 The SWIFT MX data format is used to encode and decode SWIFT MX messages. The data format leverages the library [Prowide ISO 20022](https://github.com/prowide/prowide-iso20022) to encode and decode SWIFT MX messages.

@@ -1,5 +1,7 @@
 # Convert Variable To
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The ConvertVariableTo EIP allows you to convert a variable to a different type.
 
 The Convert Variable To eip supports the following options which are listed below.

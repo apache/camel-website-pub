@@ -1,5 +1,7 @@
 # Apache camel-upgrade-recipes 4.24.0 Release
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 ## New and Noteworthy
 
 This release brings the recipes for Camel and Camel Spring Boot 4.24.0, and upgrades to the latest patch release of both LTS lines: Camel 4.22.3 and Camel 4.18.6.

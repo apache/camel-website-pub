@@ -1,5 +1,7 @@
 # Elasticsearch
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Send requests to Elasticsearch via Java Client API.
 
 ## What’s inside

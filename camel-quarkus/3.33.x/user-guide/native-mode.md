@@ -1,5 +1,7 @@
 # Native mode
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Things to consider before you run your application in native mode.
 
 ## Character encodings

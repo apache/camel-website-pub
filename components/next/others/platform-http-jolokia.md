@@ -1,5 +1,7 @@
 # Platform HTTP Jolokia
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Since Camel 4.5**
 
 The Platform HTTP Jolokia component is used for Camel standalone to expose Jolokia over HTTP using the embedded management HTTP server.

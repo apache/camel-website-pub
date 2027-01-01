@@ -1,5 +1,7 @@
 # camel test doc
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Show the Citrus YAML test DSL: the actions and their keys, the endpoints, functions and validation matchers
 
 Guide: [Camel CLI - Testing Plugin](../camel-jbang-test.md)

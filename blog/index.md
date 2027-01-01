@@ -1,5 +1,7 @@
 # Apache Camel Blog
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Blog posts about Apache Camel and related topics.
 
 posts[285]{title,link,pubDate,description}:

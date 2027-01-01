@@ -1,5 +1,7 @@
 # Apache Camel IDEA Plugin 0.8.13 What's New
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Nicolas Filotto in Tooling, Releases
 
 Details of what has been added in the Camel IDEA Plugin 0.8.13 release.

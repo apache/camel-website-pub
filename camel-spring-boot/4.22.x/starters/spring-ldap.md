@@ -1,5 +1,7 @@
 # Spring LDAP
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Perform searches in LDAP servers using filters as the message payload.
 
 ## What’s inside

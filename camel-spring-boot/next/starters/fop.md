@@ -1,5 +1,7 @@
 # FOP
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Render XSL-FO documents into PDF, PostScript, PNG and other output formats with Apache FOP.
 
 ## What’s inside

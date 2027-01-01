@@ -1,5 +1,7 @@
 # JMS - Connections
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 [Back to JMS Component](../jms-component.md)
 
 TLS, passwords that change, several brokers, and application servers. For the first steps, see [Connecting to a broker](../jms-component.md#_connecting_to_a_broker).

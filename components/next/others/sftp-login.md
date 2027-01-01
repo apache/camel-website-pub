@@ -1,5 +1,7 @@
 # SFTP - Login and Encryption
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 [Back to SFTP Component](../sftp-component.md)
 
 How Camel knows that it talks to the right server, how it logs in, and what to do with old servers.

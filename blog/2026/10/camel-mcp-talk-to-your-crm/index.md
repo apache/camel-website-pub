@@ -1,5 +1,7 @@
 # Talk to Your CRM: Connecting Local AI to Business Systems with Apache Camel and MCP
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Simon Hartl in AI, Community, Usecases
 
 What if looking up customer history and recording follow-ups were as easy as a conversation? See how Apache Camel exposes three CRM operations to a local LLM through MCP.

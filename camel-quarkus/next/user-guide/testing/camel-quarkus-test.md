@@ -1,5 +1,7 @@
 # Annotation based testing with `@CamelQuarkusTest`
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 `@CamelQuarkusTest` configures Camel specific test features with annotation attributes, without extending a base class. It implies `@QuarkusTest`.
 
 > **Important**

@@ -1,5 +1,7 @@
 # AI-assisted Development
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Quarkus ships a [Quarkus Agent MCP server](https://quarkus.io/blog/introducing-agent-mcp) that exposes extension skills, documentation search and Dev UI tooling to AI coding assistants via the [Model Context Protocol](https://modelcontextprotocol.io) (MCP).
 
 Camel Quarkus plugs into it with a built-in skill. One MCP server, nothing else to install.

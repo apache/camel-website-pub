@@ -1,5 +1,7 @@
 # Splunk
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Publish or search for events in Splunk.
 
 ## What’s inside

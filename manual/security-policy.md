@@ -1,5 +1,7 @@
 # Security Policy Enforcement
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Camel checks the configuration for insecure settings at startup, before the application processes any message. It catches common mistakes, such as plain-text passwords, disabled certificate validation, unsafe deserialization and development features left on in production.
 
 > **Note**

@@ -1,5 +1,7 @@
 # Schematron
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 JVM since1.1.0 Nativeunsupported
 
 Validate XML payload using the Schematron Library.

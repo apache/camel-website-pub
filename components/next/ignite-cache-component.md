@@ -1,5 +1,7 @@
 # Ignite Cache
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Ignite Cache endpoint is one of camel-ignite endpoints that allow you to interact with an [Ignite Cache](https://apacheignite.readme.io/docs/data-grid). This offers both a Producer (to invoke cache operations on an Ignite cache) and a Consumer (to consume changes from a continuous query).
 
 The cache value is the body of the message, and the cache key is in the `CamelIgniteCacheKey` message header. GET and REMOVE take the key from the body when that header is not set. A PUT of a `Map` body without that header puts all its entries; with the header, or with `treatCollectionsAsCacheObjects=true`, the `Map` is stored as one value.

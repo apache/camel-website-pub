@@ -1,5 +1,7 @@
 # REST API
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Serves the OpenAPI document of the REST services that you build with the [Rest DSL](../../manual/rest-dsl.md).
 
 -   **Category**: Core, REST

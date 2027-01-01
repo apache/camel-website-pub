@@ -1,5 +1,7 @@
 # AWS S3 Vectors
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Store and query vector embeddings using AWS S3 Vectors with similarity search.
 
 ## What’s inside

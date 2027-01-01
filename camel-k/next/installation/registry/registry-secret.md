@@ -1,5 +1,7 @@
 # Configuring a secret for the container registry
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 You can host your container images on [Docker Hub](https://hub.docker.com/) or any other registry out there. Most of the time, the following procedure will be enough to create a secret credentials and let Camel K access privately to a container registry.
 
 ## How to create a registry secret

@@ -1,5 +1,7 @@
 # Camel Micrometer Observation: Observability with Micrometer
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Marcin Grzejszczak in Howtos
 
 Micrometer Observation: how to configure Distributed Tracing and Metrics

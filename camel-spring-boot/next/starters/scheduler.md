@@ -1,5 +1,7 @@
 # Scheduler
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Generate messages on a schedule, by default at a fixed delay using a java.util.concurrent.ScheduledExecutorService.
 
 ## What’s inside

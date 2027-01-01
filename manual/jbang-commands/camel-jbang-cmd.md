@@ -1,5 +1,7 @@
 # camel cmd
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Performs commands in the running Camel integrations, such as start/stop route, or change logging levels.
 
 Guide: [Camel CLI - Managing Integrations](../camel-jbang-managing.md)

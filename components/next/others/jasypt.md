@@ -1,5 +1,7 @@
 # Jasypt
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Since Camel 2.5**
 
 [Jasypt](http://www.jasypt.org/) is a simplified encryption library that makes encryption and decryption easy. Camel integrates with Jasypt to allow sensitive information in [Properties](../properties-component.md) files to be encrypted. With **`camel-jasypt`** on the classpath and the _master_ password configured (see [Protecting the master password](#_protecting_the_master_password)), those encrypted values are decrypted on-the-fly by Camel. This ensures that human eyes can’t easily spot sensitive information such as usernames and passwords.

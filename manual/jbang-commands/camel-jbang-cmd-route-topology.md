@@ -1,5 +1,7 @@
 # camel cmd route-topology
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Display inter-route topology connections
 
 Guide: [Camel CLI - Managing Integrations](../camel-jbang-managing.md)

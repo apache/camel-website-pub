@@ -1,5 +1,7 @@
 # Camel CLI - Getting Started
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Three commands take you from nothing to a running integration: install the Camel CLI, create a route, run it. This page shows them, and then the first things to try: dev mode, the built-in examples, the catalog and the documentation in the terminal.
 
 ```bash

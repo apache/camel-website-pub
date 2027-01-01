@@ -1,5 +1,7 @@
 # XML Security Sign
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 JVM since1.1.0 Native since1.7.0
 
 Sign XML payloads using the XML signature specification.

@@ -1,5 +1,7 @@
 # Google Storage
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Read files from a bucket in Google Cloud Storage, and write files to it. Google calls a file in a bucket an _object_.
 
 -   **Category**: Cloud

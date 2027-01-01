@@ -1,5 +1,7 @@
 # SFTP - Connections and Errors
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 [Back to SFTP Component](../sftp-component.md)
 
 What the errors mean, and what to do when the server is slow, far away, or a little different.

@@ -1,5 +1,7 @@
 # Camel meets KEDA
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Nicola Ferraro in Camel K
 
 Camel K integrations can leverage KEDA to scale based on the number of incoming events

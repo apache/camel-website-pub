@@ -1,5 +1,7 @@
 # SEDA
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Send a message to another route of the same application, and go on at once. The message waits in a queue in memory, and the other route takes it with a thread of its own.
 
 > **Warning**

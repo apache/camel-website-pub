@@ -2,6 +2,8 @@ Projects
 
 # Releases archive
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Every release of every Camel project, newest first. Supported releases are on the [Download](../download/) page.
 
 ## Releases of Apache Camel

@@ -1,5 +1,7 @@
 # Camel Developer Console
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The developer console shows what goes on inside a running Camel application: the routes and their statistics, the inflight exchanges, the endpoints, the health checks, the JVM memory and threads, and much more. Each console has an id, and returns its information as plain text or JSON. Use it while you develop and test an application, from a browser, `curl`, the [Camel CLI](camel-jbang.md), the Camel TUI, or an IDE.
 
 > **Warning**

@@ -1,5 +1,7 @@
 # Batch Consumer
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Many consumers that [poll](scheduled-polling.md) find more than one message: three new files, ten objects in a bucket, 50 rows. This is a _batch_. Camel routes its messages one after the other, and each one knows its place in the batch.
 
 This route makes one list of all files of a poll:

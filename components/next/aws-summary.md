@@ -1,5 +1,7 @@
 # AWS
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Camel has components for 38 services of [Amazon Web Services](https://aws.amazon.com/). They all log in the same way, which is explained here.
 
 ## Which One

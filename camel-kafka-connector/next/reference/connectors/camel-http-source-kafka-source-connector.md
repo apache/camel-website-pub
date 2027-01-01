@@ -1,5 +1,7 @@
 # camel-http-source-kafka-connector source configuration
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Connector Description: Periodically fetches an HTTP resource and provides the content as output.
 
 When using camel-http-source-kafka-connector as source make sure to use the following Maven dependency to have support for the connector:

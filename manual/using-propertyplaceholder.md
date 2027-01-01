@@ -1,5 +1,7 @@
 # Property placeholders
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 A _property placeholder_ is a name in double curly braces, such as `{{orders.dir}}`. Camel puts the value of the property there. So you can run the same routes on your laptop and in production, with other folders, hosts and passwords.
 
 ## Example

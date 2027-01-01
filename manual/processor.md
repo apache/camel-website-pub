@@ -1,5 +1,7 @@
 # Processor
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 A `Processor` is your own Java code as a step of a route. It gets the [exchange](exchange.md), with the message and all there is to know about it, and can change it.
 
 ## Example

@@ -1,5 +1,7 @@
 # TypeSafe Jev meets Apache Camel: semantic decisions in Camel routes
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Luigi De Masi in AI
 
 Use Camel's Semantic language with Jev to classify messages, score ticket severity, validate actions, group related feedback, and review outgoing messages in camel routes.

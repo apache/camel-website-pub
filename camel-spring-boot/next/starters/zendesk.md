@@ -1,5 +1,7 @@
 # Zendesk
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Manage tickets, users, organizations and other resources of Zendesk Support through the Zendesk REST API.
 
 ## What’s inside

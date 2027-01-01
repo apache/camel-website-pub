@@ -1,5 +1,7 @@
 # Ref
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 JVM since1.0.0 Native since1.0.0
 
 Route messages to an endpoint looked up dynamically by name in the Camel Registry.

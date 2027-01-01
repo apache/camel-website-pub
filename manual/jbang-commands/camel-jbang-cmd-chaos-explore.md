@@ -1,5 +1,7 @@
 # camel cmd chaos-explore
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Let there be chaos: an AI explores by itself how a running integration copes with faults, for a time budget, and reports what held and what broke
 
 Guide: [Camel CLI - Chaos Commands](../camel-jbang-chaos.md)

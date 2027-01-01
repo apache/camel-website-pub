@@ -1,5 +1,7 @@
 # Platform Http Vertx
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Since Camel 3.2**
 
 The camel-platform-http-vertx is a Vert.x based implementation of the `PlatformHttp` SPI.

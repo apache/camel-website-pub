@@ -1,5 +1,7 @@
 # How to Camel Debug a Camel Quarkus route deployed on OpenShift from VS Code
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Aurélien Pupier in Tooling, Camel Quarkus
 
 How to Camel Debug a Camel Quarkus route deployed on OpenShift from VS Code

@@ -1,5 +1,7 @@
 # Camel 2019 in Numbers
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Claus Ibsen in Community
 
 Summary of the Apache Camel project in 2019

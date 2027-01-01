@@ -1,5 +1,7 @@
 # OpenAI - Responses API Operation
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 [Back to OpenAI Component](../openai-component.md)
 
 The `responses` operation calls the OpenAI Responses API (non-streaming). It supports the same text and image input ergonomics as `chat-completion`, maps `systemMessage` to API `instructions`, and exposes `CamelOpenAIResponseId` plus token usage headers. Use `previousResponseId` / `CamelOpenAIPreviousResponseId` for server-side conversation state.

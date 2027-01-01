@@ -1,5 +1,7 @@
 # Apache Camel 4 What's New (top 10)
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Claus Ibsen, Gregor Zurowski, Otavio Rodolfo Piske in Releases, Camel
 
 Top 10 of what's new in Apache Camel version 4

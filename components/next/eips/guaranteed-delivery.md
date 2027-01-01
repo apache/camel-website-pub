@@ -1,5 +1,7 @@
 # Guaranteed Delivery
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 A message must not get lost, also when a system is down or restarts. So each side keeps the message on a disk until the next one has it. It is the [Guaranteed Delivery](https://www.enterpriseintegrationpatterns.com/patterns/messaging/GuaranteedMessaging.html) pattern from the [EIP patterns](enterprise-integration-patterns.md).
 
 ![The message is stored on the disk of the computer of the sender, then on the disk of the computer of the receiver, and only then given to the receiver](_images/eip/GuaranteedMessagingSolution.gif)

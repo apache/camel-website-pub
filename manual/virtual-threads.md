@@ -1,5 +1,7 @@
 # Virtual Threads
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 A route waits a lot: for a database, for an HTTP server, for a file. A normal thread that waits is a thread of the operating system that does nothing. A _virtual thread_ is a small object of Java instead, and it gives its thread of the operating system to others while it waits. So you can process thousands of messages at the same time.
 
 ## Example

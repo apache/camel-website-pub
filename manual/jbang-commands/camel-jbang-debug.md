@@ -1,5 +1,7 @@
 # camel debug
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Debug local Camel integration
 
 Guide: [Camel CLI - Debugging](../camel-jbang-debugging.md)

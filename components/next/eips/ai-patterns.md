@@ -1,5 +1,7 @@
 # AI Patterns
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 If you come from an AI, data engineering, or modern distributed systems background, you may know integration patterns by different names. This page maps common terms to the corresponding Camel EIPs.
 
 See also the full [Enterprise Integration Patterns](enterprise-integration-patterns.md) index.

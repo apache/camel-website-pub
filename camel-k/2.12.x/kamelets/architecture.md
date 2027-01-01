@@ -1,5 +1,7 @@
 # Kamelets architecture in Camel K
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Kamelets are a technology which were originally developed as a Camel K side resource but moved into Camel framework as Kamelet component. From an design point of view, a Kamelet is a specification that is provided into the cluster and which can be used at any point by an Integration or a Pipe, in order to reuse the connector style approach.
 
 In Camel framework, a Kamelet is a component which can be used as any other component with the `kamelet` uri scheme. This is translated to one or more Route Templates. What’s important for Camel runtime is to have the Kamelet spec available somewhere when running the application making reference to it (by default in any `/kamelet` folder available in the classpath).

@@ -1,5 +1,7 @@
 # Why AI Already Knows Apache Camel
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Claus Ibsen in AI
 
 AI coding assistants are remarkably good at Apache Camel — and it is not an accident. 19 years of stable APIs, 11,700+ Stack Overflow answers, 100,000+ public commits, and a predictable component model give LLMs exactly the kind of training data they learn best from. Most frameworks cannot say this.

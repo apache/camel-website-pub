@@ -1,5 +1,7 @@
 # Camel-AWS-S3 - New Streaming upload feature
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Andrea Cosentino in Camel
 
 AWS S3 Streaming upload

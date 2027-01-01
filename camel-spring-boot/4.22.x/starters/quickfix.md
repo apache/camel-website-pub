@@ -1,5 +1,7 @@
 # QuickFix
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Open a Financial Interchange (FIX) session using an embedded QuickFix/J engine.
 
 ## What’s inside

@@ -1,5 +1,7 @@
 # Camel 4 Data Types
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Christoph Deppisch in Howtos
 
 Boosting the interoperability of Camel routes and Kamelets with data type transformations

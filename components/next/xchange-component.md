@@ -1,5 +1,7 @@
 # XChange
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The XChange component uses the [XChange](https://knowm.org/open-source/xchange/) Java library to provide access to 60+ Bitcoin and Altcoin exchanges.
 
 Camel can get the ticker of a currency pair, the currencies and currency pairs of an exchange with their metadata, and the balances, wallets and funding history of an account. The component does not place orders and does not query historical market data.

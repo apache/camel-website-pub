@@ -1,5 +1,7 @@
 # Create a new extension
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 1.  You should know [how to build](index.md#how-to-build).
     
 2.  Go through the [Quarkus extension author’s guide](https://quarkus.io/guides/extension-authors-guide) to get an idea of what is expected from you.

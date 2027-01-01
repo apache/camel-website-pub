@@ -1,5 +1,7 @@
 # Dapr
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Dapr Component provides support for interacting with the [Dapr Building Blocks](https://docs.dapr.io/developing-applications/building-blocks/).
 
 -   **Category**: Cloud, SaaS

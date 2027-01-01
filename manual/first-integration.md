@@ -1,5 +1,7 @@
 # Your First Integration
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 In this tutorial, you build a small service that receives orders over HTTP. Orders up to a limit are accepted. Larger ones are saved in a folder, for someone to approve. Along the way you run, change, configure, test and export an integration, which is what you do with every other one.
 
 You need the Camel CLI, see [Getting Started](getting-started.md), and `curl` to send orders. The tutorial uses YAML. The finished route is also in Java and XML at the [end of the page](#_the_finished_route).

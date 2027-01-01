@@ -1,5 +1,7 @@
 # A2A - Consumer Guide
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 [Back to A2A Component](../a2a-component.md)
 
 ## Consumer — Exposing an A2A Agent

@@ -1,5 +1,7 @@
 # camel test agent
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Manage Citrus agents
 
 Guide: [Camel CLI - Testing Plugin](../camel-jbang-test.md)

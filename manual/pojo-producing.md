@@ -1,5 +1,7 @@
 # Sending Messages from a Java Class
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Your own class can send messages to any [endpoint](endpoint.md). This is also called _POJO producing_.
 
 ```java

@@ -1,5 +1,7 @@
 # Protobuf Jackson 3
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Jackson Protobuf is a Data Format which uses the [Jackson library](https://github.com/FasterXML/jackson/) version 3 with the [Protobuf extension](https://github.com/FasterXML/jackson-dataformats-binary) to unmarshal a Protobuf payload into Java objects or to marshal Java objects into a Protobuf payload.
 
 > **Tip**

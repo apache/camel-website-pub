@@ -1,5 +1,7 @@
 # Stub
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Stub component provides a simple way to stub out any physical endpoints while in development or testing, allowing you, for example, to run a route without needing to actually connect to a specific [SMTP](mail-component.md) or [Http](http-component.md) endpoint. Add **stub:** in front of any endpoint URI to stub out the endpoint.
 
 -   **Category**: Core, Testing

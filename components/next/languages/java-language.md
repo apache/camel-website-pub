@@ -1,5 +1,7 @@
 # Java
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Java language (uses jOOR library to compile Java code) allows using Java code in your Camel expression, with some limitations.
 
 The jOOR library integrates with the Java compiler and performs runtime compilation of Java code.

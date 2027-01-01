@@ -1,5 +1,7 @@
 # Camel CLI - Dev Services
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Camel CLI starts and manages local infrastructure services (databases, message brokers, AI model servers, and more) for development and testing, similar to Spring Boot Dev Services and Quarkus Dev Services. The services come from Apache Camel test-infra, and most run in containers (Docker or Podman); a few, such as `ftp`, run embedded in the process.
 
 > **Note**

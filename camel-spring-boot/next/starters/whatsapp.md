@@ -1,5 +1,7 @@
 # WhatsApp
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Send messages to WhatsApp, and receive its events in webhook mode.
 
 ## What’s inside

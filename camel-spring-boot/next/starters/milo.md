@@ -1,5 +1,7 @@
 # OPC UA Browser
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Browse the nodes of an OPC UA server and the references between them.
 
 ## What’s inside

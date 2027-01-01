@@ -1,5 +1,7 @@
 # Who Uses Apache Camel
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Apache Camel is used in production by over 100 known organizations across finance, healthcare, government, logistics, telecommunications, retail, and energy. The deployments below range from startups to Fortune 10 companies, processing billions of messages per day.
 
 If you are using Apache Camel and would like to be listed here, please add an entry or post to the mailing list.

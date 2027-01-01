@@ -1,5 +1,7 @@
 # AWS Simple Email Service (SES)
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Send mails with Amazon SES.
 
 -   **Category**: Cloud, Mail

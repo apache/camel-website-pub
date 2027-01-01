@@ -1,5 +1,7 @@
 # XChange
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Access market data and trade on Bitcoin and Altcoin exchanges.
 
 ## What’s inside

@@ -1,5 +1,7 @@
 # Aggregation
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 In a Sink Connector scenario, there are, sometimes, use cases where an end user want to aggregate his Kafka record before sending them to an external system. Usually this can be done by defining a batch size or a timeout and once the aggregation has been completed, sent the aggregate records collection to the external system.
 
 In Apache Camel it exists the [Aggregate EIP](../../../components/next/eips/aggregate-eip.md) implementation and in Camel-Kafka-connector we wanted to leverage what we already have in the plain Apache Camel project.

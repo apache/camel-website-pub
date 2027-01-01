@@ -1,5 +1,7 @@
 # Convert Variable To
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Converts a variable to another Java type, with the [type converters](../../../manual/type-converter.md) of Camel. For the body, use [Convert Body To](convertBodyTo-eip.md).
 
 ## Example

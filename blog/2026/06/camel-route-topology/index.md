@@ -1,5 +1,7 @@
 # See How Your Routes Connect: Route Topology Diagrams in Apache Camel
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Claus Ibsen in Camel
 
 Apache Camel 4.21 introduces route topology diagrams — a bird's-eye view of how your routes connect to each other and to external systems like Kafka, HTTP, and databases. Available in the developer console (browser) and the Camel TUI (terminal).

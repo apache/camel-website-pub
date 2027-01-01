@@ -1,5 +1,7 @@
 # The DNA of Apache Camel: How a 42-File Commit Became the World's Integration Framework
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Claus Ibsen in Community
 
 On March 19, 2007, James Strachan committed 42 files with the message 'Initial checkin of Camel routing library.' Nineteen years and 100,000+ commits later, the from().to() pattern from that first test still compiles and runs unchanged. This is the story of the DNA that survived five technology eras.

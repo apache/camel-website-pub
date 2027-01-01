@@ -1,5 +1,7 @@
 # Correlation Identifier
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Camel supports the [Correlation Identifier](http://www.enterpriseintegrationpatterns.com/CorrelationIdentifier.html) from the [EIP patterns](enterprise-integration-patterns.md) by getting or setting a header on the [Message](messaging-concepts.md#_message).
 
 When working with the [JMS](../jms-component.md) components, the correlation identifier header is called **JMSCorrelationID**, and they handle the correlation automatically.

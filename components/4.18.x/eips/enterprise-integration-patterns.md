@@ -1,5 +1,7 @@
 # EIPs
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Camel supports most of the [Enterprise Integration Patterns](http://www.eaipatterns.com/toc.html) from the excellent book by Gregor Hohpe and Bobby Woolf.
 
 ## Messaging Systems

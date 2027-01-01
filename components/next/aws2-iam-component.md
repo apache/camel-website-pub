@@ -1,5 +1,7 @@
 # AWS Identity and Access Management (IAM)
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Manage the users, groups, roles and policies of an AWS account from a route.
 
 > **Tip**

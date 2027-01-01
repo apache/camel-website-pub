@@ -1,5 +1,7 @@
 # CyberArk Vault
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 JVM since3.31.0 Native since3.31.0
 
 Retrieve and store secrets in CyberArk Conjur.

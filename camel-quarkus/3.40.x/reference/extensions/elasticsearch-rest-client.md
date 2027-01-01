@@ -1,5 +1,7 @@
 # Elasticsearch Low level Rest Client
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 JVM since3.8.0 Native since3.12.0
 
 Perform queries and other operations on Elasticsearch or OpenSearch (uses low-level client).

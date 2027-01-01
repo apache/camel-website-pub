@@ -1,5 +1,7 @@
 # MINA SFTP
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Upload and download files to/from SFTP servers using Apache MINA SSHD.
 
 ## What’s inside

@@ -1,5 +1,7 @@
 # Citrus
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Citrus component integrates with the [Citrus integration test framework](https://citrusframework.org/) to perform message validation on exchanges arriving at a Camel endpoint. It allows test authors to verify exchange body content, headers, and path expressions (JsonPath, XPath) using Citrus validation modules.
 
 This component is intended for use in Camel route unit and integration tests.

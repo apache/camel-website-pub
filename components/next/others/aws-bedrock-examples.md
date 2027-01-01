@@ -1,5 +1,7 @@
 # AWS Bedrock - Conversations and Tools
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 [Back to AWS Bedrock Component](../aws-bedrock-component.md)
 
 A model does not remember, and it cannot do anything except answer. This page shows how your route gives it both, with the operation `converse`. The examples are Java, as they use objects of the AWS library.

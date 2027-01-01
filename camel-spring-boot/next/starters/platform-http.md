@@ -1,5 +1,7 @@
 # Platform HTTP
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Expose HTTP endpoints using the HTTP server available in the current platform.
 
 ## What’s inside

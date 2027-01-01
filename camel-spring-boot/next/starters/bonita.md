@@ -1,5 +1,7 @@
 # Bonita
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Start cases of processes in a remote Bonita engine through its REST API.
 
 ## What’s inside

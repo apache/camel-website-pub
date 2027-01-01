@@ -1,5 +1,7 @@
 # Netty
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Send and receive data over TCP or UDP sockets with Netty 4.x.
 
 ## What’s inside

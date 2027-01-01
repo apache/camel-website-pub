@@ -1,5 +1,7 @@
 # Round Robin Load Balancer
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Round Robin mode for the [Load Balancer](loadBalance-eip.md) EIP.
 
 The exchanges are selected in a round-robin fashion. This is a well known and classic policy, which spreads the load evenly.

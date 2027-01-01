@@ -1,5 +1,7 @@
 # Dynamic Router
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Dynamic Router component routes exchanges to recipients, and the recipients (and their rules) may change at runtime.
 
 ## What’s inside

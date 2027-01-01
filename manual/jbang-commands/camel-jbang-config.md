@@ -1,5 +1,7 @@
 # camel config
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Get and set user configuration values
 
 Guide: [Camel CLI - Configuration](../camel-jbang-configuration.md)

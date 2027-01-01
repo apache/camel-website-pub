@@ -1,5 +1,7 @@
 # Apache Camel 4.24 What's New
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Claus Ibsen, Federico Mariani, Andrea Cosentino, allthingssecurity, Luigi De Masi, Aurélien Pupier, Gaëlle Fournier in Releases, Camel
 
 Camel 4.24 is about reliability: chaos testing, deterministic simulation tests, over 1200 bug fixes, a 10 times faster CLI and a CVE audit.

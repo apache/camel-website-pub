@@ -1,5 +1,7 @@
 # AWS CloudTrail
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Consume events from Amazon CloudTrail using AWS SDK version 2.x.
 
 ## What’s inside

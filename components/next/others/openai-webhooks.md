@@ -1,5 +1,7 @@
 # OpenAI - Webhook Events
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 [Back to OpenAI Component](../openai-component.md)
 
 OpenAI calls a webhook endpoint when something it runs for you finishes: a background response, a batch, a fine-tuning job, an eval run. The `webhook` operation receives those events, so a route reacts to them instead of polling.

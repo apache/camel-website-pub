@@ -1,5 +1,7 @@
 # Security Model
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 This page documents the security model of the **Apache Camel Kamelet Catalog**: who is trusted, where the trust boundaries sit, what counts as a catalog vulnerability, and what is left to the route author and the deployment operator. It is the reference used by the Apache Camel PMC when triaging security reports against the Kamelet Catalog and when deciding whether a behaviour should be hardened in a Kamelet template or addressed by the deployment.
 
 The Kamelet Catalog is an **Apache Camel sub-project**. It does not define its own trust model from scratch: it **specialises** the [Apache Camel Security Model](/manual/security-model.md) for the specific shape of a Kamelet (a pre-written, PMC-reviewed Camel route template distributed as YAML). Where this document is silent, the Camel Security Model governs. Where they overlap, this document is the more specific authority for the catalog.

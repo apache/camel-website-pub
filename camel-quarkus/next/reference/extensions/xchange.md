@@ -1,5 +1,7 @@
 # XChange
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 JVM since1.1.0 Native since2.0.0
 
 Query the market data, the currency metadata and the account data of cryptocurrency exchanges with XChange.

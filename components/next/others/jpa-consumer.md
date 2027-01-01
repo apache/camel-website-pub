@@ -1,5 +1,7 @@
 # JPA - Reading Entities
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 [Back to JPA Component](../jpa-component.md)
 
 How to choose what your route reads from the database, and how to share the work.

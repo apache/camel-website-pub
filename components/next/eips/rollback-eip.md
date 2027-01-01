@@ -1,5 +1,7 @@
 # Rollback
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Rollback stops the message, and tells the transaction to roll back. Use it in a route with [transactions](transactional-client.md), when the route finds out by itself that the message must not be processed. When a step fails with an exception, the transaction rolls back anyway, and you do not need this EIP.
 
  

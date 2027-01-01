@@ -1,5 +1,7 @@
 # Data Formats
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Below is the list of data formats that are provided by Apache Camel.
 
 Number of Data Formats: 51 in 46 JAR artifacts (0 deprecated)

@@ -1,5 +1,7 @@
 # Dropbox
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Dropbox component allows you to treat [Dropbox](https://www.dropbox.com) remote folders as a producer or consumer of messages. Using the [Dropbox Java Core API](https://github.com/dropbox/dropbox-sdk-java), this camel component has the following features:
 
 -   As a consumer, download files and search files by queries

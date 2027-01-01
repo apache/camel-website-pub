@@ -1,5 +1,7 @@
 # Predicates
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 A _predicate_ is a question about a message, with the answer yes or no. [Choice](../components/4.22.x/eips/choice-eip.md) uses predicates to pick a branch, and [Filter](../components/4.22.x/eips/filter-eip.md) to drop messages. A predicate is written in the same languages as an [expression](expression.md).
 
 ## Example

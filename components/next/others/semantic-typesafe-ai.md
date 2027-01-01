@@ -1,5 +1,7 @@
 # Semantic TypeSafe AI
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Since Camel 4.24**
 
 This module provides `TypeSafeAiSemanticAdapter` for the [Semantic language](../languages/semantic-language.md). Its static expert contract exposes `boolean`, `choice` and `score` operations. The adapter requires instructions and validates the supplied criteria or score levels before transport is initialized. For Boolean evaluations it applies the requested `threshold`, `uncertainty` and `uncertaintyPolicy` once and returns both the typed verdict and the provider probability. Omitted policy parameters use this adapter’s defaults: threshold `0.5`, no uncertainty band, and failure for uncertain results. The semantic runtime validates the result and does not apply a second policy. Named boolean, choice and score evaluations use the common contract and inherit the TypeSafe AI component’s credentials, model and transport settings without requiring a TypeSafe AI endpoint in the route.

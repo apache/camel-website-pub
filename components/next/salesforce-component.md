@@ -1,5 +1,7 @@
 # Salesforce
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 This component supports producer and consumer endpoints to communicate with Salesforce using Java DTOs. There is a companion [maven plugin](#MavenPlugin) that generates these DTOs.
 
 > **Note**

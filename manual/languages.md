@@ -1,5 +1,7 @@
 # Languages
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 A language reads or calculates a value from the message, such as the country of an order. You use it in the places where a route takes an [expression](expression.md) (a value) or a [predicate](predicate.md) (true or false).
 
 ## Example

@@ -1,5 +1,7 @@
 # camel-kafka-batch-source-kafka-connector source configuration
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Connector Description: Receive data from Kafka topics in batch and commit them manually through KafkaManualCommit. This provides complete control over when messages are committed, allowing for custom processing logic before acknowledgment.
 
 When using camel-kafka-batch-source-kafka-connector as source make sure to use the following Maven dependency to have support for the connector:

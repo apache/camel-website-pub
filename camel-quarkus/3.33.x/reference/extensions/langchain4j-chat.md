@@ -1,5 +1,7 @@
 # langChain4j Chat
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 JVM since3.11.0 Native since3.12.0
 
 LangChain4j Chat component

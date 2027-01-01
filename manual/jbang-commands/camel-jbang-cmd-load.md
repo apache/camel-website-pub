@@ -1,5 +1,7 @@
 # camel cmd load
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Loads new source files into an existing Camel
 
 Guide: [Camel CLI - Managing Integrations](../camel-jbang-managing.md)

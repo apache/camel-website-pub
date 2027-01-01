@@ -1,5 +1,7 @@
 # Camel Monitor Operator
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 [Camel Monitor operator](https://camel-tooling.github.io/camel-dashboard/docs/installation-guide/advanced/operator/) is a Kubernetes operator that you can use to **monitor your fleet of Camel applications** deployed in the cloud. Whether you use Camel K to deploy or not, the Camel Monitor operator is a great tool that you can use to monitor your Camel fleet.
 
 > **Note**

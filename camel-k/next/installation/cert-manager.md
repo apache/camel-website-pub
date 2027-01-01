@@ -1,5 +1,7 @@
 # Cert-Manager configuration
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 "[cert-manager](https://cert-manager.io)" is a Kubernetes add-on to automate the management and issuance of TLS certificates. Camel K’s Ingress trait can leverage cert-manager to automatically discover and use an existing Issuer or ClusterIssuer, annotating the generated Ingress so cert-manager handles certificate issuance and renewal.
 
 > **Note**

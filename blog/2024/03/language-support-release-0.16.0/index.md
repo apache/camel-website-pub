@@ -1,5 +1,7 @@
 # New release of VS Code Language Support for Apache Camel 0.16.0
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Dominik Jelínek in Releases, Tooling
 
 New release of VS Code Language Support for Apache Camel 0.16.0

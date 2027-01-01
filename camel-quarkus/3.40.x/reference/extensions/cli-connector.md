@@ -1,5 +1,7 @@
 # CLI Connector
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 JVM since3.2.0 Nativeunsupported
 
 Runtime adapter connecting with Camel CLI

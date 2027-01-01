@@ -1,5 +1,7 @@
 # Nats
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Send and receive messages with the NATS messaging system, including JetStream streams.
 
 ## What’s inside

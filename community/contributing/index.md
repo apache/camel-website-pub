@@ -1,5 +1,7 @@
 # Contributing
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Thank you for expressing your interest in contributing to Apache Camel, a versatile open-source integration framework. Apache Camel consists of various subprojects, each with its own specific contribution guidelines. To ensure a smooth and effective contribution process, it is important to familiarize yourself with the guidelines specific to the subproject you intend to contribute to. Check the contributing guide of each subproject for details about how to contribute. The links go to the `next` version of the docs, which documents the main branch you contribute to:
 
 -   [Camel Core](../../manual/contributing.md)

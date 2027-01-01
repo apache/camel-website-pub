@@ -1,5 +1,7 @@
 # JSON Fastjson
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Fastjson is a Data Format that uses the [Fastjson Library](https://github.com/alibaba/fastjson)
 
 **Java**

@@ -1,5 +1,7 @@
 # Tracing
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Since Camel 3.5**
 
 This module is a common interface and API for distributed tracing. It is not intended to be used directly by end users. Instead, you should use one of:

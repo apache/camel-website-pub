@@ -1,5 +1,7 @@
 # Scatter-Gather
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Asks many services the same question at the same time, and makes one answer of all their answers. For example, ask three suppliers for a price, and take the lowest one.
 
 ![A quote request is broadcast to vendors A, B and C, and an aggregator picks the best quote of their answers](_images/eip/BroadcastAggregate.gif)

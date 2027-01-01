@@ -1,5 +1,7 @@
 # Profiles
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 A Camel profile tells Camel what kind of environment the application runs in: `dev` (development), `test` or `prod` (production). With one option you get a set of defaults that suit that environment, plus an extra properties file for that environment.
 
 Use a profile to:

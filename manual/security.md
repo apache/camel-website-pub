@@ -1,5 +1,7 @@
 # Security
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Camel offers security at several levels: on the route, on the payload, on the endpoints and on the configuration. You can use each of them alone or combine them.
 
 > **Note**

@@ -1,5 +1,7 @@
 # camel dependency copy
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Copies all Camel dependencies required to run to a specific directory
 
 Guide: [Camel CLI - Dependencies and Vulnerabilities](../camel-jbang-dependencies.md)

@@ -1,5 +1,7 @@
 # Wasm
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Run Wasm programs (WASI Preview 1 command modules) with the message body as standard input.
 
 ## What’s inside

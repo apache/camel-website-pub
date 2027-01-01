@@ -1,5 +1,7 @@
 # SQL - More Queries
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 [Back to SQL Component](../sql-component.md)
 
 Insert or update, many rows at once, `IN`, the key of a new row, large results, and SQL that changes with the message.

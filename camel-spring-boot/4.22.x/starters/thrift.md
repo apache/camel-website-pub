@@ -1,5 +1,7 @@
 # Thrift
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Call and expose remote procedures (RPC) with Apache Thrift data format and serialization mechanism.
 
 ## What’s inside

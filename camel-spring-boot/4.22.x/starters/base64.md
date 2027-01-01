@@ -1,5 +1,7 @@
 # Base64
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Encode and decode data using Base64
 
 ## What’s inside

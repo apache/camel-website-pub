@@ -1,5 +1,7 @@
 # QuickJS
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The QuickJS language evaluates JavaScript as an [Expression](../../../manual/expression.md) or [Predicate](../../../manual/predicate.md) in Camel routes.
 
 `camel-javascript` provides GraalVM JavaScript with Java interoperability, while `camel-quickjs` provides a lightweight pure-Java JavaScript runtime using QuickJS4J and JSON-based data exchange.

@@ -1,5 +1,7 @@
 # Route Template Bean Binding
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 [Back to Route Template](route-template.md)
 
 Routes from the same template often need their own object, such as a client with the address of this route. A template can create it, with the parameters of the route. No other route can use it, and it goes away with the route.

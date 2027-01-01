@@ -1,5 +1,7 @@
 # A new search on the Camel website
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Claus Ibsen in Community
 
 The search on camel.apache.org now runs on our own index: no third-party service, better results, and a picker for your Camel version.

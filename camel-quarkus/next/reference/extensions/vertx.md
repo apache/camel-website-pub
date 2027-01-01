@@ -1,5 +1,7 @@
 # Vert.x
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 JVM since1.0.0 Native since1.0.0
 
 Send and receive messages to/from Vert.x Event Bus.

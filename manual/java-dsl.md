@@ -1,5 +1,7 @@
 # Java DSL
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 With the Java DSL, you write routes as Java code. Your IDE completes the steps and shows mistakes while you type, and you can call your own Java classes and lambdas from a route.
 
 ## Example

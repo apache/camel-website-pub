@@ -1,5 +1,7 @@
 # Remove Header
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Removes one header of the message. To remove all headers that match a pattern, use [Remove Headers](removeHeaders-eip.md).
 
 ## Example

@@ -1,5 +1,7 @@
 # AWS DynamoDB
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Store and retrieve data from AWS DynamoDB.
 
 ## What’s inside

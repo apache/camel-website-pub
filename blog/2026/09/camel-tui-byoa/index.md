@@ -1,5 +1,7 @@
 # B.Y.O.A. — Bring Your Own Agent to Camel TUI and Build Integrations with Camel Kit
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Luigi De Masi in AI, Tooling
 
 Camel 4.23 brings ACP coding agents into Camel TUI. Bring your agent's skills and prompts, then use Camel Kit to design and build integrations from the same terminal.

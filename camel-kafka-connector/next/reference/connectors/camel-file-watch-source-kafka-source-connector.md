@@ -1,5 +1,7 @@
 # camel-file-watch-source-kafka-connector source configuration
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Connector Description: Receive events related to a file or folder. It may require a volume mounting on Kubernetes.
 
 When using camel-file-watch-source-kafka-connector as source make sure to use the following Maven dependency to have support for the connector:

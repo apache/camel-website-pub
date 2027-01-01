@@ -1,5 +1,7 @@
 # camel stop
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Shuts down running Camel integrations
 
 Guide: [Camel CLI - Managing Integrations](../camel-jbang-managing.md)

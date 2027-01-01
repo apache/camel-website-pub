@@ -1,5 +1,7 @@
 # JGroups Raft Cluster Service
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The JGroups Raft Cluster Service starter provides a cluster service implementation using [JGroups](http://www.jgroups.org/) with the Raft consensus protocol for clustering in Camel Spring Boot applications.
 
 ## Maven Dependency

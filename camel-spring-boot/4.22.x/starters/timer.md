@@ -1,5 +1,7 @@
 # Timer
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Generate messages in specified intervals using java.util.Timer.
 
 ## What’s inside

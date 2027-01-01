@@ -1,5 +1,7 @@
 # JSON Schema Validator
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Validate the JSON in the message body or in a header against a JSON Schema, with the NetworkNT JSON Schema Validator.
 
 ## What’s inside

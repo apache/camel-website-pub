@@ -1,5 +1,7 @@
 # Camel CLI - Logs, History and Tracing
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 See what happened to a message: the log of an integration, the steps of the last message, and the messages that are traced through the routes.
 
 The commands take the name or the PID of a running integration, such as `myapp`. See [Managing Integrations](camel-jbang-managing.md) for how the CLI reaches it.

@@ -1,5 +1,7 @@
 # LangChain4j Embedding Store
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Add, remove and search embeddings in a LangChain4j embedding store (a vector database).
 
 ## What’s inside

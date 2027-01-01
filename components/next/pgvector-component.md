@@ -1,5 +1,7 @@
 # PGVector
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The PGVector Component provides support for interacting with [pgvector](https://github.com/pgvector/pgvector), the open-source vector similarity search extension for PostgreSQL.
 
 -   **Category**: Database, AI

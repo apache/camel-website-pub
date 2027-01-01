@@ -1,5 +1,7 @@
 # Camel K Operations: monitoring
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Pasquale Congiusti in Camel K
 
 Camel K: how to monitor an Integration and get alerts

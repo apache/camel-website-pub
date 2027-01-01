@@ -1,5 +1,7 @@
 # AWS DynamoDB
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Write items to a table in Amazon DynamoDB, and read, change and delete them.
 
 -   **Category**: Cloud, Database

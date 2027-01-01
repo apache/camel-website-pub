@@ -1,5 +1,7 @@
 # AWS 2 Eventbridge
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 JVM since1.4.0 Native since1.7.0
 
 Manage AWS Eventbridge cluster instances using AWS SDK version 2.x.

@@ -1,5 +1,7 @@
 # On Fallback
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The On Fallback EIP is the second half of the [Circuit Breaker](circuitBreaker-eip.md): the steps that run instead, when the protected steps fail, take too long, or are not called because the breaker is open. The route then goes on after the circuit breaker as if nothing went wrong, with the message that the fallback made.
 
 ## Example

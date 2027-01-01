@@ -1,5 +1,7 @@
 # File Cluster Service
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 JVM since3.10.0 Native since3.10.0
 
 Provides a FileLock implementation of the Camel Cluster Service SPI

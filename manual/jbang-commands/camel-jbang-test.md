@@ -1,5 +1,7 @@
 # camel test
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Manage tests for Camel applications
 
 Guide: [Camel CLI - Testing Plugin](../camel-jbang-test.md)

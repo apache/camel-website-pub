@@ -1,5 +1,7 @@
 # Dead Letter Channel
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Moves a message that cannot be processed to another endpoint, such as a queue, a folder or a table, and goes on with the next message. You can then look at the failed messages, correct the cause, and process them again.
 
 ![The delivery of a message to its intended receiver fails, and the message is rerouted to the dead letter channel](_images/eip/DeadLetterChannelSolution.gif)

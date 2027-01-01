@@ -1,5 +1,7 @@
 # ActiveMQ 5.x
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The ActiveMQ component is an extension to the JMS component and has been pre-configured for using Apache ActiveMQ 5.x (not Artemis). Users of Apache ActiveMQ Artemis should use the JMS component.
 
 > **Important**

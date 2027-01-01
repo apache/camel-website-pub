@@ -1,5 +1,7 @@
 # Caffeine LoadCache
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Caffeine LoadCache component enables you to perform caching operations using the LoadingCache from Caffeine.
 
 -   **Category**: Cache, Clustering

@@ -1,5 +1,7 @@
 # Toward better data extraction with structured output
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Alexandre Gallice in AI
 
 Demonstrate new improvements in data extraction thanks to the structured output feature

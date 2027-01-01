@@ -1,12 +1,14 @@
 # Sitemap
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 ## Overview
 
 -   [Blog](../blog/)
 -   [Releases archive](../releases/)
 -   [Security](../security/index.md)
 -   [All Camel Projects](../projects/)
--   [Camel and AI](../ai/)
+-   [Camel and AI](../ai/index.md)
 -   [Camel DNA](../camel-dna/index.md)
 -   [Community](../community/)
 -   [Documentation](../docs/)
@@ -17,7 +19,7 @@
 -   [Tooling](../tooling/index.md)
 -   [What is Apache Camel?](../what-is-apache-camel/index.md)
 -   [When to use Apache Camel](../when-to-use/index.md)
--   [Why Camel](../why-camel/)
+-   [Why Camel](../why-camel/index.md)
 -   [Why teams trust Apache Camel](../trust/index.md)
 
 [

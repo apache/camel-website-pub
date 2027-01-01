@@ -1,5 +1,7 @@
 # Google Firestore
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Store, retrieve and query documents in Google Cloud Firestore collections.
 
 ## What’s inside

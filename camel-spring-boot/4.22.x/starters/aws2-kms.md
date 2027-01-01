@@ -1,5 +1,7 @@
 # AWS Key Management Service (KMS)
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Manage keys stored in AWS KMS instances.
 
 ## What’s inside

@@ -1,5 +1,7 @@
 # Transform
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Transform replaces the body of the message with the result of an [expression](../../../manual/expression.md). The headers stay as they are. It is one way to write a [Message Translator](message-translator.md) from the [EIP patterns](enterprise-integration-patterns.md).
 
 ![A translator receives an incoming message and sends on the same data in another format](_images/eip/MessageTranslator.gif)

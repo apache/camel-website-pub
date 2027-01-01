@@ -1,5 +1,7 @@
 # Bean
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Bean EIP is used for invoking a method on a bean, and the returned value is the new message body.
 
 The Bean EIP is similar to the [Bean](../bean-component.md) component which also is used for invoking beans, but in the form as a Camel component.

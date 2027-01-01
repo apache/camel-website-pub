@@ -1,5 +1,7 @@
 # Milvus
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Milvus Component provides support for interacting with the [Milvus Vector Database](https://milvus.io/).
 
 -   **Category**: Database, AI

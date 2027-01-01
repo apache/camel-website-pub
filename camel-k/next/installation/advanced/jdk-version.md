@@ -1,5 +1,7 @@
 # Choose your JDK version
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Camel K requires a JDK to be able to build and properly run a Camel application. From version 2.6.0 onward, we are publishing multiple JDK containers which you can choose if you want to use a different JDK from the default provided.
 
 The list of available container images is published in ([official Docker Apache Camel K page](https://hub.docker.com/r/apache/camel-k/tags)).

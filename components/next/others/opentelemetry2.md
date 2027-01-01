@@ -1,5 +1,7 @@
 # Opentelemetry2
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Since Camel 4.11**
 
 This module is an implementation of the common `camel-telemetry` interface based on [OpenTelemetry](https://opentelemetry.io/) technology.

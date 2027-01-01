@@ -1,5 +1,7 @@
 # Splitting When Parts Fail
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 A part of a message can fail, such as one line of a file that has a wrong format. This page is about what happens to the other parts, and to the message. The [Split](split-eip.md) page has the basics.
 
 ## What Happens When a Part Fails

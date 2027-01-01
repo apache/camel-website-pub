@@ -1,5 +1,7 @@
 # JPA
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Store Java objects in a database, and read them back. You write a Java class for a table, an _entity_, and JPA (Jakarta Persistence) makes the SQL.
 
 > **Tip**

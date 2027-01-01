@@ -1,5 +1,7 @@
 # OPC UA Browser
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 JVM since3.31.0 Native since3.31.0
 
 Connect to OPC UA servers using the binary protocol for browsing the node tree.

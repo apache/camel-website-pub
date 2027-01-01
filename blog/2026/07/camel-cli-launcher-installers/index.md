@@ -1,5 +1,7 @@
 # Installing the Apache Camel CLI Launcher
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Adriano Machado in Tooling
 
 Install the Camel CLI Launcher with a single, checksum-verified command on macOS, Linux, and Windows, no JDK setup or separate jbang install required.

@@ -1,5 +1,7 @@
 # Camel TUI Local Models
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The [AI panel](camel-jbang-tui-ai.md) (`F8`) works with a model running on your own machine, through [Ollama](https://ollama.com) or any OpenAI-compatible server, so no API key is needed and nothing has to leave your machine. A local model spends its time differently from a hosted one, and the TUI shows you where.
 
 See [Camel TUI](camel-jbang-tui.md) for getting started and the other pages.

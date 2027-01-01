@@ -1,5 +1,7 @@
 # camel get internal-task
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 List internal tasks of Camel integrations
 
 Guide: [Camel CLI - Diagnostics](../camel-jbang-diagnostics.md)

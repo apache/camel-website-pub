@@ -1,5 +1,7 @@
 # Process Manager
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Camel supports the [Process Manager](https://www.enterpriseintegrationpatterns.com/patterns/messaging/ProcessManager.html) from the [EIP patterns](enterprise-integration-patterns.md) book.
 
 How do we route a message through multiple processing steps when the required steps may not be known at design-time and may not be sequential?

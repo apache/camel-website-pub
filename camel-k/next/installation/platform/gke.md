@@ -1,5 +1,7 @@
 # Installing Camel K on Google Kubernetes Engine (GKE)
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 This guide assumes you’ve already created a Kubernetes Engine cluster on [https://console.cloud.google.com](https://console.cloud.google.com).
 
 Make sure you’ve selected a version of Kubernetes greater than **1.11** when creating the cluster. You can create it in any region.

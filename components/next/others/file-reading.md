@@ -1,5 +1,7 @@
 # File - Reading Files
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 [Back to the File component](../file-component.md)
 
 What happens to a file after the route, which files Camel reads, and in which order.

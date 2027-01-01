@@ -1,5 +1,7 @@
 # camel generate schema
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Create a JSON schema for a given Camel component and Java Object
 
 Guide: [Camel CLI - Generate Routes and Code](../camel-jbang-generate.md)

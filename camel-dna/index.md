@@ -1,5 +1,7 @@
 # Camel DNA
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 ## The first route ever written
 
 In June 2007, Apache Camel 1.0 shipped with two examples. The very first one was called `camel-example-jms-file` — consume messages from a JMS queue and save them to the file system.
@@ -160,4 +162,4 @@ from("test-jms:queue:test.queue").to("file://test");
 
 _That’s Camel._
 
-**Read next:** [Getting Started](../manual/getting-started.md), to write your first route, or back to [Why Camel](../why-camel/).
+**Read next:** [Getting Started](../manual/getting-started.md), to write your first route, or back to [Why Camel](../why-camel/index.md).

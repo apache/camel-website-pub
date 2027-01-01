@@ -1,5 +1,7 @@
 # Azure CosmosDB
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 JVM since2.0.0 Nativeunsupported
 
 To read and write records to the CosmosDB database on Azure cloud platform.

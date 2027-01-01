@@ -1,5 +1,7 @@
 # How to configure a Maven proxy in Camel K
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Pasquale Congiusti in Howtos, Camel K
 
 Configure Camel K and leverage a Maven proxy

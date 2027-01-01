@@ -1,5 +1,7 @@
 # Guava EventBus
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 > **Warning**
 > **Deprecated:** This guava-eventbus is deprecated and may be removed in a future release.
 

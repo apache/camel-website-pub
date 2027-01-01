@@ -1,5 +1,7 @@
 # Semantic OpenAI
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Since Camel 4.24**
 
 This module supplies an explicit expert for the [Semantic language](../languages/semantic-language.md). It asks the [OpenAI Decisions API](https://developers.openai.com/api/docs/guides/decisions) for an assessment. The Camel route decides what action to take with that assessment. It has no routing endpoint of its own. It depends on `camel-semantic` and `camel-openai`; `camel-openai` remains independently usable and does not depend on Semantic.

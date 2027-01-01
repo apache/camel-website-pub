@@ -1,5 +1,7 @@
 # Jfr
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 JVM since1.7.0 Native since2.6.0
 
 Diagnose Camel applications with Java Flight Recorder

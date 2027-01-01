@@ -1,5 +1,7 @@
 # Ignite Cache
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 JVM since1.1.0 Nativeunsupported
 
 Perform cache operations on an Ignite cache or consume changes from a continuous query.

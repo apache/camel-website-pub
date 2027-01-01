@@ -1,5 +1,7 @@
 # Flowable
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Send events to and receive events from Flowable BPMN processes and CMMN cases through the channels of the Flowable Event Registry.
 
 ## What’s inside

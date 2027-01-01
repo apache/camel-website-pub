@@ -1,5 +1,7 @@
 # CM SMS Gateway
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Camel-Cm-Sms** is an [Apache Camel](http://camel.apache.org/) component for the [CM SMS Gateway](https://www.cmtelecom.com)
 
 It allows integrating [CM SMS API](https://dashboard.onlinesmsgateway.com/docs) in an application as a camel component.

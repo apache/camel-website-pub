@@ -1,5 +1,7 @@
 # LangChain4j Web Search
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 JVM since3.15.0 Native since3.24.0
 
 Search the web with a LangChain4j web search engine, such as Tavily or Google Custom Search.

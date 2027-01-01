@@ -1,5 +1,7 @@
 # Apache Camel extensions for Quarkus
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 > **Note**
 > This version (3.33.x) of Camel Quarkus depends on:
 >

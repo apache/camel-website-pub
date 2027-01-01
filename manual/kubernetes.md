@@ -1,5 +1,7 @@
 # Kubernetes with Spring Boot and Quarkus
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 A Camel application needs nothing special on Kubernetes, and no operator. This page is for a Spring Boot or Quarkus project that you already have. It gives a complete Deployment, and explains the lines where a Camel application goes wrong most often.
 
 > **Tip**

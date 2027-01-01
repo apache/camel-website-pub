@@ -1,5 +1,7 @@
 # OData
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The OData component allows you to interact with OData V4 services using standard OData CRUD operations.
 
 The component provides OData-specific request and response handling while using Camel HTTP as the underlying HTTP transport.

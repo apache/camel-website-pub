@@ -1,5 +1,7 @@
 # Main
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Since Camel 3.0**
 
 Camel Main runs Camel standalone, from a Java main class, without Spring Boot or Quarkus.

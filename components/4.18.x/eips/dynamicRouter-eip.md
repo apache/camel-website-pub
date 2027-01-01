@@ -1,5 +1,7 @@
 # Dynamic Router
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The [Dynamic Router](http://www.enterpriseintegrationpatterns.com/DynamicRouter.html) from the [EIP patterns](enterprise-integration-patterns.md) allows you to route messages while avoiding the dependency of the router on all possible destinations while maintaining its efficiency.
 
 ![image](_images/eip/DynamicRouter.gif)

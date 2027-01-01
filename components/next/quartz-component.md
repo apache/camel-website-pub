@@ -1,5 +1,7 @@
 # Quartz
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Start a route at fixed times, such as every weekday at 8:00, with a cron expression.
 
 > **Tip**

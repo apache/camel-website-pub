@@ -1,5 +1,7 @@
 # Smooks
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 JVM since3.18.0 Nativeunsupported
 
 Use Smooks to transform, route, and bind both XML and non-XML data, including EDI, CSV, JSON, and YAML.

@@ -1,5 +1,7 @@
 # Apache Camel 2025 Download Statistics
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Claus Ibsen in Community
 
 The rising popularity of Apache Camel with almost 500 million downloads in 2025

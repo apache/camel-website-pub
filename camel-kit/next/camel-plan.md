@@ -1,5 +1,7 @@
 # camel-plan
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 `/camel-plan` is the planning stage. It turns the approved design specification into an implementation plan: a task-by-task recipe with acceptance criteria, the components and guides each task uses, dependency waves and a two-stage review specification. The plan describes what to generate and how to verify it; it never contains the generated routes, properties, dependencies or tests, so that `/camel-execute` always generates them from the current guides and catalog.
 
 In a chained run the design approval in `/camel-brainstorm` or `/camel-migrate` invokes `/camel-plan` directly, and the plan hands off to `/camel-execute` without a second approval. Invoked standalone (`/camel-plan` or `/camel-plan <pipeline-id>`), it reads `design-spec.md` from disk, checks its provenance and staleness with `camel-kit doc check`, writes the plan and stops; a stale or unverified design stops the skill until you choose to amend it, abort, or plan from that exact revision.

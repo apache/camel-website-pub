@@ -1,5 +1,7 @@
 # AWS Timestream
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Write records and execute queries on AWS time-series database
 
 ## What’s inside

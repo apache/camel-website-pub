@@ -1,5 +1,7 @@
 # camel test init
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Creates a new Citrus test
 
 Guide: [Camel CLI - Testing Plugin](../camel-jbang-test.md)

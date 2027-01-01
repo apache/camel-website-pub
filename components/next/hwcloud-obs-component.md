@@ -1,5 +1,7 @@
 # Huawei Object Storage Service (OBS)
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Huawei Cloud Object Storage Service (OBS) component allows you to integrate with [OBS](https://www.huaweicloud.com/intl/en-us/product/obs.html) provided by Huawei Cloud.
 
 -   **Category**: Cloud

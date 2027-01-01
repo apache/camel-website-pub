@@ -1,5 +1,7 @@
 # Spring JDBC
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Execute the SQL statement of the message body on a database through a JDBC DataSource, using the connection of the current Spring transaction when there is one.
 
 ## What’s inside

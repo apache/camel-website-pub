@@ -1,5 +1,7 @@
 # MongoDB
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Read and write the documents of a [MongoDB](https://www.mongodb.com/docs/manual/) database, and read its changes.
 
 -   **Category**: Database

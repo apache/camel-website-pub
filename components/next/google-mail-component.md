@@ -1,5 +1,7 @@
 # Google Mail
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Work with a Gmail mailbox: send mails, write drafts, and change labels. To get new mails, use the [Google Mail Stream](google-mail-stream-component.md) component.
 
 > **Tip**

@@ -1,5 +1,7 @@
 # Sort
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Sort EIP sorts a list, such as the lines of a file, or the objects in the message body. It is a [Message Translator](message-translator.md): the message goes in, and comes out with the sorted list as the body, a `java.util.List`.
 
 ## Example

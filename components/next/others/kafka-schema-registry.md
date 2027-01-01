@@ -1,5 +1,7 @@
 # Kafka - Schema Registry
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 [Back to Kafka Component](../kafka-component.md)
 
 ## Schema registry

@@ -1,5 +1,7 @@
 # AWS Elastic Compute Cloud (EC2)
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Start, stop and look at virtual machines in Amazon EC2. AWS calls them instances.
 
 -   **Category**: Cloud, Management

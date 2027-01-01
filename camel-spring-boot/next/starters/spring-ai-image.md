@@ -1,5 +1,7 @@
 # Spring AI Image
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Generate images from a text prompt with a Spring AI ImageModel.
 
 ## What’s inside

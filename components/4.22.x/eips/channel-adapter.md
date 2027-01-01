@@ -1,5 +1,7 @@
 # Channel Adapter
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Camel supports the [Channel Adapter](https://www.enterpriseintegrationpatterns.com/patterns/messaging/ChannelAdapter.html) from the [EIP patterns](enterprise-integration-patterns.md).
 
 How can you connect an application to the messaging system so that it can send and receive messages?

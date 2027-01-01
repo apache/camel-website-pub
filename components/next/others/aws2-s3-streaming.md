@@ -1,5 +1,7 @@
 # AWS S3 - Streaming Upload
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 [Back to AWS S3 Component](../aws2-s3-component.md)
 
 Write many small messages to a few larger objects, such as all messages of a Kafka topic. Without this, each message is an object of its own.

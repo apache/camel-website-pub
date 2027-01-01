@@ -1,5 +1,7 @@
 # Sanitizer
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Since Camel 4.24**
 
 The `camel-sanitizer` module is a checker for development and tests. It watches the calls of the steps of the routes of a running Camel application and reports, when it happens, that a processor breaks the contract of `AsyncProcessor` (a callback called twice, a processor that throws instead of calling its callback, or one that returns a value other than the one its callback is called with), that the commit of a consumer runs twice, never, or with the outcome of another exchange, or, in tests, that two threads use the same exchange at the same time. It also warns about a step whose callback has not come. It checks the code of Camel users as much as Camel’s own: a custom `AsyncProcessor`, the producer or the consumer of a custom component, a bean. A test that runs a broken path fails with a report that names the step and the class.

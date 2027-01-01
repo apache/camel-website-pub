@@ -1,5 +1,7 @@
 # Google Cloud Functions
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Call a function in Google Cloud from your route, and list, create and delete functions.
 
 -   **Category**: Cloud

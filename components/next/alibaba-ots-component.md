@@ -1,5 +1,7 @@
 # Alibaba Tablestore (OTS)
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Alibaba Cloud Tablestore (OTS) component allows you to perform row operations against a Tablestore instance using the native Tablestore SDK.
 
 -   **Category**: Cloud, Database

@@ -1,5 +1,7 @@
 # Kamelets 4.24: documented, tested, and with data types that fit together
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Claus Ibsen in Camel
 
 Camel 4.24 overhauls the Kamelet catalog: every Kamelet documented, almost all tested, and default data types that Camel core applies for you.

@@ -1,5 +1,7 @@
 # Karavan Serverless mode
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Marat Gubaidullin in Tooling, Howtos
 
 Karavan Serverless mode with Camel-K on Kubernetes

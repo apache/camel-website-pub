@@ -1,5 +1,7 @@
 # Weather
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Query the current weather and weather forecasts from OpenWeatherMap.
 
 ## What’s inside

@@ -1,5 +1,7 @@
 # REST OpenApi
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 To call and expose REST services using OpenAPI specification as contract.
 
 ## What’s inside

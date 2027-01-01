@@ -1,5 +1,7 @@
 # Azure Storage Queue Service
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Send messages to a queue of Azure Queue Storage, and work through them one by one.
 
 -   **Category**: Cloud, Messaging

@@ -1,5 +1,7 @@
 # ClickHouse
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Insert data into tables of the ClickHouse columnar database and run SQL queries.
 
 ## What’s inside

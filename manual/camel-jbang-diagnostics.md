@@ -1,5 +1,7 @@
 # Camel CLI - Diagnostics
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 When an integration misbehaves — messages fail, hang, run slowly, or memory keeps growing — the Camel CLI can look inside the running process without restarting it or attaching a debugger.
 
 All commands take the name or PID of a running integration (see [Managing Integrations](camel-jbang-managing.md)). The `camel get` commands also accept `--watch` to refresh continuously and `--json` for machine-readable output.

@@ -1,5 +1,7 @@
 # Skills system
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 A skill is a directory with a manifest, `SKILL.md`, and an optional `guides/` directory of instruction files loaded on demand. Skills are not code: they are structured prompts with step-by-step procedures, catalog tool calls, conditions and shared guide imports. They live in `kit/camel-kit-core/src/main/resources/skills/` and `init` copies them, adapted to the agent, into the project.
 
 During an upgrade, `init --dry-run` lists changed and retired paths and counts the files already current. `init --force` refreshes unmodified skills and guides. For each local conflict it keeps your file and saves the proposed version under `.camel-kit/conflicts/catalog/` with a `.proposed` suffix, including the assistant’s invocation metadata and traits. See [how to compare or accept a proposed file](getting-started.md#existing-project).

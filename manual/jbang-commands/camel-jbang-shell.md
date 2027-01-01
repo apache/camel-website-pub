@@ -1,5 +1,7 @@
 # camel shell
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Interactive Camel CLI shell.
 
 Guide: [Camel CLI - Getting Started](../camel-jbang-getting-started.md)

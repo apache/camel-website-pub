@@ -1,5 +1,7 @@
 # SpEL
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Since Camel 2.7**
 
 Camel allows [Spring Expression Language (SpEL)](https://docs.spring.io/spring/docs/current/spring-framework-reference/core.html#expressions) to be used as an Expression or Predicate in the DSL or XML Configuration.

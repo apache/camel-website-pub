@@ -1,5 +1,7 @@
 # Pruning unused images from container registry
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 > **Warning**
 > This is an unsupported functionality, use at your own risk.
 

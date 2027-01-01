@@ -1,5 +1,7 @@
 # SPIFFE
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The SPIFFE component integrates with the [SPIFFE](https://spiffe.io/) (Secure Production Identity Framework For Everyone) Workload API to provide cryptographic workload identity to Camel routes. It talks to a local SPIFFE Workload API endpoint — for example the one exposed by a [SPIRE](https://spiffe.io/docs/latest/spire-about/) agent — to fetch and validate SVIDs (SPIFFE Verifiable Identity Documents):
 
 -   **X.509-SVID**: an X.509 certificate whose SPIFFE ID is encoded as a URI SAN, used for mutual TLS.

@@ -1,5 +1,7 @@
 # camel-cxfrs-kafka-connector sink configuration
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Connector Description: Expose JAX-RS REST services using Apache CXF or connect to external REST services using CXF REST client.
 
 When using camel-cxfrs-kafka-connector as sink make sure to use the following Maven dependency to have support for the connector:

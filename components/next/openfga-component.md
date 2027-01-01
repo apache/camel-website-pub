@@ -1,5 +1,7 @@
 # OpenFGA
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The OpenFGA component turns a Camel route into a Policy Enforcement Point (PEP) in front of [OpenFGA](https://openfga.dev), the CNCF authorization engine that implements Google’s Zanzibar model. Where a policy engine asks **what do the rules say**, OpenFGA answers a different question: **what is this subject’s relationship to this resource**.
 
 That distinction is the reason the component exists. Expressing "anne may read `document:budget` because she owns the folder it lives in" as policy-as-code means shipping the relationship graph into the policy input on every message, which does not scale past a handful of relationships. OpenFGA keeps the graph — a set of `(user, relation, object)` tuples — in the decision point, and the route asks it a question instead of handing it data.

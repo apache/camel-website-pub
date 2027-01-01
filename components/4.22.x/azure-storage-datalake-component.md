@@ -1,5 +1,7 @@
 # Azure Storage Data Lake Service
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Since Camel 3.8**
 
 **Both producer and consumer are supported**

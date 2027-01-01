@@ -1,5 +1,7 @@
 # Google Vertex AI
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Interact with Google Cloud Vertex AI generative models.
 
 ## What’s inside

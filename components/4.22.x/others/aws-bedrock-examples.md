@@ -1,5 +1,7 @@
 # AWS Bedrock - Examples
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 [Back to AWS Bedrock Component](../aws-bedrock-component.md)
 
 ## Producer Examples

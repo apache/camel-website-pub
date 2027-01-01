@@ -1,5 +1,7 @@
 # Choice
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The [Content-Based Router](http://www.enterpriseintegrationpatterns.com/ContentBasedRouter.html) from the [EIP patterns](enterprise-integration-patterns.md) allows you to route messages to the correct destination based on the contents of the message exchanges.
 
 ![image](_images/eip/ContentBasedRouter.gif)

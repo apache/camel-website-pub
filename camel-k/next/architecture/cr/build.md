@@ -1,5 +1,7 @@
 # Build
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 A **Build** resource, describes the process of assembling a container image that copes with the requirement of an [Integration](integration.md) or [IntegrationKit](integration-kit.md).
 
 The result of a build is an [IntegrationKit](integration-kit.md) that can and should be reused for multiple [Integrations](integration.md).

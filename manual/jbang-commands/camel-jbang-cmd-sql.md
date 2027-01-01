@@ -1,5 +1,7 @@
 # camel cmd sql
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Execute SQL query on a DataSource
 
 Guide: [Camel CLI - Diagnostics](../camel-jbang-diagnostics.md)

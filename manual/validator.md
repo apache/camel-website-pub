@@ -1,5 +1,7 @@
 # Validator
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 A route can declare the type of data that it takes, and ask Camel to check each message with a _validator_ before the first step. A message that is not valid fails, and the steps of the route can rely on the data.
 
 To check a message at one place in one route, use the [Validate](../components/4.22.x/eips/validate-eip.md) EIP or a component such as [Validator](../components/4.22.x/validator-component.md). Declare a validator when several routes take the same type.

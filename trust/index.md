@@ -1,5 +1,7 @@
 # Why teams trust Apache Camel
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Apache Camel has been running in production since 2007. Some of the largest organizations in the world (banks, airlines, hospitals, government agencies, and Fortune 10 companies) route business-critical traffic through Camel every second of every day.
 
 That kind of reliance has to be earned, and it cannot be claimed with a logo or a badge. We earn it the same way on every release: in the open, on a predictable schedule, with security handled transparently, and as a community that answers to no single vendor. Everything below is a matter of public record: you do not have to take our word for any of it. That is what we mean by _trust by default_, and it is the reason to choose Apache Camel.
@@ -94,8 +96,8 @@ AI coding assistants know Camel well: it has been open source [for 19 years](../
 
 We measure if that works. Given the Camel CLI as tools, a frontier model [built all 13 beginner examples](../blog/2026/09/camel-local-model-benchmark/index.md) from a one-line description each. Since then we run the harder examples with a local model on a 64 GB Mac mini. In December 2026 a new model [started at 74%, and reached 93%](../blog/2026/12/camel-local-model-benchmark-round-5/index.md) after one week of fixes in Camel. Many of the things that stop a model are wrong for people too, so the fixes help everybody. It works in the other direction as well: for the 4.22 LTS release, we [pointed a frontier AI model at the codebase](../blog/2026/07/camel-not-afraid-of-ai/index.md) and fixed 165 bugs it found — concurrency races, silent data loss, and security gaps that are hard for humans to spot.
 
-[Camel and AI](../ai/)
+[Camel and AI](../ai/index.md)
 
 Trust is not a feeling. It is a record. Camel’s is public and unbroken: every release, every advisory, and every line of code is out in the open for you to check.
 
-**Read next:** [Camel and AI](../ai/), building routes with AI, and routes as tools for AI agents. Part of [Why Camel](../why-camel/).
+**Read next:** [Camel and AI](../ai/index.md), building routes with AI, and routes as tools for AI agents. Part of [Why Camel](../why-camel/index.md).

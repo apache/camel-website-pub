@@ -1,5 +1,7 @@
 # Once
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Send a single message to the route once, after the route starts, which is useful for development and testing.
 
 ## What’s inside

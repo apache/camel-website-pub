@@ -1,5 +1,7 @@
 # Apache Camel Upgrade Recipes
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The [Camel Upgrade Recipes](https://github.com/apache/camel-upgrade-recipes) are [OpenRewrite](https://docs.openrewrite.org) recipes that make some of the changes of a Camel upgrade in your project for you, starting with the new Camel version. Use them together with the [upgrade guides](camel-4x-upgrade-guide.md) when you upgrade a Camel Main or Camel Spring Boot project.
 
 > **Note**

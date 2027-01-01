@@ -1,5 +1,7 @@
 # Backlog Debugger
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Backlog Debugger is the part of Camel that debuggers talk to, such as the plugins of IDEs, [`camel debug`](jbang-commands/camel-jbang-debug.md) and hawtio. Over JMX, a tool sets breakpoints, looks at a message that waits there, changes it, and lets it go on.
 
 This page is for authors of such tools. To debug a route, see [Debugger](debugger.md).

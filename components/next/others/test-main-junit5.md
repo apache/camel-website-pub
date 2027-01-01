@@ -1,5 +1,7 @@
 # Test Main JUnit5
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Since Camel 3.16**
 
 The `camel-test-main-junit5` module is used for unit testing Camel launched in Standalone mode with Camel Main.

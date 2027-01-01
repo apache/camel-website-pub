@@ -1,5 +1,7 @@
 # Large Payloads
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Camel can move files of many gigabytes with little memory. But with the default settings, some components and some steps load the whole message into memory, and the application stops with an `OutOfMemoryError`. This page shows what to change.
 
 ## In Short

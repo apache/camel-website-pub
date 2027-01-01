@@ -1,5 +1,7 @@
 # AWS Kinesis
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Consume and produce records from and to AWS Kinesis Streams.
 
 ## What’s inside

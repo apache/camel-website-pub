@@ -1,5 +1,7 @@
 # camel catalog recipe
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Search and display curated Camel integration-pattern recipes
 
 Guide: [Camel CLI - Getting Started](../camel-jbang-getting-started.md)

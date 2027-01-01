@@ -1,5 +1,7 @@
 # CoAP
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Camel-CoAP is an [Apache Camel](http://camel.apache.org/) component that allows you to work with CoAP, a lightweight REST-type protocol for machine-to-machine operation. [CoAP](http://coap.technology/), Constrained Application Protocol is a specialized web transfer protocol for use with constrained nodes and constrained networks, and it is based on RFC 7252.
 
 -   **Category**: IoT

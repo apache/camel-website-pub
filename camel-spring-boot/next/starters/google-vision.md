@@ -1,5 +1,7 @@
 # Google Cloud Vision
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Detect labels, text, faces, logos, objects and more in images with the Google Cloud Vision API.
 
 ## What’s inside

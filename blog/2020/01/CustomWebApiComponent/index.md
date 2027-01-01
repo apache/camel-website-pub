@@ -1,5 +1,7 @@
 # Custom Web API Component
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Federico Valeri in Usecases
 
 Build your own custom Web API Component from scratch.

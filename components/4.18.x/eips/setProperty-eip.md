@@ -1,5 +1,7 @@
 # Set Property
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The SetProperty EIP is used for setting an [Exchange](../../../manual/exchange.md) property.
 
 > **Note**

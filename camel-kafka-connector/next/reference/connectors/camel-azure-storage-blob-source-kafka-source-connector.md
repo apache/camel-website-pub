@@ -1,5 +1,7 @@
 # camel-azure-storage-blob-source-kafka-connector source configuration
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Connector Description: Consume files from Azure Storage Blob.
 
 When using camel-azure-storage-blob-source-kafka-connector as source make sure to use the following Maven dependency to have support for the connector:

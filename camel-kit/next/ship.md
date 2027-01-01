@@ -1,5 +1,7 @@
 # Ship workflow (Technology Preview)
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 > **Important**
 > Camel Ship is a Technology Preview. It is still being stabilized, its behaviour and interfaces may change, and it is not recommended for production use. This applies to every Ship backend: tested host and runtime combinations and passing checks do not mean production readiness. For the established staged workflow, start with `/camel-start`.
 

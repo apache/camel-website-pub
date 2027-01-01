@@ -1,5 +1,7 @@
 # camel get transformer
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Get list of data type transformers
 
 Guide: [Camel CLI - Diagnostics](../camel-jbang-diagnostics.md)

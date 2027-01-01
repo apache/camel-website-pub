@@ -1,5 +1,7 @@
 # Convert Header To
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The ConvertHeaderTo EIP allows you to transform message header to a different type.
 
 The Convert Header To eip supports the following options which are listed below.

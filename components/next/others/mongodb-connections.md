@@ -1,5 +1,7 @@
 # MongoDB - Connections
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 [Back to MongoDB Component](../mongodb-component.md)
 
 Which client an endpoint uses, one client for all endpoints, and the options of a connection.

@@ -1,5 +1,7 @@
 # Salesforce - Bulk API
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 [Back to Salesforce Component](../salesforce-component.md)
 
 ## Bulk 2.0 API

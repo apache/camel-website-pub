@@ -1,5 +1,7 @@
 # Java DSL Model Writer
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Camel can write routes as Java source code. To convert your own files, use the Camel CLI. This page is for authors of tools, who want to do the same in Java.
 
 ## With the Camel CLI

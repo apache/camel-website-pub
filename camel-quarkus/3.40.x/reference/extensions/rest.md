@@ -1,5 +1,7 @@
 # Rest
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 JVM since0.0.1 Native since0.0.1
 
 Expose REST services and their OpenAPI Specification or call external REST services.

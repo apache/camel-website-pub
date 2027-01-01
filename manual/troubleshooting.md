@@ -1,5 +1,7 @@
 # Troubleshooting
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Start with one command. It asks a running application for everything that is wrong with it:
 
 ```bash

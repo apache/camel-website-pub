@@ -1,5 +1,7 @@
 # Filter
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The [Message Filter](http://www.enterpriseintegrationpatterns.com/Filter.html) from the [EIP patterns](enterprise-integration-patterns.md) allows you to filter messages.
 
 How can a component avoid receiving uninteresting messages?

@@ -1,5 +1,7 @@
 # LangChain4j Spring Boot Integration
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Since Camel 4.18**
 
 The LangChain4j project has Spring Boot starters that create a model from the `application.properties`. The LangChain4j components of Camel find that model by themselves, so the route does not have to configure it.

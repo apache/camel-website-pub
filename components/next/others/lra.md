@@ -1,5 +1,7 @@
 # LRA
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Since Camel 2.21**
 
 With this module, the [Saga EIP](../eips/saga-eip.md) works in production, also over several applications. A coordinator that follows the [LRA specification](https://github.com/eclipse/microprofile-lra) of MicroProfile remembers the sagas, and calls your application to complete or compensate a step.

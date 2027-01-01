@@ -1,5 +1,7 @@
 # Developing KEDA scaler mappings
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Camel K can derive KEDA triggers from the consumer endpoints of an Integration. This page explains how to extend that discovery with a mapping for another Camel component. For information about configuring autoscaling, see the [Integration scaling](../scaling/integration.md) guide and the [KEDA trait](../traits/keda.md) reference.
 
 > **Note**

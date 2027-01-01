@@ -1,5 +1,7 @@
 # JSonApi
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The JSonApi dataformat supports the following options which are listed below.
 
    

@@ -1,5 +1,7 @@
 # Java jOOR DSL
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 JVM since1.8.0 Native since2.16.0
 
 Support for parsing Java route definitions at runtime

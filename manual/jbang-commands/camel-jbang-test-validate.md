@@ -1,5 +1,7 @@
 # camel test validate
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Check Citrus tests against the test schema and catalog of Citrus, before they run
 
 Guide: [Camel CLI - Testing Plugin](../camel-jbang-test.md)

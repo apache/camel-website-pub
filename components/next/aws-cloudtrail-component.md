@@ -1,5 +1,7 @@
 # AWS CloudTrail
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Get a message when somebody changes something in your AWS account, such as a new user or a bucket that is now public.
 
 -   **Category**: Cloud, Management, Monitoring

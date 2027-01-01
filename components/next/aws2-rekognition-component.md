@@ -1,5 +1,7 @@
 # AWS Rekognition
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Find out what is in a picture with Amazon Rekognition: things, texts, faces, or content that you do not want on your site.
 
 -   **Category**: Cloud, AI

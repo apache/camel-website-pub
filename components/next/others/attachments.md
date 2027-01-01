@@ -1,5 +1,7 @@
 # Attachments
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Since Camel 3.0**
 
 The Attachments component adds support for message attachments to Apache Camel, with the `AttachmentMessage` API. A few Camel component uses attachments such as mail and web-service components. The Attachments component is included automatically when using these components.

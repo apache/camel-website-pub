@@ -1,5 +1,7 @@
 # Deploying a Camel Route in AWS Lambda using Quarkus
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Ravishankar Hassain in Usecases, Camel Quarkus
 
 A new demonstration explaining how to develop a camel route using Quarkus (in both JVM & Native mode) and steps to deploy it in AWS Lamda

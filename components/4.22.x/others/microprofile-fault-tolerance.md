@@ -1,5 +1,7 @@
 # Microprofile Fault Tolerance
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Since Camel 3.3**
 
 This component supports the Circuit Breaker EIP with the MicroProfile Fault Tolerance library.

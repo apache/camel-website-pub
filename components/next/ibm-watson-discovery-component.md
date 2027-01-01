@@ -1,5 +1,7 @@
 # IBM Watson Discovery
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The IBM Watson Discovery component provides document understanding and intelligent search capabilities using [IBM Watson Discovery](https://www.ibm.com/cloud/watson-discovery).
 
 Prerequisites

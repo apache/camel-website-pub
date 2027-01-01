@@ -1,5 +1,7 @@
 # camel dependency runtime
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Display Camel runtime and version for given Maven project
 
 Guide: [Camel CLI - Dependencies and Vulnerabilities](../camel-jbang-dependencies.md)

@@ -1,5 +1,7 @@
 # Kaoto v2.10 release
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Dominik Jelínek, Paloma Vinaches Melguizo, Tomo Igarashi, lordrip in Releases, Tooling
 
 Kaoto 2.10 has been released

@@ -1,5 +1,7 @@
 # Post-Quantum TLS
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Somebody can record encrypted traffic today, and read it later, when there is a quantum computer that can break the key exchange. A _post-quantum_ key exchange protects against this. With a current Java version, Camel uses it by itself.
 
 ## What You Have to Do

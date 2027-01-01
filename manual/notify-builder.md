@@ -1,5 +1,7 @@
 # Notify Builder
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 In a test, you send a message and then check the result. But when is the message done? A `NotifyBuilder` waits until it is. It works with your real routes, as you do not have to add anything to them.
 
 ## Example

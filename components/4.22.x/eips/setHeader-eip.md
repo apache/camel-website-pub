@@ -1,5 +1,7 @@
 # Set Header
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The SetHeader EIP is used for setting a [message](message.md) header.
 
 ## Options

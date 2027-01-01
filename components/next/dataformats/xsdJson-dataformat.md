@@ -1,5 +1,7 @@
 # XSD JSON
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The XSD JSON data format maps XML to JSON and back, driven by an XML Schema: an `.xsd` file, or a `.wsdl` file whose inline types are read. It is meant for the XML payloads of SOAP services, for example with camel-cxf in `PAYLOAD` mode, in low-code routes (YAML DSL and Kamelets) that have no classes generated from the schema.
 
 A mapping without a schema, such as the one of [XJ](../xj-component.md), loses information: every value is text, one repeated element gives an object and two give an array, and going back to XML the JSON has to list its fields in the right order and the route has to know the namespaces. With the schema:

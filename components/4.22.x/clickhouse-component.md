@@ -1,5 +1,7 @@
 # ClickHouse
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Since Camel 4.22**
 
 **Only producer is supported**

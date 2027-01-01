@@ -1,5 +1,7 @@
 # Azure Files
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 JVM since3.22.0 Nativeunsupported
 
 Send and receive files to Azure storage file share

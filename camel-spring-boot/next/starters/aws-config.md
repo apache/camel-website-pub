@@ -1,5 +1,7 @@
 # AWS Config Service
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Create, update and delete AWS Config rules and conformance packs, and describe the compliance of the rules.
 
 ## What’s inside

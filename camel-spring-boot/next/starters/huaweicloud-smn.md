@@ -1,5 +1,7 @@
 # Huawei Simple Message Notification (SMN)
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Publish messages to topics of Huawei Cloud Simple Message Notification (SMN).
 
 ## What’s inside

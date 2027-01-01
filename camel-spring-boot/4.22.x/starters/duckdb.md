@@ -1,5 +1,7 @@
 # DuckDB
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Interact with DuckDB, the in-process analytical SQL database, for embedded analytics workloads.
 
 ## What’s inside

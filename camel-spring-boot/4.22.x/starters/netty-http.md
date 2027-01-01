@@ -1,5 +1,7 @@
 # Netty HTTP
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Netty HTTP server and client using the Netty 4.x.
 
 ## What’s inside

@@ -1,5 +1,7 @@
 # Infinispan Cluster Service
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 JVM since3.32.0 Native since3.32.0
 
 Provides an Infinispan implementation of the Camel Cluster Service SPI

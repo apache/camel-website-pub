@@ -1,5 +1,7 @@
 # Run a Maven Proxy
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Production or corporate environments generally relies on a corporate Maven repository manager that can be used as a proxy for your Camel K operator. This is a [Maven best practice](https://maven.apache.org/repository-management.html) we want to foster as it improves efficiency while performing Camel K builds.
 
 If your environments has not yet any, here we provide some simple example that can be used as a reference to run your own Maven proxy beside Camel K.

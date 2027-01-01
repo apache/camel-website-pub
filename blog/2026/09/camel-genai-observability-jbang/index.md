@@ -1,5 +1,7 @@
 # Observe Your Camel AI Routes with GenAI OpenTelemetry
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Omar Atie in AI, Howtos
 
 Apache Camel 4.23 adds GenAI observability — OpenTelemetry spans and Micrometer metrics for LLM routes. Prototype it in minutes with the Camel CLI, Ollama, and the Camel TUI.

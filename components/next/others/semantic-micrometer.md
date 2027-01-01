@@ -1,5 +1,7 @@
 # Semantic Micrometer
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Since Camel 4.24**
 
 This module exports typed assessment completion events and supported expert measurements from the [Semantic language](../languages/semantic-language.md) to Micrometer. Add one dependency to bring both `camel-semantic` and `camel-micrometer` transitively, using the same version as Camel core:

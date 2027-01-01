@@ -1,5 +1,7 @@
 # Route Diagram
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The `camel-diagram` component provides a _route render_ functionality that can output visual diagrams of your Camel routes.
 
 This feature can be used to automatically generate route diagrams as part of building and testing your projects.

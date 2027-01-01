@@ -1,5 +1,7 @@
 # GenAI Observability with Spring Boot and the Camel Observability Stack
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Omar Atie in AI, Howtos
 
 Take Camel GenAI observability from CLI/TUI prototypes to production — Spring Boot, camel infra run observability, per-model Perses dashboards, and VictoriaTraces.

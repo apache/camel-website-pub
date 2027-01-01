@@ -1,5 +1,7 @@
 # Multi namespace installation
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 A multi namespace operator is installed in one namespace and watches multiple tenant namespaces. The procedures below cover the supported installation methods.
 
 ## Install a multi namespace operator with Kustomize

@@ -1,5 +1,7 @@
 # Commercial Camel Offerings
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Several companies offer products and services around Apache Camel, such as support, consulting, training and integration platforms. This page lists them, in alphabetical order, with a short description and links to more information.
 
 > **Note**

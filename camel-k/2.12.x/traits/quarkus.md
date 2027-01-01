@@ -1,5 +1,7 @@
 # Quarkus Trait
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Quarkus trait configures the Quarkus runtime.
 
 It’s enabled by default.

@@ -1,5 +1,7 @@
 # SNMP
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The SNMP component gives you the ability to poll SNMP capable devices or receiving traps
 
 -   **Category**: Monitoring

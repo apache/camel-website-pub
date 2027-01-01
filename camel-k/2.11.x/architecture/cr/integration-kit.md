@@ -1,5 +1,7 @@
 # IntegrationKit
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The **IntegrationKit** is a fundamental side resource which describes a container image created by the camel-k operator as well as the configurations that need to be applied to every integration that is executed on top of it. An **IntegrationKit** does not include any source code or resource file defined by the **Integration** from which it has been generated.
 
 ```go

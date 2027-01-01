@@ -1,5 +1,7 @@
 # Salesforce - REST API
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 [Back to Salesforce Component](../salesforce-component.md)
 
 The following operations are supported:

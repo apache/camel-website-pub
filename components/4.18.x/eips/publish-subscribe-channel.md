@@ -1,5 +1,7 @@
 # Publish Subscribe Channel
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Camel supports the [Publish-Subscribe Channel](http://www.enterpriseintegrationpatterns.com/PublishSubscribeChannel.html) from the [EIP patterns](enterprise-integration-patterns.md).
 
 How can the sender broadcast an event to all interested receivers?

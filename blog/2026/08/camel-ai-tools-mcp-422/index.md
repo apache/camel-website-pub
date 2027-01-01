@@ -1,5 +1,7 @@
 # Camel Routes as AI Tools: Unified Tooling and MCP Server in Camel 4.22
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Zineb BENDHIBA, Federico Mariani, Jiří Ondrušek in AI, Camel
 
 Camel 4.22 introduces a unified AI tool abstraction and a built-in MCP server. Define a tool once as a Camel route, and it works with LangChain4j, Spring AI, and OpenAI. Tag it, and any MCP-compatible AI agent can discover and call it over MCP.

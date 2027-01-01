@@ -1,5 +1,7 @@
 # Camel Kamelets API
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 ## camel.apache.org/v1
 
 Package v1 contains API Schema definitions for the camel v1 API group

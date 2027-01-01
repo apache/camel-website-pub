@@ -1,5 +1,7 @@
 # Graph intelligence
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Camel Kit can build a property graph of an integration project: nodes for classes, routes, endpoints, beans, Maven artifacts and configuration properties, edges for inheritance, injection, route flow, bean references and configuration bindings. The graph feeds migration analysis, impact analysis, project-aware validation and retirement-candidate reporting. The standard skills use it for optional acceleration and can continue with source inspection when it is unavailable. A migration pack can require a particular parser for one of its steps.
 
 ![Graph visualization of a MuleSoft project: nodes are flows, connectors, Maven artifacts and configuration properties](_images/graph-visualize.png)

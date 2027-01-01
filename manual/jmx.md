@@ -1,5 +1,7 @@
 # JMX
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 With JMX, you look into a running application: how many messages a route has handled, how long each step takes, and what failed. You can also control it, such as stop and start a route.
 
 > **Tip**

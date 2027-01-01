@@ -1,5 +1,7 @@
 # JMS
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Send messages to the queues and topics of a message broker, such as Apache Artemis or IBM MQ, and receive messages from them. It uses [Jakarta Messaging](https://jakarta.ee/specifications/messaging/) (JMS) and Spring.
 
 > **Tip**

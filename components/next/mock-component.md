@@ -1,5 +1,7 @@
 # Mock
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Test a route without the other systems. A mock takes the place of an endpoint: it records the messages that it gets, and checks them against what you expect.
 
 > **Tip**

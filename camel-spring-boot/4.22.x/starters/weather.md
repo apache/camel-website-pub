@@ -1,5 +1,7 @@
 # Weather
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Poll the weather information from Open Weather Map.
 
 ## What’s inside

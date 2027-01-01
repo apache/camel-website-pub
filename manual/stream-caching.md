@@ -1,5 +1,7 @@
 # Stream Caching
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 A stream, such as the body of an HTTP response or a file, can only be read once. Stream caching keeps its content, so that each step of the route can read it from the start. It is on by default.
 
 ## Why Is My Message Empty?

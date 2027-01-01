@@ -1,5 +1,7 @@
 # Once
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Once component is used to generate a message only once. For example to trigger a message after Camel has been started, or for development and testing purposes.
 
 This component is designed to be very basic and only a few options.

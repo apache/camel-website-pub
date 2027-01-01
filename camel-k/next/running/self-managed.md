@@ -1,5 +1,7 @@
 # Self Managed Build Integrations
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Camel K operator is traditionally in charge to perform a build from a Camel DSL source. The resulting Integration depends directly on an [IntegrationKit](../architecture/cr/integration-kit.md), which is a reusable custom resource backing the final container image that your application will run.
 
 However Camel K can run any runtime available in Apache Camel. This is possible only when the Camel application was previously built and packaged into a container image externally. Mind that if you run through this option, some of the features offered by the operator may not be available. For example, you won’t be able to discover Camel capabilities because the source is not available to the operator but embedded in the container image.

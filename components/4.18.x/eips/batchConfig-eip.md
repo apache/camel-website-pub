@@ -1,5 +1,7 @@
 # BatchConfig
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Configuring for [Resequence EIP](resequence-eip.md) in batching mode.
 
 The BatchConfig eip supports 0 options, which are listed below.

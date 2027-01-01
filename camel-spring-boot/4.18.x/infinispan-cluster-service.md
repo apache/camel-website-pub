@@ -1,5 +1,7 @@
 # Infinispan Cluster Service
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Infinispan Cluster Service starter provides a cluster service implementation using [Infinispan](https://infinispan.org/) distributed cache for clustering in Camel Spring Boot applications.
 
 ## Maven Dependency

@@ -1,5 +1,7 @@
 # Kamelet - Writing a custom Kamelet
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 [Back to Kamelet Component](../kamelet-component.md)
 
 A Kamelet is a route template in a `.kamelet.yaml` file, together with a description of the parameters it takes. You write one when the same piece of an integration is needed in several routes: a policy such as removing personal data, a connection to a system with your company’s settings, or a destination every route writes to. The routes then use it by name, with their own parameter values, like any other endpoint.

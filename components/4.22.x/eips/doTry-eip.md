@@ -1,5 +1,7 @@
 # Do Try
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Camel supports the Java equivalent of try, catch, and finally directly in the DSL. It aims to work like its Java sisters but with more power.
 
 In Camel, we prefix the keywords with `do` to avoid having same keyword as Java. So we have:

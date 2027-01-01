@@ -1,5 +1,7 @@
 # Contributing and releasing
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Camel Kit is developed at [apache/camel-kit](https://github.com/apache/camel-kit) under the Apache Camel project. The CLI and agent skills live in `kit/`; the standalone Knowledge MCP server lives in `knowledge/`. Both share this repository and documentation, with independent versions and releases. Issues and pull requests go to that repository; questions go to the Camel [mailing lists](/community/mailing-list/). Contributors follow the [ASF code of conduct](https://www.apache.org/foundation/policies/conduct.html).
 
 ## Building

@@ -1,5 +1,7 @@
 # Microprofile Health
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Since Camel 3.0**
 
 The microprofile-health component is used for bridging [Eclipse MicroProfile Health](https://microprofile.io/project/eclipse/microprofile-health) checks with Camel’s own Health Check API.

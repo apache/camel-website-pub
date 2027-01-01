@@ -1,5 +1,7 @@
 # Apache Camel AI: Leverage power of AI with DJL component
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Tadayoshi Sato in AI
 
 Explore the possibilities of intelligent routing based on neural network model inference with Camel and DJL.

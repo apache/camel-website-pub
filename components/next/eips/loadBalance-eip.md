@@ -1,5 +1,7 @@
 # Load Balance
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Load Balance EIP has a list of endpoints, and sends each message to one of them. A policy says which one.
 
 ## Example

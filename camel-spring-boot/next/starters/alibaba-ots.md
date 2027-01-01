@@ -1,5 +1,7 @@
 # Alibaba Tablestore (OTS)
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Perform row operations on Alibaba Cloud Tablestore (OTS).
 
 ## What’s inside

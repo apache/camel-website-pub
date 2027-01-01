@@ -1,5 +1,7 @@
 # Servlet
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Receive HTTP requests through a CamelHttpTransportServlet that runs in a Jakarta Servlet container, and reply to them.
 
 ## What’s inside

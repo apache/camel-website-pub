@@ -1,5 +1,7 @@
 # Azure
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Camel has components for 11 services of [Microsoft Azure](https://azure.microsoft.com/). Nearly all of them can log in the same way, which is explained here.
 
 ## Which One
@@ -82,7 +84,7 @@ These secrets often have a plus sign in them. When you write one into an endpoin
 
 ## Your Own Client
 
-For settings that Camel does not have, such as a proxy, or how often to try again, make the client yourself. When there is exactly one in the registry, Camel uses it, and none of the login options:
+For settings that Camel does not have, such as a proxy, or how often to try again, make the client yourself. When there is exactly one in the registry, Camel uses it, and none of the login options. Only for Service Bus, you must [name the client in the endpoint](azure-servicebus-component.md#_custom_client_instance):
 
 _Java-only: the client is an object of the Azure library_
 

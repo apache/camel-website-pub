@@ -1,5 +1,7 @@
 # ![aws ddb streams source](_images/kamelets/aws-ddb-streams-source.svg) AWS DynamoDB Streams Source
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Provided by: "Apache Software Foundation"**
 
 **Support Level for this Kamelet is: "Stable"**

@@ -1,5 +1,7 @@
 # camel-validate
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 `/camel-validate` is the last stage of the pipeline: a static quality analysis of the generated Camel routes that writes a report and changes nothing. It covers correctness, security, anti-patterns, project conventions and the constitution. Runtime failures (build, startup, tests) belong to the verification loop inside `/camel-execute` (see [Runtime verification](verification.md)); a route broken outside a pipeline run belongs to [`/camel-debug`](camel-debug.md).
 
 ## When it runs

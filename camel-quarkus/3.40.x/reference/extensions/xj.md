@@ -1,5 +1,7 @@
 # XJ
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 JVM since1.1.0 Native since3.7.0
 
 Transform JSON and XML message using a XSLT.

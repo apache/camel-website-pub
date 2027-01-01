@@ -1,5 +1,7 @@
 # AWS Athena
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Run SQL queries with AWS Athena and read the state and the results of query executions.
 
 ## What’s inside

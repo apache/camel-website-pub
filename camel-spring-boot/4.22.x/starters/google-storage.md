@@ -1,5 +1,7 @@
 # Google Storage
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Store and retrieve objects from Google Cloud Storage Service using the google-cloud-storage library.
 
 ## What’s inside

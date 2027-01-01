@@ -1,5 +1,7 @@
 # MINA SFTP - Change from SFTP
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 [Back to MINA SFTP Component](../mina-sftp-component.md)
 
 What to look at when you change a route from `sftp:` to `mina-sftp:`. Often, it is only the name.

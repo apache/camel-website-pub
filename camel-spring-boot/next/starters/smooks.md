@@ -1,5 +1,7 @@
 # Smooks
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Transform, route and bind XML and non-XML data, such as EDI, CSV, JSON and YAML, with Smooks.
 
 ## What’s inside

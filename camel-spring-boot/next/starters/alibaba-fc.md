@@ -1,5 +1,7 @@
 # Alibaba Function Compute (FC)
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Invoke serverless functions on Alibaba Cloud Function Compute (FC).
 
 ## What’s inside

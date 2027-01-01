@@ -1,5 +1,7 @@
 # Request Reply
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Camel supports the [Request Reply](http://www.enterpriseintegrationpatterns.com/RequestReply.html) from the [EIP patterns](enterprise-integration-patterns.md).
 
 When an application sends a message, how can it get a response from the receiver?

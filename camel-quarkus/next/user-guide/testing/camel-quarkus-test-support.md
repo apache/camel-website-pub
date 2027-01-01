@@ -1,5 +1,7 @@
 # `CamelTestSupport` style of testing
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 If you used Camel standalone or on other runtimes before, you may know `CamelTestSupport` already. The original `CamelTestSupport` class is not well suited to Quarkus, so there’s an extended Quarkus friendly version called `CamelQuarkusTestSupport`.
 
 > **Important**

@@ -1,5 +1,7 @@
 # Finding your way in the Camel upgrade guides
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Claus Ibsen in Community, AI
 
 Entries of the 4.x upgrade guides now start with their impact, headings say what changed, and you can filter a guide to the modules you use.

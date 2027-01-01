@@ -1,5 +1,7 @@
 # camel-splunk-source-kafka-connector source configuration
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Connector Description: Retrieve data from Splunk and outputs in json format.
 
 When using camel-splunk-source-kafka-connector as source make sure to use the following Maven dependency to have support for the connector:

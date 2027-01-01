@@ -1,5 +1,7 @@
 # JDBC
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The JDBC component enables you to access databases through JDBC, where SQL queries (SELECT) and operations (INSERT, UPDATE, etc.) are sent in the message body. This component uses the standard JDBC API, unlike the [SQL Component](sql-component.md), which uses spring-jdbc.
 
 > **Note**

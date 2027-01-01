@@ -1,5 +1,7 @@
 # CamelCatalog
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The **CamelCatalog** is a resource that provides metadata related to what is included in the [Runtime](../runtime.md) in term of Camel components, languages, dataformats and capabilities provided.
 
 > **Note**

@@ -1,5 +1,7 @@
 # Type Converter
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 You say which type you want, and Camel converts the value to it. A _type converter_ is a small Java method that does this for two types. Camel has hundreds of them, so you do not need to know if a body is a file, a stream or an array of bytes.
 
 ## Example

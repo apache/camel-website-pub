@@ -1,5 +1,7 @@
 # camel catalog transformer
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 List data type transformers from the Camel Catalog
 
 Guide: [Camel CLI - Getting Started](../camel-jbang-getting-started.md)

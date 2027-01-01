@@ -1,5 +1,7 @@
 # Fault Tolerance EIP
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 With this library, the [Circuit Breaker](circuitBreaker-eip.md) uses [MicroProfile Fault Tolerance](../others/microprofile-fault-tolerance.md), from SmallRye. The page of the Circuit Breaker has the examples, says what happens to a message when the service is down, and compares it with [Resilience4j](resilience4j-eip.md).
 
 It works with Camel Main and Quarkus. On Spring Boot, use Resilience4j.

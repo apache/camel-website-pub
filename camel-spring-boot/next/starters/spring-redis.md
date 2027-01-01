@@ -1,5 +1,7 @@
 # Spring Redis
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Send commands to Redis and receive the messages of Redis Pub/Sub channels, using Spring Data Redis.
 
 ## What’s inside

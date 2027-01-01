@@ -1,5 +1,7 @@
 # AWS DynamoDB Streams
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Get a message for each item that is added, changed or deleted in a table of Amazon DynamoDB.
 
 -   **Category**: Cloud, Messaging

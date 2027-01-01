@@ -1,5 +1,7 @@
 # MVEL
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The MVEL component allows you to process a message using an [MVEL](http://mvel.documentnode.com/) template. This can be ideal when using templating to generate responses for requests.
 
 -   **Category**: Transformation, Script

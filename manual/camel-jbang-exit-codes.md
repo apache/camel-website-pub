@@ -1,5 +1,7 @@
 # Camel CLI - Exit Codes and Output
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Camel CLI tells how a command went in two ways: its exit code, and its two output streams. Scripts, CI pipelines and AI agents can rely on both, so they do not have to parse the text of a message to find out whether a command worked.
 
 The exit codes and streams on this page apply from Camel 4.24 onwards.

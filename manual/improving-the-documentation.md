@@ -1,5 +1,7 @@
 # Improving the documentation
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Apache Camel project loves your help with the documentation: a typo fix, a better example, more details on a component, or a new page. This page tells you where the documentation lives, the conventions it follows, and how to check your change before you open a pull request.
 
 > **Note**

@@ -1,5 +1,7 @@
 # OpenSearch
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 JVM since3.8.0 Nativeunsupported
 
 Send requests to OpenSearch via Java Client API.

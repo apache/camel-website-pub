@@ -1,5 +1,7 @@
 # Slack
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Slack component allows you to connect to an instance of [Slack](http://www.slack.com/) and to send and receive the messages.
 
 -   **Category**: Social

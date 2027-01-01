@@ -1,5 +1,7 @@
 # REST DSL
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 With the Rest DSL you write a REST service as paths and verbs, such as `get` and `post`. Each of them calls a Camel route, which does the work.
 
 This page is about writing the service in your code. When you already have an OpenAPI specification, start from the file instead, see [Contract First with OpenAPI](rest-dsl-openapi.md).

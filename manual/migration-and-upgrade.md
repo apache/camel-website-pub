@@ -1,5 +1,7 @@
 # Apache Camel Migration and Upgrade Guides
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Camel has a new minor release every one to two months. The project keeps backward compatibility where it can, but a release can still bring a change that you must act on when you upgrade, such as a removed option or a new default. The guides on this page list these changes, release by release.
 
 ## Which guide to read

@@ -1,5 +1,7 @@
 # camel cmd chaos-explore-finish
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Finish the chaos exploration of a running integration before its deadline
 
 Guide: [Camel CLI - Chaos Commands](../camel-jbang-chaos.md)

@@ -1,5 +1,7 @@
 # Browse
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Inspect the messages received on endpoints supporting BrowsableEndpoint.
 
 ## What’s inside

@@ -1,5 +1,7 @@
 # HashiCorp Vault
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Create, read, delete and list secrets in a KV version 2 secrets engine of HashiCorp Vault.
 
 ## What’s inside

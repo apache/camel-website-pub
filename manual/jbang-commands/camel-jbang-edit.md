@@ -1,5 +1,7 @@
 # camel edit
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Edit Camel with suggestions and diagnostics
 
 Guide: [Camel CLI - Development Tools](../camel-jbang-devtools.md)

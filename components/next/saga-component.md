@@ -1,5 +1,7 @@
 # Saga
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Saga component provides a bridge to execute custom actions within a route using the Saga EIP.
 
 The component should be used for advanced tasks, such as deciding to complete or compensate a Saga with completionMode set to **MANUAL**.

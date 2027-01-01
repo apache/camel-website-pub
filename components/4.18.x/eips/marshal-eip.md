@@ -1,5 +1,7 @@
 # Marshal
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The [Marshal](#) and [Unmarshal](unmarshal-eip.md) EIPs are used for [Message Transformation](message-translator.md).
 
 ![image](_images/eip/MessageTranslator.gif)

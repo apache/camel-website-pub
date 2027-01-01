@@ -1,5 +1,7 @@
 # Recordings from ApacheCon @Home 2020
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Zoran Regvart in Events
 
 If you missed some of the talks on the Camel/Integration or would like to revisit your favorites, video recordings from ApacheCon @Home 2020 are now available on The Apache Software Foundation YouTube channel.

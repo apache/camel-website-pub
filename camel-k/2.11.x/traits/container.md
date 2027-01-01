@@ -1,5 +1,7 @@
 # Container Trait
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Container trait can be used to configure properties of the container where the integration will run.
 
 It also provides configuration for Services associated to the container.

@@ -1,5 +1,7 @@
 # AWS Comprehend
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Perform natural language processing using AWS Comprehend and AWS SDK version 2.x.
 
 ## What’s inside

@@ -1,5 +1,7 @@
 # JMS - Request-Reply
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 [Back to JMS Component](../jms-component.md)
 
 Send a request to a queue and wait for the reply. For a first example, see [Send a Request and Wait for the Reply](../jms-component.md#_sending_a_request_and_waiting_for_the_reply).

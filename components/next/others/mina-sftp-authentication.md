@@ -1,5 +1,7 @@
 # MINA SFTP - Login
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 [Back to MINA SFTP Component](../mina-sftp-component.md)
 
 How to log in with a password, a key, or a key with a certificate.

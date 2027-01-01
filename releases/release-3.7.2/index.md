@@ -1,5 +1,7 @@
 # Apache camel 3.7.2 Release
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 ## New and Noteworthy
 
 This release is the new Camel 3.7.2 LTS release.

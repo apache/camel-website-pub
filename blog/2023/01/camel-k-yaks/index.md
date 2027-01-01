@@ -1,5 +1,7 @@
 # Testing Camel K with YAKS
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Christoph Deppisch in Howtos, Camel K
 
 How to verify a Camel K integration with YAKS - locally and on cloud infrastructure

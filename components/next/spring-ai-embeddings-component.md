@@ -1,5 +1,7 @@
 # Spring AI Embeddings
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Spring AI Embeddings component provides support for computing embeddings using [Spring AI embedding models](https://docs.spring.io/spring-ai/reference/api/embeddings.html).
 
 Embeddings are numerical vector representations of text that capture semantic relationships between inputs. They are useful for:

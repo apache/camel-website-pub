@@ -1,5 +1,7 @@
 # AWS StepFunctions
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Start a workflow of AWS Step Functions from a route, and get its result.
 
 -   **Category**: Cloud, Serverless

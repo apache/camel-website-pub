@@ -1,5 +1,7 @@
 # Remove Property
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Remove Property EIP allows you to remove a single property from the `Exchange`.
 
 ## Options

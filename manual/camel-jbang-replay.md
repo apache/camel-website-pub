@@ -1,5 +1,7 @@
 # Camel CLI - Record and Replay Messages
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Save real messages of a running integration, and use them again: to send them after a change, to check that a route still gives the same answers, and to develop without the systems that it calls.
 
 The commands take the name or the PID of a running integration, such as `myapp`. See [Managing Integrations](camel-jbang-managing.md) for how the CLI reaches it.

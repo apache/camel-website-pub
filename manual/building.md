@@ -1,5 +1,7 @@
 # Building Camel from Source
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 This page tells you what you need to build Camel from its source code, and the Maven commands for the common cases: a fast build, a build with tests, formatting and checking the code.
 
 ## Requirements

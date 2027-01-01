@@ -1,5 +1,7 @@
 # Flowable
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Communicate with the Flowable Event Registry for sending and receiving messages from the Flowable BPMN and CMMN engines.
 
 -   **Category**: Workflow

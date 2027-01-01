@@ -1,5 +1,7 @@
 # LDAP
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Perform searches on LDAP servers.
 
 ## What’s inside

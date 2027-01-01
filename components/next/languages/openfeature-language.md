@@ -1,5 +1,7 @@
 # OpenFeature
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The OpenFeature language evaluates a feature flag as a boolean predicate, for use in EIP constructs such as `filter()`, `choice()`, and `validate()`.
 
 The expression string is the feature flag key.

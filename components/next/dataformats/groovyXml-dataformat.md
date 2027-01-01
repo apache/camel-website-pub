@@ -1,5 +1,7 @@
 # Groovy XML
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Groovy XML data format is a basic data format to transform XML to Groovy Node objects, and back to XML. This is convenient when working with XML and using Groovy for data manipulation.
 
 This data format is limited in functionality but intended to be easier to use. There are none or only a few options to configure.

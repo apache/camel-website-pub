@@ -1,5 +1,7 @@
 # camel top route
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Top performing routes
 
 Guide: [Camel CLI - Managing Integrations](../camel-jbang-managing.md)

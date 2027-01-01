@@ -1,5 +1,7 @@
 # Debugger
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 With a debugger, you stop a message inside a route, look at its body and headers, and go on step by step. Camel has a debugger of its own, because in a route there is no line of Java code where a Java debugger could stop.
 
 ## Which Debugger to Use

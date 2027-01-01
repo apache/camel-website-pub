@@ -1,5 +1,7 @@
 # Saga
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Saga EIP provides a way to define a series of related actions in a Camel route that should be either completed successfully (**all of them**) or not-executed/compensated. Sagas implementations are able to coordinate **distributed services communicating using any transport** towards a globally **consistent outcome**.
 
 Although their main purpose is similar, Sagas are different from classical ACID distributed (XA) transactions. That is because the status of the different participating services is guaranteed to be consistent only at the end of the Saga and not in any intermediate step (lack of isolation).

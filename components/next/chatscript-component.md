@@ -1,5 +1,7 @@
 # ChatScript
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The ChatScript component allows you to interact with [ChatScript Server](https://github.com/ChatScript/ChatScript) and have conversations. This component is stateless and relies on ChatScript to maintain chat history.
 
 > **Note**

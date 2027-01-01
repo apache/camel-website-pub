@@ -1,5 +1,7 @@
 # Content Based Routing with Camel, Drools, Quarkus, Kogito, AtlasMap and Apache Kafka!
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Matteo Mortari in Camel Quarkus, Usecases
 
 Content Based Routing using Quarkus as a development platform including Apache Camel, Drools DMN Engine, Kogito, AtlasMap and Apache Kafka!

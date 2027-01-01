@@ -1,5 +1,7 @@
 # Tahu Host Application
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 -   **Category**: Messaging, IoT, Monitoring
 -   **Use it as**: Consumer only (`from`)
 -   **Status**: Stable, since Camel 4.8

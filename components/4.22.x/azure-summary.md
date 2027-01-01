@@ -1,5 +1,7 @@
 # Azure
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Camel Components for [Microsoft Azure Services](https://azure.microsoft.com/) provide connectivity to Azure services from Camel.
 
 ## Azure components

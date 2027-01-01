@@ -1,5 +1,7 @@
 # ZooKeeper Master
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Run the consumer of an endpoint on only one node of a cluster, the master elected with ZooKeeper, with failover to another node when the master goes away.
 
 ## What’s inside

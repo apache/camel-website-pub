@@ -1,5 +1,7 @@
 # Route Configuration
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 A route configuration has what routes have in common, such as their error handling. You write it once, and it applies to all routes of the application, or to the routes that select it. It can be in another file than the routes, in another DSL, or in a JAR that several applications use.
 
 It can have:

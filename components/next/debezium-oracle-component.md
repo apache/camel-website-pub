@@ -1,5 +1,7 @@
 # Debezium Oracle Connector
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Debezium oracle component is wrapper around [Debezium](https://debezium.io/) using [Debezium Engine](https://debezium.io/documentation/reference/1.9/development/engine.html), that enables Change Data Capture from the Oracle database using Debezium without the need for Kafka or Kafka Connect.
 
 > **Note**

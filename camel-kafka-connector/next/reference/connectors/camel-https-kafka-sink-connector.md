@@ -1,5 +1,7 @@
 # camel-https-kafka-connector sink configuration
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Connector Description: Send requests to external HTTP servers using Apache HTTP Client 5.x.
 
 When using camel-https-kafka-connector as sink make sure to use the following Maven dependency to have support for the connector:

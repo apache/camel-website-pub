@@ -1,5 +1,7 @@
 # Migration workflow
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The migration workflow converts an existing integration to Camel 4 with YAML DSL routes. Instead of rewriting flows by hand, the agent performs bounded discovery across the existing artifacts, uses the project graph as corroborating evidence when one is available, and assembles one evidence-qualified migration package with a section per flow. After you approve that package once, Camel Kit creates one implementation plan, executes it in dependency waves, runs one project-wide runtime verification pass and finishes with report-only static validation. Failures, skipped checks and unavailable tools are recorded rather than hidden.
 
   

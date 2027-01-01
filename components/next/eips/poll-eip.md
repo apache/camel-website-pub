@@ -1,5 +1,7 @@
 # Poll
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Poll EIP fetches one message when the route needs it, such as a file from an FTP server or the next message of a queue. This message becomes the body.
 
 ## Example

@@ -1,5 +1,7 @@
 # camel-aws-eventbridge-sink-kafka-connector sink configuration
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Connector Description: Send events to an Amazon Eventbridge Eventbus. In the headers, you can set the \`resources-arn\` / \`ce-resources-arn\` property to specify the ARN of resources related to the event. In the headers, you can set the \`detail-type\` / \`ce-detail-type\` property to specify the detail type related to the event. In the headers, you can set the \`event-source\` / \`ce-event-source\` property to specify the event source related to the event. If you do not set the property in the header, the Kamelet uses the given Kamelet properties as a default.
 
 When using camel-aws-eventbridge-sink-kafka-connector as sink make sure to use the following Maven dependency to have support for the connector:

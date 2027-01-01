@@ -1,5 +1,7 @@
 # Twitter Timeline
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 > **Warning**
 > **Deprecated:** This twitter-timeline is deprecated and may be removed in a future release.
 

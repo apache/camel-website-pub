@@ -1,5 +1,7 @@
 # Camel TUI Source Editor
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Source tab (`2`) of the [Camel TUI](camel-jbang-tui.md) is where you read and write your routes. It uses the Camel catalog: it checks your routes as you type, completes endpoint options from the Camel catalog, explains the line the cursor is on, and shows what each line of a running integration is doing. It works the same for YAML, Java and XML routes.
 
 ## Top Features

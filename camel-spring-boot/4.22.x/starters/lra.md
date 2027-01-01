@@ -1,5 +1,7 @@
 # LRA
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Spring Boot auto-configuration for the Camel LRA (Long Running Actions) Saga Service.
 
 This starter integrates Camel’s Saga EIP with a [MicroProfile LRA](https://download.eclipse.org/microprofile/microprofile-lra-1.0/microprofile-lra-spec-1.0.html) coordinator, enabling distributed saga transactions across Camel routes.

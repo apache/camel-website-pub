@@ -1,5 +1,7 @@
 # Control Bus
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The [Control Bus](http://www.eaipatterns.com/ControlBus.html) from the EIP patterns allows for the integration system to be monitored and managed from within the framework.
 
 ![A control bus connected to each of the three steps of a message flow, to monitor and manage them while the messages pass](_images/control_bus.png)

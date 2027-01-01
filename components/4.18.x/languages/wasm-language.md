@@ -1,5 +1,7 @@
 # Wasm
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Since Camel 4.5**
 
 Camel supports Wasm to allow using [Expression](../../../manual/expression.md) or [Predicate](../../../manual/predicate.md).

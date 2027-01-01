@@ -1,5 +1,7 @@
 # MVEL
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Camel supports [MVEL](http://mvel.documentnode.com/) to do message transformations using MVEL templates.
 
 MVEL is powerful for templates, but can also be used for [Expression](../../../manual/expression.md) or [Predicate](../../../manual/predicate.md)

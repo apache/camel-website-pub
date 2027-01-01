@@ -1,5 +1,7 @@
 # Jackson
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 JVM since0.3.0 Native since0.3.0
 
 Marshal POJOs to JSON and back using Jackson.

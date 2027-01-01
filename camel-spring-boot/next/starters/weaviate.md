@@ -1,5 +1,7 @@
 # weaviate
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Create and delete collections, and create, update, delete, fetch, search and count objects in a Weaviate vector database.
 
 ## What’s inside

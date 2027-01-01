@@ -1,5 +1,7 @@
 # One request, several agents: semantic routing with Apache Camel and Jev
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Luigi De Masi in AI
 
 Bring agent coordination into small, readable Camel routes: semantic decisions, parallel A2A calls, and bounded retries using familiar EIPs.

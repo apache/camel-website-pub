@@ -1,5 +1,7 @@
 # Event Message
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Camel supports the [Event Message](http://www.enterpriseintegrationpatterns.com/EventMessage.html) from the [EIP patterns](enterprise-integration-patterns.md).
 
 How can messaging be used to transmit events from one application to another?

@@ -1,5 +1,7 @@
 # Registry
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Routes, components and options refer to Java objects by name: `bean:myService`, `#bean:myFilter`, `ref: myProcessor`. The registry is where Camel finds these objects. With Spring Boot and Quarkus, Camel looks for beans there first, and then in its own registry.
 
 ## Example

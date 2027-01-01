@@ -1,5 +1,7 @@
 # MIME Multipart
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Since Camel 2.17**
 
 This data format that can convert a Camel message with attachments into a Camel message that has a MIME-Multipart message as message body (and no attachments).

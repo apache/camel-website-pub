@@ -1,5 +1,7 @@
 # Validator
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Validate the XML message body, or a header, against an XML schema with the JAXP Validation API.
 
 ## What’s inside

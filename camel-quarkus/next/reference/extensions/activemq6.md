@@ -1,5 +1,7 @@
 # ActiveMQ 6.x
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 JVM since3.30.0 Native since3.30.0
 
 Send messages to (or consume from) Apache ActiveMQ 6.x. This component extends the Camel JMS component.

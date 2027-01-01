@@ -1,5 +1,7 @@
 # Startup Diagnostics
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Camel can tell you what it does while it starts: which routes it started, how long each step took, how it understood your routes, and from which file and line each route comes. Use these tools when an application starts slowly, when a route does not behave as you wrote it, or when you need to know what exactly is running.
 
   

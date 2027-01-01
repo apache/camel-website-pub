@@ -1,5 +1,7 @@
 # Extending Apache Camel Simple with Your Own Functions
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Simon Hartl in Howtos
 
 Apache Camel’s Simple language already covers much of the logic needed in integration routes. Functions can be composed directly in Simple, while custom Java functions provide a clean extension point for application-specific logic.

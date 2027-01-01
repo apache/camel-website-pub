@@ -1,5 +1,7 @@
 # camel cmd chaos-experiment
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Run one chaos experiment in the exploration of a running integration: add its rules, send its traffic, wait for the verdict, and end it
 
 Guide: [Camel CLI - Chaos Commands](../camel-jbang-chaos.md)

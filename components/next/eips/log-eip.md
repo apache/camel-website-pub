@@ -1,5 +1,7 @@
 # Logger
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Writes a line to the log of the application, to see what a route does.
 
 ## Example

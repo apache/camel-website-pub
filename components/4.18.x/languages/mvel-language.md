@@ -1,5 +1,7 @@
 # MVEL
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Since Camel 2.0**
 
 Camel supports [MVEL](http://mvel.documentnode.com/) to do message transformations using MVEL templates.

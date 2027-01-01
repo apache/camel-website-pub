@@ -1,5 +1,7 @@
 # Bean
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Invoke methods of Java beans stored in Camel registry.
 
 ## What’s inside

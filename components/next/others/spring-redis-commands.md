@@ -1,5 +1,7 @@
 # Spring Redis - All Commands
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 [Back to Spring Redis Component](../spring-redis-component.md)
 
 The values of a command come from headers. The names of all headers start with `CamelRedis.`, so `Key` in the tables is the header `CamelRedis.Key`. A header is a `String`, when nothing else is given.

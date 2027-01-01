@@ -1,5 +1,7 @@
 # JMX
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Apache Camel has extensive support for JMX to allow you to monitor and control the Camel managed objects with a JMX client.
 
 Camel also provides a [JMX](#) component that allows you to subscribe to MBean notifications. This page is about how to manage and monitor Camel using JMX.

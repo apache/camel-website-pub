@@ -1,5 +1,7 @@
 # MTConnect
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The MTConnect component reads machine tools and other shop-floor equipment through the agent their vendor ships for the [MTConnect](https://www.mtconnect.org/) standard (ANSI/MTC1.4-2018, Part 1). An MTConnect agent is a read-only HTTP server that answers four requests with XML documents: `probe` (the device model), `current` (the latest value of every data item), `sample` (a range of observations, or an open stream of them) and `assets` (cutting tools, NC programs and other assets).
 
 The consumer runs that protocol against one agent and delivers every observation as its own message, the value as the body and the MTConnect metadata as `CamelMTConnect*` headers. It keeps the sequence cursor across outages, resynchronises when the agent’s buffer no longer holds the next observation, re-reads the device model when the agent restarts, and reports an unreachable agent once per data item with quality `Bad`. The producer sends one request per exchange and sets the answer as the body. Nothing is installed on the plant side: the vendor’s own agent is the source.

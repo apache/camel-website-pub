@@ -1,5 +1,7 @@
 # Zip File
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Compression and decompress streams using java.util.zip.Zip\*Stream
 
 ## What’s inside

@@ -1,5 +1,7 @@
 # Caffeine Cache
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Caffeine Cache component enables you to perform caching operations using the simple cache from Caffeine.
 
 > **Tip**

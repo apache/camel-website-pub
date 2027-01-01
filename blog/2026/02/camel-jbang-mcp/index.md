@@ -1,5 +1,7 @@
 # Apache Camel MCP Server: Bringing Camel Knowledge to AI Coding Assistants
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Andrea Cosentino in AI, Tooling
 
 Introducing the Camel MCP Server, a Model Context Protocol server that exposes the full Camel Catalog, route validation, security analysis, and more to AI coding assistants like Claude Code, OpenAI Codex, and others.

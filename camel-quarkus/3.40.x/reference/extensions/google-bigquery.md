@@ -1,5 +1,7 @@
 # Google BigQuery
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 JVM since1.0.0 Native since1.6.0
 
 Access Google Cloud BigQuery service using SQL queries or Google Client Services API

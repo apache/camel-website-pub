@@ -1,5 +1,7 @@
 # Books
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 This page lists the known books about Apache Camel. If you happen to know a book which is not listed, then please contact us (i.e., using the [Mailing Lists](../../community/mailing-list/index.md)).
 
 ## Recommended

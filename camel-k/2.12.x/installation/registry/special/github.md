@@ -1,5 +1,7 @@
 # Configuring a Github Packages Registry
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 You can use a Github Packages registry to host your container images.
 
 Login to Github, then navigate to `Settings → Developer settings → Personal access tokens`. Create a new token with the following permissions:

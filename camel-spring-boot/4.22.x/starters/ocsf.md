@@ -1,5 +1,7 @@
 # OCSF
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Marshal and unmarshal OCSF (Open Cybersecurity Schema Framework) security events to/from JSON
 
 ## What’s inside

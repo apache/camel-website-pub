@@ -1,5 +1,7 @@
 # Performance and Clustering
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 An integration spends most of its time waiting for other systems. To handle more messages, first find where it waits, then do more at the same time: in the route, in the threads, or with more instances.
 
 ## Find the slow part first

@@ -1,5 +1,7 @@
 # Wanaku 0.3.0: Semantic Routing with Apache Camel
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Otavio Rodolfo Piske in Releases, AI
 
 Wanaku 0.3.0 brings semantic routing with Kamelets and Apache Camel to AI agents through MCP.

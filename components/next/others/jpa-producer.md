@@ -1,5 +1,7 @@
 # JPA - Storing and Queries
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 [Back to JPA Component](../jpa-component.md)
 
 How to store, find, change and delete entities with `to("jpa:...")`.

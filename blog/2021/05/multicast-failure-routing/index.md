@@ -1,5 +1,7 @@
 # Routing multicast output after encountering partial failures
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Hokutor, Reji Mathews in Usecases
 
 Routing multicast output after encountering partial failures

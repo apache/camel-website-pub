@@ -1,5 +1,7 @@
 # Sort
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 How can you sort the content of the message?
 
 ![image](_images/eip/MessageTranslator.gif)

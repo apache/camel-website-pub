@@ -1,5 +1,7 @@
 # Micrometer
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Micrometer component allows collecting various metrics directly from Camel routes. Supported metric types are [counter](#MicrometerComponent-counter), [summary](#MicrometerComponent-summary), and [timer](#MicrometerComponent-timer). [Micrometer](http://micrometer.io/) provides a simple way to measure the behaviour of an application. The configurable reporting backend (via Micrometer registries) enables different integration options for collecting and visualizing statistics.
 
 The component also provides a `MicrometerRoutePolicyFactory` which allows to expose route statistics using Micrometer as well as `EventNotifier` implementations for counting routes and timing exchanges from their creation to their completion.

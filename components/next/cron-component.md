@@ -1,5 +1,7 @@
 # Cron
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Starts a route at the times of a cron expression, such as every weekday at 9. This component only has the common part. Another component does the work, and most of the time this is [Quartz](quartz-component.md).
 
 > **Tip**

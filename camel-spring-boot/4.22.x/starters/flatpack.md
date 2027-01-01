@@ -1,5 +1,7 @@
 # Flatpack
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Parse fixed width and delimited files using the FlatPack library.
 
 ## What’s inside

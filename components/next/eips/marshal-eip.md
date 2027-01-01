@@ -1,5 +1,7 @@
 # Marshal
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Marshal turns a Java object into text or bytes. It is a way to write a [Message Translator](message-translator.md).
 
 ![A translator receives an incoming message and sends on the same data in another format](_images/eip/MessageTranslator.gif)

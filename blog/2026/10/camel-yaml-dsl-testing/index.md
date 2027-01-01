@@ -1,5 +1,7 @@
 # Fast and easy integration testing with the Camel CLI Test Plugin
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Christoph Deppisch in Howtos, Tooling
 
 Write integration tests in YAML alongside your Camel routes — no Java, no Maven, no build configuration. Start infrastructure, send Kafka messages, call REST endpoints, verify database rows, all from a single YAML file run with the Camel CLI.

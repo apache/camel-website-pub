@@ -1,5 +1,7 @@
 # Camel 3 Release Stats
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Assimbly in Camel
 
 Camel 3 Release Stats

@@ -1,5 +1,7 @@
 # Command line utility with Camel Quarkus
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Peter Palaga in Howtos, Camel Quarkus
 
 How to write a command line utility with Camel Quarkus

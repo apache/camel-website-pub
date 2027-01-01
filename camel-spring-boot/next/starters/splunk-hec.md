@@ -1,5 +1,7 @@
 # Splunk HEC
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Send events to Splunk using the HTTP Event Collector (HEC).
 
 ## What’s inside

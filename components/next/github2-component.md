@@ -1,5 +1,7 @@
 # GitHub2
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The GitHub2 component interacts with the GitHub API by encapsulating the [kohsuke github-api](https://github.com/hub4j/github-api) library. It currently provides polling for new pull requests, pull request comments, tags, commits, and events. It is also able to produce comments on pull requests, as well as close the pull request entirely.
 
 This component supports GitHub Enterprise by allowing you to specify a custom API URL.

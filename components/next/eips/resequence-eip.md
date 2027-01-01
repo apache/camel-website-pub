@@ -1,5 +1,7 @@
 # Resequence
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Messages do not always arrive in the order in which they were sent. The [Resequencer](https://www.enterpriseintegrationpatterns.com/patterns/messaging/Resequencer.html) from the [EIP patterns](enterprise-integration-patterns.md) keeps messages back, and sends them on in the right order.
 
 ![A resequencer receives messages 3, 1 and 2 out of order, and sends them on in the order 1, 2, 3](_images/eip/Resequencer.gif)

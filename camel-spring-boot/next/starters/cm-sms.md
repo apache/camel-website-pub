@@ -1,5 +1,7 @@
 # CM SMS Gateway
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Send SMS messages via the CM.com SMS Gateway.
 
 ## What’s inside

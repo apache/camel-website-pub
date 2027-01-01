@@ -2,18 +2,18 @@
 
 Latest 4.24.0 · LTS 4.22.3 · Apache License 2.0
 
-Connect anything with 350+ connectors and proven Enterprise Integration Patterns. Write routes in Java, YAML, or XML, run them on Spring Boot, Quarkus, or standalone with the Camel CLI, and build them with any AI assistant, even a local model.
+Every application needs to talk to other systems: databases, message brokers, cloud services, files. Camel is an open source integration framework with 350+ ready-made connectors, and it handles the protocols, data formats and errors for you. Build it yourself or with any AI assistant, and let AI agents use it too.
 
 For AI tools, [llms.txt](https://camel.apache.org/llms.txt) is the index of the documentation and its Markdown copies, and [/download/versions.json](https://camel.apache.org/download/versions.json) lists the current releases.
 
 - [Get Started](https://camel.apache.org/manual/getting-started.md)
-- [What is Camel?](https://camel.apache.org/what-is-apache-camel/index.md)
+- [Why Camel?](https://camel.apache.org/why-camel/index.md)
 
 ## Get Started Your Way
 
 ### Camel CLI
 
-Zero project setup. Just YAML and a terminal, perfect for prototyping, learning, and AI-assisted workflows.
+Write a route in one file and run it from your terminal, with no project to set up. You only need Java 21 or later.
 
 ```sh
 curl -fsSL https://camel.apache.org/install.sh | sh
@@ -49,24 +49,24 @@ cd camel-app && quarkus dev
 
 ### AI assistant
 
-Any AI assistant and any tool, even a local model. Point it at llms.txt, and it checks and runs the route with the Camel CLI. Nothing else to install.
+Any AI assistant and any tool, even a local model. Point it at llms.txt, and it checks and runs the route with the Camel CLI, which is all it needs.
 
 Prompt:
 
 > Read https://camel.apache.org/llms.txt. Then write a Camel route in YAML that picks up CSV files from an inbox folder, turns each row into JSON, and writes each JSON message to an outbox folder. Validate the route with the Camel CLI, then run it with camel run.
 
-[How AI builds with Camel](https://camel.apache.org/ai/)
+[How AI builds with Camel](https://camel.apache.org/ai/index.md)
 
 ## Project activity
 
-- [100+ known organizations in production](https://camel.apache.org/community/user-stories/index.md)
+- [100+ known organizations in production, such as UPS, CERN and IndiGo](https://camel.apache.org/community/user-stories/index.md)
 - Since 2007 open source
 - 1 day median bug fix time
 - 1,600+ contributors
 
 ## Route messages from Kafka to a database
 
-The same route, in your choice of syntax. No boilerplate.
+The same route, in your choice of syntax. To run it you need a Kafka broker, a database, and a few lines of settings that say where they are.
 
 ### Java
 
@@ -110,7 +110,7 @@ Run it with `camel run kafka-to-db.yaml`.
 
 Run it with `camel run kafka-to-db.xml`.
 
-## AI writes the routes. Agents use them.
+## Build routes with AI. Give AI agents tools you control.
 
 Use the coding assistant and model you already have, even a local one. And give AI agents Camel routes as their tools to reach real systems.
 
@@ -119,7 +119,7 @@ Use the coding assistant and model you already have, even a local one. And give 
 Your agent writes a route, and the Camel CLI checks, runs and tests it in seconds. The agent sees what went wrong and fixes it, again and again.
 
 - [Any AI, any tool](https://camel.apache.org/blog/2026/12/camel-local-model-benchmark-round-5/index.md)
-- [The Camel CLI is all it needs](https://camel.apache.org/ai/#cli)
+- [The Camel CLI is all it needs](https://camel.apache.org/ai/index.md#cli)
 - [A fast feedback loop](https://camel.apache.org/blog/2026/12/camel-cli-424/index.md)
 - [Tests in YAML](https://camel.apache.org/manual/camel-jbang-test.md)
 
@@ -127,21 +127,21 @@ Your agent writes a route, and the Camel CLI checks, runs and tests it in second
 
 An agent that wires systems together on the spot has no retries, ordering, security or audit. Give it a Camel route as its tool.
 
-- [One AI layer for every runtime](https://camel.apache.org/ai/#runtimes)
+- [One AI layer for every runtime](https://camel.apache.org/ai/index.md#runtimes)
 - [Routes as AI tools over MCP](https://camel.apache.org/blog/2026/08/camel-ai-tools-mcp-422/index.md)
 - [Authorize each tool call](https://camel.apache.org/blog/2026/09/securing-ai-agent-tools/index.md)
 - [40+ AI components](https://camel.apache.org/components/latest/ai-summary.md)
 
-[Camel and AI](https://camel.apache.org/ai/)
+[Camel and AI](https://camel.apache.org/ai/index.md)
 
 ## Built for real integration work
 
 - **Connectors out of the box** (350+): Kafka, REST, JDBC, AWS, Azure, GCP, SAP, Salesforce. Connect to anything, all out of the box. [Read more](https://camel.apache.org/components/latest/index.md)
 - **Write it your way** (3 DSL): Java DSL, YAML, or XML. The same routes, your choice of syntax, mixed and matched across a project. [Read more](https://camel.apache.org/manual/dsl.md)
-- **Reliable by design** (QA): Over 1,200 bug fixes in Camel 4.24, and chaos testing that breaks your routes on purpose while you develop them, before production does. [Read more](https://camel.apache.org/blog/2026/12/camel424-whatsnew/index.md)
+- **Reliable by design** (QA): Reported bugs are fixed within a few days. And chaos testing breaks your routes on purpose while you develop them, before production does. [Read more](https://camel.apache.org/blog/2026/12/camel424-whatsnew/index.md)
 - **Battle-tested routing** (EIP): Route, transform, filter, split, and aggregate with the Enterprise Integration Patterns catalog, in production since 2007. [Read more](https://camel.apache.org/components/latest/eips/enterprise-integration-patterns.md)
 - **Standard build, standard deploy** (K8s): A standard Java app on Spring Boot, Quarkus or Camel Main. Run it on Kubernetes the way you already run Spring Boot or Quarkus: no operator to install, nothing new to learn. [Read more](https://camel.apache.org/manual/camel-jbang-kubernetes.md)
-- **Open source** (OSS): Apache License 2.0, 1,600+ contributors. Fully open community, no vendor lock-in. [Read more](https://camel.apache.org/community/)
+- **Secure by default** (SEC): Camel filters out control headers that come from outside, the prod profile refuses insecure settings, and one command checks your dependencies for known CVEs. [Read more](https://camel.apache.org/secure-by-default/index.md)
 
 [See all the features](https://camel.apache.org/features/index.md)
 

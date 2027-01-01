@@ -1,5 +1,7 @@
 # JMX
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Receive the notifications of an MBean on a local or remote MBean server, or of a JMX monitor that observes an MBean attribute.
 
 ## What’s inside

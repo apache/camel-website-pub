@@ -1,5 +1,7 @@
 # Stripe
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Stripe component provides integration with the [Stripe](https://stripe.com/) payment platform API using Stripe Java SDK.
 
 Stripe is a popular payment processing platform that allows businesses to accept payments, send payouts, and manage their online businesses. This component enables Apache Camel routes to interact with Stripe’s API for operations such as:

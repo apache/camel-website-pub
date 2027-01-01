@@ -1,5 +1,7 @@
 # camel sbom
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Generate a CycloneDX or SPDX SBOM for a specific project
 
 Guide: [Camel CLI - Dependencies and Vulnerabilities](../camel-jbang-dependencies.md)

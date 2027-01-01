@@ -1,5 +1,7 @@
 # WordPress
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Camel component for the [WordPress API](https://developer.wordpress.org/rest-api/reference/).
 
 Currently only the **Posts** and **Users** operations are supported.

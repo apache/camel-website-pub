@@ -1,5 +1,7 @@
 # Camel Quarkus 3.40.0 Released
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by James Netherton in Releases
 
 Camel Quarkus 3.40.0 Released

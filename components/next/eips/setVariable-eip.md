@@ -1,5 +1,7 @@
 # Set Variable
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 A variable keeps a value for later in the route. It is not part of the message: it is not sent to other systems, and stays when the next step replaces the message. See [Headers, exchange properties or variables](../../../manual/exchange.md#_headers_exchange_properties_or_variables) for which one to use, and [Variables](../../../manual/variables.md) for the variables that a route or all routes share.
 
 ## Example

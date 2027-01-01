@@ -1,5 +1,7 @@
 # Install the Camel CLI Launcher
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Camel CLI Launcher can be installed on a single machine without a package manager. The installer scripts published on this site download the launcher from Maven Central and verify it against a SHA-256 checksum published here before running it. Installation is always per-user and never requires `sudo` or elevation.
 
 ## Requirements

@@ -1,5 +1,7 @@
 # Platform architecture
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Since version 2, Camel K is publishing an ARM64 architecture beside the default AMD64 architecture. You can build your particular architecture from source as well, following the guidelines in [Local development](../../contributing/local-development.md).
 
 ## Install Camel K ARM64 operator

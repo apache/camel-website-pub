@@ -1,5 +1,7 @@
 # Apache Camel Quarkus release process
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The process is _mutatis mutandis_ the same as for the main Apache Camel repository - see the [Release guide](../../../manual/release-guide.md) page of the Camel documentation.
 
 The process is oriented toward releasing the main branch, some adjustments might be needed when it comes to releasing maintenance branches.

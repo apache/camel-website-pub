@@ -1,5 +1,7 @@
 # camel trace
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Tail message traces from running Camel integrations
 
 Guide: [Camel CLI - Logs, History and Tracing](../camel-jbang-tracing.md)

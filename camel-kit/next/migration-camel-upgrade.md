@@ -1,5 +1,7 @@
 # Apache Camel upgrade (2.x/3.x → 4.x)
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Camel Kit modernizes upstream Apache Camel 2.x and 3.x projects to Camel 4 with YAML DSL routes. The agent analyzes the existing routes, configuration and deployment artifacts, then generates the updated project for the runtime you choose: Camel Main, Spring Boot or Quarkus. The shared steps, the migration package, the approval scope and the evidence rules are described in [Migration workflow](migration.md); this page covers what is specific to a Camel upgrade. The Camel project’s own [Camel 4 migration guide](../../manual/camel-4-migration-guide.md) lists every breaking change.
 
 > **Note**

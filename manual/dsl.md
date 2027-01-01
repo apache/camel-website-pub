@@ -1,5 +1,7 @@
 # DSL
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 You write a [route](routes.md) in a _Domain Specific Language_ (DSL): in Java, XML or YAML. All of them have the same [Enterprise Integration Patterns](../components/4.22.x/eips/enterprise-integration-patterns.md), components and options, and Camel runs the same route.
 
 ## The Same Route in Three DSLs

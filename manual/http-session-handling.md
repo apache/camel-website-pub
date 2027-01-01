@@ -1,5 +1,7 @@
 # HTTP Sessions and Cookies
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Some servers use a cookie to remember who you are: the first call logs in, the answer has a cookie such as `JSESSIONID`, and the next calls must send it back.
 
 This page is about routes that _call_ such a server.

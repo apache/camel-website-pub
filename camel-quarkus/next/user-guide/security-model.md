@@ -1,5 +1,7 @@
 # Security Model
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 This page documents the Camel Quarkus security model, which inherits the core security model from Apache Camel and adds Apache Camel Quarkus specific considerations.
 
 ## Inherited Security Model

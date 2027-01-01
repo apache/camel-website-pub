@@ -1,5 +1,7 @@
 # Data Format
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 JVM since0.4.0 Native since0.4.0
 
 Use a Camel Data Format as a regular Camel Component. For more details of the supported data formats in Camel Quarkus, see [Supported Data Formats](../dataformats.md).

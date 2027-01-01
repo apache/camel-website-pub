@@ -1,5 +1,7 @@
 # Hazelcast Map
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The [Hazelcast](http://www.hazelcast.com/) Map component is one of Camel Hazelcast Components which allows you to access a Hazelcast distributed map.
 
 -   **Category**: Cache, Clustering

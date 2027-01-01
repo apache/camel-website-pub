@@ -1,5 +1,7 @@
 # Stub
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Stub out any physical endpoints while in development or testing.
 
 ## What’s inside

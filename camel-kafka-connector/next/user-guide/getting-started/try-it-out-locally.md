@@ -1,5 +1,7 @@
 # Try it out locally
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 ## Run Kafka
 
 Install a locally running kafka instance by following Apache Kafka [quickstart guide](https://kafka.apache.org/quickstart). This usually boils down to:

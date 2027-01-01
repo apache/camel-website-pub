@@ -1,5 +1,7 @@
 # Do Try
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Catch an exception in the middle of a route, as `try`, `catch` and `finally` do in Java. Use it when only some steps need it. To handle errors for a whole route or for all routes, use [onException](../../../manual/exception-clause.md).
 
 ## Example

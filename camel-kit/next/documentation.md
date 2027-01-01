@@ -1,5 +1,7 @@
 # Current system documentation and ADRs
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 A project’s current documentation describes the implemented system as a coherent whole. Update it in place when behavior, interfaces, architecture or meaningful operations change. Architecture Decision Records (ADRs) preserve why significant choices were made, including their alternatives, costs and supersession history. Pipeline specs still define the approved scope of individual changes.
 
 ## Ownership and layout

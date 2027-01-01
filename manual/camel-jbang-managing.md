@@ -1,5 +1,7 @@
 # Camel CLI - Managing Integrations
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Once your Camel integrations run, the Camel CLI manages and watches them from the terminal: list and stop them, see the state of their routes, endpoints and health, and start and stop routes.
 
 > **Tip**

@@ -1,5 +1,7 @@
 # TypeSafe AI
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The TypeSafe AI language evaluates a plain-text question against selected exchange state using the [TypeSafe AI component](../typesafe-ai-component.md). It returns a Boolean from the Noul probability and a configured threshold. Each evaluation makes a synchronous remote request, may incur token charges, and preserves the message body. Use the component producer for structured questions, Choice classification, Score rubrics, or batching multiple questions in one request.
 
 -   **Category**: AI

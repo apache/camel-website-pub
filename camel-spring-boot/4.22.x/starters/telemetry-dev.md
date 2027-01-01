@@ -1,5 +1,7 @@
 # Telemetry Dev
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Spring Boot auto-configuration for Camel Telemetry Dev Console.
 
 This starter provides a development-time telemetry console that displays trace and span information directly in the application logs. It is intended for local development and debugging, not for production use.

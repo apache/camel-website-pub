@@ -1,5 +1,7 @@
 # MINA SFTP SSH Security
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 [Back to MINA SFTP Component](../mina-sftp-component.md)
 
 This page covers SSH security configuration for the MINA SFTP component, including host key verification, cipher selection, key exchange protocols, and algorithm security recommendations.

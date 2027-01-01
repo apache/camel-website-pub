@@ -1,5 +1,7 @@
 # Supported connectors and documentation
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Number of Camel Kafka connectors: 188
 
      

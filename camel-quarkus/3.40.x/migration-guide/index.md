@@ -1,5 +1,7 @@
 # Camel Quarkus Migration And Upgrade Guides
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 We do frequent releases, a release almost every month, and even though we strive to maintain backward compatibility, we may on occasion include a breaking change in the interest of the long-term evolution of the project.
 
 Listed here are guides on how to migrate between major versions and anything of significance to watch for when upgrading from minor versions.

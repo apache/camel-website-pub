@@ -1,5 +1,7 @@
 # Spring JDBC
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Spring JDBC component is an extension of the JDBC component with one additional feature to integrate with Spring Transaction Manager.
 
 > **Note**

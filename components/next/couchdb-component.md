@@ -1,5 +1,7 @@
 # CouchDB
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The **couchdb:** component allows you to treat [CouchDB](http://couchdb.apache.org/) instances as a producer or consumer of messages. Using the IBM Cloudant SDK for Java, this camel component has the following features:
 
 -   As a consumer, monitors couch changesets for inserts, updates and deletes and publishes these as messages into camel routes.

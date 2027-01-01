@@ -1,5 +1,7 @@
 # Adding Capabilities to Existing Camel Applications
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Learn how to use Camel Kit to add new capabilities to your existing Apache Camel 4 applications without disrupting working code.
 
 > **Tip**

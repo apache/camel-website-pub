@@ -1,5 +1,7 @@
 # Camel Integration Testing Pitfalls
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Christoph Deppisch in Howtos, Tooling
 
 Your integration tests keep failing for non-obvious reasons — or worse, they pass when they shouldn't. The root cause may not be the test itself but Camel routes that got trapped in a common integration testing pitfall. This post covers real-world Camel testing pitfalls and how to fix them.

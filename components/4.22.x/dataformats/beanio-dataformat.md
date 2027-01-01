@@ -1,5 +1,7 @@
 # BeanIO
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Since Camel 2.10**
 
 The BeanIO Data Format uses [BeanIO](https://beanio.github.io/) to handle flat payloads (such as XML, CSV, delimited, or fixed length formats).

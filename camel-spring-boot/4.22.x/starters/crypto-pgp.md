@@ -1,5 +1,7 @@
 # PGP (Pretty Good Privacy Cryptographic)
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Encrypt and decrypt messages using Java Cryptographic Extension (JCE) and PGP
 
 ## What’s inside

@@ -1,5 +1,7 @@
 # Debezium DB2 Connector
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Capture the row changes of tables in an IBM Db2 database with the Debezium Db2 connector.
 
 ## What’s inside

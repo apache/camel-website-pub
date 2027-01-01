@@ -1,5 +1,7 @@
 # camel infra log
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Displays external service logs
 
 Guide: [Camel CLI - Dev Services](../camel-jbang-dev-services.md)

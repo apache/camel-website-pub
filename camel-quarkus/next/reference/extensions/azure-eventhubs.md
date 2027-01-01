@@ -1,5 +1,7 @@
 # Azure Event Hubs
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 JVM since1.7.0 Native since1.7.0
 
 Send and receive events to/from Azure Event Hubs using AMQP protocol.

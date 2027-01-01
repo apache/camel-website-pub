@@ -1,5 +1,7 @@
 # AWS Elastic Kubernetes Service (EKS)
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Create, look at and delete the clusters of Amazon EKS. A cluster is a Kubernetes that AWS runs for you.
 
 -   **Category**: Cloud, Management

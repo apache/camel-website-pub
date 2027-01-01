@@ -1,5 +1,7 @@
 # AWS Security Hub
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Manage and interact with AWS Security Hub for security findings.
 
 ## What’s inside

@@ -1,5 +1,7 @@
 # Google
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Camel has components for two families of Google services. **Google Cloud** has storage, messages, databases and AI for your applications. **Google Workspace** has the mails, files, sheets and calendars of people. The login is different for the two.
 
 ## Which One

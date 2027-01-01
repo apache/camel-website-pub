@@ -1,5 +1,7 @@
 # Cli Connector
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Spring Boot auto-configuration for the Camel CLI connector.
 
 The connector lets developer tools manage a running Spring Boot application: the Camel CLI (`camel get`, `camel trace`, `camel stop`, …​) through files in `~/.camel`, or a tool such as an IDE over a WebSocket the application dials out to.

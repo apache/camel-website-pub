@@ -1,5 +1,7 @@
 # Try it out on Docker
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 This example runs Kafka in KRaft mode, builds a Kafka Connect image that includes the [camel-http-sink](../../reference/connectors/camel-http-sink-kafka-sink-connector.md) connector package, and forwards messages from a Kafka topic to an HTTP endpoint.
 
 It uses Camel Kafka Connector 4.18.0 (the latest package published to Maven Central at the time of writing) and Apache Kafka 3.9.1, which is the Kafka version that release depends on. Swap `CKC_VERSION` in the Dockerfile for a newer connector package from the [Connectors List](../../reference/index.md) when you need one.

@@ -1,5 +1,7 @@
 # Using Kamelets
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 A Kamelet is a ready-made piece of a route: it reads from a system, writes to one, or changes the message, and it is configured with a few options instead of the endpoint options of the Camel component it uses. This catalog has more than 240 of them. A route uses a Kamelet by name, like any other endpoint, with the URI `kamelet:<name>`.
 
 This page is for the people who use Kamelets in their routes. To write one, read the [developer guide](development.md).

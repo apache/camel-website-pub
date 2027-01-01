@@ -1,5 +1,7 @@
 # CAPI Gateway: Using Apache Camel at the European Commission
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Rodrigo Serra Coelho in Usecases
 
 How an API Gateway is implemented using Camel at the European Comission

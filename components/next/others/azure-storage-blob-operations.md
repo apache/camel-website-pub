@@ -1,5 +1,7 @@
 # Azure Storage Blob - Writing and Managing Blobs
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 [Back to Azure Storage Blob Component](../azure-storage-blob-component.md)
 
 The examples use the login of [the component page](../azure-storage-blob-component.md#_login). The name of the blob is in the option `blobName`, or in the header `CamelAzureStorageBlobBlobName`.
@@ -330,7 +332,7 @@ from("direct:audit")
         - setBody:
             expression:
               simple:
-                expression: "${date:now:HH:mm:ss} ${body}\n"
+                expression: '${date:now:HH:mm:ss} ${body}\n'
         - to:
             uri: azure-storage-blob:myaccount/logs
             parameters:

@@ -1,5 +1,7 @@
 # Alibaba Short Message Service (SMS)
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Send SMS messages using Alibaba Cloud Short Message Service (SMS).
 
 ## What’s inside

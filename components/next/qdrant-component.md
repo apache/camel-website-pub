@@ -1,5 +1,7 @@
 # Qdrant
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Qdrant Component provides support for interacting with the [Qdrant Vector Database](https://qdrant.tech).
 
 -   **Category**: Database, AI

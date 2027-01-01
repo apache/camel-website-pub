@@ -1,5 +1,7 @@
 # Intercept
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The intercept feature in Camel supports intercepting [Exchange](../../../manual/exchange.md)'s' while they are being routed.
 
 ## Kinds of interceptors

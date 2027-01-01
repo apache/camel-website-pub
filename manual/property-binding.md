@@ -1,5 +1,7 @@
 # Property Binding
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 _Property binding_ is how Camel takes a name and a text, such as from `application.properties`, and sets the option of a Java object with it. It converts the text to the type of the option, and can also find or create other objects.
 
 ## Example

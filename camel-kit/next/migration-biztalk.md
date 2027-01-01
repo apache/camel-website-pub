@@ -1,5 +1,7 @@
 # BizTalk migration
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Camel Kit migrates Microsoft BizTalk Server applications (2004 through 2020) to Camel 4 with YAML DSL routes. It parses orchestrations, maps, pipelines, schemas and port bindings into migration candidates; unsupported or ambiguous constructs are kept explicit for manual review. The shared steps, the migration package, the approval scope and the evidence rules are described in [Migration workflow](migration.md); this page covers what is specific to BizTalk.
 
 ## Discovery and source scope

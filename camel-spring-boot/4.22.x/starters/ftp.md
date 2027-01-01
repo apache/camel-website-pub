@@ -1,5 +1,7 @@
 # FTP
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Upload and download files to/from FTP servers.
 
 ## What’s inside

@@ -1,5 +1,7 @@
 # Java DSL (runtime compiled)
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Since Camel 3.9**
 
 The `java-joor-dsl` is used for runtime compiling Java routes in an existing running Camel integration. This was invented for Camel K and later ported to Apache Camel.

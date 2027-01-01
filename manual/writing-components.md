@@ -1,5 +1,7 @@
 # Writing Components
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 A component connects Camel to a system or a protocol. It is a factory of [Endpoints](endpoint.md): Camel gives it a URI such as `foo:bar?size=10`, and the component creates the endpoint for it. The endpoint then creates the producers that send to the system and the consumers that receive from it.
 
 Write your own component when no component of Camel talks to your system, or when you want to wrap an internal API so that routes use it with a URI. Look at the [list of components](../components/4.22.x/index.md) first: there may already be one.

@@ -1,5 +1,7 @@
 # StAX
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Parse XML payloads with a StAX reader and send the parse events to a SAX ContentHandler.
 
 ## What’s inside

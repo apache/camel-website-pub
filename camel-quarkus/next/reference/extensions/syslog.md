@@ -1,5 +1,7 @@
 # Syslog
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 JVM since1.1.0 Native since1.7.0
 
 Marshall SyslogMessages to RFC3164 and RFC5424 messages and back

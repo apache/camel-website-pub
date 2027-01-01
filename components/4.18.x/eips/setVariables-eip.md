@@ -1,5 +1,7 @@
 # Set Variables
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The SetVariables EIP is used for setting multiple [Exchange](../../../manual/exchange.md) variables at the same time.
 
 ## Options

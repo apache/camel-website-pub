@@ -1,5 +1,7 @@
 # Exchange Pooling
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 > **Caution**
 > Exchange pooling is **deprecated** since Camel 4.23 and will be removed in a future release. Please remove any `camel.main.exchange-factory=pooled` configuration from your application.
 

@@ -1,5 +1,7 @@
 # Scheduled Route Policy
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 A scheduled route policy starts, stops, suspends or resumes a route at given times, for example to take orders from a queue only between 8:00 and 18:00. It is a [route policy](route-policy.md) of the [Quartz](../components/4.22.x/quartz-component.md) component, so add this dependency:
 
 ```xml

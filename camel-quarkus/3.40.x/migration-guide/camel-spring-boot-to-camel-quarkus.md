@@ -1,5 +1,7 @@
 # Camel Spring Boot to Camel Quarkus Migration Guide
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 This guide helps to migrate from Camel on Spring Boot to Camel on Quarkus.
 
 ## Spring Boot to Quarkus non-specific to Camel migration

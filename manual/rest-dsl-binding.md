@@ -1,5 +1,7 @@
 # Rest DSL - Binding
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 [Back to Rest DSL](rest-dsl.md)
 
 With _binding_, the route of a REST service works with Java objects. Camel makes the object from the JSON or XML of the request, and writes the object that the route returns as JSON or XML.

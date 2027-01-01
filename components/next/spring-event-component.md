@@ -1,5 +1,7 @@
 # Spring Event
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Spring Event component provides access to the Spring `ApplicationEvent` objects. This allows you to publish `ApplicationEvent` objects to a Spring `ApplicationContext` or to consume them. You can then use [Enterprise Integration Patterns](eips/enterprise-integration-patterns.md) to process them, such as [Message Filter](eips/filter-eip.md).
 
 -   **Category**: Messaging

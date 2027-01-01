@@ -1,5 +1,7 @@
 # JCache
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The JCache component enables you to perform caching operations using JSR107/JCache as cache implementation.
 
 > **Tip**

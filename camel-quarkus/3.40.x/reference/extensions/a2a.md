@@ -1,5 +1,7 @@
 # A2A
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 JVM since3.38.0 Native since3.38.0
 
 A2A endpoint for agent-to-agent communication.

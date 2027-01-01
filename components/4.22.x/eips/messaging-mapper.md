@@ -1,5 +1,7 @@
 # Messaging Mapper
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Camel supports the [Messaging Mapper](https://www.enterpriseintegrationpatterns.com/patterns/messaging/MessagingMapper.html) from the [EIP patterns](enterprise-integration-patterns.md) book.
 
 How do you move data between domain objects and the messaging infrastructure while keeping the two independent of each other?

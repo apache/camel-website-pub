@@ -1,5 +1,7 @@
 # Three Apache Camel JBang Videos
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Claus Ibsen in Tooling
 
 Three videos with Camel JBang demos and first impressions

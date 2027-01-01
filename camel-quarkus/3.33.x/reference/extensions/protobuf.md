@@ -1,5 +1,7 @@
 # Protobuf
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 JVM since1.0.0 Native since1.5.0
 
 Serialize and deserialize Java objects using Google’s Protocol buffers.

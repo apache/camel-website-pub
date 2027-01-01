@@ -1,5 +1,7 @@
 # Azure CosmosDB
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 To read and write records to the CosmosDB database on Azure cloud platform.
 
 ## What’s inside

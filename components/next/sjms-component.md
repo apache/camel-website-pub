@@ -1,5 +1,7 @@
 # Simple JMS
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Send messages to the queues and topics of a message broker, and receive messages from them, without the Spring libraries. This component uses the API of JMS 1.1.
 
 > **Tip**

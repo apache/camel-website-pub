@@ -1,5 +1,7 @@
 # Reference
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The reference pages list every option of every part of Camel. Most of them are generated from the source code, for each Camel version.
 
  

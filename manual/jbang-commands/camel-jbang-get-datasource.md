@@ -1,5 +1,7 @@
 # camel get datasource
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Get status of DataSource connection pools
 
 Guide: [Camel CLI - Diagnostics](../camel-jbang-diagnostics.md)

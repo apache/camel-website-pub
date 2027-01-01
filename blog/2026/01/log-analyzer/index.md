@@ -1,5 +1,7 @@
 # Building a Smart Log Analyzer with Apache Camel
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Federico Mariani, Marco Carletti in AI, Usecases
 
 A modern approach to developing distributed integration solutions with Apache Camel's YAML DSL, Camel JBang, visual tooling, and LLM-powered log analysis

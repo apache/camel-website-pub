@@ -1,5 +1,7 @@
 # IBM watsonx.ai
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The IBM watsonx.ai component allows you to interact with IBM watsonx.ai foundation models for text generation, chat, embeddings, reranking, content detection (PII/HAP), document processing, and other AI capabilities using the [IBM watsonx.ai API](https://cloud.ibm.com/apidocs/watsonx-ai).
 
 This component is built on top of the [IBM watsonx.ai Java SDK](https://github.com/IBM/watsonx-ai-java-sdk).

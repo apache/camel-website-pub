@@ -1,5 +1,7 @@
 # Builder Trait
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The builder trait is internally used to determine the best strategy to build and configure IntegrationKits.
 
 This trait is available in the following profiles: **Kubernetes, Knative, OpenShift**.

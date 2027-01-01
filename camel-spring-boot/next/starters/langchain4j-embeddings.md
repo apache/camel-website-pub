@@ -1,5 +1,7 @@
 # LangChain4j Embeddings
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Compute the embedding of a text, or of a List of texts, with an embedding model of LangChain4j, to store in a vector database or to search one by similarity.
 
 ## What’s inside

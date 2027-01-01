@@ -1,5 +1,7 @@
 # JMS - Consumers and Transactions
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 [Back to JMS Component](../jms-component.md)
 
 What happens to a message that you receive, how to process several at a time, and how not to miss one.

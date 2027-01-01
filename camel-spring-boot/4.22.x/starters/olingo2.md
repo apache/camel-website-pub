@@ -1,5 +1,7 @@
 # Olingo2
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Communicate with OData 2.0 services using Apache Olingo.
 
 ## What’s inside

@@ -1,5 +1,7 @@
 # AWS Cloudtrail
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 JVM since3.38.0 Native since3.38.0
 
 Consume events from Amazon CloudTrail using AWS SDK version 2.x.

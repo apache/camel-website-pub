@@ -1,5 +1,7 @@
 # camel-jms-pooled-apache-artemis-sink-kafka-connector sink configuration
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Connector Description: Send data to an Apache Artemis message broker by using JMS Pooled.
 
 When using camel-jms-pooled-apache-artemis-sink-kafka-connector as sink make sure to use the following Maven dependency to have support for the connector:

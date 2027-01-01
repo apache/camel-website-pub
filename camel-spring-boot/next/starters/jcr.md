@@ -1,5 +1,7 @@
 # JCR
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Store and read nodes in a JCR (Java Content Repository) and receive its observation events.
 
 ## What’s inside

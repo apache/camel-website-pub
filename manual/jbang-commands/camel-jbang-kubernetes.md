@@ -1,5 +1,7 @@
 # camel kubernetes
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Manage Camel applications running on Kubernetes
 
 Guide: [Camel CLI - Kubernetes Plugin](../camel-jbang-kubernetes.md)

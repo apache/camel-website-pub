@@ -1,5 +1,7 @@
 # AWS 2 Lambda
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 JVM since1.1.0 Native since1.1.0
 
 Manage and invoke AWS Lambda functions using AWS SDK version 2.x.

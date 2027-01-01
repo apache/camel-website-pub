@@ -1,5 +1,7 @@
 # Kamelets
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Kamelets (**Kamel** route snipp**ets**) are a concept originally introduced in Camel K and later moved into Camel core. It allows users to connect to external systems via a simplified interface, hiding all the low level details about how those connections are implemented.
 
 A Kamelet can act as **"source"** of data or alternatively as **"sink"**: a source allows to consume data from an external system, while a sink can let you send data to an external system or execute a particular action and get a result.

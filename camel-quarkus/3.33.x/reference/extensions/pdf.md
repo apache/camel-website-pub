@@ -1,5 +1,7 @@
 # PDF
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 JVM since0.3.1 Native since0.3.1
 
 Create, modify or extract content from PDF documents.

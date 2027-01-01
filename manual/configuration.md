@@ -1,5 +1,7 @@
 # Configuration
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Keep what differs between environments, such as host names, credentials and sizes, out of the routes. Camel reads it from the configuration of the application, in the same way on Camel Main, Spring Boot and Quarkus.
 
 ## What you can configure

@@ -1,5 +1,7 @@
 # Apache camel 2.21.5 Release
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 ## New and Noteworthy
 
 This release is a minor update of the 2.21.x branch.

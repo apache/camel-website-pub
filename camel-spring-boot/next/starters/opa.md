@@ -1,5 +1,7 @@
 # OPA
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Evaluate an Open Policy Agent (OPA) policy decision for each message and set the allow or deny verdict in headers.
 
 ## What’s inside

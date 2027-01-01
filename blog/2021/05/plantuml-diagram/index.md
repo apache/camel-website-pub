@@ -1,5 +1,7 @@
 # Diagramming Camel routes with PlantUML
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Nicolas CASAUX in Tooling
 
 Diagramming Camel routes and endpoints interactions with PlantUML

@@ -1,5 +1,7 @@
 # Properties
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Since Camel 2.3**
 
 The Properties component is used for property placeholders in your Camel application, such as endpoint URIs. It is **not** a regular Camel component with producer and consumer for routing messages. However, for historical reasons it was named `PropertiesComponent` and this name is commonly known so we keep using it.

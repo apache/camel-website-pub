@@ -1,5 +1,7 @@
 # State Store
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The State Store component provides a simple, unified key-value store API backed by the `KeyValueRepository` SPI from `camel-api`. It is useful for caching, session state, and scenarios where you need a simple object store (similar to MuleSoft’s Object Store).
 
 By default, an in-memory backend is used (`MemoryKeyValueRepository` from `camel-support`), but you can plug in any `KeyValueRepository` implementation. The same `KeyValueRepository` can also be used as the backend for the Idempotent Consumer and Aggregator EIPs via the `KeyValueIdempotentRepository` and `KeyValueAggregationRepository` adapters.

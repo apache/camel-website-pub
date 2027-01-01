@@ -1,5 +1,7 @@
 # Message Translator
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Two systems rarely use the same format. A message translator changes a message of the one into a message that the other understands. It is the [Message Translator](https://www.enterpriseintegrationpatterns.com/patterns/messaging/MessageTranslator.html) from the [EIP patterns](enterprise-integration-patterns.md).
 
 ![A translator receives an incoming message and sends on the same data in another format](_images/eip/MessageTranslator.gif)

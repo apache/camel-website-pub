@@ -1,5 +1,7 @@
 # MCP servers
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Camel Kit uses the Model Context Protocol to verify Camel configuration, to guide Citrus test generation and to search documentation without loading whole catalogs into the agent’s context. `init` configures two local servers by default (three with `--with-citrus-mcp`; released versions 0.4.1 and earlier include all three by default) in the agent’s MCP configuration file (see [Supported AI agents](agents.md) for the file of each target); the agent starts each one through the selected backend. Both modes use the same coordinates, JVM properties and agent-specific tool settings.
 
  

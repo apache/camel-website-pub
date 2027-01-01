@@ -1,5 +1,7 @@
 # Saga
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 A saga is a number of steps in different systems that belong together: all of them happen, or the ones that did happen are undone. For example, an order is created in one system, and the credit of the customer is reserved in another one.
 
 There is no transaction over both systems. Instead, each step has a _compensation_, which is a route that undoes it. When a step fails, Camel calls the compensations:

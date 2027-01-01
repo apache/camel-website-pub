@@ -1,5 +1,7 @@
 # Camel K Observability: Micrometer Metrics
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Gaëlle Fournier in Camel K, Howtos
 
 Camel K 2.0: What changes to expect about Integration Metrics

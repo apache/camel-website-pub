@@ -1,5 +1,7 @@
 # Runtime properties
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 During the execution of an `Integration` you can provide a single property or a property file that will be made available at runtime.
 
 ## Single property

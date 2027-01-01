@@ -1,5 +1,7 @@
 # Thrift
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Since Camel 2.20**
 
 Camel provides a Data Format to serialize between Java and the [Apache Thrift](https://thrift.apache.org/). Apache Thrift is language-neutral and platform-neutral, so messages produced by your Camel routes may be consumed by other language implementations.

@@ -1,5 +1,7 @@
 # camel dirty
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Check if there are dirty files from previous Camel runs that did not terminate gracefully
 
 Guide: [Camel CLI - Configuration](../camel-jbang-configuration.md)

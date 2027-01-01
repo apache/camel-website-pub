@@ -1,5 +1,7 @@
 # IBM Watson Text to Speech
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Synthesize speech from text with IBM Watson Text to Speech, and list or get its voices, custom models and the pronunciation of words.
 
 ## What’s inside

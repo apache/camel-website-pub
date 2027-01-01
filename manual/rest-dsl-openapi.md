@@ -1,5 +1,7 @@
 # Rest DSL - Contract First with OpenAPI
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 [Back to Rest DSL](rest-dsl.md)
 
 When you have the OpenAPI contract of an API, you do not write its services in the [Rest DSL](rest-dsl.md). Camel reads the contract when the application starts, and calls a route of yours for each operation:

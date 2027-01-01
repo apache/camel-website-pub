@@ -1,5 +1,7 @@
 # AWS Eventbridge
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Manage AWS EventBridge cluster instances and consume events via SQS-backed polling.
 
 ## What’s inside

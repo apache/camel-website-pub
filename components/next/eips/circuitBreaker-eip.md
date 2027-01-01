@@ -1,5 +1,7 @@
 # Circuit Breaker
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 When a service is down, calling it again and again makes everything worse: your messages wait for an answer that does not come, and the service gets no time to recover. A circuit breaker counts the calls that fail. When there are too many, it opens, like the one in the fuse box of a house, and for a while Camel does not call the service at all.
 
 ![The states of a circuit breaker: closed goes to open when too many calls fail, open goes to half open after a wait, and half open goes to closed when the trial calls work or back to open when they fail](_images/eip/circuit-breaker-states.svg)

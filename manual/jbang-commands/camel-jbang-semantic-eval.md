@@ -1,5 +1,7 @@
 # camel semantic eval
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Evaluate a semantic definition or expert operation
 
 Guide: [Camel CLI - Semantic Commands](../camel-jbang-semantic.md)

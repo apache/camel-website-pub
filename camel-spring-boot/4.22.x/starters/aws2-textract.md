@@ -1,5 +1,7 @@
 # AWS Textract
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Extract text and data from documents using AWS Textract and AWS SDK version 2.x.
 
 ## What’s inside

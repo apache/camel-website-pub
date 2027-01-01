@@ -1,5 +1,7 @@
 # OpenTelemetry
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Spring Boot auto-configuration for Camel OpenTelemetry (legacy).
 
 This starter integrates Camel with [OpenTelemetry](https://opentelemetry.io) to provide distributed tracing for Camel routes. It auto-configures an `OpenTelemetryTracer` that creates spans for each Camel processor and propagates trace context across routes and components.

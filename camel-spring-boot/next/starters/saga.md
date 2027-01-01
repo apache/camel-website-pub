@@ -1,5 +1,7 @@
 # Saga
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Complete or compensate the saga that an exchange takes part in through the Saga EIP.
 
 ## What’s inside

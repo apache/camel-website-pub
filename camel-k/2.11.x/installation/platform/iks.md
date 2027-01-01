@@ -1,5 +1,7 @@
 # Installing Camel K on IBM Kubernetes Service (IKS)
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 This guide assumes you’ve already created an IBM Kubernetes cluster on [https://cloud.ibm.com](https://cloud.ibm.com), also installed the [IBM Command line tool](https://cloud.ibm.com/docs/cli?topic=cli-install-ibmcloud-cli) and `kubectl` command.
 
 On the list of kubernetes clusters for you account, you need to select the cluster and copy the (_clusterId_) to add the cluster: `ibmcloud ks cluster config --cluster <clusterid>`

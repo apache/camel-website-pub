@@ -1,5 +1,7 @@
 # Throttle
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Throttle EIP limits how many messages go through, such as 50 per second. Use it when another system cannot take more, or when you have agreed on a limit with it. The messages above the limit wait until there is room, or you reject them.
 
 ## Example

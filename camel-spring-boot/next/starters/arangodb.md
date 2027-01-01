@@ -1,5 +1,7 @@
 # ArangoDb
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Store, find, update and delete documents, vertices and edges in an ArangoDB database, and run AQL queries.
 
 ## What’s inside

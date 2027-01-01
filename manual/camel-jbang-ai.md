@@ -1,5 +1,7 @@
 # Camel CLI - AI Tools
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Camel CLI includes AI-powered commands that use large language models (LLMs) to help you understand, troubleshoot, and secure your integrations.
 
 The commands work with local models (Ollama) or hosted APIs (Anthropic, OpenAI, Gemini, and others). The CLI auto-detects the LLM provider, see [AI Providers and Local Models](camel-jbang-ai-providers.md).

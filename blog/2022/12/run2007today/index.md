@@ -1,5 +1,7 @@
 # Camel presented at Quarkus Insights
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Peter Palaga, Zineb BENDHIBA, Claus Ibsen in Events
 
 Apache Camel presented at Quarkus Insights

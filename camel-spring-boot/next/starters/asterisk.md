@@ -1,5 +1,7 @@
 # Asterisk
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Receive events from an Asterisk PBX server and send actions to it over the Asterisk Manager Interface (AMI).
 
 ## What’s inside

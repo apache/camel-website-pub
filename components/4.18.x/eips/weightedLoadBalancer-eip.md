@@ -1,5 +1,7 @@
 # Weighted Load Balancer
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Weighted mode for [Load Balancer](loadBalance-eip.md) EIP. With this policy in case of failures, the exchange will be tried on the next endpoint.
 
 ## Options

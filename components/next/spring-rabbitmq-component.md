@@ -1,5 +1,7 @@
 # Spring RabbitMQ
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Send messages to [RabbitMQ](https://www.rabbitmq.com/), and receive messages from it. The component uses the library Spring AMQP. It also works without Spring, such as with Camel Main and Quarkus.
 
 For other brokers, use [JMS](jms-component.md) (such as ActiveMQ Artemis and IBM MQ), [AMQP](amqp-component.md) (brokers with AMQP 1.0), or [Kafka](kafka-component.md).

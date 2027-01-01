@@ -1,5 +1,7 @@
 # Introducing the Resume API v2
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Otavio Rodolfo Piske in Camel
 
 Introducing the Resume API v2

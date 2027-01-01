@@ -1,5 +1,7 @@
 # Apache Camel by the Numbers: 19 Years of Open Source Integration
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Claus Ibsen in Community
 
 100,000 commits, 1,500+ contributors, 450+ companies, 311 components, 300+ releases — the numbers behind one of the world's most widely deployed open source integration frameworks

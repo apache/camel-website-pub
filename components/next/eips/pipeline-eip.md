@@ -1,5 +1,7 @@
 # Pipeline
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 In a pipeline, a message goes through one step after the other, and the result of a step is the input of the next one, as with `|` in a Linux shell. It is the [Pipes and Filters](https://www.enterpriseintegrationpatterns.com/patterns/messaging/PipesAndFilters.html) pattern from the [EIP patterns](enterprise-integration-patterns.md).
 
 ![An incoming order goes through the filters decrypt, authenticate and de-dup, connected by pipes, and comes out as a clean order](_images/eip/PipesAndFilters.gif)

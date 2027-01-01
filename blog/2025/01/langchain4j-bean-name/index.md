@@ -1,5 +1,7 @@
 # Resolving LangChain4j AI services by name
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Alexandre Gallice in AI
 
 Explain the new feature to resolve AI services by name directly from Camel Quarkus

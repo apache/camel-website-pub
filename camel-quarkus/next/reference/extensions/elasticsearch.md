@@ -1,5 +1,7 @@
 # Elasticsearch
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 JVM since3.2.0 Native since3.36.0
 
 Index, update, get, search and delete documents and indices in Elasticsearch with the Java API Client.

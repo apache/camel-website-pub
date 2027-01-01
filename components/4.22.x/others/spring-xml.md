@@ -1,5 +1,7 @@
 # Spring XML
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Since Camel 3.9**
 
 The Spring XML component provides the XML DSL when using Spring XML (eg `<beans>`)

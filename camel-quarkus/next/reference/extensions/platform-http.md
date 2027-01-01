@@ -1,5 +1,7 @@
 # Platform HTTP
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 JVM since0.3.0 Native since0.3.0
 
 This extension allows for creating HTTP endpoints for consuming HTTP requests.

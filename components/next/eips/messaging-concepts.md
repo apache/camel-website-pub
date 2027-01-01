@@ -1,5 +1,7 @@
 # Messaging Concepts
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The book [Enterprise Integration Patterns](enterprise-integration-patterns.md) has names for the basic parts of every messaging system. In Camel, these are not steps of a route. They are what a route is made of:
 
   

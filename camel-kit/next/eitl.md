@@ -1,5 +1,7 @@
 # Environment-in-the-loop
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Code generation tools usually follow a straight line: analyze the sources, generate the target code, hope it works. When it does not (a dependency that does not resolve, a service that does not start, a component that does not exist for the target runtime), the developer is left alone with the problem. Camel Kit makes the execution environment a participant in the pipeline instead: it checks the environment before any code is generated, exercises the generated application afterwards, and feeds what it learns back into the code and, when needed, into the design. The approach follows the environment-in-the-loop paradigm described by Li and others in [ReCode 2026](https://arxiv.org/abs/2602.09944): without automated environment interaction, the automation of code migration is only half complete.
 
 A linear approach has three problems: failures are discovered late, after most of the code exists; nothing recovers automatically when the environment rejects the code; and tests are generated but never refined against the real behaviour. The three mechanisms below address them inside `/camel-execute`.

@@ -1,5 +1,7 @@
 # Hazelcast Atomic Number
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Increment, decrement, set, etc. Hazelcast atomic number (a grid wide number).
 
 ## What’s inside

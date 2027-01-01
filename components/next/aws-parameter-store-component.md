@@ -1,5 +1,7 @@
 # AWS Parameter Store
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Use the values in AWS Systems Manager Parameter Store as placeholders, such as addresses and passwords. You can also read and change them from a route.
 
 -   **Category**: Cloud, Management

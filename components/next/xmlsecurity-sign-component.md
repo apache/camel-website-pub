@@ -1,5 +1,7 @@
 # XML Security Sign
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 With this Apache Camel component, you can generate and validate XML signatures as described in the W3C standard [XML Signature Syntax and Processing](http://www.w3.org/TR/xmldsig-core/) or as described in the successor [version 1.1](http://www.w3.org/TR/xmldsig-core1/). For XML Encryption support, please refer to the XML Security [Data Format](../../manual/data-format.md).
 
 You can find an introduction to XML signature [here](http://www.oracle.com/technetwork/articles/javase/dig-signatures-141823.html). The implementation of the component is based on [JSR 105](http://docs.oracle.com/javase/6/docs/technotes/guides/security/xmldsig/overview.html), the Java API corresponding to the W3C standard and supports the Apache Santuario and the JDK provider for JSR 105. The implementation will first try to use the Apache Santuario provider; if it does not find the Santuario provider, it will use the JDK provider. Further, the implementation is DOM based.

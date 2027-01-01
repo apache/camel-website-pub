@@ -1,5 +1,7 @@
 # camel-debug
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 `/camel-debug` diagnoses and repairs a broken Camel route outside a pipeline run: a route that used to work, a startup failure, a runtime exception, unexpected behaviour. Build and test failures during `/camel-execute` stay in that stage’s verification loop (see [Runtime verification](verification.md)); quality validation belongs to [`/camel-validate`](camel-validate.md). The project needs `.camel-kit/config.properties` for the runtime and version, and existing route files.
 
 ```

@@ -1,5 +1,7 @@
 # AWS Bedrock - Requests in the Format of a Model
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 [Back to AWS Bedrock Component](../aws-bedrock-component.md)
 
 Each family of models has its own JSON format. For text, you do not need it: use the operation [converse](../aws-bedrock-component.md), which is the same for all. Use the invoke operations on this page for vectors, for images, and for a setting that only one model has.
@@ -101,10 +103,7 @@ What you get in the body depends on the family:
 | Mistral | `{"messages": [{"role": "user", "content": "Hello"}]}` | The whole JSON. The text is in `.choices[0].message.content` |
 | Llama | `{"prompt": "Hello"}` | The text |
 
-Camel finds the family in the model ID. Models of other makers, such as DeepSeek, OpenAI or Qwen, give an error here. Use `converse` for them.
-
-> **Caution**
-> `invokeTextModel` and `invokeTextModelStreaming` only know the prefixes `us.`, `eu.`, `apac.` and `us-gov.` of an inference profile. With another one, such as `global.` or `jp.`, the step fails. For `invokeTextModel`, this happens after the model has answered, so you pay for the call. Use `converse`, which works with all of them.
+Camel finds the family in the model ID, also with the prefix of an inference profile, such as `eu.` or `global.`. Models of other makers, such as DeepSeek, OpenAI or Qwen, give an error here. For `invokeTextModel`, this happens after the model has answered, so you pay for the call. Use `converse` for them.
 
 With `invokeTextModelStreaming`, the request is the same, and you get the text, or with `streamOutputMode=chunks` a list of pieces. The headers `CamelAwsBedrockCompletionReason`, `CamelAwsBedrockTokenCount` and `CamelAwsBedrockChunkCount` say more.
 

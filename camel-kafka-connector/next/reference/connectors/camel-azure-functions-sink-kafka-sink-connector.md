@@ -1,5 +1,7 @@
 # camel-azure-functions-sink-kafka-connector sink configuration
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Connector Description: Forward data to an Azure Function.
 
 When using camel-azure-functions-sink-kafka-connector as sink make sure to use the following Maven dependency to have support for the connector:

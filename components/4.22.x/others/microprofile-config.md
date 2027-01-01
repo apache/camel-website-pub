@@ -1,5 +1,7 @@
 # Microprofile Config
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Since Camel 3.0**
 
 The microprofile-config component is used for bridging the Eclipse MicroProfile Config with the Properties Component. This allows using configuration management from Eclipse MicroProfile with Camel.

@@ -1,5 +1,7 @@
 # camel get sanitizer
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Get the violations the exchange sanitizer reported in running integrations (camel-sanitizer)
 
 Guide: [Camel CLI - Managing Integrations](../camel-jbang-managing.md)

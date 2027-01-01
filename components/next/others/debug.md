@@ -1,5 +1,7 @@
 # Debug
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Since Camel 3.15**
 
 The camel-debug enables Camel debugger for third party tooling. This makes it easier to perform debugging in IDEs such as IDEA, Eclipse, VSCode

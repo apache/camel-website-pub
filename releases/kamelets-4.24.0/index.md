@@ -1,5 +1,7 @@
 # Apache camel-kamelets 4.24.0 Release
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 ## New and Noteworthy
 
 ## Security fixes in this release

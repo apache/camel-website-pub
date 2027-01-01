@@ -1,5 +1,7 @@
 # Kamelet
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Send messages to or consume messages from Kamelets, the route templates from which Camel creates a route for each use.
 
 ## What’s inside

@@ -1,5 +1,7 @@
 # Huawei Cloud Face Recognition Service (FRS)
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Detect faces in images, compare the faces in two images and check the liveness of a person in a video with Huawei Cloud Face Recognition Service (FRS).
 
 ## What’s inside

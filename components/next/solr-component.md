@@ -1,5 +1,7 @@
 # Solr
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Solr component allows you to interface with an [Apache Solr](https://solr.apache.org/) server.
 
 -   **Category**: Search

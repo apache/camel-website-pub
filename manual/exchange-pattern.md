@@ -1,5 +1,7 @@
 # Exchange Pattern
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The _exchange pattern_ says if someone waits for an answer:
 
   

@@ -1,5 +1,7 @@
 # FHIR XML
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The FHIR-XML Data Format leverages [HAPI-FHIR’s](https://github.com/jamesagnew/hapi-fhir/blob/master/hapi-fhir-base/src/main/java/ca/uhn/fhir/parser/XmlParser.java) XML parser to parse to/from XML format to/from a HAPI-FHIR’s `IBaseResource`.
 
 -   **Category**: Health, XML

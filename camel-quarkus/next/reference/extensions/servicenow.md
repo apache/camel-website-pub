@@ -1,5 +1,7 @@
 # ServiceNow
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 JVM since1.0.0 Native since1.0.0
 
 Query and change records, attachments, import sets and service catalog items of a ServiceNow instance through its REST API.

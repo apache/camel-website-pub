@@ -1,5 +1,7 @@
 # Google BigQuery Standard SQL
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Run a query in Google BigQuery. To add many rows, use the [Google BigQuery](google-bigquery-component.md) component.
 
 -   **Category**: Cloud, Messaging

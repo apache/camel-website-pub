@@ -1,5 +1,7 @@
 # Openapi Java
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Since Camel 3.1**
 
 The Rest DSL can be integrated with the `camel-openapi-java` module which is used for exposing the REST services and their APIs using [OpenApi](https://www.openapis.org/).

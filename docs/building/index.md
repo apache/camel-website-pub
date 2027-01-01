@@ -1,5 +1,7 @@
 # Building
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 To learn how to build Camel, please check the documentation specific to the project you want to build:
 
 -   [Camel Core](../../manual/building.md)

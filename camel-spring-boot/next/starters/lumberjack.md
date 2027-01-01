@@ -1,5 +1,7 @@
 # Lumberjack
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Receive log events from Elastic Beats, such as Filebeat, and other clients of the Lumberjack protocol.
 
 ## What’s inside

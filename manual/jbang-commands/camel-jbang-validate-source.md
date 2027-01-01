@@ -1,5 +1,7 @@
 # camel validate source
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Validate any Camel source file: YAML, properties, Java, XSLT, XML
 
 Guide: [Camel CLI - Validation](../camel-jbang-validation.md)

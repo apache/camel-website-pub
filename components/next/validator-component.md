@@ -1,5 +1,7 @@
 # Validator
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Validation component performs XML validation of the message body using the JAXP Validation API and based on any of the supported XML schema languages, which defaults to [XML Schema](http://www.w3.org/XML/Schema).
 
 -   **Category**: Core, Validation

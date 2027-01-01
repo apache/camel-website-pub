@@ -1,5 +1,7 @@
 # Camel K Pipe Scaling
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 ## Manual Scaling
 
 A Pipe can be scaled using the `kubectl scale` command, e.g.:

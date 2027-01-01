@@ -1,5 +1,7 @@
 # camel verify
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Check routes against crashes, graceful stops and failed calls, without running them (Preview)
 
 Guide: [Camel CLI - Verify (Preview)](../camel-jbang-verify.md)

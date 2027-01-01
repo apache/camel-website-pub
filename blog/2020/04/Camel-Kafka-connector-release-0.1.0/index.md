@@ -1,5 +1,7 @@
 # Apache Camel Kafka Connector 0.1.0 Released
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Andrea Cosentino, Andrea Tarocchi in Releases
 
 Camel-Kafka-connector release 0.1.0

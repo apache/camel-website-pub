@@ -1,5 +1,7 @@
 # SNMP
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Poll and walk SNMP (Simple Network Management Protocol) devices, and send and receive SNMP traps.
 
 ## What’s inside

@@ -1,5 +1,7 @@
 # Google Calendar
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Manage calendars, events and access control rules in Google Calendar through the Google Calendar API.
 
 ## What’s inside

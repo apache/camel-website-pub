@@ -1,5 +1,7 @@
 # Disruptor VM
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The same as the [Disruptor](disruptor-component.md) component, for routes in different `CamelContext` of the same JVM. The messages wait in a ring buffer in memory.
 
 > **Tip**

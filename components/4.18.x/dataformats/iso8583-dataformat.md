@@ -1,5 +1,7 @@
 # ISO-8583
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Since Camel 4.14**
 
 This iso8583 data format supports reading and writing ISO-8583 messages (using the j8583 parser library).

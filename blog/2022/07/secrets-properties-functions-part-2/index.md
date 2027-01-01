@@ -1,5 +1,7 @@
 # Load properties from Vault/Secrets cloud services: an update
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Andrea Cosentino in Camel
 
 An update about loading properties from a Cloud vault service

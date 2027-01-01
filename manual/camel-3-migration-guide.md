@@ -1,5 +1,7 @@
 # Apache Camel 2.x to 3.0 Migration Guide
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 This document is intended to help you migrate your Apache Camel applications from version 2.x to 3.0.
 
 > **Important**

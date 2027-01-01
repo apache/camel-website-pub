@@ -1,5 +1,7 @@
 # Camel CLI - Kubernetes Plugin Advanced Options
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The [Kubernetes Plugin](camel-jbang-kubernetes.md) page covers what most applications need. This page lists the less common settings: the trait options, running as a CronJob, Knative, the Jolokia port and Prometheus metrics.
 
 ## Trait options

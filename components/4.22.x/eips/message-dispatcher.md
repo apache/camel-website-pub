@@ -1,5 +1,7 @@
 # Message Dispatcher
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Camel supports the [Message Dispatcher](https://www.enterpriseintegrationpatterns.com/patterns/messaging/MessageDispatcher.html) from the [EIP patterns](enterprise-integration-patterns.md) book.
 
 ![image](_images/eip/MessageDispatcher.gif)

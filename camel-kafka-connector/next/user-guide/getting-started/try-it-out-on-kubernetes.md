@@ -1,5 +1,7 @@
 # Try it out on Kubernetes
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 You can try CamelKafkaConnector using the [Strimzi Operator](https://strimzi.io), which simplifies Kafka cluster deployment and management on top of plain Kubernetes. This procedure assumes that you have `cluster-admin` rights, Internet access and an external registry for pushing images (i.e. quay.io).
 
 ## Deploy Kafka and KafkaConnect

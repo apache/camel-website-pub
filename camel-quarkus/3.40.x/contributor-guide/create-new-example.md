@@ -1,5 +1,7 @@
 # Create a new example project
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 This guide outlines how to contribute a new example project to [camel-quarkus-examples](https://github.com/apache/camel-quarkus-examples).
 
 1.  You should know [how to build](index.md#how-to-build).

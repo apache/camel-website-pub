@@ -1,5 +1,7 @@
 # Consul Cluster Service
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Consul Cluster Service starter provides a cluster service implementation using [HashiCorp Consul](https://www.consul.io/) for distributed coordination and leader election in Camel Spring Boot applications.
 
 ## Maven Dependency

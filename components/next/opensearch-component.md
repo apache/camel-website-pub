@@ -1,5 +1,7 @@
 # OpenSearch
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Save JSON documents in [OpenSearch](https://opensearch.org/) and search them. The component uses the OpenSearch Java client, version 3.
 
 > **Tip**

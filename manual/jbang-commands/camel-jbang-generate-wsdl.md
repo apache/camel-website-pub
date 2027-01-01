@@ -1,5 +1,7 @@
 # camel generate wsdl
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 List the services, ports and operations of a WSDL, or scaffold a cxf route in PAYLOAD mode
 
 Guide: [Camel CLI - Generate Routes and Code](../camel-jbang-generate.md)

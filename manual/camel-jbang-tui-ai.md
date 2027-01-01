@@ -1,5 +1,7 @@
 # Camel TUI AI Panel
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The AI panel (`F8`) lets you ask about your integrations in plain language: the AI sees what the TUI sees, reads the sources and the catalog, and can change files with your confirmation. It works with hosted models and with local models through Ollama, so nothing has to leave your machine (see [Local Models](camel-jbang-tui-local-models.md)).
 
 See [Camel TUI](camel-jbang-tui.md) for getting started and the other pages.

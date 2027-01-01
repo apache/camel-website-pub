@@ -1,5 +1,7 @@
 # IMAP
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Send emails with SMTP and receive emails by polling a mailbox with IMAP or POP3.
 
 ## What’s inside

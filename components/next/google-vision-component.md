@@ -1,5 +1,7 @@
 # Google Cloud Vision
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Ask Google what is in a picture: things, text, faces, logos or places.
 
 -   **Category**: Cloud, AI

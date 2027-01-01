@@ -1,5 +1,7 @@
 # Metrics
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Metrics component allows collecting various metrics directly from Camel routes. Supported metric types are [counter](#MetricsComponent-counter), [histogram](#MetricsComponent-histogram), [meter](#MetricsComponent-meter), [timer](#MetricsComponent-timer) and [gauge](#MetricsComponent-gauge). [Metrics](http://metrics.dropwizard.io) provides a simple way to measure the behaviour of applications. The configurable reporting backend enables different integration options for collecting and visualizing statistics. The component also provides a `MetricsRoutePolicyFactory` which allows exposing route statistics using Dropwizard Metrics, see bottom of page for details.
 
 -   **Category**: Monitoring

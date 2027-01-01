@@ -1,5 +1,7 @@
 # AWS CloudWatch
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Send metric data to Amazon CloudWatch, list metrics and describe alarms.
 
 ## What’s inside

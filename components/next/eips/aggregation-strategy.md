@@ -1,5 +1,7 @@
 # Aggregation Strategies
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 An aggregation strategy says how two messages become one. Camel calls it again and again: with the result so far, and the next message. Six EIPs use it:
 
   

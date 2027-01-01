@@ -1,5 +1,7 @@
 # Camel + JBang: bringing the world of Java scripting to Camel
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Otavio Rodolfo Piske in Camel
 
 Camel + JBang

@@ -1,5 +1,7 @@
 # IBM Watson Speech to Text
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Transcribe audio to text with IBM Watson Speech to Text, and list or get its speech models and custom language models.
 
 ## What’s inside

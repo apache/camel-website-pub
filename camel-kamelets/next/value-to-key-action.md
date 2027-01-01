@@ -1,5 +1,7 @@
 # ![value to key action](_images/kamelets/value-to-key-action.svg) Value to Key Action
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Provided by: "Apache Software Foundation"**
 
 **Support Level for this Kamelet is: "Stable"**

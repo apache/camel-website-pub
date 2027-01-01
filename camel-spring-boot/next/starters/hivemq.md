@@ -1,5 +1,7 @@
 # HiveMQ
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Send messages to and receive messages from an MQTT broker with the HiveMQ MQTT Client.
 
 ## What’s inside

@@ -1,5 +1,7 @@
 # REST
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Expose REST services or call external REST services.
 
 ## What’s inside

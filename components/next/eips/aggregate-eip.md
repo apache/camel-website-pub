@@ -1,5 +1,7 @@
 # Aggregate
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Collects messages that belong together, and sends them on as one message. Use it to write 500 rows to a database at once, to wait for the order and its payment, or to send one e-mail for all the alerts of an hour.
 
 ![Three messages with an inventory item each go through an aggregator, and come out as one inventory order](_images/eip/Aggregator.gif)

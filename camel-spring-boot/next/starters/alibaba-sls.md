@@ -1,5 +1,7 @@
 # Alibaba Simple Log Service (SLS)
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Write logs, query logs, and list Logstores on Alibaba Cloud Simple Log Service (SLS).
 
 ## What’s inside

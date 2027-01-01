@@ -1,5 +1,7 @@
 # ArangoDb
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 JVM since1.1.0 Native since1.1.0
 
 Store, find, update and delete documents, vertices and edges in an ArangoDB database, and run AQL queries.

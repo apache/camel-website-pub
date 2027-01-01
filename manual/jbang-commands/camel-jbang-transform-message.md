@@ -1,5 +1,7 @@
 # camel transform message
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Transform message from one format to another, in an empty Camel that it starts in the background
 
 Guide: [Camel CLI - Data Transformation](../camel-jbang-transforming.md)

@@ -1,5 +1,7 @@
 # File - Writing Files
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 [Back to the File component](../file-component.md)
 
 Names, subfolders, and what happens when the file exists already.

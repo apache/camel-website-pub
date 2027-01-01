@@ -1,5 +1,7 @@
 # HL7
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The HL7 component is used for working with the HL7 MLLP protocol and [HL7 v2 messages](http://www.hl7.org/implement/standards/product_brief.cfm?product_id=185) using the [HAPI library](https://hapifhir.github.io/hapi-hl7v2/).
 
 This component supports the following:

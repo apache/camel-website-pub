@@ -1,5 +1,7 @@
 # Dropbox
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Upload, download and manage files, folders, groups, collaborations, etc on Dropbox.
 
 ## What’s inside

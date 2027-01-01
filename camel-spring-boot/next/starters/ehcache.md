@@ -1,5 +1,7 @@
 # Ehcache
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Store, get and remove the entries of an Ehcache 3 cache, and receive the events of its entries.
 
 ## What’s inside

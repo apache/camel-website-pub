@@ -1,5 +1,7 @@
 # FTP - Reading Files
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 [Back to FTP Component](../ftp-component.md)
 
 How to choose the files, and how to read large files, one file, or one folder with several instances of your application. The options are the same for FTP, FTPS and SFTP, if not stated otherwise.

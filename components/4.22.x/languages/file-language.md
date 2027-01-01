@@ -1,5 +1,7 @@
 # File
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Since Camel 1.1**
 
 The File Expression Language is an extension to the [Simple](simple-language.md) language, adding file related capabilities. These capabilities are related to common use cases working with file path and names. The goal is to allow expressions to be used with the [File](../file-component.md) and [FTP](../ftp-component.md) components for setting dynamic file patterns for both consumer and producer.

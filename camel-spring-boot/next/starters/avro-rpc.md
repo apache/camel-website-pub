@@ -1,5 +1,7 @@
 # Avro RPC
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Call and expose Apache Avro RPC services over HTTP or Netty.
 
 ## What’s inside

@@ -1,5 +1,7 @@
 # AWS Kinesis Firehose
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Send records to Amazon Data Firehose (before: Kinesis Data Firehose). Firehose collects them for some minutes, and writes them as files to S3, or to Redshift, OpenSearch or Snowflake.
 
 -   **Category**: Cloud, Messaging

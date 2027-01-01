@@ -1,5 +1,7 @@
 # Webhook
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Expose webhook endpoints to receive push notifications for other Camel components.
 
 ## What’s inside

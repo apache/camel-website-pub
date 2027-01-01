@@ -1,5 +1,7 @@
 # Bean Method
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 **Since Camel 1.3**
 
 The Bean language is used for calling a method on an existing Java bean.

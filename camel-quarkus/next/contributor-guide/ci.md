@@ -1,5 +1,7 @@
 # Camel Quarkus CI Builds
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 ## Branches
 
 <table class="tableblock frame-all grid-all stretch"><colgroup><col> <col></colgroup><tbody><tr><td class="tableblock halign-left valign-top">main</td><td class="tableblock halign-left valign-top">Latest releasable work</td></tr><tr><td class="tableblock halign-left valign-top">camel-main</td><td class="tableblock halign-left valign-top">To verify camel-quarkus against the latest Camel SNAPSHOT release</td></tr><tr><td class="tableblock halign-left valign-top">quarkus-main</td><td class="tableblock halign-left valign-top">To verify camel-quarkus against the latest Quarkus SNAPSHOT release</td></tr></tbody></table>

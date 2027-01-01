@@ -1,5 +1,7 @@
 # Camel Designer's new mapping system
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Bruno Meseguer in Tooling
 
 Camel Designer's new mapping system

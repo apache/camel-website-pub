@@ -1,5 +1,7 @@
 # Pinecone
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Pinecone Component provides support for interacting with the [Pinecone Vector Database](https://pinecone.io/).
 
 -   **Category**: Database, AI

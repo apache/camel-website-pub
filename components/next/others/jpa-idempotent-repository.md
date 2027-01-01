@@ -1,5 +1,7 @@
 # JPA - Idempotent Repository
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 [Back to JPA Component](../jpa-component.md)
 
 How to leave out messages that came already, with a table in your database.

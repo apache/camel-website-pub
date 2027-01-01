@@ -1,5 +1,7 @@
 # Content Filter
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 A message often has more data than the next system needs or may see. A content filter removes the rest. It is the [Content Filter](https://www.enterpriseintegrationpatterns.com/patterns/messaging/ContentFilter.html) from the [EIP patterns](enterprise-integration-patterns.md).
 
 ![A content filter receives a message with three parts and sends on a message with only one of them](_images/eip/ContentFilter.gif)

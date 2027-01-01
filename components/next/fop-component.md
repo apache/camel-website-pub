@@ -1,5 +1,7 @@
 # FOP
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The FOP component allows you to render a message into different output formats using [Apache FOP](https://xmlgraphics.apache.org/fop/index.html).
 
 -   **Category**: File, Transformation

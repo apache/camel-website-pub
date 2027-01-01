@@ -1,5 +1,7 @@
 # PGP
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 JVM since3.13.0 Native since3.13.0
 
 Encrypt and decrypt messages using Bouncy Castle OpenPGP API.

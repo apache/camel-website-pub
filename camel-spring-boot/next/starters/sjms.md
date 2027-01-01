@@ -1,5 +1,7 @@
 # Simple JMS
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Send messages to and receive messages from a JMS queue or topic using the plain JMS 1.1 API, without Spring JMS.
 
 ## What’s inside

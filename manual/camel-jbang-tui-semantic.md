@@ -1,5 +1,7 @@
 # Camel TUI Semantic
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The tab for the [Semantic language](../components/next/languages/semantic-language.md): the experts and definitions of an integration, how to try them, and a history of what they decided.
 
 See [Observing Integrations](camel-jbang-tui-observe.md) for a table of all tabs.

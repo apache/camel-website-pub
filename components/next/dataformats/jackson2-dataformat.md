@@ -1,5 +1,7 @@
 # JSON Jackson 2
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Jackson is a Data Format that uses the [Jackson Library](https://github.com/FasterXML/jackson-core)
 
 **Java**

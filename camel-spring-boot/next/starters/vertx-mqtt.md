@@ -1,5 +1,7 @@
 # Vert.x MQTT
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Send and receive messages with an MQTT 3.1.1 or MQTT 5 broker, using the Vert.x MQTT client.
 
 ## What’s inside

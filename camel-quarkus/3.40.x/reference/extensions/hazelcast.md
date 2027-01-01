@@ -1,5 +1,7 @@
 # Hazelcast Atomic Number
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 JVM since1.1.0 Native since1.6.0 ⚠️Deprecated
 
 Increment, decrement, set, etc. Hazelcast atomic number (a grid wide number).

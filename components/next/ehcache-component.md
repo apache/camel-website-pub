@@ -1,5 +1,7 @@
 # Ehcache
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Ehcache component enables you to perform caching operations using Ehcache 3 as the Cache Implementation.
 
 The Cache consumer is an event based consumer and can be used to listen and respond to specific cache activities.

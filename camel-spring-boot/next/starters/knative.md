@@ -1,5 +1,7 @@
 # Knative
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Send events to and receive events from Knative brokers, channels and services as CloudEvents over HTTP.
 
 ## What’s inside

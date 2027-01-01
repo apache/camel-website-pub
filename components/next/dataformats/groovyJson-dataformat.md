@@ -1,5 +1,7 @@
 # Groovy JSon
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The Groovy JSon data format is a basic data format to transform JSon to Map objects, and back to JSon; using the Groovy JSon builder and slurper.
 
 This is convenient when working with JSon and using Groovy for data manipulation.

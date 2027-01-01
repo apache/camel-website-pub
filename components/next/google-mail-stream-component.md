@@ -1,5 +1,7 @@
 # Google Mail Stream
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Get a message for each new mail in a Gmail mailbox. To send mails, use the [Google Mail](google-mail-component.md) component.
 
 -   **Category**: Cloud, Mail

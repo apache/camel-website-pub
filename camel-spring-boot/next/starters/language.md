@@ -1,5 +1,7 @@
 # Language
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Execute scripts in any of the languages supported by Camel.
 
 ## What’s inside

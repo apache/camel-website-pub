@@ -1,5 +1,7 @@
 # Articles
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 ## Camel Videos
 
 -   [Cadec 2026 Large Project Migration from Mule to Apache Camel](https://www.youtube.com/watch?v=gZvZOXiL5fo) - Cadec (January 2026) use-case how they migrated 340 integrations from Mule to Camel (Swedish)

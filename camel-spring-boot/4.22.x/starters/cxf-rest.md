@@ -1,5 +1,7 @@
 # CXF-RS
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Expose JAX-RS REST services using Apache CXF or connect to external REST services using CXF REST client.
 
 ## What’s inside

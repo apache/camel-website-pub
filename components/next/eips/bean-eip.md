@@ -1,5 +1,7 @@
 # Bean
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Calls a method of a Java object. The method gets the message body, and what it returns is the new body. This is the easiest way to use your own Java code in a route, and the class needs nothing from Camel.
 
 ## Example

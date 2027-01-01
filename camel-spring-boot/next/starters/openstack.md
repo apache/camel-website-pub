@@ -1,5 +1,7 @@
 # OpenStack Cinder
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Manage volumes and volume snapshots in OpenStack Cinder block storage.
 
 ## What’s inside

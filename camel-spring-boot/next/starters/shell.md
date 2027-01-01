@@ -1,5 +1,7 @@
 # Shell
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Receive the lines a user types at an interactive terminal prompt and print the reply of the route to the terminal.
 
 ## What’s inside

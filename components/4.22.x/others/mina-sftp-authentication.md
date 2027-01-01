@@ -1,5 +1,7 @@
 # MINA SFTP Authentication
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 [Back to MINA SFTP Component](../mina-sftp-component.md)
 
 The MINA SFTP component supports multiple authentication methods.

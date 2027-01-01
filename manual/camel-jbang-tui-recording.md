@@ -1,5 +1,7 @@
 # Camel TUI Screenshots and Demo Recordings
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 The TUI can show itself: take a screenshot of the screen, explain it with captions while you present, and record a session as an animated GIF for documentation, a blog post or a pull request. A recording is scripted as a `.tape` file that the TUI plays, so it is repeatable, and an AI agent can write and run it as well as you can.
 
 See [Camel TUI](camel-jbang-tui.md) for getting started and the other pages.

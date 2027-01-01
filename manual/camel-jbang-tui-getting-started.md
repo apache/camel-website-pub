@@ -1,5 +1,7 @@
 # Camel TUI Getting Started
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 There are several ways to get going with the TUI: point it at integrations that already run, run one of the built-in examples, open a project directory, or connect an existing Spring Boot or Quarkus application.
 
 See [Camel TUI](camel-jbang-tui.md) for the tabs, the keyboard shortcuts and the other pages.

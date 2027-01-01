@@ -1,5 +1,7 @@
 # Script
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Runs a script that changes the message, in [Groovy](../languages/groovy-language.md) or another [language](../languages/index.md). Use it for a few lines of code that are not worth a Java class.
 
 ## Example

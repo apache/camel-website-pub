@@ -1,5 +1,7 @@
 # Convert Body To
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Converts the message body to another Java type, with the [type converters](../../../manual/type-converter.md) of Camel. To turn JSON or XML into a Java object, use [Unmarshal](unmarshal-eip.md).
 
 ## Example

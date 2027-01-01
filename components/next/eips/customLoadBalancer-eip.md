@@ -1,5 +1,7 @@
 # Custom Load Balancer
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Your own Java code says which endpoint gets the message. It is a policy of the [Load Balance](loadBalance-eip.md) EIP.
 
 > **Tip**

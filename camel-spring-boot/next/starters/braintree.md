@@ -1,5 +1,7 @@
 # Braintree
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Process payments and manage customers, payment methods, subscriptions and disputes with the Braintree payment gateway.
 
 ## What’s inside

@@ -1,5 +1,7 @@
 # Couchbase
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Poll documents from a Couchbase bucket with SQL++ (N1QL) or view queries, and store, get or remove documents by id.
 
 ## What’s inside

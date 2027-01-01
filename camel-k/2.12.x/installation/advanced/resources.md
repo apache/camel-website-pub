@@ -1,5 +1,7 @@
 # Infrastructure Pods and Resource Management
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 During the installation procedure you will be able to provide information on how to best "operationalize" your infrastructure. Here we give you some Kubernetes best practices you can use in order to configure a production ready environment.
 
 The usage of these advanced configuration assumes you’re familiar with the [Kubernetes Scheduling](https://kubernetes.io/docs/concepts/scheduling-eviction/) concepts and configurations.

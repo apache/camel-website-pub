@@ -1,5 +1,7 @@
 # AWS Eventbridge
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Send events to an event bus in Amazon EventBridge, and receive the events of a rule. A rule picks the events that somebody wants, and EventBridge sends them to its targets.
 
 -   **Category**: Cloud, Management

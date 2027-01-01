@@ -1,5 +1,7 @@
 # Resilience4j EIP
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 [Resilience4j](https://resilience4j.readme.io/) is the library behind the [Circuit Breaker](circuitBreaker-eip.md) with Camel Main and Spring Boot. That page has the examples, and says what happens to a message when the service is down. This one is about what is special to Resilience4j.
 
 ## Dependencies

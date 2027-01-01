@@ -1,5 +1,7 @@
 # Resequence
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Camel supports the [Resequencer](http://www.enterpriseintegrationpatterns.com/Resequencer.html) from the [EIP patterns](enterprise-integration-patterns.md).
 
 How can we get a stream of related but out-of-sequence messages back into the correct order?

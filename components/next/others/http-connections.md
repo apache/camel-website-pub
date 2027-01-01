@@ -1,5 +1,7 @@
 # HTTP - Timeouts, Proxy and Connections
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 [Back to the HTTP component](../http-component.md)
 
 How long Camel waits, and how it connects to the server.

@@ -1,5 +1,7 @@
 # Hazelcast
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 JVM since1.1.0 Native since1.6.0
 
 Perform operations on Hazelcast distributed data structures such as map, multimap, list, set, queue, topic and ringbuffer.

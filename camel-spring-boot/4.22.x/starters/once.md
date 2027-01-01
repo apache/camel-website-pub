@@ -1,5 +1,7 @@
 # Once
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Trigger a single message only once at startup (useful for development and testing purposes).
 
 ## What’s inside

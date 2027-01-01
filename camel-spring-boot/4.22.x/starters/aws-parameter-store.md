@@ -1,5 +1,7 @@
 # AWS Parameter Store
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 Manage parameters using AWS Systems Manager (SSM) Parameter Store.
 
 ## What’s inside

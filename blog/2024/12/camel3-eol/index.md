@@ -1,5 +1,7 @@
 # Apache Camel 3 - End of Life
 
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
 by Claus Ibsen, Gregor Zurowski in Camel
 
 Apache Camel 3 is end of life
