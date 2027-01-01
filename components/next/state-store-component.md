@@ -181,7 +181,9 @@ An explicit `backend` option on the endpoint still takes precedence over the fac
 
 ### In-Memory (default)
 
-The default backend (`MemoryKeyValueRepository`) stores entries in a `ConcurrentHashMap`. TTL expiry is lazy — entries are checked and removed on access rather than by a background thread.
+The default backend (`MemoryKeyValueRepository`) stores entries in a map. An expired entry is removed when its key is read, and from time to time when new entries with a TTL are stored. There is no background thread.
+
+The number of entries has no limit, unless you make a bean of the backend and set its [`maximumSize`](eips/keyValueRepository.md#_memorykeyvaluerepository).
 
 No additional dependency is needed beyond `camel-state-store`.
 

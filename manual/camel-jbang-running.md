@@ -328,13 +328,13 @@ Instead of `--open-api`, the specification can also be in a route file, as the b
 | Option | What it does |
 | --- | --- |
 | `--logging-level=DEBUG` | The level of the root logger: `ERROR`, `WARN`, `INFO` (the default), `DEBUG` or `TRACE`. |
-| `--logging-category=org.apache.kafka=DEBUG` | The level of one category; repeat it for more (see [Per-category logging](camel-jbang-managing.md#_per_category_logging)). |
+| `--logging-category=org.apache.kafka=DEBUG` | The level of one category; repeat it for more (see [Per-category logging](camel-jbang-tracing.md#_per_category_logging)). |
 | `--logging-json` | Logs as JSON lines (ECS layout), for a log collector. |
 | `--logging-color` | Colors the log. By default the colors are on in a terminal, and off with `NO_COLOR`, in CI or in a pipe; `FORCE_COLOR` turns them on. |
 | `--logging-config-path=log4j2.properties` | Uses your own Log4j 2 configuration file as it is, instead of the one of the Camel CLI. |
 | `--logging=false` | Turns logging off. |
 
-To change the levels of a running integration, use `camel cmd logger` (see [Configuring logging levels](camel-jbang-managing.md#_configuring_logging_levels)).
+To change the levels of a running integration, use `camel cmd logger` (see [Configuring logging levels](camel-jbang-tracing.md#_configuring_logging_levels)).
 
 ## Stopping after a while
 
@@ -605,7 +605,7 @@ Limitations compared to the `jbang` runtime:
     
 -   `--sanitizer` adds `camel-sanitizer`; with Spring Boot it is switched on with `-Dcamel.sanitizer.enabled=true` unless the profile is `prod`. It is not supported with Quarkus yet.
     
--   Dev mode reloads YAML and XML route files from the original source directory; Java sources cannot be live-reloaded (Spring Boot uses dev-tools and Quarkus its dev mode instead). With Camel Main, a reload also removes the routes of Java `RouteBuilder` classes (stop and run again to get them back), and it does not work for a route file whose path contains a character such as `+`, `,`, `*`, `?`, `{{` or a URL escape like `%20`.
+-   Dev mode reloads YAML and XML route files from the original source directory; Java sources cannot be live-reloaded (Spring Boot uses dev-tools and Quarkus its dev mode instead). With Camel Main, a reload also removes the routes of Java `RouteBuilder` classes (stop and run again to get them back), and it does not work for a route file whose path contains a character such as `` `, `,`, `*+ ``, `?`, `{{` or a URL escape like `%20`.
     
 -   Quarkus versions are locked to a specific Camel version (`camel version list --runtime=quarkus`)
     

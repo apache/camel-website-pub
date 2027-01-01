@@ -358,16 +358,17 @@ from("ai-tool:lookupUser?tags=users&description=Look up a user by ID" +
 **XML**
 
 ```xml
-<!-- Define tools with tags -->
-<route>
-  <from uri="ai-tool:weather?tags=weather,external-api&amp;description=Get weather for a city&amp;parameter.city=string&amp;parameter.city.description=The city name"/>
-  <to uri="bean:weatherService"/>
-</route>
-
-<route>
-  <from uri="ai-tool:lookupUser?tags=users&amp;description=Look up a user by ID&amp;parameter.id=integer&amp;parameter.id.description=The user ID&amp;parameter.id.required=true"/>
-  <to uri="bean:userService?method=findById(${header.id})"/>
-</route>
+<routes>
+  <!-- Define tools with tags -->
+  <route>
+    <from uri="ai-tool:weather?tags=weather,external-api&amp;description=Get weather for a city&amp;parameter.city=string&amp;parameter.city.description=The city name"/>
+    <to uri="bean:weatherService"/>
+  </route>
+  <route>
+    <from uri="ai-tool:lookupUser?tags=users&amp;description=Look up a user by ID&amp;parameter.id=integer&amp;parameter.id.description=The user ID&amp;parameter.id.required=true"/>
+    <to uri="bean:userService?method=findById(${header.id})"/>
+  </route>
+</routes>
 ```
 
 **YAML**

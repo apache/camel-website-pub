@@ -122,7 +122,7 @@ By default the management server does not authenticate the requests. Turn on aut
 -   JWT bearer tokens, when `jwtKeystoreType` is set (and `basicPropertiesFile` is not).
     
 
-`authenticationPath` limits authentication to some paths, such as `/q/`**. When it is not set, every request needs authentication (`/`**).
+`authenticationPath` limits authentication to some paths, such as `/q/*`. When it is not set, every request needs authentication (`/*`).
 
 ### HTTP Basic authentication
 
@@ -210,7 +210,7 @@ The options most often used. All 31 options, with their types, are listed in [Ca
 | `camel.management.openapiUiEnabled` | `false` | Serve Swagger UI at `/q/openapi` (development only). |
 | `camel.management.useGlobalSslContextParameters` | `false` | Serve HTTPS with the global SSL configuration. |
 | `camel.management.authenticationEnabled` | `false` | Whether to authenticate the requests. |
-| `camel.management.authenticationPath` |  | The paths that need authentication, such as `/q/`**. When not set, `/`**. |
+| `camel.management.authenticationPath` |  | The paths that need authentication, such as `/q/*`. When not set, `/*`. |
 | `camel.management.authenticationRealm` |  | The realm of the `WWW-Authenticate` header (`vertx-web` for Basic). |
 | `camel.management.basicPropertiesFile` |  | The users file for HTTP Basic authentication. |
 | `camel.management.jwtKeystoreType` |  | The keystore type (such as `jks` or `pkcs12`) for JWT authentication. |

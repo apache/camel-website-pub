@@ -10,7 +10,7 @@ Keep what differs between environments, such as host names, credentials and size
 | Camel itself | `camel.main.*` options | [Camel Main](../components/4.22.x/others/main.md) for the options, and [CamelContext Auto Configuration](camelcontext-autoconfigure.md) for how they are applied |
 | All endpoints of a component | `camel.component.<name>.*` options | The _Component Options_ of each [component](../components/4.22.x/index.md) |
 | A data format or a language | `camel.dataformat.<name>.*` and `camel.language.<name>.*` options | [Data Formats](../components/4.22.x/dataformats/index.md) and [Languages](../components/4.22.x/languages/index.md) |
-| One endpoint | The options in its URI, or the parameters in YAML | [URIs](uris.md) |
+| One endpoint | The options in its URI, or the parameters in YAML | [URIs](endpoint.md) |
 | A value used in the routes | A placeholder, such as `{{orderTopic}}` | [Property placeholders](using-propertyplaceholder.md) |
 | Beans that components need, such as a `DataSource` | `camel.beans.*` options, or the beans of the runtime | [Property Binding](property-binding.md) and [Java Beans](camel-jbang-beans.md) |
 

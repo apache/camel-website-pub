@@ -1,229 +1,112 @@
 # CamelContext
 
-The [`CamelContext`](https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/CamelContext.html) is the runtime system, which holds together all the fundamental concepts of Apache Camel (routes, endpoints, components, etc).
+The `CamelContext` is the running Camel. It holds the routes, the components and all the rest, and it starts and stops them. An application usually has one.
 
-This context object represents the Camel runtime system. Typically, you have one `CamelContext` instance in an application. The [Architecture](architecture.md) page has a diagram of the `CamelContext` and what it holds.
+## Example
 
-The `CamelContext` provides access to many features and services, the most notable being components, type converters, a registry, endpoints, routes, data formats, and languages.
+You rarely create it yourself, as Camel Main, Spring Boot and Quarkus do it. You use it when your own code needs something of Camel. This processor starts another route:
 
-The following table lists the most common services provided by the `CamelContext`:
-
- 
-| Service | Description |
-| --- | --- |
-| [Components](component.md) | Contains the components used. |
-| [Endpoints](endpoint.md) | Contains the endpoints that have been used. |
-| [Routes](routes.md) | The routes in use. |
-| [Data formats](data-format.md) | Contains the loaded data formats. |
-| [Languages](languages.md) | Contains the loaded languages. |
-| [Type converters](type-converter.md) | Contains the loaded type converters. Camel has a mechanism that allows you to manually or automatically convert from one type to another. |
-| [Registry](registry.md) | Contains a registry that allows you to look up beans. |
-
-## CamelContext 101
-
-To give you a better understanding of Apache Camel, we’ll discuss what is inside the `CamelContext`.
-
-### Routing Engine
-
-Camel’s routing engine moves messages under the hood and does all the heavy lifting to ensure that messages are routed properly. It is not exposed to the developer, but you should be aware that it’s there.
-
-### Routes
-
-[Routes](routes.md) are a core abstraction for Camel. The simplest way to define a route is as a chain of [Processors](processor.md). There are many reasons for using routers in messaging applications. By decoupling clients from servers, and producers from consumers, routes can, for example, do the following:
-
--   Decide dynamically what server a client will invoke
-    
--   Provide a flexible way to add extra processing
-    
--   Allow independent development for clients and servers
-    
--   Foster better design practices by connecting disparate systems that do one thing well
-    
--   Allow for clients of servers to be stubbed out (using [mocks](../components/4.22.x/mock-component.md)) for testing purposes
-    
-
-Each route in Camel has a unique identifier. You can use the identifier to log, debug, monitor, and start and stop routes.
-
-Routes have one and only one input source for messages. They are effectively tied to an input endpoint.
-
-### Domain Specific Language (DSL)
-
-To wire processors and endpoints together to form routes, Camel defines a [DSL](dsl.md).
-
-In Camel with Java, DSL means a fluent Java API that contains methods named for EIP terms. Camel provides multiple DSL languages. You could define the same route using the XML and YAML DSL as well.
-
-Here, in a single Java statement, you define a route that consumes files from a [file](../components/4.22.x/file-component.md) endpoint. Camel uses the [Filter EIP](../components/4.22.x/eips/filter-eip.md) to route the messages using an XPath predicate to test whether the message is not a test order. If a message passes the test, Camel forwards it to the [JMS](../components/4.22.x/jms-component.md) endpoint. Messages failing the filter test are skipped.
-
-**Java**
+_Java-only: get the CamelContext from the exchange_
 
 ```java
-from("file:data/inbox")
-    .filter().xpath("/order[not(@test)]")
-        .to("jms:queue:order");
+public class StartImport implements Processor {
+
+    @Override
+    public void process(Exchange exchange) throws Exception {
+        CamelContext context = exchange.getContext();
+        context.getRouteController().startRoute("import");
+    }
+}
 ```
 
-**XML**
+## How to Get It
 
-```xml
-<route>
-    <from uri="file:data/inbox"/>
-    <filter>
-        <xpath>/order[not(@test)]</xpath>
-        <to uri="jms:queue:order"/>
-    </filter>
-</route>
+ 
+| In | Use |
+| --- | --- |
+| A `RouteBuilder` | `getContext()` |
+| A `Processor` | `exchange.getContext()` |
+| A method that a route calls | A parameter of the type `CamelContext` |
+| A bean of the registry | Implement `CamelContextAware`. Camel then calls `setCamelContext`. |
+| Spring Boot | `@Autowired CamelContext context` |
+| Quarkus | `@Inject CamelContext context` |
+
+## How to Configure It
+
+Most settings are properties, such as `camel.main.name = orders` in `application.properties`. They work with Camel Main, the Camel CLI and Spring Boot, see [the options](../components/4.22.x/others/main.md). For the rest, write a class:
+
+_Java-only: change the CamelContext before the routes are loaded_
+
+```java
+public class MyConfiguration implements CamelConfiguration {
+
+    @Override
+    public void configure(CamelContext context) {
+        context.getGlobalOptions().put("CamelJacksonEnableTypeConverter", "true");
+    }
+}
 ```
 
-**YAML**
+ 
+| Runtime | How Camel finds the class |
+| --- | --- |
+| Camel CLI | It is one of the files of `camel run` |
+| Camel Main | It is in the package of your main class, or you give it to `main.configure().addConfiguration(…​)` |
+| Spring Boot | Use a bean of the type `CamelContextConfiguration` instead |
+| Quarkus | See the documentation of [Camel Quarkus](/camel-quarkus/latest/) |
 
-```yaml
-- route:
-    from:
-      uri: file:data/inbox
-      steps:
-        - filter:
-            expression:
-              xpath:
-                expression: "/order[not(@test)]"
-            steps:
-              - to:
-                  uri: jms:queue:order
-```
+## What You Can Do with It
 
-The DSLs provide a nice abstraction for Camel users to build applications. Under the hood, though, a route is composed of a graph of processors.
+ 
+| To | Call |
+| --- | --- |
+| Send a message | `createProducerTemplate()`, see [ProducerTemplate](producertemplate.md) |
+| Start or stop a route | `getRouteController()`, see [Route Controller](route-controller.md) |
+| Add a route | `addRoutes(…​)`, see [Routes](routes.md#_managing_routes_at_runtime) |
+| Look up or add a bean | `getRegistry()`, see [Registry](registry.md) |
+| Convert a value to another type | `getTypeConverter()`, see [Type Converter](type-converter.md) |
+| Get the value of a placeholder | `resolvePropertyPlaceholders("{{shop.name}}")`, see [Property Placeholders](using-propertyplaceholder.md) |
+| Get an endpoint or a component | `getEndpoint("jms:queue:orders")`, `getComponent("jms")` |
+| Get a thread pool | `getExecutorServiceManager()`, see [Threading Model](threading-model.md) |
+| Know when something happens | An [Event Notifier](event-notifier.md) |
 
-### Processors
+## How the Parts Work Together
 
-The [processor](processor.md) is a core Camel concept that represents a node capable of using, creating, or modifying an incoming [exchange](exchange.md).
+For a table of all concepts, see [Architecture](architecture.md). Here is what they do when a message comes.
 
-During routing, exchanges flow from one processor to another; as such, you can think of a route as a graph having specialized processors as the nodes, and lines that connect the output of one processor to the input of another. Processors could be implementations of EIPs, producers for specific components, or your own custom code. The figure below shows the flow between processors.
+### From the URI to the Endpoint
 
-![The consumer creates the exchange, each processor works on the current message, and at the end of the route the exchange pattern decides: InOnly sends no reply, InOut returns the message to the caller as the reply.](_images/route-message-flow.svg)
-
-A route starts with a consumer (i.e., `from` in the DSL) that populates the initial [exchange](exchange.md). Each processor works on the current message of the exchange (`exchange.getMessage()`), which the next processor receives. The [exchange pattern](exchange-pattern.md) of the exchange determines, at the end of a route, whether a reply needs to be sent back to the caller of the route. If the exchange pattern (MEP) is `InOnly`, no reply will be sent back. If it’s `InOut`, Camel returns the message as it is at the end of the route.
-
-### Exchange
-
-The [Exchange](exchange.md) is the message container that flows through a route. Every time a consumer receives a message, it wraps it in an Exchange and sends it through the route’s processor chain.
-
-An Exchange holds the following. The [Message Exchange](exchange.md) page has a diagram of an exchange, and a table of when to use headers, exchange properties or variables.
-
--   **Message** — the current message being processed (`exchange.getMessage()`). Processors read and modify it.
-    
--   **Exchange Properties** — a `Map<String, Object>` of metadata that belongs to the exchange. Properties follow the exchange into routes called with [Direct](../components/4.22.x/direct-component.md) (same exchange) and are copied to routes called with [SEDA](../components/4.22.x/seda-component.md). Producers never send them to external systems.
-    
--   **Exception** — set when processing fails. Used by [error handlers](error-handler.md) and [exception clauses](exception-clause.md) to determine how to handle the failure.
-    
-
-The [Exchange Pattern](exchange-pattern.md) (MEP) determines whether the exchange is one-way (`InOnly`) or request-reply (`InOut`). For `InOut`, Camel returns the final message as the reply to the caller.
-
-### Variables
-
-[Variables](variables.md) are the recommended way to store user data during routing instead of exchange properties.
-
-Exchange properties are also used internally by Camel and some EIPs and components, which can lead to naming conflicts or unexpected behavior. Variables are exclusively for end users — Camel will never set or read your variables internally.
-
-Variables can be scoped at different levels:
-
--   **Exchange** (default) — private to the current exchange, same as exchange properties but without the risk of collisions with Camel internals
-    
--   **Route** — shared across all exchanges in a specific route
-    
--   **Group** — shared across a named group of routes
-    
--   **Global** — shared across the entire `CamelContext`
-    
-
-Variables also integrate with commonly used EIPs (`to`, `enrich`, `poll`, `unmarshal`, etc.) via `variableSend` and `variableReceive` options, making it easy to gather data from external systems without modifying the current message.
-
-See [Variables](variables.md) for the full reference.
-
-### Message
-
-A [Message](exchange.md) has two parts:
-
--   **Body** — the payload. Can be any Java type. Camel’s [type converter](type-converter.md) system automatically converts between types when needed (for example, `String` to `InputStream`, JSON to POJO, `byte[]` to `String`).
-    
--   **Headers** — a `Map<String, Object>` of metadata. Headers are propagated to and from external systems by producers and consumers. For example, the File component sets `CamelFileName`, and the HTTP component maps HTTP headers. Camel-internal headers use the `Camel` prefix.
-    
-
-Attachments (mail, SOAP) are not part of the message itself: the camel-attachments module adds them (`AttachmentMessage`).
-
-> **Note**
-> Headers and exchange properties are different. Headers travel with the message and can be sent to external systems. Exchange properties belong to the exchange and are never sent to external systems.
-
-A producer may replace the message and its headers, for example with the reply of a request/reply call. Store a value that you need later in an exchange property or a [variable](variables.md), not in a header.
-
-### Component
-
-[Components](../components/4.22.x/index.md) are the main extension point in Camel.
-
-From a programming point of view, components are fairly simple: they’re associated with a name that’s used in a [URI](uris.md), and they act as a factory of [endpoints](endpoint.md).
-
-For example, `FileComponent` is referred to by file in a URI, and it creates `FileEndpoint`. The endpoint is perhaps an even more fundamental concept in Camel.
-
-### Endpoint
-
-An [endpoint](endpoint.md) is the Camel abstraction that models the end of a channel through which a system can send or receive messages.
-
-In Camel, you configure endpoints by using URIs, such as `file:data/inbox?delay=5000`, and you also refer to endpoints this way. At runtime, Camel looks up an endpoint based on the URI notation. The figure below shows how this works.
+A route names its [endpoints](endpoint.md) with a URI. The first part chooses the [component](component.md), and the component creates the endpoint from the rest:
 
 ![The endpoint URI file:data/inbox?delay=5000 has three parts: the scheme file selects the File component, the context path data/inbox is the folder to read, and the option delay=5000 polls every 5 seconds.](_images/endpoint-uri-syntax.svg)
 
-The scheme (1) denotes which Camel component handles that type of endpoint. In this case, the scheme of `file` selects `FileComponent`. `FileComponent` then works as a factory, creating `FileEndpoint` based on the remaining parts of the URI. The context path `data/inbox` (2) tells `FileComponent` that the starting folder is `data/inbox`. The option, `delay=5000` (3) indicates that files should be polled at a 5-second interval.
-
-The next figure shows how an endpoint works together with an exchange, producers, and consumers.
+The endpoint creates a _consumer_ when it is in `from`, and a _producer_ when the route sends to it:
 
 ![A component creates endpoints from URIs. An endpoint creates the consumer, the producer and the exchanges, and the consumer calls the processor of the route for each exchange.](_images/endpoint-factory.svg)
 
-An endpoint acts as a factory for creating consumers and producers that are capable of receiving and sending messages to a particular endpoint.
+-   The consumer receives something, such as a file or a JMS message, and makes an [exchange](exchange.md) of it.
+    
+-   The producer does the opposite: it makes a file or a JMS message of the exchange.
+    
 
-### Producer
-
-A producer is the Camel abstraction that refers to an entity capable of sending a message to an endpoint. When a message is sent to an endpoint, the producer handles the details of getting the message data compatible with that particular endpoint. For example, `FileProducer` will write the message body to a `java.io.File`. `JmsProducer`, on the other hand, will map the Camel message to `jakarta.jms.Message` before sending it to a JMS destination. This is an important feature in Camel, because it hides the complexity of interacting with particular transports. All you need to do is route a message to an endpoint, and the producer does the heavy lifting.
-
-### Consumer
-
-A consumer is the service that receives messages produced by some external system, wraps them in an [exchange](exchange.md), and sends them to be processed. Consumers are the source of the exchanges being routed in Apache Camel. To create a new exchange, a consumer will use the endpoint that wraps the payload being consumed. A [processor](processor.md) is then used to initiate the routing of the exchange in Camel via the routing engine.
-
-Camel has two kinds of consumers: event-driven consumers, and polling consumers (or scheduled polling consumers). The differences between these consumers are important, because they help solve different problems.
+### Two Kinds of Consumers
 
 ![An event-driven consumer, such as jms, kafka or platform-http, waits until the system sends a message. A scheduled polling consumer, such as file, ftp, mail or sql, wakes up on a schedule and fetches the messages from the system.](_images/consumer-event-driven-polling.svg)
 
-#### Event Driven Consumer
+For how often a consumer looks for new messages, see [Scheduled Polling](scheduled-polling.md). To fetch one message in the middle of a route, use [Poll](../components/4.22.x/eips/poll-eip.md) or [Poll Enrich](../components/4.22.x/eips/pollEnrich-eip.md).
 
-The most familiar consumer is the event-driven consumer.
+### Through the Route
 
-This kind of consumer is mostly associated with client-server architectures and web services. It’s also referred to as an asynchronous receiver in the EIP world. An event-driven consumer listens on a particular messaging channel, such as a TCP/IP port, JMS queue, Kafka topic, WebSocket, and so on. It then waits for a client to send messages to it. When a message arrives, the consumer wakes up and takes the message for processing.
+The consumer gives the exchange to the first [processor](processor.md) of the route, and each one gives it to the next. Every step is a processor:
 
-#### Polling Consumer / Scheduled Polling Consumer
+![The consumer creates the exchange, each processor works on the current message, and at the end of the route the exchange pattern decides: InOnly sends no reply, InOut returns the message to the caller as the reply.](_images/route-message-flow.svg)
 
-In contrast to the event-driven consumer, the polling consumer actively goes and fetches messages from a particular source, such as an FTP server. The polling consumer is also known as a synchronous receiver in EIP lingo, because it won’t poll for more messages until it’s finished processing the current message. A common flavor of the polling consumer is the scheduled polling consumer, which polls at scheduled intervals. File, FTP, and email components all use scheduled polling consumers. See [Scheduled Polling](scheduled-polling.md) for their options.
-
-> **Note**
-> In the Camel components, its only either the event driven or scheduled polling consumers that are in use. The polling consumer (non-scheduled) is only used to poll on-demand, such as when using the [Poll Enrich](../components/4.22.x/eips/pollEnrich-eip.md) EIP, or from Java by creating a `PollingConsumer` instance via the `createPollingConsumer()` method from `Endpoint`.
-
-## Startup Order
-
-When the `CamelContext` starts, it initializes services in a specific order:
-
-1.  **CamelContext** — initializes the registry, type converters, and internal services
-    
-2.  **Components** — component instances are created (or lazy-loaded on first use)
-    
-3.  **Endpoints** — endpoints referenced by routes are resolved and created
-    
-4.  **Routes** — route definitions are built into the processor chain
-    
-5.  **Consumers** — consumers start last, so all routes, endpoints, and processors are fully ready before any messages flow in
-    
-
-This order ensures that when the first message arrives, everything it needs is already initialized. Consumers starting last is important — it prevents messages from arriving before the route is ready to process them.
-
-Routes can be started and stopped individually at runtime with `camelContext.getRouteController()` or via JMX.
-
-See [Lifecycle](lifecycle.md) for the full lifecycle details including suspend/resume and graceful shutdown.
+For what an exchange holds, and where to keep your own data, see [Message Exchange](exchange.md). Whether the caller gets an answer depends on the [Exchange Pattern](exchange-pattern.md).
 
 ## See Also
 
-See the following for high-level [architecture](architecture.md) of Apache Camel.
+-   [Lifecycle](lifecycle.md), for what happens at the start and at the end
+    
+-   [Camel Main](camel-main.md)
+    
+-   [Architecture](architecture.md)

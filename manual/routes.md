@@ -1,207 +1,37 @@
 # Routes
 
-In Apache Camel, a _route_ is a set of processing steps that are applied to a message as it travels from a source to a destination. A route typically consists of a series of processing steps that are connected in a linear sequence.
+A route takes messages from one place, does something with them, and sends them on. It has one input, `from`, and any number of steps, which run one after the other.
 
-A Camel _route_ is where the integration flow is defined. For example, you can write a Camel route to specify how two systems can be integrated. You can also specify how the data can be manipulated, routed, or mediated between the systems.
+## Example
 
-The routes are typically defined using a simple, declarative syntax that is easy to read and understand. Camel supports _coding_ routes in different [DSLs](dsl.md) of your choice.
-
-For instance, you could write a _route_ to consume files from an FTP server and send them to an [ActiveMQ](http://activemq.apache.org) messaging system. A _route_ to do so, would look like this:
+This route reads the files of a folder. An order that is not a test goes to a queue:
 
 **Java**
 
 ```java
-from("ftp:myserver/folder")
-  .to("activemq:queue:cheese");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="ftp:myserver/folder"/>
-  <to uri="activemq:queue:cheese"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: ftp:myserver/folder
-      steps:
-        - to:
-            uri: activemq:queue:cheese
-```
-
-## Naming routes
-
-You can assign names to your routes using the route id (`routeId` in Java DSL):
-
-**Java**
-
-In Java DSL you use `routeId` to declare the name/id of the route.
-
-```java
-from("ftp:myserver/folder").routeId("myRoute")
-  .to("activemq:queue:cheese");
-```
-
-**XML**
-
-In XML DSL you use `id` in the `<route>` element to declare the name/id of the route.
-
-```xml
-<route id="myRoute">
-  <from uri="ftp:myserver/folder"/>
-  <to uri="activemq:queue:cheese"/>
-</route>
-```
-
-**YAML**
-
-In YAML DSL you use `id` in the `- route` node to declare the name/id of the route.
-
-```yaml
-- route:
-    id: myRoute
-    from:
-      uri: ftp:myserver/folder
-      steps:
-        - to:
-            uri: activemq:queue:cheese
-```
-
-## Route Description and Notes
-
-You can add a description to your routes, for example to provide a short human summary of what the route does.
-
-**Java**
-
-```java
-from("ftp:myserver/folder").routeDescription("Routes files from the FTP server to internal messaging system")
-  .to("activemq:queue:cheese");
-```
-
-**XML**
-
-```xml
-<route description="Routes files from the FTP server to internal messaging system">
-  <from uri="ftp:myserver/folder"/>
-  <to uri="activemq:queue:cheese"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    description: "Routes files from the FTP server to internal messaging system"
-    from:
-      uri: ftp:myserver/folder
-      steps:
-        - to:
-            uri: activemq:queue:cheese
-```
-
-A note on the other hand is like a _code comments_ for developers or some other kind of information you want to keep. Both the notes and descriptions has no impact at runtime but are read-only information.
-
-**Java**
-
-```java
-from("ftp:myserver/folder").routeDescription("Routes files from the FTP server to internal messaging system")
-    .routeNote("The FTP server can be offline from time to time, and if so then just restart Camel")
-  .to("activemq:queue:cheese");
-```
-
-**XML**
-
-```xml
-<route description="Routes files from the FTP server to internal messaging system"
-       note="The FTP server can be offline from time to time, and if so then just restart Camel">
-  <from uri="ftp:myserver/folder"/>
-  <to uri="activemq:queue:cheese"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    description: "Routes files from the FTP server to internal messaging system"
-    note: "The FTP server can be offline from time to time, and if so then just restart Camel"
-    from:
-      uri: ftp:myserver/folder
-      steps:
-        - to:
-            uri: activemq:queue:cheese
-```
-
-> **Tip**
-> You can also add description and notes to EIP patterns
-
-## Writing Routes in Java using the Java DSL
-
-You can create a route using the Java language by extending the [`RouteBuilder` class](java-dsl.md), and implementing the `configure` method.
-
-Here’s an example:
-
-_Java-only: anonymous RouteBuilder class_
-
-```java
-RouteBuilder builder = new RouteBuilder() {
-    public void configure() {
-        from("direct:a").to("direct:b");
-    }
-};
-```
-
-The code above is an anonymous class, and it’s more common to create your own class when using Java DSL for example we can create a class called `MyRoute` which then implements the route as follows:
-
-_Java-only: named RouteBuilder class_
-
-```java
-import org.apache.camel.builder.RouteBuilder;
-
-public class MyRoute extends RouteBuilder {
+public class OrderRoute extends RouteBuilder {
 
     @Override
     public void configure() {
-        from("direct:a").to("direct:b");
+        from("file:inbox").routeId("orders")
+            .filter().jq(".test != true")
+                .to("jms:queue:orders")
+            .end()
+            .log("Done with ${file:name}");
     }
-
 }
 ```
 
-As you can see from the code snippet above, Camel uses [URIs](uris.md) to wire endpoints together.
-
-We refer to this way of writing route as using the [Java DSL](java-dsl.md).
-
-## Route Precondition
-
-The routes can be included or not according to the result of a test. You can express the condition for the tests using the simple language. Camel evaluates this condition only once during the initialization phase.
-
-> **Note**
-> When a route is not included due to precondition, then the route is skipped by Camel, and it’s not possible to include the route later during runtime. If you want to include the route, but not start the route, then you can set `autoStartup=false` on the route. Which allows to start the route later during runtime.
-
-Here’s an example that includes the route only if the parameter `format` has been set to `xml`:
-
-**Java**
-
-```java
-from("direct:in").precondition("'{{format}}' == 'xml'")
-   .unmarshal().jaxb()
-   .to("direct:out");
-```
-
 **XML**
 
 ```xml
-<route precondition="'{{format}}' == 'xml'">
-  <from uri="direct:in"/>
-  <unmarshal><jaxb contextPath="com.foo.model"/></unmarshal>
-  <to uri="direct:out"/>
+<route id="orders">
+    <from uri="file:inbox"/>
+    <filter>
+        <jq>.test != true</jq>
+        <to uri="jms:queue:orders"/>
+    </filter>
+    <log message="Done with ${file:name}"/>
 </route>
 ```
 
@@ -209,38 +39,51 @@ from("direct:in").precondition("'{{format}}' == 'xml'")
 
 ```yaml
 - route:
-    precondition: "'{{format}}' == 'xml'"
+    id: orders
     from:
-      uri: "direct:in"
+      uri: file:inbox
       steps:
-        - unmarshal:
-            jaxb:
-              contextPath: com.foo.model
-        - to:
-            uri: direct:out
+        - filter:
+            expression:
+              jq:
+                expression: .test != true
+            steps:
+              - to:
+                  uri: jms:queue:orders
+        - log:
+            message: "Done with ${file:name}"
 ```
 
-## Leaving out a step, and notes on a step
+The route, drawn by Camel:
 
-Each step of a route has the options `disabled` and `note`:
+![Diagram of the route: from file:inbox to a filter with jms:queue:orders in it, and then a log](_images/route-orders.png)
+
+-   `file:inbox` and `jms:queue:orders` are [endpoints](endpoint.md). The first part is the [component](component.md).
+    
+-   `filter` is a step. There are many kinds of steps, the [Enterprise Integration Patterns](../components/4.22.x/eips/enterprise-integration-patterns.md).
+    
+-   The same route can be written in [Java](java-dsl.md), [XML](../components/4.22.x/others/java-xml-io-dsl.md) or [YAML](../components/4.22.x/others/yaml-dsl.md), see [DSL](dsl.md).
+    
+
+## Id, Description and Note
 
 **Java**
 
 ```java
-from("jms:orders")
-    .to("sql:insert into audit (body) values (:#${body})").note("The audit team needs this")
-    .to("http:partner.example.com/orders").disabled("{{partner.off}}")
-    .to("jms:done");
+from("file:inbox").routeId("orders")
+    .routeDescription("Sends the orders of the shop to the warehouse")
+    .routeNote("The folder is a network drive. Ask IT when it is away.")
+    .to("jms:queue:orders");
 ```
 
 **XML**
 
 ```xml
-<route>
-  <from uri="jms:orders"/>
-  <to uri="sql:insert into audit (body) values (:#${body})" note="The audit team needs this"/>
-  <to uri="http:partner.example.com/orders" disabled="{{partner.off}}"/>
-  <to uri="jms:done"/>
+<route id="orders"
+       description="Sends the orders of the shop to the warehouse"
+       note="The folder is a network drive. Ask IT when it is away.">
+    <from uri="file:inbox"/>
+    <to uri="jms:queue:orders"/>
 </route>
 ```
 
@@ -248,29 +91,188 @@ from("jms:orders")
 
 ```yaml
 - route:
+    id: orders
+    description: Sends the orders of the shop to the warehouse
+    note: The folder is a network drive. Ask IT when it is away.
     from:
-      uri: jms:orders
+      uri: file:inbox
       steps:
         - to:
-            uri: sql:insert into audit (body) values (:#${body})
-            note: The audit team needs this
-        - to:
-            uri: http:partner.example.com/orders
-            disabled: "{{partner.off}}"
-        - to:
-            uri: jms:done
+            uri: jms:queue:orders
 ```
 
-With `partner.off=true` in `application.properties`, the application starts without this step. The value is read once, at the start. To decide for each message, use a [Choice](../components/4.22.x/eips/choice-eip.md).
+-   Give each route an `id`. You see it in the log, in metrics and in tools, and you need it to stop a route or to test it. Without it, the routes are `route1`, `route2` and so on, and the numbers change when you add a route.
+    
+-   The `description` says what the route does, and the `note` is for the developers. Both change nothing when the route runs. Unlike a comment in the source, tools show them. Steps can have an `id`, a `description` and a `note`, too.
+    
+
+## Options of a Route
+
+In Java, these are methods after `from`, such as `.autoStartup(false)`.
 
  
-| To leave out | Use |
+| Option | What it does |
 | --- | --- |
-| One step | `disabled` |
-| A route | `precondition`, see above |
-| The start of a route, to start it later | [`autoStartup`](configuring-route-startup-ordering-and-autostartup.md) |
+| `autoStartup` | With `false`, the route does not start with Camel, see [below](#_starting_a_route_later) |
+| `startupOrder` | A number: the lowest starts first, and stops last. See [Startup Order](configuring-route-startup-ordering-and-autostartup.md). |
+| `precondition` | Leave out the route, see [below](#_route_precondition) |
+| `group` | A name for routes that belong together, see [Route Group](route-group.md) |
+| `routeConfigurationId` | The [Route Configuration](route-configuration.md) to use |
+| `errorHandler`, `errorHandlerRef` | The [Error Handler](error-handler.md) of this route |
+| `routePolicyRef` | Code that runs when the route starts or stops, or for each message. See [Route Policy](route-policy.md). |
+| `shutdownRoute`, `shutdownRunningTask` | How the route stops, see [Graceful Shutdown](graceful-shutdown.md) |
+| `streamCache` | Whether a stream can be read again, see [Stream Caching](stream-caching.md) |
+| `messageHistory`, `trace`, `logMask` | What you see in the log, see [Tracing Messages](tracer.md) |
+| `inputType`, `outputType` | The type of data of the route, see [Transformer](transformer.md) |
+| `nodePrefixId` | A text before the ids of all steps |
 
-A `note` changes nothing at runtime. It is for those who read the route. Unlike a comment in the source, tools can show it, and `camel cmd route-dump` prints it.
+## Leave Out a Route or a Step
+
+  
+| To leave out | Use | Then |
+| --- | --- | --- |
+| A step | `disabled` | The message goes on to the next step |
+| A route | `precondition` | The route is not there, and cannot be started later |
+| The start of a route | `autoStartup` | The route is there, and you can start it later |
+
+Set them in `application.properties`, to have other values in a test or for one customer:
+
+**Java**
+
+```java
+from("jms:queue:orders").routeId("partner")
+    .precondition("{{partner.enabled}}")
+    .to("bean:audit").disabled("{{audit.off}}")
+    .to("http:partner.example.com/orders");
+```
+
+**XML**
+
+```xml
+<route id="partner" precondition="{{partner.enabled}}">
+    <from uri="jms:queue:orders"/>
+    <to uri="bean:audit" disabled="{{audit.off}}"/>
+    <to uri="http:partner.example.com/orders"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    id: partner
+    precondition: "{{partner.enabled}}"
+    from:
+      uri: jms:queue:orders
+      steps:
+        - to:
+            uri: bean:audit
+            disabled: "{{audit.off}}"
+        - to:
+            uri: http:partner.example.com/orders
+```
+
+A `precondition` can also compare, in the [Simple](../components/4.22.x/languages/simple-language.md) language, such as `'{{format}}' == 'xml'`.
+
+Camel reads them only once, at the start. To decide for each message, use a [Choice](../components/4.22.x/eips/choice-eip.md) or a [Filter](../components/4.22.x/eips/filter-eip.md).
+
+## Which Routes Are Loaded
+
+[Camel Main](camel-main.md), which the Camel CLI uses as well, finds the routes to load in two places: route files (YAML, XML, Java source, …​) in the directories of `camel.main.routesIncludePattern`, and `RouteBuilder` classes in the registry or found by the classpath scanning of `camel.main.basePackageScan`. These options select which files, classes and routes Camel loads and starts:
+
+  
+| Options | What they select | Pattern |
+| --- | --- | --- |
+| `camel.main.routesIncludePattern` `camel.main.routesExcludePattern` | The route files to load. The default include is `classpath:camel/*,classpath:camel-template/*,classpath:camel-rest/*`; use `file:` for files on the file system, such as `file:routes/*.camel.yaml`. | Ant-style path of the file |
+| `camel.main.javaRoutesIncludePattern` `camel.main.javaRoutesExcludePattern` | The `RouteBuilder` classes to use, from the registry or from the classpath scanning, such as `com/mycompany/foo/*` for the classes of a package. | Ant-style path of the class name, with `/` instead of `.` |
+| `camel.main.routeFilterIncludePattern` `camel.main.routeFilterExcludePattern` | The routes to add, once they are loaded: a route that is filtered out is not added at all. | Route id or endpoint URI of the route input |
+| `camel.main.autoStartupExcludePattern` | The routes that are added, but not started when Camel starts. You can start them later (see [Starting a route later](#_starting_a_route_later)). | Route id or endpoint URI of the route input |
+
+In each pair the exclude pattern takes precedence over the include pattern. Separate several patterns with a comma. A pattern on the route id or endpoint URI matches exactly, with a wildcard (`kafka*`) or as a regular expression.
+
+For example, to load only the YAML routes of a directory, and not start the routes that consume from Kafka:
+
+```properties
+camel.main.routesIncludePattern = file:routes/*.camel.yaml
+camel.main.autoStartupExcludePattern = kafka*
+```
+
+## Start a Route Later
+
+A route with `autoStartup` set to `false` waits until you start it:
+
+**Java**
+
+```java
+from("file:archive").routeId("import").autoStartup(false)
+    .to("bean:importOrder");
+```
+
+**XML**
+
+```xml
+<route id="import" autoStartup="false">
+    <from uri="file:archive"/>
+    <to uri="bean:importOrder"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    id: import
+    autoStartup: false
+    from:
+      uri: file:archive
+      steps:
+        - to:
+            uri: bean:importOrder
+```
+
+ 
+| Start it with | How |
+| --- | --- |
+| The command line | `camel cmd start-route --id=import` |
+| Another route | `controlbus:route?routeId=import&action=start`, see [Control Bus](../components/4.22.x/controlbus-component.md) |
+| Java | `camelContext.getRouteController().startRoute("import")`, see [Route Controller](route-controller.md) |
+
+Each way can stop a route, too. In Java, `getRouteStatus("import")` says `Started` or `Stopped`. Do not start the consumer of a route by yourself, as the route then stays `Stopped`.
+
+## Change Routes While Camel Runs
+
+While you develop, `camel run --dev` loads a file again when you save it, see [Route Reload](route-reload.md). In Java, you can change routes with your own code:
+
+_Java-only: add, replace and remove a route_
+
+```java
+// add a route: it starts right away
+camelContext.addRoutes(new OrderRoute());
+
+// replace the route with the same id
+String yaml = """
+    - route:
+        id: orders
+        from:
+          uri: direct:new-orders
+          steps:
+            - to:
+                uri: log:orders
+    """;
+Resource resource = ResourceHelper.fromString("orders.yaml", yaml);
+PluginHelper.getRoutesLoader(camelContext).updateRoutes(resource);
+
+// remove a route: stop it first
+camelContext.getRouteController().stopRoute("orders");
+boolean removed = camelContext.removeRoute("orders");
+```
+
+-   `updateRoutes` finds out the DSL from the end of the file name. YAML needs `camel-yaml-dsl`.
+    
+-   `removeRoute` returns `false`, without an error, when the route is not stopped or not there.
+    
+-   This changes the routes in this JVM only. When the application runs more than once, do it in each of them.
+    
 
 ## Route Checksum and Revision
 
@@ -296,118 +298,14 @@ The checksum needs `camel-xml-io` on the classpath, which comes with `camel-core
 > **Note**
 > The checksum covers the route, not the code it calls: changing a Java lambda in `.process(…​)`, or a bean the route calls, does not change it. Neither does a property value the route uses, which is configuration, not another route, nor an object given to an endpoint DSL option, such as a `DataSource`, which is a bean. A route without an id of its own gets an id such as `route3`, which can move to another route when routes are added to or removed from its file: match such routes by their checksum.
 
-## Loading and filtering routes
+## See Also
 
-[Camel Main](camel-main.md), which the Camel CLI uses as well, finds the routes to load in two places: route files (YAML, XML, Java source, …​) in the directories of `camel.main.routesIncludePattern`, and `RouteBuilder` classes in the registry or found by the classpath scanning of `camel.main.basePackageScan`. These options select which files, classes and routes Camel loads and starts:
-
-  
-| Options | What they select | Pattern |
-| --- | --- | --- |
-| `camel.main.routesIncludePattern` `camel.main.routesExcludePattern` | The route files to load. The default include is `classpath:camel/*,classpath:camel-template/*,classpath:camel-rest/*`; use `file:` for files on the file system, such as `file:routes/*.camel.yaml`. | Ant-style path of the file |
-| `camel.main.javaRoutesIncludePattern` `camel.main.javaRoutesExcludePattern` | The `RouteBuilder` classes to use, from the registry or from the classpath scanning, such as `com/mycompany/foo/*` for the classes of a package. | Ant-style path of the class name, with `/` instead of `.` |
-| `camel.main.routeFilterIncludePattern` `camel.main.routeFilterExcludePattern` | The routes to add, once they are loaded: a route that is filtered out is not added at all. | Route id or endpoint URI of the route input |
-| `camel.main.autoStartupExcludePattern` | The routes that are added, but not started when Camel starts. You can start them later (see [Starting a route later](#_starting_a_route_later)). | Route id or endpoint URI of the route input |
-
-In each pair the exclude pattern takes precedence over the include pattern. Separate several patterns with a comma. A pattern on the route id or endpoint URI matches exactly, with a wildcard (`kafka*`) or as a regular expression.
-
-For example, to load only the YAML routes of a directory, and not start the routes that consume from Kafka:
-
-```properties
-camel.main.routesIncludePattern = file:routes/*.camel.yaml
-camel.main.autoStartupExcludePattern = kafka*
-```
-
-## Managing routes at runtime
-
-You can add, update, stop, start and remove routes while Camel is running. The routes belong to the `CamelContext` of one JVM. When you run several instances of an application, change the routes in each instance.
-
-### Adding routes
-
-Add routes with `addRoutes`, also after Camel has started. When Camel runs, the new routes start right away:
-
-```java
-camelContext.addRoutes(new RouteBuilder() {
-    @Override
-    public void configure() {
-        from("direct:orders").routeId("orders")
-            .to("log:orders");
-    }
-});
-```
-
-### Updating routes
-
-`updateRoutes` of the `RoutesLoader` loads routes from a resource, such as a YAML or XML DSL file. A route with the id of an existing route replaces it: Camel stops and removes the old route, and starts the new one. You can create the resource from a `String` with `ResourceHelper.fromString`. The file extension of its location selects the DSL, so the YAML DSL needs `camel-yaml-dsl` on the classpath:
-
-```java
-String yaml = """
-    - route:
-        id: orders
-        from:
-          uri: direct:new-orders
-          steps:
-            - to:
-                uri: log:orders
-    """;
-Resource resource = ResourceHelper.fromString("orders.yaml", yaml);
-PluginHelper.getRoutesLoader(camelContext).updateRoutes(resource);
-```
-
-This is also how to change the `from` endpoint of a route: load the route again with the same id. In Java, stop and remove the route, then add the new route.
-
-### Removing routes
-
-A route must be stopped before it can be removed. `removeRoute` does not throw an exception for a route that is not stopped: it returns `false` and leaves the route as it was. It also returns `false` when there is no route with that id.
-
-```java
-camelContext.getRouteController().stopRoute("orders");
-boolean removed = camelContext.removeRoute("orders");
-```
-
-### Starting a route later
-
-A route with `autoStartup` set to `false` does not start with Camel:
-
-**Java**
-
-```java
-from("file:inbox").routeId("import").autoStartup(false)
-    .to("log:import");
-```
-
-**XML**
-
-```xml
-<route id="import" autoStartup="false">
-    <from uri="file:inbox"/>
-    <to uri="log:import"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    id: import
-    autoStartup: false
-    from:
-      uri: file:inbox
-      steps:
-        - to:
-            uri: log:import
-```
-
-You can start it, and stop it again, in several ways:
-
--   From Java, with the [Route Controller](route-controller.md): `camelContext.getRouteController().startRoute("import")`.
+-   [Your First Integration](first-integration.md)
     
--   From a route, with the [Control Bus](../components/4.22.x/controlbus-component.md): `controlbus:route?routeId=import&action=start`.
+-   [Route Template](route-template.md), to create many routes that are almost the same
     
--   From the command line, with the [Camel CLI](camel-jbang.md): `camel cmd start-route --id=import`.
+-   [Route Configuration](route-configuration.md), for the same error handling in many routes
     
-
-`camelContext.getRouteController().getRouteStatus("import")` returns the status of the route, such as `Started` or `Stopped`. Start a route with one of the ways above, and not by starting its consumer (`route.getConsumer()`) yourself: the route then stays `Stopped`.
-
-## More Information
-
-Check the [list of supported languages](dsl.md) that you can use for writing Camel routes.
+-   [Visual Route Diagrams](route-diagram.md)
+    
+-   [Testing](testing.md)

@@ -71,13 +71,13 @@ To use this component, you have multiple options to provide the required Azure a
 
 -   By providing your own [BlobServiceClient](https://azuresdkdocs.blob.core.windows.net/$web/java/azure-storage-blob/12.0.0/com/azure/storage/blob/BlobServiceClient.html) instance which can be injected into `serviceClient`. Note: You don’t need to create a specific client, e.g.: BlockBlobClient, the BlobServiceClient represents the upper level which can be used to retrieve lower level clients.
     
--   Via Azure Identity, when specifying `credentialType=AZURE_IDENTITY` and providing required [environment variables](https://github.com/Azure/azure-sdk-for-java/tree/main/sdk/identity/azure-identity#environment-variables). This enables service principal (e.g. app registration) authentication with secret/certificate as well as username password. Note that this is the default authentication strategy.
+-   Via Azure Identity, when specifying `credentialType=AZURE_IDENTITY` and providing required [environment variables](https://github.com/Azure/azure-sdk-for-java/tree/main/sdk/identity/azure-identity#environment-variables). This enables service principal (e.g. app registration) authentication with secret/certificate as well as username password. This is the default authentication strategy when no other credential option is set.
     
--   Via shared storage account key, when specifying `credentialType=SHARED_ACCOUNT_KEY` and providing `accountName` and `accessKey` for your Azure account, this is the simplest way to get started. The accessKey can be generated through your Azure portal.
+-   Via shared storage account key, by providing `accountName` and `accessKey` for your Azure account. If `credentialType` is not set, `accessKey` selects `SHARED_ACCOUNT_KEY`. This is the simplest way to get started; the accessKey can be generated through your Azure portal.
     
--   Via shared storage account key, when specifying `credentialType=SHARED_KEY_CREDENTIAL` and providing a [StorageSharedKeyCredential](https://azuresdkartifacts.blob.core.windows.net/azure-sdk-for-java/staging/apidocs/com/azure/storage/common/StorageSharedKeyCredential.html) instance which can be injected into `credentials` option.
+-   Via shared storage account key, when specifying `credentialType=SHARED_KEY_CREDENTIAL` and providing a [StorageSharedKeyCredential](https://azuresdkartifacts.blob.core.windows.net/azure-sdk-for-java/staging/apidocs/com/azure/storage/common/StorageSharedKeyCredential.html) instance which can be injected into `credentials` option. If `credentialType` is not set, `credentials` selects `SHARED_KEY_CREDENTIAL`.
     
--   Via Azure SAS, when specifying `credentialType=AZURE_SAS` and providing a SAS Token parameter through the `sasToken` parameter.
+-   Via Azure SAS, by providing a SAS Token parameter through the `sasToken` parameter. If `credentialType` is not set, `sasToken` selects `AZURE_SAS`.
     
 
 ## Usage
@@ -302,7 +302,7 @@ Enum values:
 | **credentials** (common) | **Autowired** To use a com.azure.storage.common.StorageSharedKeyCredential, which holds the account name and an account key of the storage account, when credentialType is SHARED\_KEY\_CREDENTIAL or SHARED\_ACCOUNT\_KEY. When it is set, its account name gives the address of the service, and the accountName and accessKey options are not used to authenticate. Not used when serviceClient is set. |  | StorageSharedKeyCredential |
 | **credentialType** (common) | 
 
-How the client authenticates when serviceClient is not set. SHARED\_ACCOUNT\_KEY uses accountName and accessKey, or the credentials option if it is set. SHARED\_KEY\_CREDENTIAL uses the credentials option. AZURE\_SAS uses sasToken. AZURE\_IDENTITY uses azureClientId, azureClientSecret and azureTenantId when all three are set, and otherwise the DefaultAzureCredential of azure-identity, which takes the identity from environment variables, a managed identity or a developer tool login. If not set, SHARED\_KEY\_CREDENTIAL is used when credentials is set, and otherwise AZURE\_IDENTITY. The endpoint fails to start with any other value.
+How the client authenticates when serviceClient is not set. SHARED\_ACCOUNT\_KEY uses accountName and accessKey, or the credentials option if it is set. SHARED\_KEY\_CREDENTIAL uses the credentials option. AZURE\_SAS uses sasToken. AZURE\_IDENTITY uses azureClientId, azureClientSecret and azureTenantId when all three are set, and otherwise the DefaultAzureCredential of azure-identity, which takes the identity from environment variables, a managed identity or a developer tool login. If credentialType is not set, AZURE\_IDENTITY is inferred when all three client identity options are set; otherwise SHARED\_KEY\_CREDENTIAL is inferred when credentials is set, otherwise SHARED\_ACCOUNT\_KEY when accessKey is not empty, otherwise AZURE\_SAS when sasToken is not empty, and otherwise AZURE\_IDENTITY. If both accessKey and sasToken are set, accessKey takes precedence. The endpoint fails to start with any other credentialType value.
 
 Enum values:
 
@@ -528,11 +528,11 @@ Enum values:
 
  | MILLISECONDS | TimeUnit |
 | **useFixedDelay** (scheduler) | Controls if fixed delay or fixed rate is used. See ScheduledExecutorService in JDK for details. | true | boolean |
-| **accessKey** (security) | The account key of the storage account, which authenticates the client together with accountName when credentialType is SHARED\_ACCOUNT\_KEY, for which it is required. Not used when the credentials option or the serviceClient option is set. |  | String |
+| **accessKey** (security) | The account key of the storage account, which authenticates the client together with accountName when credentialType is SHARED\_ACCOUNT\_KEY, for which it is required. If credentialType is not set, SHARED\_ACCOUNT\_KEY is inferred when this option is non-empty. Not used when the credentials option or the serviceClient option is set. |  | String |
 | **azureClientId** (security) | The client ID of the Microsoft Entra application that authenticates the client when credentialType is AZURE\_IDENTITY, together with azureClientSecret and azureTenantId: set all three, or none to use the DefaultAzureCredential. |  | String |
 | **azureClientSecret** (security) | The client secret of the Microsoft Entra application that authenticates the client when credentialType is AZURE\_IDENTITY, together with azureClientId and azureTenantId: set all three, or none to use the DefaultAzureCredential. |  | String |
 | **azureTenantId** (security) | The ID of the Microsoft Entra tenant of the application that authenticates the client when credentialType is AZURE\_IDENTITY, together with azureClientId and azureClientSecret: set all three, or none to use the DefaultAzureCredential. |  | String |
-| **sasToken** (security) | The shared access signature (SAS) token that authenticates the client when credentialType is AZURE\_SAS. Not used when serviceClient is set. |  | String |
+| **sasToken** (security) | The shared access signature (SAS) token that authenticates the client when credentialType is AZURE\_SAS. If credentialType is not set, AZURE\_SAS is inferred when this option is non-empty. Not used when serviceClient is set. |  | String |
 | **sourceBlobAccessKey** (security) | The account key of the storage account of the source blob of copyBlob, which signs a short-lived read-only SAS for the source blob. |  | String |
 
 ## Component Options
@@ -568,7 +568,7 @@ Enum values:
 | **credentials** (common) | **Autowired** To use a com.azure.storage.common.StorageSharedKeyCredential, which holds the account name and an account key of the storage account, when credentialType is SHARED\_KEY\_CREDENTIAL or SHARED\_ACCOUNT\_KEY. When it is set, its account name gives the address of the service, and the accountName and accessKey options are not used to authenticate. Not used when serviceClient is set. |  | StorageSharedKeyCredential |
 | **credentialType** (common) | 
 
-How the client authenticates when serviceClient is not set. SHARED\_ACCOUNT\_KEY uses accountName and accessKey, or the credentials option if it is set. SHARED\_KEY\_CREDENTIAL uses the credentials option. AZURE\_SAS uses sasToken. AZURE\_IDENTITY uses azureClientId, azureClientSecret and azureTenantId when all three are set, and otherwise the DefaultAzureCredential of azure-identity, which takes the identity from environment variables, a managed identity or a developer tool login. If not set, SHARED\_KEY\_CREDENTIAL is used when credentials is set, and otherwise AZURE\_IDENTITY. The endpoint fails to start with any other value.
+How the client authenticates when serviceClient is not set. SHARED\_ACCOUNT\_KEY uses accountName and accessKey, or the credentials option if it is set. SHARED\_KEY\_CREDENTIAL uses the credentials option. AZURE\_SAS uses sasToken. AZURE\_IDENTITY uses azureClientId, azureClientSecret and azureTenantId when all three are set, and otherwise the DefaultAzureCredential of azure-identity, which takes the identity from environment variables, a managed identity or a developer tool login. If credentialType is not set, AZURE\_IDENTITY is inferred when all three client identity options are set; otherwise SHARED\_KEY\_CREDENTIAL is inferred when credentials is set, otherwise SHARED\_ACCOUNT\_KEY when accessKey is not empty, otherwise AZURE\_SAS when sasToken is not empty, and otherwise AZURE\_IDENTITY. If both accessKey and sasToken are set, accessKey takes precedence. The endpoint fails to start with any other credentialType value.
 
 Enum values:
 
@@ -715,11 +715,11 @@ Enum values:
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
 | **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
 | **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
-| **accessKey** (security) | The account key of the storage account, which authenticates the client together with accountName when credentialType is SHARED\_ACCOUNT\_KEY, for which it is required. Not used when the credentials option or the serviceClient option is set. |  | String |
+| **accessKey** (security) | The account key of the storage account, which authenticates the client together with accountName when credentialType is SHARED\_ACCOUNT\_KEY, for which it is required. If credentialType is not set, SHARED\_ACCOUNT\_KEY is inferred when this option is non-empty. Not used when the credentials option or the serviceClient option is set. |  | String |
 | **azureClientId** (security) | The client ID of the Microsoft Entra application that authenticates the client when credentialType is AZURE\_IDENTITY, together with azureClientSecret and azureTenantId: set all three, or none to use the DefaultAzureCredential. |  | String |
 | **azureClientSecret** (security) | The client secret of the Microsoft Entra application that authenticates the client when credentialType is AZURE\_IDENTITY, together with azureClientId and azureTenantId: set all three, or none to use the DefaultAzureCredential. |  | String |
 | **azureTenantId** (security) | The ID of the Microsoft Entra tenant of the application that authenticates the client when credentialType is AZURE\_IDENTITY, together with azureClientId and azureClientSecret: set all three, or none to use the DefaultAzureCredential. |  | String |
-| **sasToken** (security) | The shared access signature (SAS) token that authenticates the client when credentialType is AZURE\_SAS. Not used when serviceClient is set. |  | String |
+| **sasToken** (security) | The shared access signature (SAS) token that authenticates the client when credentialType is AZURE\_SAS. If credentialType is not set, AZURE\_SAS is inferred when this option is non-empty. Not used when serviceClient is set. |  | String |
 | **sourceBlobAccessKey** (security) | The account key of the storage account of the source blob of copyBlob, which signs a short-lived read-only SAS for the source blob. |  | String |
 
 ## Message Headers

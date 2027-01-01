@@ -1,45 +1,56 @@
 # Notify Builder
 
-The `NotifyBuilder` (in the `org.apache.camel.builder` package) lets a test wait until a condition on the routed [exchanges](exchange.md) occurs, such as "five messages have completed" or "a message from `jms:queue:orders` failed". It listens to the events that Camel emits while it routes messages, so the routes need no change.
+In a test, you send a message and then check the result. But when is the message done? A `NotifyBuilder` waits until it is. It works with your real routes, as you do not have to add anything to them.
 
-Use it to test a route as it is, when you cannot or will not add a [Mock](../components/4.22.x/mock-component.md) endpoint to it, for example when a third-party API sends the messages into the route.
+## Example
 
-> **Note**
-> `NotifyBuilder` is meant for tests, and is only available in Java.
+This route moves orders from one folder to another:
 
-## Basic example
-
-Suppose we have a simple route:
-
-_Java-only: a simple route for NotifyBuilder demonstration_
+_Java-only: the route to test_
 
 ```java
-from("jms:queue:quotes")
-    .to("bean:quotes");
+public class OrderRoute extends RouteBuilder {
+
+    @Override
+    public void configure() {
+        from("file:target/inbox").routeId("orders")
+            .to("file:target/orders");
+    }
+}
 ```
 
-Imagine the route is more complex, and ready for production. You want to test that it processes a message sent to the queue, without mocks. With `NotifyBuilder` you express the condition "one message is done", and wait for it:
+The test writes a file into the first folder, and waits until the route is done with it:
 
-_Java-only: basic NotifyBuilder waiting for one message to complete_
+_Java-only: a test that waits with NotifyBuilder_
 
 ```java
-NotifyBuilder notify = new NotifyBuilder(context).whenDone(1).create();
+public class OrderRouteTest extends CamelTestSupport {
 
-// send a message with some API, which may not be Camel's ProducerTemplate
+    @Override
+    protected RoutesBuilder createRouteBuilder() {
+        return new OrderRoute();
+    }
 
-// wait until the message has been routed
-boolean done = notify.matches(10, TimeUnit.SECONDS);
-assertTrue(done, "Should be done");
+    @Test
+    void movesTheOrder() throws Exception {
+        NotifyBuilder notify = new NotifyBuilder(context)
+                .fromRoute("orders").whenCompleted(1)
+                .create();
 
-// now use some API to check that the message did as expected
+        Files.writeString(Path.of("target/inbox/order.txt"), "2 pens");
+
+        assertTrue(notify.matches(10, TimeUnit.SECONDS), "The order is not done");
+        assertEquals("2 pens", Files.readString(Path.of("target/orders/order.txt")));
+    }
+}
 ```
 
-This notifier matches when any exchange is done.
+-   Create the notifier first, and then send the message. It only counts what comes after `create()`.
+    
+-   `matches` returns `true` as soon as the condition is met, and `false` when the time is over. Always check it.
+    
 
-> **Tip**
-> Build the notifier, including `create()`, before you send the messages, so it sees all of them.
-
-## Done, completed and failed
+## Received, Done, Completed or Failed
 
 `NotifyBuilder` tells three outcomes of an exchange apart, and the names of its methods use them:
 
@@ -55,9 +66,46 @@ _Received_ (`whenReceived`) comes earlier: a route has received the exchange, an
 > **Tip**
 > The `when…​(number)` methods match _at least_ that number, so more messages still match. Use the `whenExactly…​` methods when the number must be exact.
 
-## NotifyBuilder API
+## Conditions You Can Copy
 
-Chain the methods to build an expression, and call `create()` at the end. The tables list all the public methods of the builder.
+Write these between `new NotifyBuilder(context)` and `.create()`:
+
+ 
+| Wait until | Write |
+| --- | --- |
+| 5 messages are done | `.whenDone(5)` |
+| 5 messages of an endpoint are done | `.from("direct:foo").whenDone(5)` |
+| A message of any JMS queue is done | `.from("jms:*").whenDone(1)` |
+| 3 messages of some routes are done | `.fromRoute("order*").whenDone(3)` |
+| The first message is done | `.whenDoneByIndex(0)` |
+| 5 messages with a word in them are done | `.filter(body().contains("test")).whenDone(5)` |
+| Two messages have come in, in this order | `.whenBodiesReceived("Hello", "Bye")` |
+| One message with a word in it has come in | `.whenAnyReceivedMatches(body().contains("Camel"))` |
+| 3 messages went to a queue | `.whenDone(3).wereSentTo("jms:queue:good")` |
+| 3 messages were fine, and one failed | `.whenDone(3).wereSentTo("jms:queue:good").and().whenFailed(1).wereSentTo("jms:queue:bad")` |
+| 5 messages of one endpoint and 7 of another are done | `.from("direct:foo").whenDone(5).and().from("direct:bar").whenDone(7)` |
+
+You can have more than one notifier in a test.
+
+## With the Checks of a Mock
+
+A [Mock](../components/4.22.x/mock-component.md) endpoint has many assertions. Combine it with `NotifyBuilder` to use them on a route that does not send to the mock:
+
+_Java-only: combining Mock endpoint with NotifyBuilder_
+
+```java
+// mock:assert does NOT exist in the route; it is only used for its expectations
+MockEndpoint mock = getMockEndpoint("mock:assert");
+mock.expectedBodiesReceivedInAnyOrder("Hello World", "Bye World", "Hi World");
+
+NotifyBuilder notify = new NotifyBuilder(context)
+    .from("direct:foo").whenReceivedSatisfied(mock)
+    .create();
+```
+
+The mock sets the expectation (three messages, in any order), and the builder says that they come in from the `direct:foo` endpoint. The builder hands the matching exchanges to the mock, as if the mock were at the end of the route. Prefer the mock for fine-grained expectations: you may know its assertions already.
+
+## All Methods
 
 ### Which exchanges count
 
@@ -116,149 +164,3 @@ The patterns are matched as in [Intercept](../components/4.22.x/eips/intercept.m
 | `destroy()` | Removes the notifier from the `CamelContext`. It cannot be used again. |
 > **Tip**
 > A test can have several `NotifyBuilder` instances, one per condition to wait for.
-
-## Examples
-
-Match when the `direct:foo` endpoint has done 5 messages:
-
-_Java-only: matching when 5 messages are done from a specific endpoint_
-
-```java
-NotifyBuilder notify = new NotifyBuilder(context)
-    .from("direct:foo").whenDone(5)
-    .create();
-```
-
-Match exactly when the very first message is done:
-
-_Java-only: matching when the first message is done using index_
-
-```java
-NotifyBuilder notify = new NotifyBuilder(context)
-    .whenDoneByIndex(0)
-    .create();
-```
-
-With `whenDone(1)` instead, the notifier matches when at least one message is done. That can be a later message that finished ahead of the first one.
-
-Match when the `direct:foo` endpoint has done 5 messages that contain the word `test` in the body. The filter takes a [Predicate](predicate.md):
-
-_Java-only: filtering messages with a predicate before matching_
-
-```java
-NotifyBuilder notify = new NotifyBuilder(context)
-    .from("direct:foo").filter(body().contains("test")).whenDone(5)
-    .create();
-```
-
-Match when at least one message from any JMS endpoint is done (notice the wildcard):
-
-_Java-only: matching messages from any JMS endpoint using wildcard_
-
-```java
-NotifyBuilder notify = new NotifyBuilder(context)
-    .from("jms:*").whenDone(1)
-    .create();
-```
-
-Match when at least three messages from the routes whose id starts with `myCoolRoutes` are done:
-
-_Java-only: matching messages from routes using wildcard_
-
-```java
-NotifyBuilder notify = new NotifyBuilder(context)
-    .fromRoute("myCoolRoutes*").whenDone(3)
-    .create();
-```
-
-Match when 5 messages from `direct:foo` and 7 messages from `direct:bar` are done, with the `and` operator:
-
-_Java-only: combining conditions with the and operator_
-
-```java
-NotifyBuilder notify = new NotifyBuilder(context)
-    .from("direct:foo").whenDone(5)
-    .and().from("direct:bar").whenDone(7)
-    .create();
-```
-
-Match when the bodies `Hello World` and `Bye World` have been received, in this order:
-
-_Java-only: matching on expected message bodies_
-
-```java
-NotifyBuilder notify = new NotifyBuilder(context)
-    .from("direct:foo").whenBodiesReceived("Hello World", "Bye World")
-    .create();
-```
-
-Match when any received message contains `Camel` in the body:
-
-_Java-only: matching any received message with a predicate_
-
-```java
-NotifyBuilder notify = new NotifyBuilder(context)
-    .whenAnyReceivedMatches(body().contains("Camel"))
-    .create();
-```
-
-### Using a mock endpoint for fine-grained expectations
-
-A [Mock](../components/4.22.x/mock-component.md) endpoint has many assertions. Combine it with `NotifyBuilder` to use them on a route that does not send to the mock:
-
-_Java-only: combining Mock endpoint with NotifyBuilder_
-
-```java
-// mock:assert does NOT exist in the route; it is only used for its expectations
-MockEndpoint mock = getMockEndpoint("mock:assert");
-mock.expectedBodiesReceivedInAnyOrder("Hello World", "Bye World", "Hi World");
-
-NotifyBuilder notify = new NotifyBuilder(context)
-    .from("direct:foo").whenReceivedSatisfied(mock)
-    .create();
-```
-
-The mock sets the expectation (three messages, in any order), and the builder says that they come in from the `direct:foo` endpoint. The builder hands the matching exchanges to the mock, as if the mock were at the end of the route. Prefer the mock for fine-grained expectations: you may know its assertions already.
-
-### Using wereSentTo
-
-Match when a message was sent to `mock:bar`:
-
-_Java-only: matching messages that were sent to a specific endpoint_
-
-```java
-NotifyBuilder notify = new NotifyBuilder(context)
-    .wereSentTo("mock:bar")
-    .create();
-```
-
-Combine it with other conditions, such as at least 3 messages done that were sent to `mock:bar`:
-
-_Java-only: combining whenDone with wereSentTo_
-
-```java
-NotifyBuilder notify = new NotifyBuilder(context)
-    .whenDone(3).wereSentTo("mock:bar")
-    .create();
-```
-
-Chain several `wereSentTo`, so a message must have been sent to each of them:
-
-_Java-only: chaining multiple wereSentTo conditions_
-
-```java
-NotifyBuilder notify = new NotifyBuilder(context)
-    .wereSentTo("activemq:queue:foo").wereSentTo("activemq:queue:bar")
-    .create();
-```
-
-Expect 3 messages done that went to one endpoint, and 1 failed message that went to another:
-
-_Java-only: combining done and failed conditions with different endpoints_
-
-```java
-NotifyBuilder notify = new NotifyBuilder(context)
-    .whenDone(3).wereSentTo("activemq:queue:goodOrder")
-    .and().whenFailed(1).wereSentTo("activemq:queue:badOrder")
-    .create();
-```

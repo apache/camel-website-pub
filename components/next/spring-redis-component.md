@@ -1,14 +1,9 @@
 # Spring Redis
 
-This component allows sending and receiving messages from [Redis](https://redis.io/). Redis is an advanced key-value store where keys can contain strings, hashes, lists, sets and sorted sets. In addition, it provides pub/sub functionality for inter-app communications. Camel provides a producer for executing commands, consumer for subscribing to pub/sub messages an idempotent repository for filtering out duplicate messages.
-
-> **Note**
-> **Prerequisites**
->
-> To use this component, you must have a Redis server running.
+Save and read data in [Redis](https://redis.io/), run its other commands, and receive the messages of its channels.
 
 > **Tip**
-> Is this the right one? See [Which one should I use](../../manual/choosing.md#_remembering_something) for caches.
+> Is this the right one? See [Which one should I use](../../manual/choosing.md#_remembering_something) for caches. To keep the groups of the [Aggregate](eips/aggregate-eip.md) EIP in Redis, use [camel-redis](others/redis.md).
 
 -   **Category**: Cache
 -   **Use it as**: Consumer (`from`) and producer (`to`)
@@ -51,17 +46,95 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## URI Format
-
-```
-spring-redis://host:port[?options]
-```
-
 Jump to: [Endpoint Options](#_generated_endpoint) (13) | [Component Options](#_generated_component) (4) | [Message Headers](#_generated_headers) (30) | [Message Body](#_generated_body)
 
-## Connect and log in
+## Example
 
-Without a password, the host and the port in the URI are enough. There is no option for a password. For a server with a login, make a bean with the connection, and name it on the endpoint:
+This route saves a value, and reads it again:
+
+**Java**
+
+```java
+from("timer:stock?repeatCount=1")
+    .setHeader("CamelRedis.Key", constant("stock:mug"))
+    .setHeader("CamelRedis.Value", constant("12"))
+    .to("spring-redis:localhost:6379?command=SET&serializer=#text")
+    .to("spring-redis:localhost:6379?command=GET&serializer=#text")
+    .log("In stock: ${body}");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="timer:stock?repeatCount=1"/>
+  <setHeader name="CamelRedis.Key">
+    <constant>stock:mug</constant>
+  </setHeader>
+  <setHeader name="CamelRedis.Value">
+    <constant>12</constant>
+  </setHeader>
+  <to uri="spring-redis:localhost:6379?command=SET&amp;serializer=#text"/>
+  <to uri="spring-redis:localhost:6379?command=GET&amp;serializer=#text"/>
+  <log message="In stock: ${body}"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: timer:stock
+      parameters:
+        repeatCount: 1
+      steps:
+        - setHeader:
+            name: CamelRedis.Key
+            expression:
+              constant:
+                expression: "stock:mug"
+        - setHeader:
+            name: CamelRedis.Value
+            expression:
+              constant:
+                expression: "12"
+        - to:
+            uri: spring-redis:localhost:6379
+            parameters:
+              command: SET
+              serializer: "#text"
+        - to:
+            uri: spring-redis:localhost:6379
+            parameters:
+              command: GET
+              serializer: "#text"
+        - log:
+            message: "In stock: ${body}"
+```
+
+The command is an option of the endpoint. Its values, such as the key, come from headers, and **not** from the body.
+
+The `serializer` is a bean. This line in `application.properties` makes it:
+
+```properties
+camel.beans.text = #class:org.springframework.data.redis.serializer.StringRedisSerializer
+```
+
+It stores keys and values as text. Without it, they are Java objects that only Java applications can read, see [Text or Java Objects](#_text_or_java_objects).
+
+To try it, start Redis with the Camel CLI. It needs Docker or Podman:
+
+```bash
+camel infra run redis --background
+camel run stock.camel.yaml application.properties
+```
+
+This logs `In stock: 12`.
+
+## Connect and Log In
+
+Without a password, the host and the port in the address are enough. There is no option for a password. For a server with a login, make a bean with the connection:
 
 **Java**
 
@@ -80,6 +153,31 @@ public class RedisBeans {
         return new JedisConnectionFactory(config);
     }
 }
+```
+
+**XML**
+
+```xml
+<camel>
+  <bean name="redisPassword" type="org.springframework.data.redis.connection.RedisPassword" factoryMethod="of">
+    <constructors>
+      <constructor index="0" value="{{redis.password}}"/>
+    </constructors>
+  </bean>
+  <bean name="redisConfig" type="org.springframework.data.redis.connection.RedisStandaloneConfiguration">
+    <properties>
+      <property key="hostName" value="redis.example.com"/>
+      <property key="port" value="6379"/>
+      <property key="password" value="#bean:redisPassword"/>
+    </properties>
+  </bean>
+  <bean name="redisConnection" type="org.springframework.data.redis.connection.jedis.JedisConnectionFactory"
+    initMethod="afterPropertiesSet" destroyMethod="destroy">
+    <constructors>
+      <constructor index="0" value="#bean:redisConfig"/>
+    </constructors>
+  </bean>
+</camel>
 ```
 
 **YAML**
@@ -105,21 +203,7 @@ public class RedisBeans {
       destroyMethod: destroy
 ```
 
-Then use it. The host and port of the URI are not used any more:
-
-```yaml
-- route:
-    from:
-      uri: direct:save
-      steps:
-        - to:
-            uri: spring-redis:redis.example.com:6379
-            parameters:
-              command: SET
-              connectionFactory: "#redisConnection"
-```
-
-And in `application.properties`:
+Put the password into `application.properties`:
 
 ```properties
 redis.password = {{env:REDIS_PASSWORD}}
@@ -127,73 +211,216 @@ redis.password = {{env:REDIS_PASSWORD}}
 camel.jbang.dependencies = camel:spring-redis
 ```
 
+Then name the bean on each endpoint, such as `spring-redis:redis.example.com:6379?command=GET&connectionFactory=#redisConnection`. The host and the port of the address are not used any more, but you must still write them.
+
+**On Spring Boot**, add `spring-boot-starter-data-redis`, and set `spring.data.redis.host` and `spring.data.redis.password`. Then Spring Boot makes the bean, and its name is `redisConnectionFactory`.
+
 The bean is also the place for a user name, another database, TLS, a cluster or sentinels, see the [documentation of Spring Data Redis](https://docs.spring.io/spring-data/redis/reference/redis/connection-modes.html).
 
- 
-| The error has | It means |
-| --- | --- |
-| `NOAUTH Authentication required` | The endpoint has no `connectionFactory`, or the bean has no password. |
-| `WRONGPASS` | The password or the user is wrong. |
+## Run a Command
 
-## Usage
+Set the headers that the command needs, and send the message. These are the most used commands:
 
-See also the unit tests available at [https://github.com/apache/camel/tree/main/components/camel-spring-redis/src/test/java/org/apache/camel/component/redis](https://github.com/apache/camel/tree/main/components/camel-spring-redis/src/test/java/org/apache/camel/component/redis).
+  
+| What you want | Command and headers | The new body |
+| --- | --- | --- |
+| Save a value | `SET` with `CamelRedis.Key` and `CamelRedis.Value` | The body stays as it is |
+| Save a value for some time | `SETEX`, also with `CamelRedis.Timeout` in seconds | The body stays as it is |
+| Read a value | `GET` with `CamelRedis.Key` | The value, or `null` when there is none |
+| Save it only when it is new | `SETNX` with `CamelRedis.Key` and `CamelRedis.Value` | `true` when it was saved, and `false` when the key was there already |
+| Count | `INCR` with `CamelRedis.Key` | The new number |
+| Delete keys | `DEL` with `CamelRedis.Keys`, separated by commas | The body stays as it is |
+| Save the fields of an object | `HMSET` with `CamelRedis.Key` and a `Map` in `CamelRedis.Values` | The body stays as it is |
+| Read all fields of an object | `HGETALL` with `CamelRedis.Key` | A `Map`, which is empty when there is none |
+| Add to the end of a list | `RPUSH` with `CamelRedis.Key` and `CamelRedis.Value` | The length of the list |
 
-### Examples
+There are about 100 more in [All Commands](others/spring-redis-commands.md).
 
-The producer runs the command of the `command` option, or of the `CamelRedis.Command` header. The parameters of the command come from headers, such as `CamelRedis.Key` and `CamelRedis.Value`, not from the message body. The tables below list the parameters of each command. The result of the command becomes the message body, and a command without a result, such as `SET`, leaves the body as it was. A command that reads one value sets the body to `null` when there is no value, such as `GET` of a missing key:
+-   **To choose the command at runtime**, set the header `CamelRedis.Command`. It replaces the option. Do not take it from outside your application.
+    
+-   **Headers stay** on the message after the command. So the `GET` of the example finds the key of the `SET`. Remove them when a later step must not see them.
+    
+
+This route uses Redis as a cache. It asks the service only when the value is not there, and keeps the answer for 60 seconds:
+
+**Java**
+
+```java
+from("direct:price")
+    .setVariable("sku", body())
+    .setHeader("CamelRedis.Key", simple("price:${body}"))
+    .to("spring-redis:localhost:6379?command=GET&serializer=#text")
+    .filter(body().isNull())
+        .setBody(variable("sku"))
+        .to("bean:prices?method=find")
+        .setHeader("CamelRedis.Value", bodyAs(String.class))
+        .setHeader("CamelRedis.Timeout", constant(60))
+        .to("spring-redis:localhost:6379?command=SETEX&serializer=#text")
+    .end()
+    .log("Price: ${body}");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="direct:price"/>
+  <setVariable name="sku">
+    <simple>${body}</simple>
+  </setVariable>
+  <setHeader name="CamelRedis.Key">
+    <simple>price:${body}</simple>
+  </setHeader>
+  <to uri="spring-redis:localhost:6379?command=GET&amp;serializer=#text"/>
+  <filter>
+    <simple>${body} == null</simple>
+    <setBody>
+      <variable>sku</variable>
+    </setBody>
+    <to uri="bean:prices?method=find"/>
+    <setHeader name="CamelRedis.Value">
+      <simple>${bodyAs(String)}</simple>
+    </setHeader>
+    <setHeader name="CamelRedis.Timeout">
+      <constant>60</constant>
+    </setHeader>
+    <to uri="spring-redis:localhost:6379?command=SETEX&amp;serializer=#text"/>
+  </filter>
+  <log message="Price: ${body}"/>
+</route>
+```
+
+**YAML**
 
 ```yaml
 - route:
     from:
-      uri: direct:save-greeting
+      uri: direct:price
       steps:
-        - setHeader:
-            name: CamelRedis.Key
-            expression:
-              constant:
-                expression: greeting
-        - setHeader:
-            name: CamelRedis.Value
+        - setVariable:
+            name: sku
             expression:
               simple:
                 expression: "${body}"
-        - to:
-            uri: spring-redis:localhost:6379
-            parameters:
-              command: SET
-- route:
-    from:
-      uri: direct:read-greeting
-      steps:
         - setHeader:
             name: CamelRedis.Key
             expression:
-              constant:
-                expression: greeting
+              simple:
+                expression: "price:${body}"
         - to:
             uri: spring-redis:localhost:6379
             parameters:
               command: GET
+              serializer: "#text"
+        - filter:
+            expression:
+              simple:
+                expression: "${body} == null"
+            steps:
+              - setBody:
+                  expression:
+                    variable:
+                      expression: sku
+              - to:
+                  uri: bean:prices
+                  parameters:
+                    method: find
+              - setHeader:
+                  name: CamelRedis.Value
+                  expression:
+                    simple:
+                      expression: "${bodyAs(String)}"
+              - setHeader:
+                  name: CamelRedis.Timeout
+                  expression:
+                    constant:
+                      expression: 60
+              - to:
+                  uri: spring-redis:localhost:6379
+                  parameters:
+                    command: SETEX
+                    serializer: "#text"
         - log:
-            message: "The greeting is ${body}"
+            message: "Price: ${body}"
 ```
 
-The consumer needs `command` set to `SUBSCRIBE` (channel names) or `PSUBSCRIBE` (channel patterns), and receives the messages posted to these channels. A producer posts a message with `PUBLISH`:
+The [Cache EIP](eips/cache-eip.md) does the same with fewer steps, and can use Redis too.
+
+## Text or Java Objects
+
+The `serializer` decides what is in Redis. Use the same one on all endpoints that read or write a key.
+
+  
+| `serializer` | Keys and values | Good to know |
+| --- | --- | --- |
+| A `StringRedisSerializer` bean | Text | Other applications and `redis-cli` can read them. The value must be a `String`, so convert a number, or write an object as JSON first |
+| None, the default | Java serialization | The value can be any `Serializable` object. Only Java applications with the same classes can read it. A key like `stock:mug` is not found with `redis-cli`, and `KEYS` with a pattern such as `stock:*` finds nothing |
+
+With the default, a class of your own is only read when you allow it, such as with `deserializationFilter=com.foo.**;java.**;!*`. By default, only the classes of Java and Camel are allowed.
+
+For text keys and Java objects as values, make a `RedisTemplate`, and use it with the option `redisTemplate` in place of `serializer`:
+
+_Java-only: a template with text keys_
+
+```java
+@BindToRegistry("stockTemplate")
+public RedisTemplate<String, Object> stockTemplate(
+        RedisConnectionFactory connection) {
+    RedisTemplate<String, Object> template = new RedisTemplate<>();
+    template.setConnectionFactory(connection);
+    template.setKeySerializer(new StringRedisSerializer());
+    template.setHashKeySerializer(new StringRedisSerializer());
+    template.afterPropertiesSet();
+    return template;
+}
+```
+
+This template reads Java objects without the `deserializationFilter`. So use it only when nobody else can write to your Redis.
+
+## Publish and Subscribe
+
+The first route sends the body to the channel `orders`. The second one gets all messages of this channel:
+
+**Java**
+
+```java
+from("direct:order")
+    .setHeader("CamelRedis.Channel", constant("orders"))
+    .setHeader("CamelRedis.Message", simple("${body}"))
+    .to("spring-redis:localhost:6379?command=PUBLISH&serializer=#text");
+
+from("spring-redis:localhost:6379?command=SUBSCRIBE&channels=orders"
+        + "&serializer=#text")
+    .log("New order: ${body}");
+```
+
+**XML**
+
+```xml
+<routes>
+  <route>
+    <from uri="direct:order"/>
+    <setHeader name="CamelRedis.Channel">
+      <constant>orders</constant>
+    </setHeader>
+    <setHeader name="CamelRedis.Message">
+      <simple>${body}</simple>
+    </setHeader>
+    <to uri="spring-redis:localhost:6379?command=PUBLISH&amp;serializer=#text"/>
+  </route>
+  <route>
+    <from uri="spring-redis:localhost:6379?command=SUBSCRIBE&amp;channels=orders&amp;serializer=#text"/>
+    <log message="New order: ${body}"/>
+  </route>
+</routes>
+```
+
+**YAML**
 
 ```yaml
 - route:
     from:
-      uri: spring-redis:localhost:6379
-      parameters:
-        command: SUBSCRIBE
-        channels: orders
-      steps:
-        - log:
-            message: "Order event: ${body}"
-- route:
-    from:
-      uri: direct:publish-order
+      uri: direct:order
       steps:
         - setHeader:
             name: CamelRedis.Channel
@@ -209,288 +436,156 @@ The consumer needs `command` set to `SUBSCRIBE` (channel names) or `PSUBSCRIBE` 
             uri: spring-redis:localhost:6379
             parameters:
               command: PUBLISH
-```
-
-By default, keys and values are stored with Java serialization, so other Redis clients do not find the key `greeting`. To store plain strings, set a `StringRedisSerializer` as the `serializer`, on every endpoint that reads or writes these keys:
-
-```yaml
+              serializer: "#text"
 - route:
     from:
-      uri: direct:save-greeting
+      uri: spring-redis:localhost:6379
+      parameters:
+        command: SUBSCRIBE
+        channels: orders
+        serializer: "#text"
       steps:
-        - setHeader:
-            name: CamelRedis.Key
-            expression:
-              constant:
-                expression: greeting
-        - setHeader:
-            name: CamelRedis.Value
-            expression:
-              simple:
-                expression: "${body}"
-        - to:
-            uri: spring-redis:localhost:6379
-            parameters:
-              command: SET
-              serializer: "#class:org.springframework.data.redis.serializer.StringRedisSerializer"
+        - log:
+            message: "New order: ${body}"
 ```
 
-The `KEYS` command sends its pattern through the key serializer too. With the default Java serialization a stored key starts with the bytes of the serialization header, so a pattern such as `order-*` matches no key. Use `KEYS` with keys stored as plain strings: set a `StringRedisSerializer` as the `serializer` as above, or, to keep Java serialization for the values, a `redisTemplate` with a `StringRedisSerializer` as its key serializer:
+`from` needs `command=SUBSCRIBE`, and the names in `channels`, separated by commas. With `command=PSUBSCRIBE`, they are patterns, such as `orders.*`.
+
+> **Warning**
+> Redis does not keep these messages. When your application is down, or your route fails, the message is **lost**. And each instance of your application gets all messages. For work that must be done, use a [message broker](../../manual/choosing.md#_message_brokers).
+
+Set the `serializer` here too. Without it, a text that another application has sent comes as `byte[]`.
+
+## Idempotent Repository
+
+The [Idempotent Consumer](eips/idempotentConsumer-eip.md) can remember in Redis which messages it has seen. Then all instances of your application know it, also after a restart. Here each order number is remembered for a day:
+
+**Java**
 
 ```java
-RedisTemplate<String, Object> template = new RedisTemplate<>();
-template.setConnectionFactory(connectionFactory);
-template.setKeySerializer(new StringRedisSerializer());
-template.setHashKeySerializer(new StringRedisSerializer());
-template.afterPropertiesSet();
+import org.apache.camel.BindToRegistry;
+import org.apache.camel.builder.RouteBuilder;
+import org.apache.camel.component.redis.processor.idempotent.SpringRedisStringIdempotentRepository;
+import org.springframework.data.redis.connection.jedis.JedisConnectionFactory;
+import org.springframework.data.redis.core.StringRedisTemplate;
+
+public class OrderRoute extends RouteBuilder {
+
+    @BindToRegistry(value = "redisConnection",
+                    initMethod = "afterPropertiesSet", destroyMethod = "destroy")
+    public JedisConnectionFactory redisConnection() {
+        return new JedisConnectionFactory();
+    }
+
+    @BindToRegistry("seen")
+    public SpringRedisStringIdempotentRepository seen(JedisConnectionFactory connection) {
+        var repo = new SpringRedisStringIdempotentRepository(
+                new StringRedisTemplate(connection), "orders");
+        repo.setExpiry(86400);
+        return repo;
+    }
+
+    @Override
+    public void configure() {
+        from("direct:order")
+            .idempotentConsumer(header("orderId")).idempotentRepository("seen")
+                .log("New order: ${body}");
+    }
+}
 ```
 
-The consumer deserializes each message with the `serializer`, which is Java serialization by default. A message that the serializer cannot read, such as one posted as text by `redis-cli PUBLISH` or another Redis client, is given to the route as its raw bytes (`byte[]`). To receive such messages as text, set `serializer=#class:org.springframework.data.redis.serializer.StringRedisSerializer` on the consumer. When the route fails to process a message, the exchange is handed to the exception handler of the consumer (see the `exceptionHandler` and `bridgeErrorHandler` options).
+**XML**
 
-### Message headers evaluated by the Redis producer
+```xml
+<camel>
+  <bean name="redisConnection" type="org.springframework.data.redis.connection.jedis.JedisConnectionFactory"
+    initMethod="afterPropertiesSet" destroyMethod="destroy"/>
+  <bean name="redisText" type="org.springframework.data.redis.core.StringRedisTemplate">
+    <constructors>
+      <constructor index="0" value="#bean:redisConnection"/>
+    </constructors>
+  </bean>
+  <bean name="seen" type="org.apache.camel.component.redis.processor.idempotent.SpringRedisStringIdempotentRepository">
+    <constructors>
+      <constructor index="0" value="#bean:redisText"/>
+      <constructor index="1" value="orders"/>
+    </constructors>
+    <properties>
+      <property key="expiry" value="86400"/>
+    </properties>
+  </bean>
+  <route>
+    <from uri="direct:order"/>
+    <idempotentConsumer idempotentRepository="seen">
+      <header>orderId</header>
+      <log message="New order: ${body}"/>
+    </idempotentConsumer>
+  </route>
+</camel>
+```
 
-The producer issues commands to the server, and each command has a different set of parameters with specific types. The result from the command execution is returned in the message body. A command whose result is `void` leaves the body as it was. The value commands, such as `GET`, `HGET` and `LPOP`, return the object that was stored: with the default serializer the Java object the `CamelRedis.Value` header held.
-
-The commands that read one value set the body to `null` when there is no value, such as `GET` of a key that does not exist, so a route can tell a miss from a value. These are `GET`, `GETSET`, `HGET`, `LINDEX`, `LPOP`, `RPOP`, `BLPOP`, `BRPOP` (also when the timeout passes), `RPOPLPUSH`, `BRPOPLPUSH`, `SPOP`, `SRANDMEMBER`, `RANDOMKEY`, `ZSCORE`, `ZRANK`, `ZREVRANK`, `GEODIST` and `JSON_GET`.
-
-The `CamelRedis.Keys` header is a `Collection<String>`, or a `String` with one key or several keys separated by comma (a key that holds a comma needs the `Collection` form).
-
-The producer fails the exchange when the command is not one of the commands listed below: an unknown command fails with an `IllegalArgumentException`, and a command of the `command` option that the producer does not run (such as `AUTH`, `FLUSHDB`, `INFO` or `SELECT`) fails with an `UnsupportedOperationException`. `SUBSCRIBE` and `PSUBSCRIBE` are for the consumer; the producer posts messages with `PUBLISH`.
-
-   
-| Hash Commands | Description | Parameters | Result |
-| --- | --- | --- | --- |
-| `HSET` | Set the string value of a hash field | `RedisConstants.KEY`/"CamelRedis.Key" (String), `RedisConstants.FIELD`/"CamelRedis.Field" (String), `RedisConstants.VALUE`/"CamelRedis.Value" (Object) | void |
-| `HGET` | Get the value of a hash field | `RedisConstants.KEY`/"CamelRedis.Key" (String), `RedisConstants.FIELD`/"CamelRedis.Field" (String) | Object |
-| `HSETNX` | Set the value of a hash field only if the field does not exist | `RedisConstants.KEY`/"CamelRedis.Key" (String), `RedisConstants.FIELD`/"CamelRedis.Field" (String), `RedisConstants.VALUE`/"CamelRedis.Value" (Object) | Boolean |
-| `HMSET` | Set multiple hash fields to multiple values | `RedisConstants.KEY`/"CamelRedis.Key" (String), `RedisConstants.VALUES`/"CamelRedis.Values" (Map<String, Object>) | void |
-| `HMGET` | Get the values of all the given hash fields | `RedisConstants.KEY`/"CamelRedis.Key" (String), `RedisConstants.FIELDS`/"CamelRedis.Fields" (Collection<String>) | Collection<Object> |
-| `HINCRBY` | Increment the integer value of a hash field by the given number | `RedisConstants.KEY`/"CamelRedis.Key" (String), `RedisConstants.FIELD`/"CamelRedis.Field" (String), `RedisConstants.VALUE`/"CamelRedis.Value" (Long) | Long |
-| `HEXISTS` | Determine if a hash field exists | `RedisConstants.KEY`/"CamelRedis.Key" (String), `RedisConstants.FIELD`/"CamelRedis.Field" (String) | Boolean |
-| `HDEL` | Delete one or more hash fields | `RedisConstants.KEY`/"CamelRedis.Key" (String), `RedisConstants.FIELD`/"CamelRedis.Field" (String) | void |
-| `HLEN` | Get the number of fields in a hash | `RedisConstants.KEY`/"CamelRedis.Key" (String) | Long |
-| `HKEYS` | Get all the fields in a hash | `RedisConstants.KEY`/"CamelRedis.Key" (String) | Set<String> |
-| `HVALS` | Get all the values in a hash | `RedisConstants.KEY`/"CamelRedis.Key" (String) | Collection<Object> |
-| `HGETALL` | Get all the fields and values in a hash | `RedisConstants.KEY`/"CamelRedis.Key" (String) | Map<String, Object> |   
-| List Commands | Description | Parameters | Result |
-| --- | --- | --- | --- |
-| `RPUSH` | Append one or multiple values to a list | `RedisConstants.KEY`/"CamelRedis.Key" (String), `RedisConstants.VALUE`/"CamelRedis.Value" (Object) | Long |
-| `RPUSHX` | Append a value to a list only if the list exists | `RedisConstants.KEY`/"CamelRedis.Key" (String), `RedisConstants.VALUE`/"CamelRedis.Value" (Object) | Long |
-| `LPUSH` | Prepend one or multiple values to a list | `RedisConstants.KEY`/"CamelRedis.Key" (String), `RedisConstants.VALUE`/"CamelRedis.Value" (Object) | Long |
-| `LLEN` | Get the length of a list | `RedisConstants.KEY`/"CamelRedis.Key" (String) | Long |
-| `LRANGE` | Get a range of elements from a list | `RedisConstants.KEY`/"CamelRedis.Key" (String), `RedisConstants.START`/"CamelRedis.Start"Long), `RedisConstants.END`/"CamelRedis.End" (Long) | List<Object> |
-| `LTRIM` | Trim a list to the specified range | `RedisConstants.KEY`/"CamelRedis.Key" (String), `RedisConstants.START`/"CamelRedis.Start"Long), `RedisConstants.END`/"CamelRedis.End" (Long) | void |
-| `LINDEX` | Get an element from a list by its index | `RedisConstants.KEY`/"CamelRedis.Key" (String), `RedisConstants.INDEX`/"CamelRedis.Index" (Long) | Object |
-| `LINSERT` | Insert an element before or after another element in a list | `RedisConstants.KEY`/"CamelRedis.Key" (String), `RedisConstants.VALUE`/"CamelRedis.Value" (Object), `RedisConstants.PIVOT`/"CamelRedis.Pivot" (String), `RedisConstants.POSITION`/"CamelRedis.Position" (String) | Long |
-| `LSET` | Set the value of an element in a list by its index | `RedisConstants.KEY`/"CamelRedis.Key" (String), `RedisConstants.VALUE`/"CamelRedis.Value" (Object), `RedisConstants.INDEX`/"CamelRedis.Index" (Long) | void |
-| `LREM` | Remove elements from a list | `RedisConstants.KEY`/"CamelRedis.Key" (String), `RedisConstants.VALUE`/"CamelRedis.Value" (Object), `RedisConstants.COUNT`/"CamelRedis.Count" (Long) | Long |
-| `LPOP` | Remove and get the first element in a list | `RedisConstants.KEY`/"CamelRedis.Key" (String) | Object |
-| `RPOP` | Remove and get the last element in a list | `RedisConstants.KEY`/"CamelRedis.Key" (String) | Object |
-| `RPOPLPUSH` | Remove the last element in a list, append it to another list and return it | `RedisConstants.KEY`/"CamelRedis.Key" (String), `RedisConstants.DESTINATION`/"CamelRedis.Destination" (String) | Object |
-| `BRPOPLPUSH` | Pop a value from a list, push it to another list and return it; or block until one is available | `RedisConstants.KEY`/"CamelRedis.Key" (String), `RedisConstants.DESTINATION`/"CamelRedis.Destination" (String), `RedisConstants.TIMEOUT`/"CamelRedis.Timeout" (Long) | Object |
-| `BLPOP` | Remove and get the first element in a list, or block until one is available | `RedisConstants.KEY`/"CamelRedis.Key" (String), `RedisConstants.TIMEOUT`/"CamelRedis.Timeout" (Long) | Object |
-| `BRPOP` | Remove and get the last element in a list, or block until one is available | `RedisConstants.KEY`/"CamelRedis.Key" (String), `RedisConstants.TIMEOUT`/"CamelRedis.Timeout" (Long) | Object |   
-| Set Commands | Description | Parameters | Result |
-| --- | --- | --- | --- |
-| `SADD` | Add one or more members to a set | `RedisConstants.KEY`/"CamelRedis.Key" (String), `RedisConstants.VALUE`/"CamelRedis.Value" (Object) | Long |
-| `SMEMBERS` | Get all the members in a set | `RedisConstants.KEY`/"CamelRedis.Key" (String) | Set<Object> |
-| `SREM` | Remove one or more members from a set | `RedisConstants.KEY`/"CamelRedis.Key" (String), `RedisConstants.VALUE`/"CamelRedis.Value" (Object) | Long |
-| `SPOP` | Remove and return a random member from a set | `RedisConstants.KEY`/"CamelRedis.Key" (String) | Object |
-| `SMOVE` | Move a member from one set to another | `RedisConstants.KEY`/"CamelRedis.Key" (String), `RedisConstants.VALUE`/"CamelRedis.Value" (Object), `RedisConstants.DESTINATION`/"CamelRedis.Destination" (String) | Boolean |
-| `SCARD` | Get the number of members in a set | `RedisConstants.KEY`/"CamelRedis.Key" (String) | Long |
-| `SISMEMBER` | Determine if a given value is a member of a set | `RedisConstants.KEY`/"CamelRedis.Key" (String), `RedisConstants.VALUE`/"CamelRedis.Value" (Object) | Boolean |
-| `SINTER` | Intersect multiple sets | `RedisConstants.KEY`/"CamelRedis.Key" (String), `RedisConstants.KEYS`/"CamelRedis.Keys" (Collection<String> or String) | Set<Object> |
-| `SINTERSTORE` | Intersect multiple sets and store the resulting set in a key | `RedisConstants.KEY`/"CamelRedis.Key" (String), `RedisConstants.KEYS`/"CamelRedis.Keys" (Collection<String> or String), `RedisConstants.DESTINATION`/"CamelRedis.Destination" (String) | void |
-| `SUNION` | Add multiple sets | `RedisConstants.KEY`/"CamelRedis.Key" (String), `RedisConstants.KEYS`/"CamelRedis.Keys" (Collection<String> or String) | Set<Object> |
-| `SUNIONSTORE` | Add multiple sets and store the resulting set in a key | `RedisConstants.KEY`/"CamelRedis.Key" (String), `RedisConstants.KEYS`/"CamelRedis.Keys" (Collection<String> or String), `RedisConstants.DESTINATION`/"CamelRedis.Destination" (String) | void |
-| `SDIFF` | Subtract multiple sets | `RedisConstants.KEY`/"CamelRedis.Key" (String), `RedisConstants.KEYS`/"CamelRedis.Keys" (Collection<String> or String) | Set<Object> |
-| `SDIFFSTORE` | Subtract multiple sets and store the resulting set in a key | `RedisConstants.KEY`/"CamelRedis.Key" (String), `RedisConstants.KEYS`/"CamelRedis.Keys" (Collection<String> or String), `RedisConstants.DESTINATION`/"CamelRedis.Destination" (String) | void |
-| `SRANDMEMBER` | Get one or multiple random members from a set | `RedisConstants.KEY`/"CamelRedis.Key" (String) | Object |   
-| Ordered set Commands | Description | Parameters | Result |
-| --- | --- | --- | --- |
-| `ZADD` | Add one or more members to a sorted set, or update its score if it already exists | `RedisConstants.KEY`/"CamelRedis.Key" (String), `RedisConstants.VALUE`/"CamelRedis.Value" (Object), `RedisConstants.SCORE`/"CamelRedis.Score" (Double) | Boolean |
-| `ZRANGE` | Return a range of members in a sorted set, by index | `RedisConstants.KEY`/"CamelRedis.Key" (String), `RedisConstants.START`/"CamelRedis.Start"Long), `RedisConstants.END`/"CamelRedis.End" (Long), `RedisConstants.WITHSCORE`/"CamelRedis.WithScore" (Boolean) | Object |
-| `ZREM` | Remove one or more members from a sorted set | `RedisConstants.KEY`/"CamelRedis.Key" (String), `RedisConstants.VALUE`/"CamelRedis.Value" (Object) | Long |
-| `ZINCRBY` | Increment the score of a member in a sorted set | `RedisConstants.KEY`/"CamelRedis.Key" (String), `RedisConstants.VALUE`/"CamelRedis.Value" (Object), `RedisConstants.INCREMENT`/"CamelRedis.Increment" (Double) | Double |
-| `ZRANK` | Determine the index of a member in a sorted set | `RedisConstants.KEY`/"CamelRedis.Key" (String), `RedisConstants.VALUE`/"CamelRedis.Value" (Object) | Long |
-| `ZREVRANK` | Determine the index of a member in a sorted set, with scores ordered from high to low | `RedisConstants.KEY`/"CamelRedis.Key" (String), `RedisConstants.VALUE`/"CamelRedis.Value" (Object) | Long |
-| `ZREVRANGE` | Return a range of members in a sorted set, by index, with scores ordered from high to low | `RedisConstants.KEY`/"CamelRedis.Key" (String), `RedisConstants.START`/"CamelRedis.Start"Long), `RedisConstants.END`/"CamelRedis.End" (Long), `RedisConstants.WITHSCORE`/"CamelRedis.WithScore" (Boolean) | Object |
-| `ZSCORE` | Get the score of a member in a sorted set | `RedisConstants.KEY`/"CamelRedis.Key" (String), `RedisConstants.VALUE`/"CamelRedis.Value" (Object) | Double |
-| `ZCARD` | Get the number of members in a sorted set | `RedisConstants.KEY`/"CamelRedis.Key" (String) | Long |
-| `ZCOUNT` | Count the members in a sorted set with scores within the given values | `RedisConstants.KEY`/"CamelRedis.Key" (String), `RedisConstants.MIN`/"CamelRedis.Min" (Double), `RedisConstants.MAX`/"CamelRedis.Max" (Double) | Long |
-| `ZRANGEBYSCORE` | Return a range of members in a sorted set, by score | `RedisConstants.KEY`/"CamelRedis.Key" (String), `RedisConstants.MIN`/"CamelRedis.Min" (Double), `RedisConstants.MAX`/"CamelRedis.Max" (Double) | Set<Object> |
-| `ZREVRANGEBYSCORE` | Return a range of members in a sorted set, by score, with scores ordered from high to low | `RedisConstants.KEY`/"CamelRedis.Key" (String), `RedisConstants.MIN`/"CamelRedis.Min" (Double), `RedisConstants.MAX`/"CamelRedis.Max" (Double) | Set<Object> |
-| `ZREMRANGEBYRANK` | Remove all members in a sorted set within the given indexes | `RedisConstants.KEY`/"CamelRedis.Key" (String), `RedisConstants.START`/"CamelRedis.Start"Long), `RedisConstants.END`/"CamelRedis.End" (Long) | void |
-| `ZREMRANGEBYSCORE` | Remove all members in a sorted set within the given scores | `RedisConstants.KEY`/"CamelRedis.Key" (String), `RedisConstants.MIN`/"CamelRedis.Min" (Double), `RedisConstants.MAX`/"CamelRedis.Max" (Double). When `CamelRedis.Min` or `CamelRedis.Max` is not set, `CamelRedis.Start` or `CamelRedis.End` is used instead. | void |
-| `ZUNIONSTORE` | Add multiple sorted sets and store the resulting-sorted set in a new key | `RedisConstants.KEY`/"CamelRedis.Key" (String), `RedisConstants.KEYS`/"CamelRedis.Keys" (Collection<String> or String), `RedisConstants.DESTINATION`/"CamelRedis.Destination" (String) | void |
-| `ZINTERSTORE` | Intersect multiple sorted sets and store the resulting sorted set in a new key | `RedisConstants.KEY`/"CamelRedis.Key" (String), `RedisConstants.KEYS`/"CamelRedis.Keys" (Collection<String> or String), `RedisConstants.DESTINATION`/"CamelRedis.Destination" (String) | void |   
-| String Commands | Description | Parameters | Result |
-| --- | --- | --- | --- |
-| `SET` | Set the string value of a key | `RedisConstants.KEY`/"CamelRedis.Key" (String), `RedisConstants.VALUE`/"CamelRedis.Value" (Object) | void |
-| `GET` | Get the value of a key | `RedisConstants.KEY`/"CamelRedis.Key" (String) | Object |
-| `STRLEN` | Get the length of the value stored in a key | `RedisConstants.KEY`/"CamelRedis.Key" (String) | Long |
-| `APPEND` | Append a value to a key | `RedisConstants.KEY`/"CamelRedis.Key" (String), `RedisConstants.VALUE`/"CamelRedis.Value" (String) | Integer |
-| `SETBIT` | Sets or clears the bit at offset in the string value stored at key | `RedisConstants.KEY`/"CamelRedis.Key" (String), `RedisConstants.OFFSET`/"CamelRedis.Offset" (Long), `RedisConstants.VALUE`/"CamelRedis.Value" (Boolean) | void |
-| `GETBIT` | Returns the bit value at offset in the string value stored at key | `RedisConstants.KEY`/"CamelRedis.Key" (String), `RedisConstants.OFFSET`/"CamelRedis.Offset" (Long) | Boolean |
-| `SETRANGE` | Overwrite part of a string at key starting at the specified offset | `RedisConstants.KEY`/"CamelRedis.Key" (String), `RedisConstants.VALUE`/"CamelRedis.Value" (Object), `RedisConstants.OFFSET`/"CamelRedis.Offset" (Long) | void |
-| `GETRANGE` | Get a substring of the string stored at a key | `RedisConstants.KEY`/"CamelRedis.Key" (String), `RedisConstants.START`/"CamelRedis.Start"Long), `RedisConstants.END`/"CamelRedis.End" (Long) | String |
-| `SETNX` | Set the value of a key only if the key does not exist | `RedisConstants.KEY`/"CamelRedis.Key" (String), `RedisConstants.VALUE`/"CamelRedis.Value" (Object) | Boolean |
-| `SETEX` | Set the value and expiration of a key | `RedisConstants.KEY`/"CamelRedis.Key" (String), `RedisConstants.VALUE`/"CamelRedis.Value" (Object), `RedisConstants.TIMEOUT`/"CamelRedis.Timeout" (Long), SECONDS | void |
-| `DECRBY` | Decrement the integer value of a key by the given number | `RedisConstants.KEY`/"CamelRedis.Key" (String), `RedisConstants.VALUE`/"CamelRedis.Value" (Long) | Long |
-| `DECR` | Decrement the integer value of a key by one | `RedisConstants.KEY`/"CamelRedis.Key" (String), | Long |
-| `INCRBY` | Increment the integer value of a key by the given amount | `RedisConstants.KEY`/"CamelRedis.Key" (String), `RedisConstants.VALUE`/"CamelRedis.Value" (Long) | Long |
-| `INCR` | Increment the integer value of a key by one | `RedisConstants.KEY`/"CamelRedis.Key" (String) | Long |
-| `MGET` | Get the values of all the given keys | `RedisConstants.FIELDS`/"CamelRedis.Fields" (Collection<String>) | List<Object> |
-| `MSET` | Set multiple keys to multiple values | `RedisConstants.VALUES`/"CamelRedis.Values" (Map<String, Object>) | void |
-| `MSETNX` | Set multiple keys to multiple values only if none of the keys exist | `RedisConstants.VALUES`/"CamelRedis.Values" (Map<String, Object>) | Boolean |
-| `GETSET` | Set the string value of a key and return its old value | `RedisConstants.KEY`/"CamelRedis.Key" (String), `RedisConstants.VALUE`/"CamelRedis.Value" (Object) | Object |   
-| Key Commands | Description | Parameters | Result |
-| --- | --- | --- | --- |
-| `EXISTS` | Determine if a key exists | `RedisConstants.KEY`/"CamelRedis.Key" (String) | Boolean |
-| `DEL` | Delete a key | `RedisConstants.KEYS`/"CamelRedis.Keys" (Collection<String> or String) | void |
-| `TYPE` | Determine the type stored at key | `RedisConstants.KEY`/"CamelRedis.Key" (String) | String |
-| `KEYS` | Find all keys matching the given pattern (needs keys stored as strings, see above) | `RedisConstants.PATERN`/"CamelRedis.Pattern" (String) | Set<String> |
-| `RANDOMKEY` | Return a random key from the keyspace | `RedisConstants.PATERN`/"CamelRedis.Pattern" (String), `RedisConstants.VALUE`/"CamelRedis.Value" (String) | String |
-| `RENAME` | Rename a key | `RedisConstants.KEY`/"CamelRedis.Key" (String) | void |
-| `RENAMENX` | Rename a key, only if the new key does not exist | `RedisConstants.KEY`/"CamelRedis.Key" (String), `RedisConstants.VALUE`/"CamelRedis.Value" (String) | Boolean |
-| `EXPIRE` | Set a key’s time to live in seconds | `RedisConstants.KEY`/"CamelRedis.Key" (String), `RedisConstants.TIMEOUT`/"CamelRedis.Timeout" (Long) | Boolean |
-| `SORT` | Sort the elements in a list, set or sorted set | `RedisConstants.KEY`/"CamelRedis.Key" (String) | List<Object> |
-| `PERSIST` | Remove the expiration from a key | `RedisConstants.KEY`/"CamelRedis.Key" (String) | Boolean |
-| `EXPIREAT` | Set the expiration for a key as a UNIX timestamp | `RedisConstants.KEY`/"CamelRedis.Key" (String), `RedisConstants.TIMESTAMP`/"CamelRedis.Timestamp" (Long) | Boolean |
-| `PEXPIRE` | Set a key’s time to live in milliseconds | `RedisConstants.KEY`/"CamelRedis.Key" (String), `RedisConstants.TIMEOUT`/"CamelRedis.Timeout" (Long) | Boolean |
-| `PEXPIREAT` | Set the expiration for a key as a UNIX timestamp specified in milliseconds | `RedisConstants.KEY`/"CamelRedis.Key" (String), `RedisConstants.TIMESTAMP`/"CamelRedis.Timestamp" (Long) | Boolean |
-| `TTL` | Get the time to live for a key | `RedisConstants.KEY`/"CamelRedis.Key" (String) | Long |
-| `MOVE` | Move a key to another database | `RedisConstants.KEY`/"CamelRedis.Key" (String), `RedisConstants.DB`/"CamelRedis.Db" (Integer) | Boolean |   
-| Geo Commands | Description | Parameters | Result |
-| --- | --- | --- | --- |
-| `GEOADD` | Adds the specified geospatial items (latitude, longitude, name) to the specified key | `RedisConstants.KEY`/"CamelRedis.Key" (String), `RedisConstants.LATITUDE`/"CamelRedis.Latitude" (Double), `RedisConstants.LONGITUDE`/"CamelRedis.Longitude" (Double), `RedisConstants.VALUE`/"CamelRedis.Value" (Object) | Long |
-| `GEODIST` | Return the distance between two members in the geospatial index for the specified key | `RedisConstants.KEY`/"CamelRedis.Key" (String), `RedisConstants.VALUES`/"CamelRedis.Values" (Object\[\]) | Distance |
-| `GEOHASH` | Return valid Geohash strings representing the position of an element in the geospatial index for the specified key | `RedisConstants.KEY`/"CamelRedis.Key" (String), `RedisConstants.VALUE`/"CamelRedis.Value" (Object) | List<String> |
-| `GEOPOS` | Return the positions (longitude, latitude) of an element in the geospatial index for the specified key | `RedisConstants.KEY`/"CamelRedis.Key" (String), `RedisConstants.VALUE`/"CamelRedis.Value" (Object) | List<Point> |
-| `GEORADIUS` | Return the element in the geospatial index for the specified key which is within the borders of the area specified with the center location and the maximum distance from the center (the radius) | `RedisConstants.KEY`/"CamelRedis.Key" (String), `RedisConstants.LATITUDE`/"CamelRedis.Latitude" (Double), `RedisConstants.LONGITUDE`/"CamelRedis.Longitude" (Double), `RedisConstants.RADIUS`/"CamelRedis.Radius" (Double), `RedisConstants.COUNT`/"CamelRedis.Count" (Integer) | GeoResults |
-| `GEORADIUSBYMEMBER` | This command is exactly like GEORADIUS with the sole difference that instead of taking, as the center of the area to query, a longitude and latitude value, it takes the name of a member already existing inside the geospatial index for the specified key | `RedisConstants.KEY`/"CamelRedis.Key" (String), `RedisConstants.VALUE`/"CamelRedis.Value" (Object), `RedisConstants.RADIUS`/"CamelRedis.Radius" (Double), `RedisConstants.COUNT`/"CamelRedis.Count" (Integer) | GeoResults |   
-| JSON Commands (Redis 8, see [JSON documents](#_json_documents)) | Description | Parameters | Result |
-| --- | --- | --- | --- |
-| `JSON_SET` | Store a JSON document, or a value in a document | `RedisConstants.KEY`/"CamelRedis.Key" (String), `RedisConstants.VALUE`/"CamelRedis.Value" (JSON text), `RedisConstants.PATH`/"CamelRedis.Path" (String, optional) | Boolean, `false` when the path has no place in the document |
-| `JSON_GET` | Get a JSON document, or an array with the values that the path matches | `RedisConstants.KEY`/"CamelRedis.Key" (String), `RedisConstants.PATH`/"CamelRedis.Path" (String, optional) | String (JSON text) |
-| `JSON_MERGE` | Merge JSON into a document, or into a value in a document (a JSON merge patch, RFC 7396) | `RedisConstants.KEY`/"CamelRedis.Key" (String), `RedisConstants.VALUE`/"CamelRedis.Value" (JSON text), `RedisConstants.PATH`/"CamelRedis.Path" (String, optional) | Boolean, `false` when the path has no place in the document |
-| `JSON_DEL` | Delete a JSON document, or the values that the path matches | `RedisConstants.KEY`/"CamelRedis.Key" (String), `RedisConstants.PATH`/"CamelRedis.Path" (String, optional) | Long, how many values were deleted |   
-| Other Command | Description | Parameters | Result |
-| --- | --- | --- | --- |
-| `MULTI` | Mark the start of a transaction block | none | void |
-| `DISCARD` | Discard all commands issued after MULTI | none | void |
-| `EXEC` | Execute all commands issued after MULTI | none | void |
-| `WATCH` | Watch the given keys to determine execution of the MULTI/EXEC block | `RedisConstants.KEYS`/"CamelRedis.Keys" (Collection<String> or String) | void |
-| `UNWATCH` | Forget about all watched keys | none | void |
-| `ECHO` | Echo the given string (fails when the header is missing) | `RedisConstants.VALUE`/"CamelRedis.Value" (String) | String |
-| `PING` | Ping the server | none | String |
-| `QUIT` | Close the connection | none | void |
-| `PUBLISH` | Post a message to a channel | `RedisConstants.CHANNEL`/"CamelRedis.Channel" (String), `RedisConstants.MESSAGE`/"CamelRedis.Message" (Object) | void |
-
-### JSON documents
-
-The commands `JSON_SET`, `JSON_GET`, `JSON_MERGE` and `JSON_DEL` work on JSON documents that Redis stores as JSON, so a command can read or change a part of a document. They need Redis 8 or later, or an older server with the RedisJSON module 2.0 or later (2.6 or later for `JSON_MERGE`), such as Redis Stack. Another server fails them as unknown commands.
-
-`JSON_SET` stores the JSON text of the `CamelRedis.Value` header, and `JSON_GET` returns a document as JSON text:
+**YAML**
 
 ```yaml
+- beans:
+    - name: redisConnection
+      type: org.springframework.data.redis.connection.jedis.JedisConnectionFactory
+      initMethod: afterPropertiesSet
+      destroyMethod: destroy
+    - name: redisText
+      type: org.springframework.data.redis.core.StringRedisTemplate
+      constructors:
+        0: "#bean:redisConnection"
+    - name: seen
+      type: org.apache.camel.component.redis.processor.idempotent.SpringRedisStringIdempotentRepository
+      constructors:
+        0: "#bean:redisText"
+        1: orders
+      properties:
+        expiry: 86400
 - route:
     from:
-      uri: direct:save-user
+      uri: direct:order
       steps:
-        - setHeader:
-            name: CamelRedis.Key
+        - idempotentConsumer:
+            idempotentRepository: seen
             expression:
-              simple:
-                expression: "user:${header.userId}"
-        - setHeader:
-            name: CamelRedis.Value
-            expression:
-              constant:
-                expression: '{"name": "Ada", "address": {"city": "London"}}'
-        - to:
-            uri: spring-redis:localhost:6379
-            parameters:
-              command: JSON_SET
-- route:
-    from:
-      uri: direct:read-user
-      steps:
-        - setHeader:
-            name: CamelRedis.Key
-            expression:
-              simple:
-                expression: "user:${header.userId}"
-        - to:
-            uri: spring-redis:localhost:6379
-            parameters:
-              command: JSON_GET
-        - log:
-            message: "The user is ${body}"
+              header:
+                expression: orderId
+            steps:
+              - log:
+                  message: "New order: ${body}"
 ```
 
-The `CamelRedis.Path` header selects a part of the document with a [JSONPath](https://redis.io/docs/latest/develop/data-types/json/path/), which must start with `$`. `JSON_MERGE` adds and replaces the properties that the value has, and removes those that are `null` in it. Only when there is nothing at the path yet, Redis stores the value as it is, with its `null` properties. `JSON_DEL` deletes the values that the path matches, or the document and its key when there is no path:
+With the Camel CLI, run it with `--dep=camel-spring-redis`, as no route here uses `spring-redis:`. `JedisConnectionFactory` without values connects to `localhost:6379`. For another server, see [Connect and Log In](#_connect_and_log_in).
 
-```yaml
-- route:
-    from:
-      uri: direct:move-user
-      steps:
-        - setHeader:
-            name: CamelRedis.Key
-            expression:
-              simple:
-                expression: "user:${header.userId}"
-        - setHeader:
-            name: CamelRedis.Path
-            expression:
-              constant:
-                expression: "$.address"
-        - setHeader:
-            name: CamelRedis.Value
-            expression:
-              constant:
-                expression: '{"city": "Paris", "zip": "75001"}'
-        - to:
-            uri: spring-redis:localhost:6379
-            parameters:
-              command: JSON_MERGE
-- route:
-    from:
-      uri: direct:forget-address
-      steps:
-        - setHeader:
-            name: CamelRedis.Key
-            expression:
-              simple:
-                expression: "user:${header.userId}"
-        - setHeader:
-            name: CamelRedis.Path
-            expression:
-              constant:
-                expression: "$.address"
-        - to:
-            uri: spring-redis:localhost:6379
-            parameters:
-              command: JSON_DEL
-```
+ 
+| Class | What it does |
+| --- | --- |
+| `SpringRedisStringIdempotentRepository` | Saves a key for each message, such as `orders:17`. Redis deletes it after `expiry`, which is in seconds. Without it, the keys stay for ever |
+| `SpringRedisIdempotentRepository` | Saves all keys in one set, for ever. So it only gets bigger |
+> **Caution**
+> The option `flushOnStartup` deletes **all** data of the Redis database when your application starts, and not only the data of the repository.
 
-The value is JSON text and is sent as it is: neither the `serializer` nor a JSON library writes it. So `{"name": "Ada"}` is an object, `42` a number and `null` the JSON `null`, and a JSON string needs its quotes: `"Ada"`. The text `Ada` without quotes is not JSON, and Redis fails the command. Convert a `Map` or another Java object to JSON first, such as with `marshal` and a JSON data format.
+## When It Does Not Work
 
-`JSON_GET` returns, as a `String`:
+ 
+| The error has | Reason |
+| --- | --- |
+| `NOAUTH Authentication required` | The endpoint has no `connectionFactory`, or the bean has no password |
+| `WRONGPASS` | The password or the user is wrong |
+| `java.lang.Integer cannot be cast to class java.lang.String` | With a `StringRedisSerializer`, the value must be a `String` |
+| `Unsupported Command SET` | A `from` needs `command=SUBSCRIBE` or `command=PSUBSCRIBE` |
+| `unknown command 'JSON.SET'` | The JSON commands need Redis 8 |
+| No error, but `GET` gives `null` | The key was written with another `serializer` |
 
--   without a path, the document, such as `{"name":"Ada"}`
-    
--   with a path, always a JSON array with all the values that the path matches, such as `["Ada"]` for `$.name`, `[]` when nothing matches and `[null]` for a value that is `null`. The path `$` gives an array with the document
-    
--   `null` as the body when the key does not exist
-    
+## More About Spring Redis
 
-`JSON_SET` and `JSON_MERGE` return `true`, or `false` when the path has no place in the document and nothing was stored: by default Redis does not create the missing parents of a path, such as `address` for `$.address.city`. The command fails when Redis replies with an error, such as for an array index that is out of range, or for a missing document with a path other than `$`.
-
-In a Spring transaction, with a `redisTemplate` that has transaction support, the commands that write are sent at the end of the transaction. They have no result yet and leave the body as it was, and `JSON_GET` returns the document as it was before the transaction.
-
-The JSON commands use the same keys as the other commands of the endpoint, so `EXISTS`, `EXPIRE` or `DEL` work on a document. A key that `SET` stored is not a JSON document: `JSON_GET` fails for it. As for the other commands, the key is in Java serialized form by default: `JSON.GET user:1` in `redis-cli`, or in another application, does not find a document that `JSON_SET` stored with the key `user:1`, and `JSON_GET` does not find a document that they stored. To share documents, set a `StringRedisSerializer` as the `serializer`, or as the key serializer of the `redisTemplate`, as shown above.
+ 
+| Page | What it is about |
+| --- | --- |
+| [All Commands](others/spring-redis-commands.md) | The headers and the result of each command |
+| [JSON Documents](others/spring-redis-json.md) | Read and change a part of a JSON document in Redis 8 |
 
 ## Configuring Options
 

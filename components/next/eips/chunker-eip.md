@@ -9,35 +9,6 @@ The chunker uses the [document splitters](https://docs.langchain4j.dev/tutorials
 > **Note**
 > The chunker replaces the deprecated [Tokenizer EIP](tokenizer-eip.md). See [Migrating from the Tokenizer EIP](#_migrating_from_the_tokenizer_eip).
 
-## Splitters
-
-The chunker has exactly one splitter. Each splitter cuts the text at a kind of boundary and packs the parts into segments of at most `maxSegmentSize`. A part that is too long on its own is split again at the next, smaller boundary:
-
-  
-| Splitter | Cuts at | A part that is too long is split by |
-| --- | --- | --- |
-| `recursive` | paragraphs, then lines, sentences and words: the usual choice | the next boundary, down to characters |
-| `paragraph` | paragraphs (two or more line breaks) | sentences |
-| `line` | lines (a line break) | sentences |
-| `sentence` | sentences (with Apache OpenNLP) | words |
-| `word` | words (whitespace) | characters |
-| `character` | characters | (none: it fails) |
-
-Each splitter has the same options:
-
--   `maxSegmentSize` (required): the maximum size of a segment, in characters, or in tokens with a token count estimator. It must be greater than 0.
-    
--   `maxOverlap` (0 by default): the maximum size of the end of a segment that is repeated at the start of the next one, so that a segment keeps some context of the previous one. It must be 0 or more and smaller than `maxSegmentSize`. The overlap is made of the last whole sentences of the previous segment, as LangChain4j finds them in that segment: when the last one is longer than `maxOverlap`, the next segment repeats nothing, and with the `word` and `character` splitters, which cut inside sentences, the overlap can be the start of a sentence that the previous segment cut.
-    
--   `tokenCountEstimator` and `modelName`: to count the sizes in tokens instead of characters, see [Sizes in tokens](#_sizes_in_tokens).
-    
--   `parser`: to parse a document, such as a PDF, before it is chunked, see [Documents](#_documents).
-    
--   `textSegments`: to get LangChain4j `TextSegment` objects with their metadata instead of strings, see [Output](#_output).
-    
-
-The options are checked when the route starts, after its property placeholders are resolved: a wrong value fails the start of the route, not each message.
-
 ## Example
 
 Chunk a text into segments of at most 32 characters, which repeat at most 14 characters of the previous segment, and send each segment to an endpoint:
@@ -93,6 +64,35 @@ One red fox. Two red foxes.
 Two red foxes. Three red foxes.
 Four red foxes.
 ```
+
+## Splitters
+
+The chunker has exactly one splitter. Each splitter cuts the text at a kind of boundary and packs the parts into segments of at most `maxSegmentSize`. A part that is too long on its own is split again at the next, smaller boundary:
+
+  
+| Splitter | Cuts at | A part that is too long is split by |
+| --- | --- | --- |
+| `recursive` | paragraphs, then lines, sentences and words: the usual choice | the next boundary, down to characters |
+| `paragraph` | paragraphs (two or more line breaks) | sentences |
+| `line` | lines (a line break) | sentences |
+| `sentence` | sentences (with Apache OpenNLP) | words |
+| `word` | words (whitespace) | characters |
+| `character` | characters | (none: it fails) |
+
+Each splitter has the same options:
+
+-   `maxSegmentSize` (required): the maximum size of a segment, in characters, or in tokens with a token count estimator. It must be greater than 0.
+    
+-   `maxOverlap` (0 by default): the maximum size of the end of a segment that is repeated at the start of the next one, so that a segment keeps some context of the previous one. It must be 0 or more and smaller than `maxSegmentSize`. The overlap is made of the last whole sentences of the previous segment, as LangChain4j finds them in that segment: when the last one is longer than `maxOverlap`, the next segment repeats nothing, and with the `word` and `character` splitters, which cut inside sentences, the overlap can be the start of a sentence that the previous segment cut.
+    
+-   `tokenCountEstimator` and `modelName`: to count the sizes in tokens instead of characters, see [Sizes in tokens](#_sizes_in_tokens).
+    
+-   `parser`: to parse a document, such as a PDF, before it is chunked, see [Documents](#_documents).
+    
+-   `textSegments`: to get LangChain4j `TextSegment` objects with their metadata instead of strings, see [Output](#_output).
+    
+
+The options are checked when the route starts, after its property placeholders are resolved: a wrong value fails the start of the route, not each message.
 
 ## Output
 
@@ -269,7 +269,7 @@ To chunk a PDF, an Office file or another document, set `parser` to the LangChai
 
 The application adds the dependency of the parser it uses. A parser whose dependency is missing fails the start of the route with an error that names it. The parser is used only for bytes, a stream or a file: a text and a `Document` are never parsed.
 
-To configure a parser, for example to extract the metadata of a PDF, or to use another LangChain4j `DocumentParser`, refer to a bean with , such as `#myParser`. In YAML, quote a value that starts with , or it is read as a comment.
+To configure a parser, for example to extract the metadata of a PDF, or to use another LangChain4j `DocumentParser`, refer to a bean with `#`, such as `#myParser`. In YAML, quote a value that starts with `#`, or it is read as a comment.
 
 Chunk each PDF that arrives in a folder:
 

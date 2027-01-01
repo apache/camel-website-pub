@@ -54,7 +54,7 @@ Each asks to confirm with `y`, with the rule shown. A rule that is not valid com
 
 ![Adding a chaos rule on the Chaos tab: the rule is shown before it is added](_images/jbang/camel-tui-chaos-add.png)
 
-Let there be chaos: an AI can try faults on the integration by itself, for a budget of time, one experiment at a time, with `camel cmd chaos-explore` or an agent with the Camel MCP tools (see [Chaos explorations](camel-jbang-managing.md#_chaos_explorations)). Press `l` on the Chaos tab to watch it: the budget as a strip of time with the experiments on it in the colour of their verdict, the experiments with their hypothesis and the evidence in a few words, and the selected one in detail: its rules, its expectations, what the routes did, the messages lost at a dead letter channel, and why it could not decide when it could not (such as faults that never fired, or a route that had no messages). `l` or Esc shows the rules again.
+Let there be chaos: an AI can try faults on the integration by itself, for a budget of time, one experiment at a time, with `camel cmd chaos-explore` or an agent with the Camel MCP tools (see [Chaos explorations](camel-jbang-chaos.md#_chaos_explorations)). Press `l` on the Chaos tab to watch it: the budget as a strip of time with the experiments on it in the colour of their verdict, the experiments with their hypothesis and the evidence in a few words, and the selected one in detail: its rules, its expectations, what the routes did, the messages lost at a dead letter channel, and why it could not decide when it could not (such as faults that never fired, or a route that had no messages). `l` or Esc shows the rules again.
 
 Press `L` to start an exploration by hand, on the integration you look at: pick the rules to try from what the integration suggests, the most worth trying first, each with what should hold despite its faults, and a budget of 2 to 30 minutes. Picked are a few faults not tried yet, each kind once before it is tried again in another route, and then two faults at once, such as an outage while the dead letter channel fails; only of the routes that get messages by themselves (a timer, or a route they are called from), or that take files and took some already: while the rule runs, the files the route moved to `.camel` are put back into its folder as it takes them, the same files each time (a route with `noop=true` never takes a file of the same name again, so it is not one of them). A route whose messages come from outside is marked, as its rule says nothing without messages. `Space` picks a rule, `Left` and `Right` change the budget, and `Enter` starts. The picked rules are tried one at a time, each for its share of the budget, and each ends with PASS, FAIL or INCONCLUSIVE, while the line above the experiments says which rule is tried. `x` stops it, which removes the rules at once. Every rule is removed when the budget ends, also when the TUI is closed. For a longer exploration, where an AI picks what to try next, use `camel cmd chaos-explore`.
 
@@ -85,7 +85,7 @@ A test runs with `camel test run <file> --json` in the folder of the project, th
 
 ## Replay
 
-The Replay tab (under More > Project) sends recorded messages to a route again, and shows what the route does differently, as [camel cmd replay](camel-jbang-managing.md#_replaying_recorded_messages_and_comparing_the_answers) does. Use it while you change a route: record some messages once, and replay them after each change.
+The Replay tab (under More > Project) sends recorded messages to a route again, and shows what the route does differently, as [camel cmd replay](camel-jbang-replay.md#_replaying_recorded_messages_and_comparing_the_answers) does. Use it while you change a route: record some messages once, and replay them after each change.
 
 Record the messages first: press `r` on the Inspect tab (see [Recording Messages](camel-jbang-tui-observe.md#_recording_messages)), or run `camel trace` with `--save` and `--with-reply`.
 
@@ -105,8 +105,10 @@ The report fills in while the messages are replayed: each message with its outco
     
 -   `Tab` moves between the messages and the detail, where `Up`/`Down` select a value
     
+-   `Shift+F8` asks the AI why the selected message is different. The AI panel opens with a question that has the values, where the route is in the source, and how to replay again; press `Enter` to send it. The AI tells which step makes the difference, and whether it looks like a change that is meant, a mistake, or a value that is different each time
+    
 
-The AI panel (`F8`) can do this too. For example, ask it to _record 5 messages of the orders route_, or to _replay recordings/orders after each change until all messages are the same_. It uses the tools `tui_record_messages`, `tui_replay_messages` and `tui_trace_control`, which an MCP client of the TUI has as well:
+The AI panel (`F8`) can replay too. For example, ask it to _record 5 messages of the orders route_, or to _replay recordings/orders after each change until all messages are the same_. It uses the tools `tui_record_messages`, `tui_replay_messages` and `tui_trace_control`, which an MCP client of the TUI has as well:
 
 -   A recording asks you first, as the files have real data.
     
@@ -116,7 +118,9 @@ The AI panel (`F8`) can do this too. For example, ask it to _record 5 messages o
     
 -   One recording and one replay run at a time, whether you or the AI started them.
     
--   The AI cannot replay to a system that is not stubbed.
+-   The AI cannot replay to a system that is not stubbed. It can stop the integration and start it again with stubs, on the default port.
+    
+-   The recordings are in the folder of the project, also when you opened the project from another folder.
     
 
 ## Transform

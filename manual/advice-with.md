@@ -1,437 +1,230 @@
 # AdviceWith
 
-AdviceWith changes an existing route before a test runs it, so you can test the route that goes to production without editing it. With `adviceWith` you can:
+Your route reads from a folder and sends to a queue, and you want to test it without either. AdviceWith changes a route for one test, just before it starts. The code of the route stays as it is.
 
--   Replace the input endpoint (`from`) of a route with another, such as `direct:start`
-    
--   Mock the endpoints the route sends to
-    
--   Intercept the sending to endpoints
-    
--   Remove or replace steps (nodes) of the route
-    
--   Insert new steps into the route
-    
+## Example
 
-All these features are available from `AdviceWithRouteBuilder`, a specialized `RouteBuilder`.
+This route sends urgent orders to a queue of their own:
 
-## AdviceWithRouteBuilder API
-
-The `AdviceWithRouteBuilder` extends the regular `RouteBuilder` with methods to _advise_ routes:
-
- 
-| Method | Description |
-| --- | --- |
-| `mockEndpoints()` | Mocks all endpoints in the CamelContext, not only those of the advised route. |
-| `mockEndpoints(patterns…​)` | Mocks the endpoints in the CamelContext that match the patterns. Use wildcards or regular expressions to match several endpoints. |
-| `mockEndpointsAndSkip(patterns…​)` | Mocks the endpoints in the CamelContext that match the patterns, and skips sending to the original endpoints. |
-| `replaceFromWith(uri)` | Replaces the input endpoint of the route with another endpoint. There is also a variant that takes an `Endpoint`. |
-| `weaveById(pattern)` | Selects the nodes whose id matches the pattern. |
-| `weaveByToUri(pattern)` | Selects the nodes that send to an endpoint whose URI matches the pattern. |
-| `weaveByToString(pattern)` | Selects the nodes whose string representation (the output of `toString`) matches the pattern. |
-| `weaveByType(Class)` | Selects the nodes of the given model type, such as `SplitDefinition.class`. |
-| `weaveAddFirst()` | Adds new nodes at the beginning of the route. |
-| `weaveAddLast()` | Adds new nodes at the end of the route. |
-
-### Pattern matching
-
-The patterns are matched with the same rules as in [Intercept](../components/4.22.x/eips/intercept.md), in this order:
-
-1.  exact match
-    
-2.  wildcard match (`*`)
-    
-3.  regular expression
-    
-
-For example, `weaveById("foo")` matches only the node with the id `foo`. A pattern that ends with `*` is a wildcard: `weaveById("foo*")` matches every id that starts with `foo`, such as `foo`, `foobar` and `foobie`. A regular expression can match several ids: `weaveById("(foo|bar)")` matches both `foo` and `bar`.
-
-> **Tip**
-> The order of the options in an endpoint URI may differ from what you expect, so match an endpoint by a wildcard rather than by its exact URI. For example, `mockEndpointsAndSkip("activemq:queue:foo?*")` matches the `foo` queue, whatever its options.
-
-## Using AdviceWith
-
-Use the static `AdviceWith.adviceWith` method to advise a route. Select the route by its route id, or by its index (`null` selects the first route). The lambda receives the `AdviceWithRouteBuilder`, here named `a`:
-
-_Java-only: advising a route using lambda style_
+**Java**
 
 ```java
-AdviceWith.adviceWith(context, "myRoute", a ->
-    a.weaveAddLast().to("mock:result")
-);
+from("file:inbox").routeId("orders")
+    .choice()
+        .when(simple("${body} contains 'urgent'"))
+            .to("jms:queue:urgent")
+        .otherwise()
+            .to("jms:queue:normal");
 ```
 
-You can also pass an `AdviceWithRouteBuilder` instance:
-
-_Java-only: advising a route using AdviceWithRouteBuilder_
-
-```java
-AdviceWith.adviceWith("myRoute", context, new AdviceWithRouteBuilder() {
-    @Override
-    public void configure() throws Exception {
-        weaveAddLast().to("mock:result");
-    }
-});
-```
-
-Besides the methods in the table, the builder can add interceptors, `onException` and `onCompletion` to the route. It cannot add new routes or an error handler: `adviceWith` then fails with an `IllegalArgumentException`.
-
-> **Important**
-> Tell Camel that the test uses advice before you advise the routes, as the next section shows.
-
-### Enabling advice during testing
-
-`adviceWith` replaces the route in the `CamelContext`. When the route is already running, Camel must:
-
-1.  Stop the existing route
-    
-2.  Remove the existing route
-    
-3.  Add the advised route
-    
-4.  Start the advised route
-    
-
-A route that is started only to be stopped and removed right away slows the test, and may already consume messages. Avoid it with these steps:
-
-1.  Tell Camel that the routes are advised, so it does not start the `CamelContext` automatically.
-    
-2.  Advise the routes in your test methods.
-    
-3.  Start Camel after you advised the routes.
-    
-
-When the test class extends `CamelTestSupport` from [camel-test-junit6](../components/4.22.x/others/test-junit6.md) (or [camel-test-junit5](../components/4.22.x/others/test-junit5.md)), or `CamelSpringTestSupport` from [camel-test-spring-junit6](../components/4.22.x/others/test-spring-junit6.md), turn on advice with `testConfiguration().withUseAdviceWith(true)`, for example in the constructor:
-
-_Java-only: enabling AdviceWith in CamelTestSupport_
-
-```java
-public class MyAdviceWithTest extends CamelTestSupport {
-    public MyAdviceWithTest() {
-        testConfiguration().withUseAdviceWith(true); // turn on advice with
-    }
-}
-```
-
-Overriding the deprecated `isUseAdviceWith()` method to return `true` also works.
-
-When the test class uses the `@CamelSpringTest` or `@CamelSpringBootTest` annotation from [camel-test-spring-junit6](../components/4.22.x/others/test-spring-junit6.md), use the `@UseAdviceWith` annotation instead. A test class that extends `CamelSpringTestSupport` ignores this annotation.
-
-_Java-only: enabling AdviceWith using @UseAdviceWith annotation_
-
-```java
-@CamelSpringTest
-@ContextConfiguration
-@UseAdviceWith
-public class MyAdviceWithTest {
-}
-```
-
-With `@CamelMainTest` from [camel-test-main-junit6](../components/4.22.x/others/test-main-junit6.md), list the advice in the annotation, for example `@CamelMainTest(advices = @AdviceRouteMapping(route = "main-route", advice = ReplaceDirectWithMockBuilder.class))`, and Camel starts after it applied them.
-
-Then advise the routes, and start Camel:
-
-_Java-only: advising a route and then starting CamelContext_
-
-```java
-@Test
-public void testMockEndpoints() throws Exception {
-    AdviceWith.adviceWith(context, "myRoute", a ->
-        a.mockEndpoints()
-    );
-
-    context.start();
-
-    // the test continues here
-}
-```
-
-The test method first advises the route with the id `myRoute`, where it mocks all the endpoints. After that it starts Camel.
-
-> **Note**
-> Advice changes the route in the `CamelContext`, and it cannot be undone. A second `adviceWith` works on the route as it was advised before, so advising in a `@BeforeEach` method of a `CamelContext` that the test methods share adds the steps again for each test method: `weaveAddLast` then adds a second `to`. `CamelTestSupport` gives each test method a new `CamelContext` by default. The context is shared with `@TestInstance(Lifecycle.PER_CLASS)`, and in Spring tests, where Spring caches the application context. There, advise the routes once, or use `@DirtiesContext(classMode = ClassMode.AFTER_EACH_TEST_METHOD)`.
-
-### Logging the route before and after advice
-
-`adviceWith` logs each advised route as XML, before and after the advice, at INFO level. This needs `camel-xml-io` (or `camel-xml-jaxb`) on the classpath; without it, nothing is logged. With Maven, add it in test scope:
+**XML**
 
 ```xml
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-xml-io</artifactId>
-    <!-- use the same version as your Camel core version -->
-    <version>x.x.x</version>
-    <scope>test</scope>
-</dependency>
+<route id="orders">
+    <from uri="file:inbox"/>
+    <choice>
+        <when>
+            <simple>${body} contains 'urgent'</simple>
+            <to uri="jms:queue:urgent"/>
+        </when>
+        <otherwise>
+            <to uri="jms:queue:normal"/>
+        </otherwise>
+    </choice>
+</route>
 ```
 
-To turn the logging off, pass `false` as the third parameter:
+**YAML**
 
-_Java-only: disabling XML logging when advising routes_
-
-```java
-AdviceWith.adviceWith(context, "myRoute", false, a ->
-    a.mockEndpoints()
-);
+```yaml
+- route:
+    id: orders
+    from:
+      uri: file:inbox
+      steps:
+        - choice:
+            when:
+              - expression:
+                  simple:
+                    expression: "${body} contains 'urgent'"
+                steps:
+                  - to:
+                      uri: jms:queue:urgent
+            otherwise:
+              steps:
+                - to:
+                    uri: jms:queue:normal
 ```
 
-### Replacing route endpoints
+The test sends a message to it, and looks at which queue it goes to. No folder and no broker are needed:
 
-Your routes may consume from databases, message brokers, cloud systems, or other external systems. To unit test such a route, replace its input endpoint with an internal endpoint, such as [direct](../components/4.22.x/direct-component.md), [seda](../components/4.22.x/seda-component.md) or [stub](../components/4.22.x/stub-component.md):
-
-_Java-only: replacing the route input endpoint for testing_
+_Java-only: a test of the route_
 
 ```java
-@Test
-public void testReplaceFrom() throws Exception {
-    AdviceWith.adviceWith(context, "myRoute", a ->
-        a.replaceFromWith("direct:start")
-    );
+public class OrderRouteTest extends CamelTestSupport {
 
-    context.start();
+    public OrderRouteTest() {
+        // the test starts Camel itself, after it has changed the route
+        testConfiguration().withUseAdviceWith(true);
+    }
 
-    // the test continues here
+    @Override
+    protected RoutesBuilder createRouteBuilder() {
+        return new OrderRoute();
+    }
+
+    @Test
+    void urgentOrder() throws Exception {
+        AdviceWith.adviceWith(context, "orders", a -> {
+            a.replaceFromWith("direct:start");
+            a.mockEndpointsAndSkip("jms:*");
+        });
+        context.start();
+
+        getMockEndpoint("mock:jms:queue:urgent").expectedMessageCount(1);
+        getMockEndpoint("mock:jms:queue:normal").expectedMessageCount(0);
+
+        template.sendBody("direct:start", "urgent: two pens");
+
+        MockEndpoint.assertIsSatisfied(context);
+    }
 }
 ```
 
-This replaces the input endpoint (`from`) of the route with the id `myRoute` with a direct endpoint, so the test can send messages to the route with a `ProducerTemplate`.
-
-### Mocking endpoints
-
-When you advise routes with the `mockEndpoints` methods, Camel logs at startup which endpoints it advised and the URI of their mock endpoint:
-
-```log
-INFO  ceptSendToMockEndpointStrategy - Adviced endpoint [seda://camel] with mock endpoint [mock:seda:camel]
-INFO  ceptSendToMockEndpointStrategy - Adviced endpoint [seda://other] with mock endpoint [mock:seda:other]
-```
-
-Here Camel advised two endpoints:
-
--   `seda:camel` → `mock:seda:camel`
+-   `"orders"` is the ID of the route. With `null`, it is the first route.
     
--   `seda:other` → `mock:seda:other`
+-   `a` is an `AdviceWithRouteBuilder`, which has all the methods on this page.
+    
+-   When there is no such route, or no step that matches, `adviceWith` throws an exception. So a test does not pass because you made a mistake in a name.
     
 
-The test then uses these mock endpoints:
+## Turning It On
 
-_Java-only: using auto-mocked endpoints in unit tests_
+Change the route _before_ Camel starts. If not, the route may already have read a file before you replace its input. So tell the test that you start Camel yourself:
 
-```java
-@Test
-public void testMockEndpoints() throws Exception {
-    // advise the route here, and start Camel
+ 
+| The test | Do this |
+| --- | --- |
+| Extends `CamelTestSupport` or `CamelSpringTestSupport` | `testConfiguration().withUseAdviceWith(true)` in the constructor |
+| Has `@CamelSpringBootTest` or `@CamelSpringTest` | Add the annotation `@UseAdviceWith` to the class |
+| Has `@CamelMainTest` | Name the changes in the annotation: `@CamelMainTest(advices = @AdviceRouteMapping(route = "orders", advice = MyAdvice.class))`. Camel starts after them, so do not call `start()`. |
 
-    // use the auto-mocked URIs in the test
-    getMockEndpoint("mock:seda:camel").expectedMessageCount(3);
-    getMockEndpoint("mock:seda:other").expectedMessageCount(1);
+In the first two, call `context.start()` after `adviceWith`. See [Testing](testing.md) for the JARs to add.
 
-    // send messages
+> **Warning**
+> A change stays in the `CamelContext`, and a second one comes on top of it. This matters when several test methods share a context, as they do in Spring tests, and with `@TestInstance(Lifecycle.PER_CLASS)`. Change the routes only once then, or add `@DirtiesContext(classMode = ClassMode.AFTER_EACH_TEST_METHOD)`.
 
-    MockEndpoint.assertIsSatisfied(context);
-}
-```
+## What You Can Change
 
-The mocking applies to the whole `CamelContext`, not only to the route you advise:
+ 
+| Method | What it does |
+| --- | --- |
+| `replaceFromWith("direct:start")` | Replaces the input of the route |
+| `mockEndpointsAndSkip("jms:*")` | Sends to a mock _in place of_ the endpoints that match |
+| `mockEndpoints("jms:*")` | Sends to a mock, and to the real endpoint too. Without a pattern, it is for all endpoints. |
+| `weaveById("send")` | Selects the steps with this ID |
+| `weaveByToUri("jms:*")` | Selects the steps that send to an endpoint that matches |
+| `weaveByType(SplitDefinition.class)` | Selects all the steps of this type. The name of the class is the name of the EIP with `Definition`. |
+| `weaveByToString(".*foo.*")` | Selects the steps by their text, as in the log |
+| `weaveAddFirst()`, `weaveAddLast()` | Adds steps at the start or at the end of the route |
 
--   It applies to the endpoints of all routes.
+You can also add `onException`, `onCompletion` and interceptors, but not a new route or an error handler.
+
+### Patterns
+
+A pattern is the exact text, a text with `*` at the end, or a regular expression such as `(foo|bar)`.
+
+Use one with `*` for an endpoint. The pattern `jms:queue:urgent` does not match `jms:queue:urgent?concurrentConsumers=5`, and `jms:queue:urgent*` does.
+
+## Mocking Endpoints
+
+The name of the mock is `mock:` and the URI without its options: `jms:queue:urgent?timeToLive=5000` is `mock:jms:queue:urgent`. The log shows each of them when Camel starts. See [Mock](../components/4.22.x/mock-component.md) for what you can expect of it.
+
+Mocks are for the whole `CamelContext`, and not only for the route that you change:
+
+-   Other routes that send to an endpoint that matches also use the mock.
     
--   It applies to messages sent with a `ProducerTemplate`, such as `template.sendBody("direct:start", …​)` in the test.
+-   It works for endpoints that a route only knows while it runs, such as in [Recipient List](../components/4.22.x/eips/recipientList-eip.md) and [To D](../components/4.22.x/eips/toD-eip.md).
     
--   It applies to the endpoints that the routes create while they run, such as the endpoints of a `recipientList`, `routingSlip` or `toD`, when their URI matches the pattern. For example, with `mockEndpointsAndSkip("jms:*")`, a recipient list that computes `jms:queue:orders` sends to `mock:jms:queue:orders`. A `toD` to a component such as `jms` or `kafka` may use one endpoint for all the URIs it computes, see [toD](../components/4.22.x/eips/toD-eip.md).
+-   It is never the input of a route. Use `replaceFromWith` for this.
     
--   It never mocks the input of a route (`from`), so the route still consumes from the real endpoint. Use `replaceFromWith` to replace the input endpoint.
+-   `.bean(…​)` calls the bean, and has no endpoint. Replace this step, as below.
     
 
 > **Warning**
-> With `mockEndpointsAndSkip`, the message is sent only to the mock endpoint. The pattern `*` also matches `direct:start`, which the test uses to send messages to the route. The route then never receives the message, so use a pattern that matches only the endpoints to skip.
+> Do not use `mockEndpointsAndSkip("*")`. It also matches `direct:start`, so the message of the test goes to a mock, and never to the route.
 
-Replacing input endpoints and mocking endpoints is only the beginning. The next sections show how to change the route itself.
+## Changing Steps
 
-### Using weave to amend routes
-
-The `weaveBy…​` methods select nodes of the route, and these methods say what to do with them:
+First select the steps with a `weaveBy…​` method, and then say what to do:
 
  
-| Method | Description |
+| Method | What it does |
 | --- | --- |
-| `remove()` | Removes the selected nodes. |
-| `replace()` | Replaces the selected nodes with the nodes that follow. |
-| `before()` | Adds the nodes that follow before the selected nodes. |
-| `after()` | Adds the nodes that follow after the selected nodes. |
+| `replace()` | Puts the steps that follow in the place of the selected ones |
+| `remove()` | Takes them out |
+| `before()` | Adds the steps that follow before them |
+| `after()` | Adds the steps that follow after them |
 
-For example, given the following route:
+Such as in this test:
 
-_Java-only: example route used for weave demonstrations_
-
-```java
-from("direct:start")
-    .to("mock:foo")
-    .to("mock:bar").id("bar")
-    .to("mock:result");
-```
-
-Let’s go over the four methods, and see how to use them in unit tests.
-
-#### Replace
-
-_Java-only: weaving a node by ID and replacing it_
+_Java-only: changing the steps of a route_
 
 ```java
-AdviceWith.adviceWith(context, null, a ->
-    // select the node with id = bar, and replace it with the following route path
-    a.weaveById("bar").replace().multicast().to("mock:a").to("mock:b")
-);
+AdviceWith.adviceWith(context, "orders", a -> {
+    // a mock in place of the bean
+    a.weaveByType(BeanDefinition.class).replace().to("mock:archive");
+
+    // take out the step with the ID "slow"
+    a.weaveById("slow").remove();
+
+    // change the message before the step with the ID "send"
+    a.weaveById("send").before().setHeader("test", a.constant("yes"));
+
+    // see what comes out at the end
+    a.weaveAddLast().to("mock:result");
+});
 ```
 
-This replaces `.to("mock:bar").id("bar")` with `.multicast().to("mock:a").to("mock:b")`. Instead of sending the message to `mock:bar`, the route sends it to `mock:a` and `mock:b` with a Multicast.
+A step has an ID when you give it one: `.to("jms:queue:orders").id("send")`. This is the safest way to find it, as it does not change when somebody changes the route.
 
-#### Remove
+### When Several Steps Match
 
-This removes `.to("mock:bar").id("bar")` from the route:
-
-_Java-only: weaving a node by ID and removing it_
-
-```java
-AdviceWith.adviceWith(context, null, a ->
-    a.weaveById("bar").remove()
-);
-```
-
-#### Before
-
-This adds `to("mock:a").transform(constant("Bye World"))` before the node with the id `bar`:
-
-_Java-only: weaving nodes before a specific node_
-
-```java
-AdviceWith.adviceWith(context, null, a ->
-    a.weaveById("bar").before().to("mock:a").transform(constant("Bye World"))
-);
-```
-
-The message sent to `mock:bar` is now the constant message `Bye World`.
-
-#### After
-
-This adds `to("mock:a").transform(constant("Bye World"))` after the node with the id `bar`:
-
-_Java-only: weaving nodes after a specific node_
-
-```java
-AdviceWith.adviceWith(context, null, a ->
-    a.weaveById("bar").after().to("mock:a").transform(constant("Bye World"))
-);
-```
-
-The message is transformed to the constant message `Bye World` after it was sent to `mock:bar`, so `mock:result` receives `Bye World`.
-
-### Weave without using ids
-
-When you weave a route, a `weaveBy…​` method selects one or more nodes in the route. Not every node has an id that you set, so you can also select nodes by type or by the endpoint they send to.
-
-Suppose a route uses the [Split](../components/4.22.x/eips/split-eip.md) EIP:
-
-_Java-only: route with a Split EIP used for weaveByType example_
-
-```java
-from("file:inbox").routeId("inbox")
-    .split(body())
-        .transform(simple("${body.toLowerCase()}"))
-        .to("mock:line")
-    .end()
-    .to("mock:combined");
-```
-
-The route has only one Split, so `weaveByType` finds it. `weaveByType` takes the model type of the EIP, whose name follows the pattern _name_`Definition`:
-
-_Java-only: using weaveByType to insert a node before the Split EIP_
-
-```java
-weaveByType(SplitDefinition.class)
-    .before()
-        .transform(simple("${body},Camel is awesome"));
-```
-
-This adds a message transformation before the Split: the message body gets `,Camel is awesome` appended.
-
-### weaveByToUri
-
-`weaveByToUri` selects the nodes that send to an endpoint URI or pattern.
-
-Given a route with two branches in a [Content-Based Router](../components/4.22.x/eips/choice-eip.md):
-
-_Java-only: route with content-based router for weaveByToUri example_
-
-```java
-from("direct:start")
-    .choice()
-        .when(header("foo")).to("direct:branch-1")
-    .otherwise()
-        .to("direct:branch-2");
-```
-
-To test which branch the messages take, replace both sends with a mock:
-
-_Java-only: using weaveByToUri with wildcard matching_
-
-```java
-weaveByToUri("direct:branch*").replace().to("mock:cheese");
-```
-
-The wildcard (`*`) matches both branches.
-
-> **Tip**
-> `mockEndpoints` would also work here. The `weave` methods can do more: transform the message, route it elsewhere, and so on.
-
-The [Bean](../components/4.22.x/eips/bean-eip.md) EIP (`.bean(…​)`) calls the bean directly and has no endpoint. So `mockEndpoints` and `weaveByToUri` do not see it; only `to("bean:…​")` is an endpoint. Select the Bean EIP by its type to replace it with a mock:
-
-_Java-only: replacing a Bean EIP with a mock endpoint_
-
-```java
-weaveByType(BeanDefinition.class).replace().to("mock:bean");
-```
-
-### weaveAddFirst and weaveAddLast
-
-`weaveAddFirst` and `weaveAddLast` are shorthands that add nodes to the route: `weaveAddFirst` at the beginning, and `weaveAddLast` at the end. They only add; to change existing nodes, use the other `weave` methods.
-
-### Weave using node selection
-
-A `weaveBy…​` method selects all matching nodes: none, one, or more. To narrow the selection to specific nodes, use the select methods:
+All the steps that match are changed. To change only some of them, add one of these after `weaveBy…​`:
 
  
-| Method | Description |
+| Method | Selects |
 | --- | --- |
-| `selectFirst()` | Selects only the first node. |
-| `selectLast()` | Selects only the last node. |
-| `selectIndex(index)` | Selects only the node at this index (zero-based). |
-| `selectRange(from, to)` | Selects the nodes in this range (zero-based). |
-| `maxDeep(level)` | Selects only nodes at most this many levels deep in the route. The first level is 1, so 2 also selects the children of the first-level nodes. |
+| `selectFirst()`, `selectLast()` | The first or the last one |
+| `selectIndex(1)` | One of them, counted from 0 |
+| `selectRange(0, 2)` | From this one to that one |
+| `maxDeep(1)` | Only steps that are not inside another EIP. With 2, also one level deeper. |
 
-Given a route with several [Filter](../components/4.22.x/eips/filter-eip.md) EIPs, advise only the second filter:
+`weaveByType(FilterDefinition.class).selectIndex(1).replace().to("mock:changed")` replaces the second Filter of a route.
 
-_Java-only: route with multiple Filter EIPs for selectIndex example_
+## Letting a Call Fail
+
+What does your route do when the broker is down? Let the call throw an exception, and find out:
+
+_Java-only: the broker is down_
 
 ```java
-from("file:inbox").routeId("inbox")
-    .filter(header("foo"))
-        .to("mock:foo")
-    .end()
-    .to("mock:a")
-    .filter(header("bar"))
-        .to("mock:bar")
-    .end()
-    .to("mock:b")
-    .filter(header("cheese"))
-        .to("mock:cheese")
-    .end()
-    .to("mock:c");
+AdviceWith.adviceWith(context, "orders", a -> {
+    a.replaceFromWith("direct:start");
+    a.interceptSendToEndpoint("jms:*")
+        .skipSendToOriginalEndpoint()
+        .throwException(new IOException("The broker is down"));
+});
 ```
 
-Use `weaveByType` to match the Filter EIPs, and `selectIndex` to take the second one:
+The test then checks what your [`onException`](exception-clause.md) or [error handler](error-handler.md) did with the message.
 
-_Java-only: using selectIndex to target a specific matched node_
+## Seeing the Changed Route
+
+Add `camel-xml-io` to the project, with the scope `test`. Then `adviceWith` logs the route as XML, before and after the change. To turn this off for one call, pass `false`:
+
+_Java-only: no logging of the route_
 
 ```java
-weaveByType(FilterDefinition.class).selectIndex(1).replace().to("mock:changed");
+AdviceWith.adviceWith(context, "orders", false, a -> a.mockEndpoints());
 ```

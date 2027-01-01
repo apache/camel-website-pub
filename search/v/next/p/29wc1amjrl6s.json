@@ -1,1 +1,1 @@
-{"u":"/components/next/eips/normalizer.html","t":"Normalizer","d":"Camel supports the Normalizer from the EIP patterns book.","c":"EIP · Camel Components · Next (Pre-release)","h":[["Example","_example"]]}
+{"u":"/components/next/eips/normalizer.html","t":"Normalizer","d":"You get the same kind of message in several formats, for example customers from two systems. The Normalizer changes them all to one format, so the rest of the…","c":"EIP · Camel Components · Next (Pre-release)","h":[["Example","_example"],["Tips","_tips"]]}

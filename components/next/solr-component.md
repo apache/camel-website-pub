@@ -121,7 +121,7 @@ The `solr:application-json` data type transformer converts Solr search results t
 
 Field values are converted recursively: strings, numbers and booleans as they are, `Date` and `java.time` values (such as `Instant`) as ISO-8601 strings, `byte[]` values as Base64 strings, nested `SolrDocument`, `NamedList` and `Map` values as JSON objects, and collections and arrays as JSON arrays. Any other value is written as its string representation.
 
-Anonymous child documents of a `SolrDocument` (from `fl=**,[child]**` **on a schema without `_nest_path_`) are written under `_childDocuments_`, the key that Solr’s JSON response writer uses. `maxScore` is only present when the query asks for the score (for example `fl=`**`,score`).
+Anonymous child documents of a `SolrDocument` (from `fl=*,[child]` on a schema without `_nest_path_`) are written under `_childDocuments_`, the key that Solr’s JSON response writer uses. `maxScore` is only present when the query asks for the score (for example `fl=*,score`).
 
 The transformer sets the `Content-Type` header to `application/json` when it converts a body.
 
@@ -192,30 +192,32 @@ from("direct:search")
 **XML**
 
 ```xml
-<route>
-    <from uri="direct:insert"/>
-    <setHeader name="CamelSolrOperation">
-        <constant>INSERT</constant>
-    </setHeader>
-    <setHeader name="CamelSolrField.id">
-        <simple>${body}</simple>
-    </setHeader>
-    <to uri="solr://localhost:8983/solr/mycollection"/>
-</route>
-<route>
-    <from uri="direct:delete"/>
-    <setHeader name="CamelSolrOperation">
-        <constant>DELETE</constant>
-    </setHeader>
-    <to uri="solr://localhost:8983/solr/mycollection"/>
-</route>
-<route>
-    <from uri="direct:search"/>
-    <setHeader name="CamelSolrOperation">
-        <constant>SEARCH</constant>
-    </setHeader>
-    <to uri="solr://localhost:8983/solr/mycollection"/>
-</route>
+<routes>
+  <route>
+      <from uri="direct:insert"/>
+      <setHeader name="CamelSolrOperation">
+          <constant>INSERT</constant>
+      </setHeader>
+      <setHeader name="CamelSolrField.id">
+          <simple>${body}</simple>
+      </setHeader>
+      <to uri="solr://localhost:8983/solr/mycollection"/>
+  </route>
+  <route>
+      <from uri="direct:delete"/>
+      <setHeader name="CamelSolrOperation">
+          <constant>DELETE</constant>
+      </setHeader>
+      <to uri="solr://localhost:8983/solr/mycollection"/>
+  </route>
+  <route>
+      <from uri="direct:search"/>
+      <setHeader name="CamelSolrOperation">
+          <constant>SEARCH</constant>
+      </setHeader>
+      <to uri="solr://localhost:8983/solr/mycollection"/>
+  </route>
+</routes>
 ```
 
 **YAML**

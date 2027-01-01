@@ -224,7 +224,7 @@ To use one configuration in many routes, define the data format once in `dataFor
 
 ### Configuring the JAXBContext
 
-JAXB needs a `JAXBContext` that knows your classes. Camel creates it once, when the route starts, and then uses it for every message. There are three ways to tell Camel which classes to use.
+JAXB needs a `JAXBContext` that knows your classes. Camel creates it once, when the route starts, and then uses it for every message. There are four ways to tell Camel which classes to use.
 
 With none of them, the data format knows none of your classes, and Camel logs a warning when the route starts.
 
@@ -302,6 +302,28 @@ from("direct:start")
 ```
 
 Use `org.apache.camel.converter.jaxb.JaxbDataFormat` from `camel-jaxb`. The class `org.apache.camel.model.dataformat.JaxbDataFormat` has the same name, but it is the DSL model, and it has no constructor that takes a `JAXBContext`.
+
+#### For all the routes
+
+To use the same classes in all the routes, configure the `contextPath` once, for example in `application.properties`:
+
+```properties
+camel.dataformat.jaxb.contextPath = com.acme.model
+```
+
+A route in the Java DSL can then leave it out. In XML and YAML, `contextPath` is a required option of `jaxb`.
+
+_Java-only: `jaxb()` without a \`contextPath\`_
+
+```java
+from("direct:start")
+    .unmarshal().jaxb()
+    .to("mock:result");
+```
+
+A `contextPath` that is set in the route is used instead of the global one. The other global options still apply to that route: when `contextPathIsClassName` is `true` globally, a route that uses a package must set it to `false`.
+
+The global options are for the data formats that Camel creates from the DSL. They do not apply to an `org.apache.camel.converter.jaxb.JaxbDataFormat` that you create yourself.
 
 #### Jakarta annotations
 

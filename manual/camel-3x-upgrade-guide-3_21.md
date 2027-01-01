@@ -24,9 +24,9 @@ The `org.apache.camel.support.EventNotifierSupport` abstract class now implement
 
 #### Tracing
 
-The [Tracer](tracer.md) and [Backlog Tracer](backlog-tracer.md) no longer includes internal tracing events from routes that was created by Rest DSL or route templates or Kamelets. You can turn this on, by setting `traceTemplates=true` in the tracer.
+The [Tracer](tracer.md) and [Backlog Tracer](tracer.md) no longer includes internal tracing events from routes that was created by Rest DSL or route templates or Kamelets. You can turn this on, by setting `traceTemplates=true` in the tracer.
 
-The [Backlog Tracer](backlog-tracer.md) has been enhanced and _fixed_ to trace message headers (also streaming types). This means that previously headers of type `InputStream` was not traced before, but is now included. This could mean that the header stream is positioned at end, and logging the header afterward, may appear as the header value is empty.
+The [Backlog Tracer](tracer.md) has been enhanced and _fixed_ to trace message headers (also streaming types). This means that previously headers of type `InputStream` was not traced before, but is now included. This could mean that the header stream is positioned at end, and logging the header afterward, may appear as the header value is empty.
 
 #### UseOriginalMessage / UseOriginalBody
 

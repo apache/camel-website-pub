@@ -2,417 +2,243 @@
 
 [Back to Rest DSL](rest-dsl.md)
 
-The binding of the Rest DSL turns the JSON or XML body of a request into a Java object, and the Java object of a response back into JSON or XML. The options of the Rest DSL that are not about binding, such as the component, host and port, OAuth and CORS, are on [Rest DSL - Configuration](rest-dsl-configuration.md).
+With _binding_, the route of a REST service works with Java objects. Camel makes the object from the JSON or XML of the request, and writes the object that the route returns as JSON or XML.
 
-## Binding to POJOs using data formats
+## Example
 
-The Rest DSL supports automatic binding json/xml contents to/from POJOs using data formats. By default, the binding mode is off, meaning there is no automatic binding happening for incoming and outgoing messages.
+Turn it on for all services in `application.properties`:
 
-You may want to use binding if you develop POJOs that maps to your REST services request and response types. This allows you as a developer to work with the POJOs in Java code.
+```properties
+camel.rest.binding-mode = json
+```
 
-The binding modes are:
+Add `camel-jackson3` to the project. Camel CLI adds it for you. With Jackson 2, it is `camel-jackson`.
 
- 
-| Binding Mode | Description |
-| --- | --- |
-| `off` | Binding is turned off. This is the default option. |
-| `auto` | Binding is enabled, and Camel is relaxed and supports JSON, XML or both if the necessary data formats are included in the classpath. Notice that if for example `camel-jaxb` is not on the classpath, then XML binding is not enabled. Notice that for XML then `jaxb` is default, and you must be explicit to set `xmlDataFormat=jacksonXml` if you want to use jackson XML instead. When neither the JSON nor the XML data format is found, nothing is bound, and Camel logs a WARN when it creates the route. |
-| `json` | Binding to/from JSON is enabled, and requires a JSON capable data format on the classpath. By default, Camel will use `jackson` as the data format. |
-| `xml` | Binding to/from XML is enabled, and requires `camel-jaxb` or `camel-jacksonxml` on the classpath. |
-| `json_xml` | Binding to/from JSON and XML is enabled and requires both data formats to be on the classpath. |
+The classes can be records:
 
-With `json`, `xml` or `json_xml`, a data format the binding needs and cannot find fails the route when Camel creates it, with a message that names the artifact to add, for example `JSON DataFormat jackson not found (the jackson data format is in camel-jackson3; add camel-jackson3 to the classpath).` Jackson 2 users add `camel-jackson` instead.
-
-## Enabling binding
-
-To use binding you must include the necessary data formats on the classpath, such as `camel-jaxb` / `camel-jackson3xml` (or `camel-jacksonxml` for Jackson 2) and/or `camel-jackson3` (or `camel-jackson` for Jackson 2). And then enable the binding mode. You can configure the binding mode globally on the rest configuration, and then override per rest service as well.
-
-> **Note**
-> To use Jackson XML for XML binding, then you must configure `xmlDataFormat=jacksonXml` and include `camel-jacksonxml` or `camel-jackson3xml` on the classpath.
-
-To enable binding, set the binding mode on the rest configuration:
-
-**Java**
+_Java-only: the request and the answer_
 
 ```java
-restConfiguration().component("netty-http").host("localhost").port(portNum).bindingMode(RestBindingMode.auto);
-```
+public record Order(int id, String product) {
+}
 
-**XML**
-
-```xml
-<restConfiguration bindingMode="auto" component="netty-http" port="8080"/>
-```
-
-**YAML**
-
-```yaml
-- restConfiguration:
-    bindingMode: "auto"
-    component: "netty-http"
-    port: "8080"
-```
-
-When binding is enabled, Camel will bind the incoming and outgoing messages automatically, according to the content type of the message. If the message is JSON, then JSON binding happens; and so if the message is XML, then XML binding happens. The binding happens for incoming and reply messages. The table below summarizes what binding occurs for incoming and reply messages.
-
-   
-| Message Body | Direction | Binding Mode | Message Body |
-| --- | --- | --- | --- |
-| XML | Incoming | auto,xml,json\_xml | POJO |
-| POJO | Outgoing | auto,xml, json\_xml | XML |
-| JSON | Incoming | auto,json,json\_xml | POJO |
-| POJO | Outgoing | auto,json,json\_xml | JSON |
-> **Important**
-> In `auto` binding mode, the `consumes` option is used as a **fallback** for format detection when the incoming request has no `Content-Type` header (or the header does not indicate JSON or XML). It does **not** reject requests whose `Content-Type` does not match `consumes`. For example, an endpoint configured with `.consumes("application/json").bindingMode(auto)` will still accept and deserialize an XML request if the client sends `Content-Type: application/xml` and an XML-capable data format (e.g., `camel-jaxb`) is on the classpath. If you need to enforce that the `Content-Type` matches the `consumes` declaration, enable [Client Request and Response Validation](rest-dsl-validation.md#_client_request_and_response_validation) with `clientRequestValidation(true)`, which returns HTTP 415 for mismatched content types. Alternatively, use an explicit binding mode (`json` or `xml`) to restrict which data formats are available.
-
-> **Note**
-> A form (`multipart/*` or `application/x-www-form-urlencoded`) is not JSON or XML, so the binding leaves the body of such a request as the HTTP component set it. The reply is still bound.
-
-## The POJO type of a REST verb
-
-When using binding, you configure the POJO type to map to with `type` for the request, and optionally with `outType` for the response.
-
-The JSON binding also works without a `type`. A JSON object then becomes a `java.util.Map` (a `LinkedHashMap`), and a JSON array becomes a `java.util.List`. The XML binding with JAXB needs the `type`, as JAXB only reads XML into classes it knows.
-
-> **Note**
-> When using binding mode `json`, `xml` or `json_xml` then Camel will automatically set `consumes` and `produces` on the rest endpoint (according to the mode), if not already explicit configured. For example, with binding mode `json` and setting the outType as `UserPojo` then Camel will define this rest endpoint as producing `application/json`.
-
-For example, to map from xml/json to a pojo class `UserPojo` you do this as shown below:
-
-**Java**
-
-```java
-// configure to use netty-http on localhost with the given port
-// and enable auto binding mode
-restConfiguration().component("netty-http").host("localhost").port(portNum).bindingMode(RestBindingMode.auto);
-
-// use the rest DSL to define the rest services
-rest("/users/")
-    .post().type(UserPojo.class)
-        .to("direct:newUser");
-```
-
-**XML**
-
-```xml
-<restConfiguration component="netty-http" host="localhost" port="{{portNum}}" bindingMode="auto"/>
-
-<rest>
-  <post path="/users" type="com.foo.UserPojo">
-    <to uri="direct:newUser"/>
-  </post>
-</rest>
-```
-
-**YAML**
-
-```yaml
-- restConfiguration:
-    component: "netty-http"
-    host: "localhost"
-    port: "{{portNum}}"
-    bindingMode: "auto"
-- rest:
-    post:
-      - path: "/users"
-        to:
-          uri: "direct:newUser"
-        type: "com.foo.UserPojo"
-```
-
-Notice we use `type` to define the incoming type. We can optionally define an outgoing type (which can be a good idea, to make it known from the DSL and also for tooling and JMX APIs to know both the incoming and outgoing types of the REST services). To define the outgoing type, we use `outType` as shown below:
-
-**Java**
-
-```java
-// configure to use netty-http on localhost with the given port
-// and enable auto binding mode
-restConfiguration().component("netty-http").host("localhost").port(portNum).bindingMode(RestBindingMode.auto);
-
-// use the rest DSL to define the rest services
-rest("/users/")
-    .post().type(UserPojo.class).outType(CountryPojo.class)
-        .to("direct:newUser");
-```
-
-**XML**
-
-```xml
-<restConfiguration component="netty-http" host="localhost" port="{{portNum}}" bindingMode="auto"/>
-
-<rest>
-  <post path="/users" type="com.foo.UserPojo" outType="com.foo.CountryPojo">
-    <to uri="direct:newUser"/>
-  </post>
-</rest>
-```
-
-**YAML**
-
-```yaml
-- restConfiguration:
-    component: "netty-http"
-    host: "localhost"
-    port: "{{portNum}}"
-    bindingMode: "auto"
-- rest:
-    post:
-      - path: "/users"
-        to:
-          uri: "direct:newUser"
-        type: "com.foo.UserPojo"
-        outType: "com.foo.CountryPojo"
-```
-
-To specify input and/or output using an array, append `[]` to the end of the canonical class name as shown in the following:
-
-**Java**
-
-Notice how we in Java declare this as an array class
-
-```java
-// configure to use netty-http on localhost with the given port
-// and enable auto binding mode
-restConfiguration().component("netty-http").host("localhost").port(portNum).bindingMode(RestBindingMode.auto);
-
-// use the rest DSL to define the rest services
-rest("/users/")
-    .post().type(UserPojo[].class).outType(CountryPojo[].class)
-        .to("direct:newUser");
-```
-
-**XML**
-
-```xml
-<restConfiguration component="netty-http" host="localhost" port="{{portNum}}" bindingMode="auto"/>
-
-<rest>
-  <post path="/users" type="com.foo.UserPojo[]" outType="com.foo.CountryPojo[]">
-    <to uri="direct:newUser"/>
-  </post>
-</rest>
-```
-
-**YAML**
-
-```yaml
-- restConfiguration:
-    component: "netty-http"
-    host: "localhost"
-    port: "{{portNum}}"
-    bindingMode: "auto"
-- rest:
-    post:
-      - path: "/users"
-        to:
-          uri: "direct:newUser"
-        type: "com.foo.UserPojo[]"
-        outType: "com.foo.CountryPojo[]"
-```
-
-With the JSON binding, the body is then a `java.util.List` of that class (an `ArrayList`), not a Java array. In the route, read it as a `List<UserPojo>`.
-
-The `UserPojo` is just a plain pojo with getter/setter as shown:
-
-```java
-public class UserPojo {
-    private int id;
-    private String name;
-    public int getId() {
-        return id;
-    }
-    public void setId(int id) {
-        this.id = id;
-    }
-    public String getName() {
-        return name;
-    }
-    public void setName(String name) {
-        this.name = name;
-    }
+public record Receipt(int id, String status) {
 }
 ```
 
-The `UserPojo` only supports JSON, as XML requires using JAXB annotations, so we can add those annotations if we want to support XML also
-
-```java
-@XmlRootElement(name = "user")
-@XmlAccessorType(XmlAccessType.FIELD)
-public class UserPojo {
-    @XmlAttribute
-    private int id;
-    @XmlAttribute
-    private String name;
-    public int getId() {
-        return id;
-    }
-    public void setId(int id) {
-        this.id = id;
-    }
-    public String getName() {
-        return name;
-    }
-    public void setName(String name) {
-        this.name = name;
-    }
-}
-```
-
-By having the JAXB annotations, the POJO supports both JSON and XML bindings.
-
-The POJO can also be a Java record. Jackson binds the JSON fields to the components of the record, and the [Simple](../components/4.22.x/languages/simple-language.md) language reads them by name, such as `${body.name}`:
-
-```java
-package com.foo;
-
-public record UserPojo(int id, String name) {
-}
-```
-
-## Reading the request body without binding
-
-To read the request body as the client sent it, turn binding off for that verb with `bindingMode` set to `off`. The other verbs keep the binding mode of the rest configuration. The route can then read the text, or unmarshal it with a data format of its own:
+Say the class of the request with `type`, and the class of the answer with `outType`:
 
 **Java**
 
 ```java
-restConfiguration().component("netty-http").host("localhost").port(portNum).bindingMode(RestBindingMode.json);
+rest("/orders")
+    .post().type(Order.class).outType(Receipt.class)
+        .to("direct:newOrder");
 
-rest("/users/")
-    .post("/raw").bindingMode(RestBindingMode.off)
-        .to("direct:rawUser");
-
-from("direct:rawUser")
-    .log("Received ${body}")
-    .unmarshal().json(UserPojo.class)
-    .to("bean:userService");
+from("direct:newOrder")
+    .log("New order for a ${body.product}")
+    .to("bean:orderService");
 ```
 
 **XML**
 
 ```xml
-<restConfiguration component="netty-http" host="localhost" port="{{portNum}}" bindingMode="json"/>
+<camel>
 
-<rest path="/users">
-  <post path="/raw" bindingMode="off">
-    <to uri="direct:rawUser"/>
-  </post>
-</rest>
+    <rest path="/orders">
+        <post type="com.acme.Order" outType="com.acme.Receipt">
+            <to uri="direct:newOrder"/>
+        </post>
+    </rest>
 
-<route>
-  <from uri="direct:rawUser"/>
-  <log message="Received ${body}"/>
-  <unmarshal>
-    <json unmarshalType="com.foo.UserPojo"/>
-  </unmarshal>
-  <to uri="bean:userService"/>
-</route>
+    <route>
+        <from uri="direct:newOrder"/>
+        <log message="New order for a ${body.product}"/>
+        <to uri="bean:orderService"/>
+    </route>
+
+</camel>
 ```
 
 **YAML**
 
 ```yaml
-- restConfiguration:
-    component: "netty-http"
-    host: "localhost"
-    port: "{{portNum}}"
-    bindingMode: "json"
 - rest:
-    path: "/users"
+    path: /orders
     post:
-      - path: "/raw"
-        bindingMode: "off"
+      - type: com.acme.Order
+        outType: com.acme.Receipt
         to:
-          uri: "direct:rawUser"
+          uri: direct:newOrder
 - route:
     from:
-      uri: "direct:rawUser"
+      uri: direct:newOrder
+      steps:
+        - log:
+            message: "New order for a ${body.product}"
+        - to:
+            uri: bean:orderService
+```
+
+The method of the bean takes an `Order`, and returns a `Receipt`. The client only sees JSON:
+
+```bash
+$ curl -H 'Content-Type: application/json' \
+    -d '{"id": 7, "product": "pen"}' http://localhost:8080/orders
+{"id":7,"status":"ok"}
+```
+
+## JSON or XML
+
+ 
+| Binding mode | What it does |
+| --- | --- |
+| `off` | Nothing. This is the default. |
+| `json` | JSON, with `camel-jackson3` or `camel-jackson` |
+| `xml` | XML, with `camel-jaxb` |
+| `json_xml` | Both. The application does not start when one of the two is missing. |
+| `auto` | What the project has: JSON, XML or both. When there is neither, Camel only logs a warning. |
+
+-   The `Content-Type` of the request says if it is JSON or XML. The `Accept` header says what the client wants back.
+    
+-   You can set the mode for a single verb too, with `bindingMode`.
+    
+-   For XML, the class needs the annotations of JAXB, such as `@XmlRootElement`, and the verb needs the `type`. To use Jackson for XML instead, add `camel-jackson3xml` or `camel-jacksonxml`, and set `camel.rest.xml-data-format = jacksonXml`.
+    
+
+> **Note**
+> With `auto`, a request with XML is also accepted by a verb that says `consumes("application/json")`. Use the mode `json`, or turn on [validation](rest-dsl-validation.md#_client_request_and_response_validation), when you only want JSON.
+
+## The Body in the Route
+
+ 
+| The verb has | The body is |
+| --- | --- |
+| `type(Order.class)` | An `Order` |
+| `type(Order[].class)`, or `com.acme.Order[]` in XML and YAML | A `List` of `Order` |
+| No `type`, and the request is a JSON object | A `Map` |
+| No `type`, and the request is a JSON array | A `List` |
+
+-   The class can be a Java record, such as `record Order(int id, String product)`, or a class with getters and setters. The route reads a field of both by its name, such as `${body.product}`.
+    
+-   A field that is missing in the JSON is `0`, `false` or `null` in the object, with no error.
+    
+-   A field that the class does not have is an error, and so is a wrong type: the client gets the status `400`. See [Options of Jackson](#_enabling_or_disabling_jackson_json_features) to accept unknown fields.
+    
+-   `type` and `outType` are also in the [OpenAPI document](rest-dsl.md#_documenting_the_responses).
+    
+
+## The Answer
+
+ 
+| The route ends with | The client gets |
+| --- | --- |
+| An object, a `Map` or a `List` | JSON or XML |
+| A `String` that is a JSON object or array, or bytes or a stream | The same, as it is |
+| Another `String`, such as `hello` | `"hello"`, which is a text in JSON |
+| Any body, and another `Content-Type` that the route sets, such as `text/plain` | The body as it is |
+| Any body, and a status from `300` up | The body as it is, see [Errors as JSON](rest-dsl-validation.md#_defining_a_custom_error_message_as_is) |
+
+Camel sets the `Content-Type` to `application/json` or `application/xml`. To keep one of your own, such as `application/user.v2+json`, turn this off:
+
+```properties
+camel.rest.data-format-properties[contentTypeHeader] = false
+```
+
+## The Request as It Is
+
+Turn binding off for a verb to get the body as the client sent it, such as to store the text:
+
+**Java**
+
+```java
+rest("/orders")
+    .post("/raw").bindingMode(RestBindingMode.off)
+        .to("direct:rawOrder");
+
+from("direct:rawOrder")
+    .log("Received ${body}")
+    .unmarshal().json(Order.class)
+    .to("bean:orderService")
+    .marshal().json();
+```
+
+**XML**
+
+```xml
+<camel>
+
+    <rest path="/orders">
+        <post path="/raw" bindingMode="off">
+            <to uri="direct:rawOrder"/>
+        </post>
+    </rest>
+
+    <route>
+        <from uri="direct:rawOrder"/>
+        <log message="Received ${body}"/>
+        <unmarshal>
+            <json unmarshalType="com.acme.Order"/>
+        </unmarshal>
+        <to uri="bean:orderService"/>
+        <marshal>
+            <json/>
+        </marshal>
+    </route>
+
+</camel>
+```
+
+**YAML**
+
+```yaml
+- rest:
+    path: /orders
+    post:
+      - path: /raw
+        bindingMode: "off"
+        to:
+          uri: direct:rawOrder
+- route:
+    from:
+      uri: direct:rawOrder
       steps:
         - log:
             message: "Received ${body}"
         - unmarshal:
             json:
-              unmarshalType: "com.foo.UserPojo"
+              unmarshalType: com.acme.Order
         - to:
-            uri: "bean:userService"
+            uri: bean:orderService
+        - marshal:
+            json: {}
 ```
 
-A file upload (`multipart/form-data`) is neither JSON nor XML. When the content type of the request is neither, the binding mode decides, so with binding `json` the binding still reads the body of the upload as JSON, and an upload that is not JSON fails with status 400. Turn binding off for the upload verb, as shown above. [Platform HTTP](../components/4.22.x/platform-http-component.md#_file_attachments_handling) then puts the uploaded file in the message body. With [Servlet](../components/4.22.x/servlet-component.md), set `attachmentMultipartBinding=true` to get the parts as attachments.
+The answer is not converted either, so the route makes the JSON itself, with `marshal`.
 
-## The content type of a bound message
+Do this for a file upload too. With [Platform HTTP](../components/4.22.x/platform-http-component.md#_file_attachments_handling), the file is then the body. With [Servlet](../components/4.22.x/servlet-component.md), set `attachmentMultipartBinding=true` to get the files as attachments.
 
-The binding from POJO to JSON/JAXB will only happen if the `content-type` header includes the word `json` or `xml` respectively. This allows you to specify a custom content-type if the message body should not attempt to be marshalled using the binding. For example, if the message body is a custom binary payload, etc.
+> **Note**
+> In YAML, write `"off"` in quotes. Without them, it can be read as `false`.
 
-The JSON binding writes a response body that already is JSON text as it is: a `String` that holds a JSON object or array, a `byte[]` or a stream. Any other `String`, such as `hello`, is written as the JSON string `"hello"`. See [A body that is already JSON](../components/next/dataformats/jackson3-dataformat.md#_a_body_that_is_already_json).
+## Options of Jackson
 
-The `Content-Type` of the request describes the body of the request, not the answer. When the route answers with an object, such as a `Map`, a `List` or a POJO, and sets no `Content-Type` of its own, the binding marshals the answer (as JSON with binding mode `json`) also when the request had a `Content-Type` that the binding does not write, such as a `GET` sent with `Content-Type: text/plain`. A `Content-Type` that the route sets on the answer is kept, and so is the `Content-Type` of an answer that is already text, bytes or a stream. Before Camel 4.24, such a request failed with status 500.
-
-With binding mode `auto` or `json_xml`, the `Accept` header of the request selects JSON or XML. When the selected format cannot be used, the binding answers an object in the other one: when `produces` of the operation names only the other format, or, with `auto`, when there is no data format for the selected one and the client also accepts `**/**` or `application/` **(`json_xml` needs both data formats to start). So with `auto` a browser, which accepts XML and** `/*`, gets JSON from a service that has only `camel-jackson3` on the classpath. The `q` values of the `Accept` header are not used.
-
-When automatic binding from POJO to JSON/JAXB takes place the existing `content-type` header will by default be replaced with either `application/json` or `application/xml`. To disable the default behavior and be able to produce JSON/JAXB responses with custom `content-type` headers (e.g. `application/user.v2+json`) you configure this as shown below:
+You can turn features of Jackson on and off: `json.in.` is for requests, and `json.out.` for answers. This one accepts JSON with fields that the class does not have:
 
 **Java**
 
 ```java
-restConfiguration().dataFormatProperty("contentTypeHeader", "false");
+restConfiguration()
+    .bindingMode(RestBindingMode.json)
+    .dataFormatProperty("json.in.disableFeatures", "FAIL_ON_UNKNOWN_PROPERTIES");
 ```
 
 **XML**
 
 ```xml
-<restConfiguration>
-   <dataFormatProperty key="contentTypeHeader" value="false"/>
-</restConfiguration>
-```
-
-**YAML**
-
-The `value` in `dataFormatProperty` must be defined as a string value, so we use `"false"` in string quotes.
-
-```yaml
-- restConfiguration:
-    dataFormatProperty:
-      - key: "contentTypeHeader"
-        value: "false"
-```
-
-With `camel-jaxb` for XML bindings, a response body that is not a JAXB object, such as a body that is already XML text, is written as it is. Set the dataFormatProperty option `mustBeJAXBElement` to `true` to fail instead.
-
-## Data format options of the binding
-
-The binding creates data formats of its own. They start from the options of the data format of the same name that is configured on the CamelContext, such as with `camel.dataformat.jackson.include=NON_NULL` in Camel Main, except the `objectMapper`, `xmlMapper`, `allowUnmarshallType`, `allowJmsType`, `unmarshalType`, `useList`, `collectionType`, `partClass` and `allowPartClassFromHeader` options: the body type comes from the `type` and `outType` of the verb. The `dataFormatProperty` options are applied after them, so they take precedence.
-
-## Enabling or disabling Jackson JSON features
-
-When using JSON binding, you may want to turn specific Jackson features on or off. For example, to disable failing on unknown properties (e.g., JSON input has a property which cannot be mapped to a POJO) then configure this using the `dataFormatProperty` as shown below:
-
-**Java**
-
-```java
-restConfiguration().component("jetty").host("localhost").port(getPort()).bindingMode(RestBindingMode.json)
-   .dataFormatProperty("json.in.disableFeatures", "FAIL_ON_UNKNOWN_PROPERTIES");
-```
-
-You can disable more features by separating the values using comma, such as:
-
-```java
-.dataFormatProperty("json.in.disableFeatures", "FAIL_ON_UNKNOWN_PROPERTIES,ADJUST_DATES_TO_CONTEXT_TIME_ZONE");
-```
-
-Likewise, you can enable features using the enableFeatures such as:
-
-```java
-restConfiguration().component("jetty").host("localhost").port(getPort()).bindingMode(RestBindingMode.json)
-   .dataFormatProperty("json.in.disableFeatures", "FAIL_ON_UNKNOWN_PROPERTIES,ADJUST_DATES_TO_CONTEXT_TIME_ZONE")
-   .dataFormatProperty("json.in.enableFeatures", "FAIL_ON_NUMBERS_FOR_ENUMS,USE_BIG_DECIMAL_FOR_FLOATS");
-```
-
-**XML**
-
-```xml
-<restConfiguration component="jetty" host="localhost" port="9090" bindingMode="json">
-  <dataFormatProperty key="json.in.disableFeatures" value="FAIL_ON_UNKNOWN_PROPERTIES,ADJUST_DATES_TO_CONTEXT_TIME_ZONE"/>
-  <dataFormatProperty key="json.in.enableFeatures" value="FAIL_ON_NUMBERS_FOR_ENUMS,USE_BIG_DECIMAL_FOR_FLOATS"/>
+<restConfiguration bindingMode="json">
+    <dataFormatProperty key="json.in.disableFeatures"
+                        value="FAIL_ON_UNKNOWN_PROPERTIES"/>
 </restConfiguration>
 ```
 
@@ -420,67 +246,38 @@ restConfiguration().component("jetty").host("localhost").port(getPort()).binding
 
 ```yaml
 - restConfiguration:
-    component: "jetty"
-    host: "localhost"
-    port: "9090"
-    bindingMode: "json"
+    bindingMode: json
     dataFormatProperty:
-      - key: "json.in.disableFeatures"
-        value: "FAIL_ON_UNKNOWN_PROPERTIES,ADJUST_DATES_TO_CONTEXT_TIME_ZONE"
-      - key: json.in.enableFeatures
-        value: "FAIL_ON_NUMBERS_FOR_ENUMS,USE_BIG_DECIMAL_FOR_FLOATS"
+      - key: json.in.disableFeatures
+        value: FAIL_ON_UNKNOWN_PROPERTIES
 ```
 
-The values that can be used for enabling and disabling features on Jackson are the names of the enums from the following classes.
-
-With `camel-jackson` (Jackson 2):
-
--   `com.fasterxml.jackson.databind.SerializationFeature`
+-   `json.in.enableFeatures` turns features on. Put commas between several of them.
     
--   `com.fasterxml.jackson.databind.DeserializationFeature`
+-   The names are from `SerializationFeature`, `DeserializationFeature` and `MapperFeature` of Jackson. With Jackson 3, also from `DateTimeFeature`, `EnumFeature`, `JsonNodeFeature`, `StreamReadFeature` and `StreamWriteFeature`.
     
--   `com.fasterxml.jackson.databind.MapperFeature`
+-   The binding also uses the options that you set for the data format, such as `camel.dataformat.jackson.include = NON_NULL`.
     
 
-With `camel-jackson3` (Jackson 3):
+### Your Own ObjectMapper
 
--   `tools.jackson.databind.SerializationFeature`
-    
--   `tools.jackson.databind.DeserializationFeature`
-    
--   `tools.jackson.databind.MapperFeature`
-    
--   `tools.jackson.databind.cfg.DateTimeFeature`
-    
--   `tools.jackson.databind.cfg.EnumFeature`
-    
--   `tools.jackson.databind.cfg.JsonNodeFeature`
-    
--   `tools.jackson.core.StreamReadFeature`
-    
--   `tools.jackson.core.StreamWriteFeature`
-    
-
-Jackson 3 has other defaults than Jackson 2. For example, `FAIL_ON_UNKNOWN_PROPERTIES` is off by default in Jackson 3, but the binding turns it on for request bodies, so unknown properties are rejected as with Jackson 2. To accept them, disable it with `json.in.disableFeatures` as shown above, or use your own `ObjectMapper`.
-
-## Using your own Jackson ObjectMapper
-
-The binding does not use the `objectMapper` of a Jackson data format that you configure elsewhere, such as in a route or with `camel.dataformat.jackson.objectMapper`. To use an `ObjectMapper` of your own, refer to it with `json.in.objectMapper` (request) and `json.out.objectMapper` (response):
+To use your own `ObjectMapper`, name the bean for both directions. One that you set on the data format is not used here:
 
 **Java**
 
 ```java
-restConfiguration().component("jetty").host("localhost").port(getPort()).bindingMode(RestBindingMode.json)
-   .dataFormatProperty("json.in.objectMapper", "#myMapper")
-   .dataFormatProperty("json.out.objectMapper", "#myMapper");
+restConfiguration()
+    .bindingMode(RestBindingMode.json)
+    .dataFormatProperty("json.in.objectMapper", "#myMapper")
+    .dataFormatProperty("json.out.objectMapper", "#myMapper");
 ```
 
 **XML**
 
 ```xml
-<restConfiguration component="jetty" host="localhost" port="9090" bindingMode="json">
-  <dataFormatProperty key="json.in.objectMapper" value="#myMapper"/>
-  <dataFormatProperty key="json.out.objectMapper" value="#myMapper"/>
+<restConfiguration bindingMode="json">
+    <dataFormatProperty key="json.in.objectMapper" value="#myMapper"/>
+    <dataFormatProperty key="json.out.objectMapper" value="#myMapper"/>
 </restConfiguration>
 ```
 
@@ -488,15 +285,12 @@ restConfiguration().component("jetty").host("localhost").port(getPort()).binding
 
 ```yaml
 - restConfiguration:
-    component: "jetty"
-    host: "localhost"
-    port: "9090"
-    bindingMode: "json"
+    bindingMode: json
     dataFormatProperty:
-      - key: "json.in.objectMapper"
+      - key: json.in.objectMapper
         value: "#myMapper"
-      - key: "json.out.objectMapper"
+      - key: json.out.objectMapper
         value: "#myMapper"
 ```
 
-The binding does not turn on `FAIL_ON_UNKNOWN_PROPERTIES` for your mapper: unknown properties are handled as the mapper is configured. To use the single `ObjectMapper` in the registry instead, set `json.in.autoDiscoverObjectMapper` and `json.out.autoDiscoverObjectMapper` to `true`, see [Using custom ObjectMapper](../components/4.22.x/dataformats/jackson3-dataformat.md#_using_custom_objectmapper).
+Your mapper then decides what happens with unknown fields. When there is only one `ObjectMapper` in the registry, you can set `json.in.autoDiscoverObjectMapper` and `json.out.autoDiscoverObjectMapper` to `true` instead.

@@ -138,16 +138,18 @@ from("activemq:SomeQueue").to("dataset:foo");
 **XML**
 
 ```xml
-<!-- send the dataset to a queue -->
-<route>
-  <from uri="dataset:foo"/>
-  <to uri="activemq:SomeQueue"/>
-</route>
-<!-- now lets test that the messages are consumed correctly -->
-<route>
-  <from uri="activemq:SomeQueue"/>
-  <to uri="dataset:foo"/>
-</route>
+<routes>
+  <!-- send the dataset to a queue -->
+  <route>
+    <from uri="dataset:foo"/>
+    <to uri="activemq:SomeQueue"/>
+  </route>
+  <!-- now lets test that the messages are consumed correctly -->
+  <route>
+    <from uri="activemq:SomeQueue"/>
+    <to uri="dataset:foo"/>
+  </route>
+</routes>
 ```
 
 **YAML**

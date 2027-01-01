@@ -2,7 +2,7 @@
 
 List available update versions for Camel and its runtime variants
 
-Guide: [Camel CLI - Export to Maven](../camel-jbang-projects.md)
+Guide: [Camel CLI - Versions and Upgrades](../camel-jbang-upgrade.md)
 
 ## Usage
 

@@ -43,7 +43,6 @@ Often not. Many systems share the work between the instances:
     camel.cluster.zookeeper.enabled = true
     camel.cluster.zookeeper.nodes = zk1:2181,zk2:2181,zk3:2181
     camel.cluster.zookeeper.basePath = /orders
-    camel.cluster.zookeeper.id = {{env:HOSTNAME}}
     ```
     
     **Consul**
@@ -61,7 +60,6 @@ Often not. Many systems share the work between the instances:
     camel.cluster.infinispan.username = orders
     camel.cluster.infinispan.password = {{env:INFINISPAN_PASSWORD}}
     camel.cluster.infinispan.secure = true
-    camel.cluster.infinispan.id = {{env:HOSTNAME}}
     ```
     
     **JGroups Raft**
@@ -120,9 +118,9 @@ Use the one whose server you have already. On Kubernetes, nothing else is needed
 | --- | --- | --- | --- |
 | [File](#_filelockclusterservice) | A directory that all machines share | 3 s | 53 s: `acquireLockInterval` times `heartbeatTimeoutMultiplier`, 10 s × 5 |
 | [Kubernetes](#_kubernetesclusterservice) | A [role](#_permissions_on_kubernetes) for the pods | 3 s | 21 s when the process crashes, 64 s when the node dies: Kubernetes must notice it first, then 15 s, `leaseDurationMillis` |
-| [ZooKeeper](#_zookeeperclusterservice) | ZooKeeper, and an `id` for each instance | 1 s | 40 s: the session time-out. Camel asks for 60 s, and the server allows up to 40 s by default. |
+| [ZooKeeper](#_zookeeperclusterservice) | ZooKeeper | 1 s | 40 s: the session time-out. Camel asks for 60 s, and the server allows up to 40 s by default. |
 | [Consul](#_consulclusterservice) | Consul | 1 s | 124 s: up to two times `sessionTtl`, and `sessionLockDelay` |
-| [Infinispan](#_infinispanclusterservice) | Infinispan with a cache that has the name of the namespace, and an `id` for each instance | 1 s | 20 s, up to about 30 s: `lifespan` |
+| [Infinispan](#_infinispanclusterservice) | Infinispan with a cache that has the name of the namespace | 1 s | 20 s, up to about 30 s: `lifespan` |
 | [JGroups Raft](#_jgroupsraftclusterservice) | No server, but at least three instances, of which more than half must be alive | 1 s | 3 s |
 
 The times are measured with the default settings, and vary with the moment of the crash. A shorter time means a faster takeover, but also a change of the leader when it only was slow for a moment.
@@ -139,10 +137,19 @@ The dependencies:
 | Infinispan | `camel-infinispan` | `camel-infinispan-cluster-service-starter` |
 | JGroups Raft | `camel-jgroups-raft` | `camel-jgroups-raft-cluster-service-starter` |
 
-On Spring Boot, use exactly these. The starter of the component, such as `camel-file-starter`, does not set up the cluster service. On Quarkus, the extension for Kubernetes is `camel-quarkus-kubernetes-cluster-service`, see [Camel on Kubernetes](kubernetes.md#_run_a_route_in_one_pod_only).
+On Spring Boot, use exactly these. The starter of the component, such as `camel-file-starter`, does not set up the cluster service. From Camel 4.25, `camel export --runtime=spring-boot` adds them for you. On Quarkus, the extension for Kubernetes is `camel-quarkus-kubernetes-cluster-service`, see [Camel on Kubernetes](kubernetes.md#_run_a_route_in_one_pod_only).
 
 > **Note**
 > Before Camel 4.25, Camel Main cannot start the service of JGroups Raft with `camel.cluster.jgroups-raft`. Add it in Java instead.
+
+> **Warning**
+> The id of a member
+>
+> With ZooKeeper, Infinispan and JGroups Raft, each member has an `id`. Never use the same `id` two times in a cluster. With Infinispan, both members are then the leader at the same time, and both do the work.
+>
+> -   **ZooKeeper and Infinispan**: do not set the `id`. From Camel 4.25, Camel then uses a random one, and logs it when the application starts. To recognize the leader by its name, use a value that is different on each machine, such as `camel.cluster.infinispan.id = {{env:HOSTNAME}}`.
+>     
+> -   **JGroups Raft**: the `id` is required, and must be one of the members in the Raft configuration.
 
 There is no cluster service that uses a database (JDBC). `camel-infinispan-embedded` has one that you set up in Java, `org.apache.camel.component.infinispan.embedded.cluster.InfinispanEmbeddedClusterService`.
 
@@ -416,7 +423,7 @@ Without the permission no pod becomes the leader, and the log has the warning `U
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| id | The id of this member. Required, and different for each member. |  | String |
+| id | The id of this member, different for each member, see [The id of a member](#_the_id_of_a_member). | A random id | String |
 | nodes | The ZooKeeper servers to connect to, as host:port separated by commas, for example zk1:2181,zk2:2181,zk3:2181. |  | List |
 | namespace | The Curator namespace, a path (without a leading slash) that Curator puts in front of all the paths it uses, basePath included. |  | String |
 | reconnectBaseSleepTime | The base sleep time in milliseconds of the exponential backoff between two retries: the n-th retry waits this time multiplied by a random number from 1 to 2^n - 1. Not used when retryPolicy is set. | 1000 | long |
@@ -450,7 +457,7 @@ Without the permission no pod becomes the leader, and the log has the warning `U
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| id | The id of this member. Required, and different for each member. |  | String |
+| id | The id of this member, different for each member, see [The id of a member](#_the_id_of_a_member). | A random id | String |
 | hosts | The Infinispan servers, as host:port separated by semicolons. |  | String |
 | lifespan | The lifespan of the leader key and of the membership entry of this member in the cache; they are refreshed every half lifespan, so a leader that stops refreshing loses the leadership when its key expires. In the unit of lifespanTimeUnit, and at least 2. | 30 | long |
 | lifespanTimeUnit | The time unit of lifespan. | SECONDS | TimeUnit |

@@ -1,71 +1,25 @@
 # Dead Letter Channel
 
-Camel supports the [Dead Letter Channel](http://www.enterpriseintegrationpatterns.com/DeadLetterChannel.html) from the [EIP patterns](enterprise-integration-patterns.md) using the [DeadLetterChannel](https://www.javadoc.io/doc/org.apache.camel/camel-core-processor/latest/org/apache/camel/processor/errorhandler/DeadLetterChannel.html) processor, which is an [Error Handler](../../../manual/error-handler.md).
+Moves a message that cannot be processed to another endpoint, such as a queue, a folder or a table, and goes on with the next message. You can then look at the failed messages, correct the cause, and process them again.
 
 ![The delivery of a message to its intended receiver fails, and the message is rerouted to the dead letter channel](_images/eip/DeadLetterChannelSolution.gif)
 
-The Dead Letter Channel is an [Error Handler](../../../manual/error-handler.md) that implements the principles from the Dead Letter Channel EIP. From the illustration above, we can see the pattern is that if a message cannot be processed or fails during sending, it should be moved to a dead letter queue. The dead letter queue is based on a Camel [Endpoint](messaging-concepts.md#_message_endpoint), allowing you to use any of the many Camel components, such as a file system, database, or a log.
+It is the [Dead Letter Channel](https://www.enterpriseintegrationpatterns.com/patterns/messaging/DeadLetterChannel.html) from the [EIP patterns](enterprise-integration-patterns.md). In Camel it is an [error handler](../../../manual/error-handler.md), and not a step of a route.
 
-The Dead Letter Channel is similar to the default error handler, but with the following differences:
+## Example
 
--   The dead letter channel is the only error handler that supports moving failed messages to a dedicated error queue, known as the dead letter queue (is a Camel endpoint).
-    
--   Unlike the default error handler, the dead letter channel will, by default, handle exceptions and move the failed messages to the dead letter queue.
-    
--   The dead letter channel is by default configured to not log any activity when it handles exceptions.
-    
--   The dead letter channel supports using the original input message when a message is moved to the dead letter queue.
-    
-
-## Using Dead Letter Error Handler
-
-When using the dead letter channel error handler, you must configure the dead letter queue as an endpoint, so the handler knows where to move the failed messages.
-
-For example, here’s how to log the message at `ERROR` level:
+When a step fails, Camel tries again up to three times. Then it sends the order, as it was received, to the queue `failed-orders`:
 
 **Java**
 
 ```java
-errorHandler(deadLetterChannel("log:dead?level=ERROR"));
-```
+errorHandler(deadLetterChannel("jms:queue:failed-orders")
+    .useOriginalMessage()
+    .maximumRedeliveries(3).redeliveryDelay(5000));
 
-**XML**
-
-```xml
-<routeConfiguration>
-  <errorHandler>
-    <deadLetterChannel deadLetterUri="log:dead?level=ERROR"/>
-  </errorHandler>
-</routeConfiguration>
-```
-
-**YAML**
-
-```yaml
-- errorHandler:
-    deadLetterChannel:
-      deadLetterUri: "log:dead?level=ERROR"
-```
-
-Which routes use the error handler depends on the DSL:
-
--   In Java and YAML, the routes in the same `RouteBuilder` class or YAML file.
-    
--   In XML, the error handler is inside a `<routeConfiguration>`. Without an id, this is used by all routes of the application, also in other files, that do not choose a route configuration of their own.
-    
-
-An error handler of a route itself is used by that route only.
-
-The following listing shows the error handler together with a route:
-
-**Java**
-
-```java
-errorHandler(deadLetterChannel("log:dead?level=ERROR"));
-
-from("direct:newOrder")
-    .bean("orderService", "validate")
-    .bean("orderService", "store");
+from("jms:queue:orders")
+    .to("bean:validateOrder")
+    .to("bean:storeOrder");
 ```
 
 **XML**
@@ -74,14 +28,16 @@ from("direct:newOrder")
 <camel>
   <routeConfiguration>
     <errorHandler>
-      <deadLetterChannel deadLetterUri="log:dead?level=ERROR"/>
+      <deadLetterChannel deadLetterUri="jms:queue:failed-orders"
+                         useOriginalMessage="true">
+        <redeliveryPolicy maximumRedeliveries="3" redeliveryDelay="5000"/>
+      </deadLetterChannel>
     </errorHandler>
   </routeConfiguration>
-
   <route>
-    <from uri="direct:newOrder"/>
-    <bean ref="orderService" method="validate"/>
-    <bean ref="orderService" method="store"/>
+    <from uri="jms:queue:orders"/>
+    <to uri="bean:validateOrder"/>
+    <to uri="bean:storeOrder"/>
   </route>
 </camel>
 ```
@@ -91,205 +47,167 @@ from("direct:newOrder")
 ```yaml
 - errorHandler:
     deadLetterChannel:
-      deadLetterUri: "log:dead?level=ERROR"
-- route:
-    from:
-      uri: direct:newOrder
-      steps:
-        - bean:
-            ref: orderService
-            method: validate
-        - bean:
-            ref: orderService
-            method: store
-```
-
-> **Tip**
-> To use the same error handler in several files, give the [Route Configuration](../../../manual/route-configuration.md) an id, and refer to it from the routes.
-
-### Choosing the dead letter queue per message
-
-The dead letter endpoint is created once, when the route starts. Property placeholders (`{{…​}}`) in its uri are resolved, but a [Simple](../languages/simple-language.md) expression such as `${header.source}` is not evaluated for each message. To choose the dead letter queue per message, use a `direct` endpoint as the dead letter queue, and send the message on with [ToD](toD-eip.md):
-
-_Java-only: choosing the dead letter queue from a header_
-
-```java
-errorHandler(deadLetterChannel("direct:dlq"));
-
-from("direct:dlq")
-    .toD("jms:queue:${header.source}.DLQ");
-```
-
-### Redelivery
-
-It is common for a temporary outage or database deadlock to cause a message to fail to process; but the chances are if it is tried a few more times with some time delay then it will complete fine. So we typically wish to use some kind of redelivery policy to decide how many times to try to redeliver a message and how long to wait before redelivery attempts.
-
-The [RedeliveryPolicy](https://www.javadoc.io/doc/org.apache.camel/camel-base/latest/org/apache/camel/processor/errorhandler/RedeliveryPolicy.html) defines how the message is to be redelivered. You can customize things like:
-
--   how many times a message is attempted to be redelivered before it is considered a failure and sent to the dead letter channel
-    
--   the initial redelivery timeout
-    
--   using exponential backoff (i.e., the time between retries increases using a backoff multiplier)
-    
--   whether to use collision avoidance to add some randomness to the timings
-    
--   delay pattern
-    
--   whether to allow redelivery during stopping/shutdown
-    
-
-Only when all redelivery attempts have failed, then the message is moved to the dead letter queue.
-
-#### Redelivery default values
-
-Redelivery is disabled by default.
-
-The default redeliver policy will use the following values:
-
--   The `maximumRedeliveries` is set to 0.
-    
--   The `redeliveryDelay` is set to 1000 milliseconds (1 second).
-    
--   The `maximumRedeliveryDelay` = 60 \* 1000L (60 seconds).
-    
--   And the exponential backoff and collision avoidance are turned off.
-    
--   The `retriesExhaustedLogLevel` is set to `LoggingLevel.ERROR`.
-    
--   The `retryAttemptedLogLevel` is set to `LoggingLevel.DEBUG`.
-    
--   Stack traces are logged for exhausted messages.
-    
--   Handled exceptions are not logged, and the dead letter channel handles the exception by default.
-    
--   The `allowRedeliveryWhileStopping` is set to `true`.
-    
--   The `logExhaustedMessageHistory` is set to `true`.
-    
--   The `logExhaustedMessageBody` is disabled by default to avoid logging sensitive message body/header details. If this option is true, then `logExhaustedMessageHistory` must also be true.
-    
-
-The maximum redelivery delay ensures that a delay is never longer than the value, default 1 minute. This can happen if you turn on the exponential backoff.
-
-The maximum redeliveries are the number of redelivery attempts. Setting the `maximumRedeliveries` to a negative value such as -1 will then always redelivery (unlimited). Setting the `maximumRedeliveries` to 0 will disable any redelivery attempt.
-
-By default, the dead letter channel logs nothing at `INFO` level or above when a message fails, as it handles the exception: the message is in the dead letter queue. To see what happens:
-
-  
-| What | Level | Change it with |
-| --- | --- | --- |
-| Each failed attempt | `DEBUG` | `retryAttemptedLogLevel` |
-| All attempts failed | not logged | `logHandled=true` logs it at `retriesExhaustedLogLevel`, which is `ERROR` |
-
-You can turn logging of stack traces on/off. If turned off Camel will still log the redelivery attempt, it’s just much less verbose.
-
-There are more options for fine-tuned logging configurations which you can find at [RedeliveryPolicy](https://www.javadoc.io/doc/org.apache.camel/camel-core-processor/latest/org/apache/camel/processor/errorhandler/RedeliveryPolicy.html).
-
-### What happens when an exception is thrown during sending to the dead letter queue?
-
-When the Dead Letter Channel moves a message to the dead letter endpoint, and a new Exception is thrown, then the new caused exception is logged at WARN level (can be turned off by setting `logNewException` to false) and Camel stops processing the message. This ensures that the Dead LetterChannel will always succeed.
-
-If you do not want this behaviour you can configure `deadLetterHandleNewException` to false, which then causes the dead letter channel to fail and propagate back the new Exception, which causes Camel to fail processing the message.
-
-### What happens when an Exchange is moved to the dead letter queue?
-
-When all attempts of redelivery have failed, the [Exchange](../../../manual/exchange.md) is moved to the dead letter queue. The exchange is then complete, and from the client point of view, the message is done being processed.
-
-For instance, configuring the dead letter channel as:
-
-**Java**
-
-```java
-errorHandler(deadLetterChannel("jms:queue:dead")
-    .maximumRedeliveries(3).redeliveryDelay(5000));
-```
-
-**XML**
-
-```xml
-<routeConfiguration>
-  <errorHandler>
-    <deadLetterChannel deadLetterUri="jms:queue:dead">
-      <redeliveryPolicy maximumRedeliveries="3" redeliveryDelay="5000"/>
-    </deadLetterChannel>
-  </errorHandler>
-</routeConfiguration>
-```
-
-**YAML**
-
-```yaml
-- errorHandler:
-    deadLetterChannel:
-      deadLetterUri: jms:queue:dead
+      deadLetterUri: jms:queue:failed-orders
+      useOriginalMessage: true
       redeliveryPolicy:
         maximumRedeliveries: 3
         redeliveryDelay: "5000"
-```
-
-The Dead Letter error handler will clear the caused exception (`setException(null)`), by moving the caused exception to a property on the [Exchange](../../../manual/exchange.md), with the key `Exchange.EXCEPTION_CAUGHT`. Then the [Exchange](../../../manual/exchange.md) is moved to the `jms:queue:dead` destination, and the client will not notice the failure.
-
-### Using onException with the Dead Letter Channel
-
-A matching [onException](../../../manual/exception-clause.md) with steps runs instead of the dead letter endpoint. The message is then not sent to the dead letter endpoint, and the dead letter channel does not handle the exception. Use `handled(true)` on the `onException`, otherwise the exchange fails after its steps. An `onException` without steps, for example one that only sets redelivery options, still sends the message to the dead letter endpoint.
-
-### Moving the original message to the dead letter queue
-
-The option `useOriginalMessage` is used for routing the original input message instead of the current message that potentially is modified during routing.
-
-For instance, if you have this route:
-
-**Java**
-
-```java
-from("jms:queue:order:input")
-   .to("bean:validateOrder")
-   .to("bean:transformOrder")
-   .to("bean:handleOrder");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="jms:queue:order:input"/>
-  <to uri="bean:validateOrder"/>
-  <to uri="bean:transformOrder"/>
-  <to uri="bean:handleOrder"/>
-</route>
-```
-
-**YAML**
-
-```yaml
 - route:
     from:
-      uri: jms:queue:order:input
+      uri: jms:queue:orders
       steps:
         - to:
             uri: bean:validateOrder
         - to:
-            uri: bean:transformOrder
-        - to:
-            uri: bean:handleOrder
+            uri: bean:storeOrder
 ```
 
-The route listens for JMS messages and validates, transforms and handles it. During this the [Exchange](../../../manual/exchange.md) payload is transformed/modified in the various bean stages.
+This is what happens after the last attempt:
 
-Now suppose that if an exception is thrown, we want to move the message to the dead letter queue. However, the message moved to the dead letter queue (by default) is the current message. Suppose at one time there is an exception in the `validateOrder`, and another time an exception thrown by transformOrder, and yet also in handleOrder. In all these different situations, the message may be changed.
+ 
+| For | The result |
+| --- | --- |
+| The route | It ends. The steps after the one that failed do not run. |
+| The caller or the consumer | It gets no exception. The queue `orders` takes the message as processed. |
+| The log | Nothing is logged. To see the errors in the log too, set `logHandled` to `true` in the redelivery policy. |
 
-By enabling `useOriginalMessage` on the dead letter channel, then the message moved to the dead letter queue would be the original incoming message.
+-   In Java and YAML, the routes of the same class or file use it. In XML, all routes use it that have no error handler of their own. See [For Which Routes?](../../../manual/error-handler.md#_scopes)
+    
+-   Without redelivery options, there is only one attempt. For the options, and for delays that get longer, see [Redelivery](../../../manual/exception-redelivery.md).
+    
 
-> **Note**
-> There is also a **useOriginalBody** option, which only keeps the original message body, and does not change the message headers.
+## What Is in the Queue
+
+By default, the message goes to the queue as it was when the step failed. The steps before may have changed it. To process it again from the start, you need the message that the route received:
+
+  
+| Option | Body | Headers |
+| --- | --- | --- |
+| None | At the failure | At the failure |
+| `useOriginalMessage` | As received | As received |
+| `useOriginalBody` | As received | At the failure, with the headers that the route has added |
+
+For what "received" means with several routes, and in a Split, see [What Is the Original Message?](../../../manual/exception-clause.md#_boundary_of_original_message)
+
+## Add Why It Failed
+
+The message in the queue does **not** say why it failed. Camel knows it, but only inside the application. So send the message to a route of your own first, which adds headers with the reason:
 
 **Java**
 
 ```java
-// will use the original message (body and headers)
-errorHandler(deadLetterChannel("jms:queue:dead")
-   .useOriginalMessage().maximumRedeliveries(5).redeliveryDelay(5000));
+errorHandler(deadLetterChannel("direct:failed").useOriginalMessage());
+
+from("direct:failed")
+    .errorHandler(noErrorHandler())
+    .setHeader("failedBecause", simple("${exception.message}"))
+    .setHeader("failedRoute", exchangeProperty("CamelFailureRouteId"))
+    .setHeader("failedStep", exchangeProperty("CamelFailureNodeId"))
+    .to("jms:queue:failed-orders");
+```
+
+**XML**
+
+```xml
+<camel>
+  <routeConfiguration>
+    <errorHandler>
+      <deadLetterChannel deadLetterUri="direct:failed" useOriginalMessage="true"/>
+    </errorHandler>
+  </routeConfiguration>
+  <route>
+    <errorHandler>
+      <noErrorHandler/>
+    </errorHandler>
+    <from uri="direct:failed"/>
+    <setHeader name="failedBecause">
+      <simple>${exception.message}</simple>
+    </setHeader>
+    <setHeader name="failedRoute">
+      <exchangeProperty>CamelFailureRouteId</exchangeProperty>
+    </setHeader>
+    <setHeader name="failedStep">
+      <exchangeProperty>CamelFailureNodeId</exchangeProperty>
+    </setHeader>
+    <to uri="jms:queue:failed-orders"/>
+  </route>
+</camel>
+```
+
+**YAML**
+
+```yaml
+- errorHandler:
+    deadLetterChannel:
+      deadLetterUri: direct:failed
+      useOriginalMessage: true
+- route:
+    errorHandler:
+      noErrorHandler: {}
+    from:
+      uri: direct:failed
+      steps:
+        - setHeader:
+            name: failedBecause
+            expression:
+              simple:
+                expression: "${exception.message}"
+        - setHeader:
+            name: failedRoute
+            expression:
+              exchangeProperty:
+                expression: CamelFailureRouteId
+        - setHeader:
+            name: failedStep
+            expression:
+              exchangeProperty:
+                expression: CamelFailureNodeId
+        - to:
+            uri: jms:queue:failed-orders
+```
+
+The route has `noErrorHandler`, so that it does not use the dead letter channel for its own errors.
+
+These exchange properties say more:
+
+ 
+| Property | What it has |
+| --- | --- |
+| `CamelExceptionCaught` | The exception |
+| `CamelFailureRouteId` | The id of the route that failed |
+| `CamelFailureNodeId` | The id of the step that failed. Give your steps an `id`, to know them. |
+| `CamelFailureLocation` | The file and the line, when `camel.main.sourceLocationEnabled` is `true`, as in `camel run` |
+| `CamelFailureEndpoint` | The last endpoint that was used. When a step after it failed, such as a bean, it is still this endpoint. |
+
+Instead of a route, you can use a processor, with the option `onPrepareFailure`, or `onPrepareFailureRef` in XML and YAML.
+
+## More Than One Queue
+
+ 
+| By | How |
+| --- | --- |
+| Message | In the route `direct:failed` above, send with [To D](toD-eip.md), such as `toD("jms:queue:failed-${header.region}")`. In `deadLetterUri` itself, `${header.region}` does not work, as Camel reads it only once. |
+| Exception | Add an [onException](../../../manual/exception-clause.md) with `handled` and steps for this exception. Its steps then run **instead of** the dead letter channel. |
+
+An `onException` without steps, for example with only redelivery options, still uses the dead letter channel.
+
+## When the Queue Is Down
+
+Often the same broker has both queues. When Camel cannot send to the dead letter endpoint:
+
+ 
+| `deadLetterHandleNewException` | What happens |
+| --- | --- |
+| `true` (default) | **The message is lost.** There is only a warning in the log, and the consumer takes the message as processed. |
+| `false` | The consumer gets the exception. A broker with transactions sends the message again later, and a file stays in its folder. |
+
+So when no message may get lost, set it to `false`:
+
+**Java**
+
+```java
+errorHandler(deadLetterChannel("jms:queue:failed-orders")
+    .deadLetterHandleNewException(false));
 ```
 
 **XML**
@@ -297,9 +215,8 @@ errorHandler(deadLetterChannel("jms:queue:dead")
 ```xml
 <routeConfiguration>
   <errorHandler>
-    <deadLetterChannel deadLetterUri="jms:queue:dead" useOriginalMessage="true">
-      <redeliveryPolicy maximumRedeliveries="5" redeliveryDelay="5000"/>
-    </deadLetterChannel>
+    <deadLetterChannel deadLetterUri="jms:queue:failed-orders"
+                       deadLetterHandleNewException="false"/>
   </errorHandler>
 </routeConfiguration>
 ```
@@ -309,297 +226,29 @@ errorHandler(deadLetterChannel("jms:queue:dead")
 ```yaml
 - errorHandler:
     deadLetterChannel:
-      deadLetterUri: jms:queue:dead
-      useOriginalMessage: true
-      redeliveryPolicy:
-        maximumRedeliveries: 5
-        redeliveryDelay: "5000"
+      deadLetterUri: jms:queue:failed-orders
+      deadLetterHandleNewException: false
 ```
 
-Then the messages routed to the `jms:queue:dead` is the original input. If we want to manually retry, we can move the JMS message from the failed to the input queue, with no problem as the message is the same as the original we received.
+The same is true when a processor of `onPrepareFailure` throws an exception.
 
-#### Boundary of the original message
+## Process the Messages Again
 
-The original input means the input message is bounded by the current unit of work. A unit of work typically spans one route, or multiple routes if they are connected using internal endpoints such as direct or seda. When messages are passed via external endpoints such as JMS or HTT, then the consumer will create a new unit of work, with the message it received as input as the original input. Also, some EIP patterns such as splitter, multicast, will create a new unit of work boundary for the messages in their sub-route (i.e., the _split_ message); however, these EIPs have an option named `shareUnitOfWork` which allows combining with the parent unit of work and ends up using the parent original message.
-
-> **Note**
-> The original message is a copy of the message, but its body is the same object. When the route changes the body object in place, for example by calling a setter on a POJO or adding to a `List`, then the original body has the change too. Set a new body instead of changing it in place, or keep a copy of it in an exchange property.
-
-### Calling a processor before redelivery using OnRedelivery
-
-When the Dead Letter Channel is doing redelivery, it’s possible to configure a [Processor](../../../manual/processor.md) executed just _before_ every redelivery attempt. This can be used for situations where you need to alter the message before it’s redelivered.
-
-For example, you can do:
+When the cause is corrected, move the messages back. This route does not start with the application:
 
 **Java**
 
 ```java
-errorHandler(deadLetterChannel("jms:queue:dead")
-  .maximumRedeliveries(3)
-  .onRedelivery(new MyRedeliveryProcessor()));
-```
-
-**XML**
-
-In XML, you specify a bean id via `onRedeliveryRef`:
-
-```xml
-<camel>
-  <bean name="myRedeliveryProcessor" type="com.foo.MyRedeliveryProcessor"/>
-
-  <routeConfiguration>
-    <errorHandler>
-      <deadLetterChannel deadLetterUri="jms:queue:dead" onRedeliveryRef="myRedeliveryProcessor">
-        <redeliveryPolicy maximumRedeliveries="3"/>
-      </deadLetterChannel>
-    </errorHandler>
-  </routeConfiguration>
-</camel>
-```
-
-**YAML**
-
-```yaml
-- errorHandler:
-    deadLetterChannel:
-      deadLetterUri: jms:queue:dead
-      onRedeliveryRef: myRedeliveryProcessor
-      redeliveryPolicy:
-        maximumRedeliveries: 3
-```
-
-> **Tip**
-> Camel also supports [onException](../../../manual/exception-clause.md) to use `onRedeliver`. This means you can do special on redelivery for different exceptions, as opposed to `onRedelivery` set on Dead Letter Channel (or [Default Error Handler](../../../manual/error-handler.md#_defaulterrorhandler)) can be viewed as global scoped.
-
-### Calling a processor before sending a message to the dead letter queue using OnPrepareFailure
-
-Before the exchange is sent to the dead letter queue, you can use `onPrepareFailure` to allow a custom `Processor` to prepare the exchange, such as adding information why the Exchange failed.
-
-For example, the following processor adds a header with the exception message:
-
-_Java-only: custom Processor to prepare the Exchange before sending to the dead letter queue_
-
-```java
-public static class MyPrepareProcessor implements Processor {
-    @Override
-    public void process(Exchange exchange) throws Exception {
-        Exception cause = exchange.getProperty(Exchange.EXCEPTION_CAUGHT, Exception.class);
-        exchange.getIn().setHeader("FailedBecause", cause.getMessage());
-    }
-}
-```
-
-Then configure the error handler to use the processor as follows:
-
-**Java**
-
-```java
-errorHandler(deadLetterChannel("jms:dead").onPrepareFailure(new MyPrepareProcessor()));
-```
-
-**XML**
-
-In XML, `onPrepareFailureRef` refers to the processor, which is a `<bean>`:
-
-```xml
-<camel>
-  <bean name="myPrepare" type="com.foo.MyPrepareProcessor"/>
-
-  <routeConfiguration>
-    <errorHandler>
-      <deadLetterChannel deadLetterUri="jms:dead" onPrepareFailureRef="myPrepare"/>
-    </errorHandler>
-  </routeConfiguration>
-</camel>
-```
-
-**YAML**
-
-```yaml
-- errorHandler:
-    deadLetterChannel:
-      deadLetterUri: jms:dead
-      onPrepareFailureRef: myPrepare
-```
-
-If the `onPrepareFailure` processor throws an exception, then the Exchange is **not** sent to the dead letter queue, and the exception is regarded as a new exception that occurred during the dead letter channel, which is handled according to the `deadLetterHandleNewException` option:
-
--   `deadLetterHandleNewException=true` (default): the new exception is logged at `WARN` level and handled, and the Exchange completes without an exception.
-    
--   `deadLetterHandleNewException=false`: the Exchange fails with the new exception, which has the original caught exception attached as a suppressed exception.
-    
-
-### Calling a processor when an exception occurred
-
-With the `onExceptionOccurred` you can call a custom processor right after an exception was thrown, and the Dead Letter Channel is about to decide what to do (either to schedule a redelivery, or move the message into the dead letter queue).
-
-In other words, this happens right after the exception was thrown, where you may want to do some custom logging, or something else.
-
-For example, you may have a `Processor` that does some special logging:
-
-_Java-only: custom Processor for logging when an exception occurs_
-
-```java
-public static class OnErrorLogger implements Processor {
-    @Override
-    public void process(Exchange exchange) throws Exception {
-        Exception cause = exchange.getProperty(Exchange.EXCEPTION_CAUGHT, Exception.class);
-        String msg = "Something went wrong due to " + cause.getMessage();
-        // do some custom logging here
-    }
-}
-```
-
-You can then configure the Dead Letter Channel to use this as shown:
-
-**Java**
-
-```java
-errorHandler(deadLetterChannel("jms:dead").onExceptionOccurred(new OnErrorLogger()));
-```
-
-**XML**
-
-In XML, `onExceptionOccurredRef` refers to the processor, which is a `<bean>`:
-
-```xml
-<camel>
-  <bean name="myErrorLogger" type="com.foo.OnErrorLogger"/>
-
-  <routeConfiguration>
-    <errorHandler>
-      <deadLetterChannel deadLetterUri="jms:dead" onExceptionOccurredRef="myErrorLogger"/>
-    </errorHandler>
-  </routeConfiguration>
-</camel>
-```
-
-**YAML**
-
-```yaml
-- errorHandler:
-    deadLetterChannel:
-      deadLetterUri: jms:dead
-      onExceptionOccurredRef: myErrorLogger
-```
-
-### Redeliver Delay Pattern
-
-Delay pattern is used as a single option to set a range pattern for delays. If used, then the following options do not apply: (delay, `backOffMultiplier`, `useExponentialBackOff`, `useCollisionAvoidance`, `maximumRedeliveryDelay`).
-
-The idea is to set groups of ranges using the following syntax: `limit:delay;limit 2:delay 2;limit 3:delay 3;…​;limit N:delay N`
-
-Each group has two values separated with colon
-
--   `limit` = upper limit
-    
--   `delay` = delay in milliseconds. The groups are separated with semicolon. The rule of thumb is that the next groups should have a higher limit than the previous group.
-    
-
-Let’s clarify this with an example:
-
-```properties
-delayPattern=5:1000;10:5000;20:20000
-```
-
-That gives us 3 groups:
-
--   5:1000
-    
--   10:5000
-    
--   20:20000
-    
-
-Resulting in these delays for redelivery attempt:
-
--   Redelivery attempt number `1..4` = 0 millis (as the first group starts with 5)
-    
--   Redelivery attempt number `5..9` = 1000 millis (the first group)
-    
--   Redelivery attempt number `10..19` = 5000 millis (the second group)
-    
--   Redelivery attempt number `20..` = 20000 millis (the last group)
-    
-
-> **Note**
-> The first redelivery attempt is 1, so the first group should start with 1 or higher.
-
-You can start a group with limit 1 to have a starting delay:
-
-```properties
-delayPattern=1:1000;5:5000
-```
-
--   Redelivery attempt number `1..4 = 1000` millis (the first group)
-    
--   Redelivery attempt number `5.. = 5000` millis (the last group)
-    
-
-There is no requirement that the next delay should be higher than the previous. You can use any delay value you like. For example with:
-
-```properties
-delayPattern=1:5000;3:1000
-```
-
-We start with a 5 sec delay and then later reduce that to 1 second.
-
-### State of redelivery as message headers
-
-When a message is redelivered, the Dead Letter Channel will append the following headers to the message with the state of the redelivery:
-
-  
-| Header | Type | Description |
-| --- | --- | --- |
-| `Exchange.REDELIVERED` | `Boolean` | Whether the message is redelivered |
-| `Exchange.REDELIVERY_COUNTER` | `Integer` | The current redelivery attempt |
-| `Exchange.REDELIVERY_MAX_COUNTER` | `Integer` | The maximum number of redeliveries configured (if any). This header is absent if you use `retryWhile` or have unlimited maximum redelivery configured. |
-
-When a redelivered step succeeds, the headers stay on the message, so the next steps can see that it was redelivered and how many times. A later failure, of another step of the route or of a route that gets the message next (such as over `seda`), is redelivered as any other: its redelivery attempts count from 1 again, and it gets all the redeliveries of its error handler. When the dead letter channel or an `onException` handles a failure, or a failure is continued, the headers are removed.
-
-### Which endpoint failed?
-
-During routing messages, Camel will store an exchange property with the most recent endpoint in use (send to):
-
-_Java-only: accessing the last endpoint URI from the Exchange_
-
-```java
-String lastEndpointUri = exchange.getProperty(Exchange.TO_ENDPOINT, String.class);
-```
-
-The `Exchange.TO_ENDPOINT` have the constant value `CamelToEndpoint`.
-
-This information is updated when Apache Camel sends a message to any endpoint.
-
-When, for example, processing the [Exchange](../../../manual/exchange.md) at a given [Endpoint](../../../manual/endpoint.md) and the message is to be moved into the dead letter queue, then Camel also decorates the Exchange with another property that contains that **last** endpoint:
-
-_Java-only: accessing the failure endpoint URI from the Exchange_
-
-```java
-String failedEndpointUri = exchange.getProperty(Exchange.FAILURE_ENDPOINT, String.class);
-```
-
-The `Exchange.FAILURE_ENDPOINT` have the constant value `CamelFailureEndpoint`.
-
-This allows, for example, you to fetch this information in your dead letter queue and use that for error reporting. This is particularly usable if the Camel route uses dynamic EIPs such as [Recipient List](recipientList-eip.md) or [ToD](toD-eip.md), where the target endpoint uri would be stored as information.
-
-This information is kept on the Exchange even if the message was successfully processed by a given endpoint, and then later fails, for example, in local [Bean](bean-eip.md) EIP processing instead. So beware that this is a hint that helps pinpoint errors to [Endpoints](../../../manual/endpoint.md), and not EIPs.
-
-**Java**
-
-```java
-from("activemq:queue:foo")
-    .to("http://someserver/somepath")
-    .bean("foo");
+from("jms:queue:failed-orders").routeId("try-again").autoStartup(false)
+    .to(ExchangePattern.InOnly, "jms:queue:orders");
 ```
 
 **XML**
 
 ```xml
-<route>
-  <from uri="activemq:queue:foo"/>
-  <to uri="http://someserver/somepath"/>
-  <bean ref="foo"/>
+<route id="try-again" autoStartup="false">
+  <from uri="jms:queue:failed-orders"/>
+  <to uri="jms:queue:orders" pattern="InOnly"/>
 </route>
 ```
 
@@ -607,50 +256,55 @@ from("activemq:queue:foo")
 
 ```yaml
 - route:
+    id: try-again
+    autoStartup: false
     from:
-      uri: activemq:queue:foo
+      uri: jms:queue:failed-orders
       steps:
         - to:
-            uri: http://someserver/somepath
-        - bean:
-            ref: foo
+            uri: jms:queue:orders
+            pattern: InOnly
 ```
 
-Now suppose the route above, and a failure happens in the `foo` bean. Then the `Exchange.TO_ENDPOINT` and `Exchange.FAILURE_ENDPOINT` will still contain the value of `http://someserver/somepath`.
+Start it when you need it, for example with `camel cmd start-route --id=try-again` or with JMX, and stop it when the queue is empty. Messages that still fail come back to the queue, and would go round and round.
 
-### Which route failed?
+This needs `useOriginalMessage`, so that the route gets the same message as the first time.
 
-When a message is moved into the dead letter queue, then Camel will store the id of the route, where the message failed. This information can be obtained in Java via:
+## Headers While Camel Tries Again
 
-_Java-only: accessing the failure route id from the Exchange_
+ 
+| Header | What it has |
+| --- | --- |
+| `CamelRedelivered` | `true` when this is not the first attempt |
+| `CamelRedeliveryCounter` | The number of the attempt: 1 for the first redelivery |
+| `CamelRedeliveryMaxCounter` | How many redeliveries there can be. It is not there with `retryWhile`, or when Camel tries for ever. |
 
-```java
-String failedRouteId = exchange.getProperty(Exchange.FAILURE_ROUTE_ID, String.class);
-```
+When the step works in the end, the headers stay on the message. When the message goes to the dead letter endpoint, they are removed.
 
-The `Exchange.FAILURE_ROUTE_ID` have the constant value `CamelFailureRouteId`.
+## Options
 
-This allows, for example, you to fetch this information in your dead letter queue and use that for error reporting.
+In Java, the names of the options that end with `Ref` are without it, and take the object.
 
-### Which node failed?
+ 
+| Option | What it does |
+| --- | --- |
+| `deadLetterUri` | The endpoint for the failed messages. Required. |
+| `useOriginalMessage`, `useOriginalBody` | Send the message, or its body, as the route received it |
+| `deadLetterHandleNewException` | Whether to ignore an error of the dead letter endpoint. Default `true`. |
+| `redeliveryPolicy`, `redeliveryPolicyRef` | How often to try again, how long to wait, and what to log. See [Redelivery](../../../manual/exception-redelivery.md). |
+| `retryWhileRef` | Try again while this is true |
+| `onExceptionOccurredRef` | A processor that runs after each failed attempt |
+| `onRedeliveryRef` | A processor that runs before each new attempt |
+| `onPrepareFailureRef` | A processor that runs before the message goes to the dead letter endpoint |
+| `executorServiceRef` | The thread pool for redeliveries with `asyncDelayedRedelivery` |
+| `level`, `logName`, `loggerRef` | The logger for the errors |
 
-Camel also stores the id of the node (EIP processor) where the message failed, along with its source code location (requires source location to be enabled). This information can be obtained in Java via:
+## See Also
 
-_Java-only: accessing the failure node id and location from the Exchange_
-
-```java
-String failedNodeId = exchange.getProperty(Exchange.FAILURE_NODE_ID, String.class);
-String failedLocation = exchange.getProperty(Exchange.FAILURE_LOCATION, String.class);
-```
-
-The `Exchange.FAILURE_NODE_ID` have the constant value `CamelFailureNodeId`, and `Exchange.FAILURE_LOCATION` have the constant value `CamelFailureLocation`.
-
-This information is captured up-front, as soon as the exception is caught, so it always points to the node that actually failed - even when the error handler (`onException`, `doCatch`, or the dead letter channel itself) performs further processing of its own before the exchange is moved to the dead letter queue.
-
-### Control if redelivery is allowed during stopping/shutdown
-
-The option `allowRedeliveryWhileStopping` (default is `true`) controls whether redelivery is allowed or not, during stopping Camel or the route. This only applies to any potential new redelivery attempts; any currently ongoing redeliveries are still being executed.
-
-This option can only disallow any redelivery to be executed **after** the stopping of a route/shutdown of Camel has been triggered.
-
-If a redelivery is disallowed then a `RejectedExecutionException` exception is set on the Exchange, and it stops being routed. The outcome of the Exchange is then a failure due the `RejectedExecutionException`.
+-   [Error Handler](../../../manual/error-handler.md), for the other error handlers, and routes that call other routes
+    
+-   [Redelivery](../../../manual/exception-redelivery.md)
+    
+-   [Exception Clause](../../../manual/exception-clause.md)
+    
+-   [Delivery Guarantees](../../../manual/delivery-guarantees.md)

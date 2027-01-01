@@ -2,7 +2,7 @@
 
 List all available plugins
 
-Guide: [Camel CLI - Export to Maven](../camel-jbang-projects.md)
+Guide: [Camel CLI - Plugins](../camel-jbang-plugins.md)
 
 ## Usage
 

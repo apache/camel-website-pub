@@ -1536,7 +1536,7 @@ When the in-memory saga service stops while a compensation or completion is stil
 
 Behavior change
 
-`SSLContextParameters` prefers a hybrid post-quantum key exchange on a JVM that offers one, when no named groups and no named groups filter are configured (see the [auto-configuration of the JSSE utility](camel-configuration-utilities.md#_auto_configuration_zero_config_pqc)). Three things changed:
+`SSLContextParameters` prefers a hybrid post-quantum key exchange on a JVM that offers one, when no named groups and no named groups filter are configured (see the [auto-configuration of the JSSE utility](tls-post-quantum.md#_auto_configuration_zero_config_pqc)). Three things changed:
 
 -   Only `X25519MLKEM768` was recognized. `SecP256r1MLKEM768` and `SecP384r1MLKEM1024` now count too, so a JVM or a crypto policy restricted to the NIST curves, which enables only those two, gets the post-quantum preference it did not get before.
     
@@ -6579,7 +6579,7 @@ Behavior change
 
 The Vert.x components (`camel-platform-http-vertx`, `camel-vertx-http`, `camel-vertx-websocket` and `camel-vertx-mqtt`) and `camel-apicurio-registry` now apply the `namedGroups` (or `namedGroupsFilter`) of `sslContextParameters` to their TLS connections, as the key exchange groups of Vert.x. Before, they were ignored. When no named groups are configured, the post-quantum preference that `SSLContextParameters` applies on a JVM that offers a hybrid group but does not lead with one is applied as well. A peer that only supports named groups outside of the configured ones can no longer connect. Vert.x has no setting for the signature schemes: a `WARN` is logged when `signatureSchemes` are configured.
 
-The Kafka client (`camel-kafka`, `camel-kafka-share`) cannot apply the named groups and the signature schemes of `sslContextParameters`, as it creates its TLS connections from settings of its own. It still ignores them, as before, but now logs a `WARN` when it starts with them configured. To apply them, set the `jdk.tls.namedGroups`, `jdk.tls.client.SignatureSchemes` and `jdk.tls.server.SignatureSchemes` system properties of the JDK. See _Components with their own TLS stack_ in the [Camel JSSE Configuration Utility](camel-configuration-utilities.md#_components_with_their_own_tls_stack).
+The Kafka client (`camel-kafka`, `camel-kafka-share`) cannot apply the named groups and the signature schemes of `sslContextParameters`, as it creates its TLS connections from settings of its own. It still ignores them, as before, but now logs a `WARN` when it starts with them configured. To apply them, set the `jdk.tls.namedGroups`, `jdk.tls.client.SignatureSchemes` and `jdk.tls.server.SignatureSchemes` system properties of the JDK. See _Components with their own TLS stack_ in the [Camel JSSE Configuration Utility](tls-post-quantum.md#_components_with_their_own_tls_stack).
 
 ### camel-plc4x - PLC4X 1.0.0 and the triggered consumer
 
@@ -6903,9 +6903,9 @@ When using `RedisAggregationRepository` with optimistic removal and recovery ena
 
 Use a common Redis hash tag to ensure both keys are assigned to the same slot. For example:
 
--   `mapName`: orders:{aggregation}
+-   `mapName`: `orders:{aggregation}`
     
--   `persistenceMapName`: orders:{aggregation}-completed
+-   `persistenceMapName`: `orders:{aggregation}-completed`
     
 
 Existing Redis Cluster configurations using different hash slots must update their map names before upgrading. Existing aggregation data may need to be migrated to the new Redis keys.
@@ -8580,7 +8580,7 @@ Behavior change
 
 `camel plugin add <name>` no longer registers a community plugin (such as `forage` or `kit`) with the Maven `LATEST` version when no version is given. It selects the newest release of the plugin built for the version of the CLI, from the `camel.jbang.plugin.camel-versions` property in the POM of the plugin, or else from the version of its `camel-jbang-core` dependency. The exact version is stored in `~/.camel-jbang-plugins.json`, so the plugin no longer moves to newer releases on its own: run `camel plugin update` to select the newest matching release. When the CLI is between the Camel versions of the releases, it selects the newest release for the nearest older Camel version, with a warning. When the CLI is newer than all the releases, or the releases cannot be read, it warns and uses `LATEST` as before.
 
-`--version` and `--gav` are used as given, with a warning when the release is built for another Camel version. Plugins registered before are not changed. See [Plugin versions](camel-jbang-projects.md#_plugin_versions).
+`--version` and `--gav` are used as given, with a warning when the release is built for another Camel version. Plugins registered before are not changed. See [Plugin versions](camel-jbang-plugins.md#_plugin_versions).
 
 ### Camel CLI - camel run and camel export add the JDBC driver of debezium-mysql and debezium-db2
 
@@ -8680,7 +8680,7 @@ After installing a new Camel CLI, `camel self-update` runs `camel plugin update`
 
 A plugin may publish its release for a new Camel version some time after the Camel release. Until then, `camel plugin update` keeps the current release and warns, and the CLI reminds to run it again when the plugin is loaded.
 
-Plugins added with `--version` or `--gav`, the plugins of the Apache Camel project, and plugins added as `LATEST` are not changed. Use `camel self-update --skip-plugins` to leave the plugins as they are. `camel self-update` of Camel CLI 4.23 and older does not update the plugins: run `camel plugin update` once after updating. See [Updating plugins](camel-jbang-projects.md#_updating_plugins).
+Plugins added with `--version` or `--gav`, the plugins of the Apache Camel project, and plugins added as `LATEST` are not changed. Use `camel self-update --skip-plugins` to leave the plugins as they are. `camel self-update` of Camel CLI 4.23 and older does not update the plugins: run `camel plugin update` once after updating. See [Updating plugins](camel-jbang-plugins.md#_updating_plugins).
 
 ### Camel CLI - camel stop and camel restart wait for the integration
 

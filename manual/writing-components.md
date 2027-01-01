@@ -327,7 +327,7 @@ Annotate the endpoint and its options, so that the Camel Component Maven Plugin 
 | `@UriParam` | The options in the query of the URI, such as `?period=1000`. The name of the option is the name of the field, unless you set another. |
 | `@UriParams` | A field with a nested configuration class, which has `@UriParam` options of its own. |
 | `@Metadata` | The options of the component, the header constants, and extra information about an option. |
-| `@BodyTypes` | The endpoint class: the message body that the consumer creates, the bodies that the producer can send, and the body after the producer. See [Message Body Types](body-types.md). |
+| `@BodyTypes` | The endpoint class: the message body that the consumer creates, the bodies that the producer can send, and the body after the producer. See [Message Body Types](body-types-reference.md). |
 
 The `TimerEndpoint` of `camel-timer` is a small example of a real endpoint.
 

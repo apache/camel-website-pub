@@ -152,20 +152,21 @@ from("direct:second").routeId("second")
 **XML**
 
 ```xml
-<route id="first">
-    <from uri="direct:start"/>
-    <setVariable name="route:second:foo">
-        <constant>Hello World</constant>
-    </setVariable>
-    <to uri="mock:end"/>
-</route>
-
-<route id="second">
-    <from uri="direct:second"/>
-    <setBody>
-        <variable>route:foo</variable>
-    </setBody>
-</route>
+<routes>
+  <route id="first">
+      <from uri="direct:start"/>
+      <setVariable name="route:second:foo">
+          <constant>Hello World</constant>
+      </setVariable>
+      <to uri="mock:end"/>
+  </route>
+  <route id="second">
+      <from uri="direct:second"/>
+      <setBody>
+          <variable>route:foo</variable>
+      </setBody>
+  </route>
+</routes>
 ```
 
 **YAML**

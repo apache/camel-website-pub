@@ -2,7 +2,7 @@
 
 Display Camel runtime and version for given Maven project
 
-Guide: [Camel CLI - Export to Maven](../camel-jbang-projects.md)
+Guide: [Camel CLI - Dependencies and Vulnerabilities](../camel-jbang-dependencies.md)
 
 ## Usage
 

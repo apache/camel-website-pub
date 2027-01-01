@@ -1,31 +1,22 @@
 # Message Size
 
-Camel can track the size of message payloads (body and headers) at the endpoint level. This is useful for observability — understanding how large messages are, detecting payload bloat, and monitoring size trends over time. Sizes are tracked per endpoint for both incoming (IN) and outgoing (OUT) directions.
+Camel can measure the size of the body and the headers of each message, for each endpoint. Use it to find which route gets or sends big messages, and to handle a big message in another way.
 
-Message size tracking is **disabled by default** and must be explicitly enabled. It also requires extended management statistics level.
+## See the sizes
 
-> **Note**
-> Message size tracking is a **global** feature. When enabled, it applies to all endpoints in the CamelContext. There is no fine-grained control to enable or disable it per route or per endpoint.
+With `camel run`, this is on. The command `camel get endpoint` shows the average for each endpoint:
 
-> **Important**
-> Streaming message bodies (such as `InputStream`) are only supported when [Stream Caching](stream-caching.md) is enabled. Without stream caching, the body size of streaming payloads cannot be determined and will be reported as -1 (unknown).
+```text
+ DIR  TOTAL  SCOPE     BODY-SIZE  HDR-SIZE  URI
+  in      2  internal       11 B       0 B  seda://orders
+ out      2  remote         20 B      43 B  file://out?fileName=x.txt
+```
 
-## How it works
+`in` is a message that a route gets, and `out` is one that it sends. When a call has an answer, the bigger one of the two counts for `out`.
 
-When enabled, Camel computes message body and headers sizes using the `RuntimeEndpointRegistry` event mechanism:
+## Turn it on
 
--   **IN direction** — sizes are computed when an exchange is created by a consumer endpoint (e.g., an HTTP request arrives, a file is consumed, a JMS message is received). The computed sizes are also stored as exchange properties (`CamelMessageBodySize` and `CamelMessageHeadersSize`) for use during routing.
-    
--   **OUT direction** — sizes are computed when a message is sent to a producer endpoint (e.g., sending to a Kafka topic, writing to a file, calling an HTTP service).
-    
-
-Size statistics (min, max, mean) are collected per endpoint and exposed via JMX as part of the runtime endpoint statistics.
-
-A pluggable `MessageSizeStrategy` computes the actual sizes.
-
-## Enabling Message Size
-
-Message size tracking requires both the `messageSizeEnabled` option and `Extended` statistics level:
+With the `dev` [profile](profiles.md), such as with `camel run`, it is on. Otherwise, it needs **both** of these. With only the first one, nothing is measured:
 
 **Application Properties**
 
@@ -37,75 +28,16 @@ camel.main.jmxManagementStatisticsLevel = Extended
 **Java**
 
 ```java
-CamelContext context = ...
 context.setMessageSize(true);
 context.getManagementStrategy().getManagementAgent()
     .setStatisticsLevel(ManagementStatisticsLevel.Extended);
 ```
 
-> **Tip**
-> Message size tracking is automatically enabled when running with the `dev` profile.
+It is for all endpoints. It cannot be turned on for one route only.
 
-> **Tip**
-> You can run Camel CLI: `camel doc main --filter=messageSize` from CLI to see message size options.
+## Use the size in a route
 
-## Default size computation
-
-The default `MessageSizeStrategy` computes body size using type-specific logic. If the body type is not recognized, it falls back to the `Content-Length` header (useful for HTTP components where the body is a stream). If size cannot be determined, it returns -1 and the exchange is not included in the size statistics.
-
-### Body size
-
- 
-| Body type | Size computation |
-| --- | --- |
-| `null` | 0 |
-| `byte[]` | Array length |
-| `String` | UTF-8 encoded byte length |
-| `StreamCache` | `length()` method (-1 when it is 0) |
-| `WrappedFile` | `getFileLength()` method (covers file, FTP, and similar components; -1 when it is 0) |
-| `File` | `length()` method |
-| `Path` | `Files.size()` |
-| `Collection` | Estimate: the sum of the sizes of its elements |
-| `Map` | Estimate: the sum of the sizes of its keys and values |
-| `Content-Length header` | Fallback: uses the `Content-Length` message header value |
-| `Other` | \-1 (unknown, not tracked) |
-
-### Headers size
-
-The total headers size is computed by iterating all message headers and summing:
-
--   Each header key’s UTF-8 byte length
-    
--   Each header value’s `toString()` UTF-8 byte length
-    
-
-Returns 0 if there are no headers.
-
-## Endpoint statistics via JMX
-
-When JMX is enabled with `Extended` statistics level, size statistics are available in the runtime endpoint registry MBean alongside the existing endpoint hit counts.
-
-The statistics are part of the `endpointStatistics` tabular data on the `RuntimeEndpointRegistry` MBean (under `org.apache.camel` domain, type `services`):
-
- 
-| Column | Description |
-| --- | --- |
-| `url` | Endpoint URI |
-| `routeId` | Associated route ID |
-| `direction` | `in` for consumer endpoints, `out` for producer endpoints |
-| `hits` | Number of messages processed |
-| `minBodySize` | Smallest message body size observed (bytes), -1 if not tracked |
-| `maxBodySize` | Largest message body size observed (bytes), -1 if not tracked |
-| `meanBodySize` | Average message body size observed (bytes), -1 if not tracked |
-| `minHeadersSize` | Smallest total headers size observed (bytes), -1 if not tracked |
-| `maxHeadersSize` | Largest total headers size observed (bytes), -1 if not tracked |
-| `meanHeadersSize` | Average total headers size observed (bytes), -1 if not tracked |
-
-The statistics are reset when the endpoint registry statistics are reset.
-
-## Exchange properties
-
-For the IN direction, the computed sizes are available as exchange properties during routing. You can use them for logging, content-based routing, or custom processing:
+The size of the message that came in is in two exchange properties. This route sends messages of more than 1 MB another way:
 
 **Java**
 
@@ -165,17 +97,57 @@ from("seda:start")
 | --- | --- |
 | `CamelMessageBodySize` | Body size in bytes, or -1 if unknown |
 | `CamelMessageHeadersSize` | Total headers size in bytes |
-> **Note**
-> Exchange properties are set when the consumer endpoint creates the exchange. They reflect the size of the incoming message as received by the route.
 
-## Custom strategy
+They do not change when the route sets another body. When measuring is off, there are no such properties, and the condition above is false.
 
-You can provide a custom `MessageSizeStrategy` implementation for specialized sizing logic (for example, to handle application-specific body types):
+To only refuse big messages, the options of the component are simpler. See [Large Payloads](large-payloads.md).
+
+## How the size is computed
+
+ 
+| Body type | Size computation |
+| --- | --- |
+| null | 0 |
+| byte\[\] | Array length |
+| String | UTF-8 encoded byte length |
+| StreamCache | `length()` method (-1 when it is 0) |
+| WrappedFile | `getFileLength()` method (covers file, FTP, and similar components; -1 when it is 0) |
+| File | `length()` method |
+| Path | `Files.size()` |
+| Collection | Estimate: the sum of the sizes of its elements |
+| Map | Estimate: the sum of the sizes of its keys and values |
+| Content-Length header | Fallback: uses the `Content-Length` message header value |
+| Other | \-1 (unknown, not tracked) |
+
+A message with an unknown size does not count in the average. A body that is a stream, such as an `InputStream`, has a known size only with [Stream Caching](stream-caching.md), which is on by default, or a `Content-Length` header.
+
+The size of the headers is the length in bytes of all names and values as text.
+
+## In JMX
+
+The MBean `type=services,name=DefaultRuntimeEndpointRegistry` has the smallest, biggest and average size in the table `endpointStatistics`:
+
+ 
+| Column | Description |
+| --- | --- |
+| url | Endpoint URI |
+| routeId | Associated route ID |
+| direction | `in` for consumer endpoints, `out` for producer endpoints |
+| hits | Number of messages processed |
+| minBodySize | Smallest message body size observed (bytes), -1 if not tracked |
+| maxBodySize | Largest message body size observed (bytes), -1 if not tracked |
+| meanBodySize | Average message body size observed (bytes), -1 if not tracked |
+| minHeadersSize | Smallest total headers size observed (bytes), -1 if not tracked |
+| maxHeadersSize | Largest total headers size observed (bytes), -1 if not tracked |
+| meanHeadersSize | Average total headers size observed (bytes), -1 if not tracked |
+
+They start again when the statistics of the endpoint registry are reset.
+
+## Your own computation
+
+For your own body types, implement `org.apache.camel.spi.MessageSizeStrategy`:
 
 ```java
-CamelContext context = ...
 context.setMessageSizeStrategy(new MyCustomMessageSizeStrategy());
 context.setMessageSize(true);
 ```
-
-The strategy must implement `org.apache.camel.spi.MessageSizeStrategy`.

@@ -47,7 +47,7 @@ A [Message Endpoint](https://www.enterpriseintegrationpatterns.com/patterns/mess
 
 ![The message endpoint of the sender application turns data into a message and sends it to a channel; the message endpoint of the receiver application turns the message into data again](_images/eip/MessageEndpointSolution.gif)
 
-In Camel this is the [Endpoint](../../../manual/endpoint.md) interface. In a route, you write its [URI](../../../manual/uris.md), and Camel creates the endpoint with the [component](../index.md) of that name. This route has two endpoints. It reads files, and sends each one to a queue:
+In Camel this is the [Endpoint](../../../manual/endpoint.md) interface. In a route, you write its [URI](../../../manual/endpoint.md), and Camel creates the endpoint with the [component](../index.md) of that name. This route has two endpoints. It reads files, and sends each one to a queue:
 
 **Java**
 

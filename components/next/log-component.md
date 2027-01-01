@@ -1,15 +1,8 @@
 # Log Data
 
-The Log component logs message exchanges to the underlying logging mechanism.
+Write a message to the log as it is at this step: the body, the headers, or all that the exchange has. It can also write how many messages come through.
 
-Camel uses [SLF4J](http://www.slf4j.org/), which allows you to configure logging via, among others:
-
--   Log4j
-    
--   Logback
-    
--   Java Util Logging
-    
+To write a text of your own, such as `Order 42 is paid`, use the [Log EIP](eips/log-eip.md).
 
 -   **Category**: Core, Monitoring
 -   **Use it as**: Producer only (`to`)
@@ -51,53 +44,23 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## URI format
-
-```
-log:loggerName[?options]
-```
-
 Jump to: [Endpoint Options](#_generated_endpoint) (34) | [Component Options](#_generated_component) (4) | [Message Body](#_generated_body)
 
-Where **loggerName** is the name of the logging category to use. You can append query options to the URI in the following format, `?option=value&option=value&…​`
-
-> **Note**
-> **Using Logger instance from the Registry**
->
-> If there’s single instance of `org.slf4j.Logger` found in the Registry, the **loggerName** is no longer used to create logger instance. The registered instance is used instead. Also, it is possible to reference particular `Logger` instance using `?logger=#myLogger` URI parameter. Eventually, if there’s no registered and URI `logger` parameter, the logger instance is created using **loggerName**.
-
-For example, a log endpoint typically specifies the logging level using the `level` option, as follows:
-
-```
-log:org.apache.camel.example?level=DEBUG
-```
-
-The default logger logs every exchange (_regular logging_). But Camel also ships with the `Throughput` logger, which is used whenever the `groupSize` option is specified.
-
-> **Tip**
-> There is also a `log` directly in the DSL, but it has a different purpose. It’s meant for lightweight and human logs. See more details at [LogEIP](eips/log-eip.md).
-
-## Examples
-
-### Regular logger example
-
-In the route below we log the incoming orders at `DEBUG` level before the order is processed:
+## Example
 
 **Java**
 
 ```java
-from("activemq:orders")
-    .to("log:com.mycompany.order?level=DEBUG")
-    .to("bean:processOrder");
+from("direct:orders")
+    .to("log:orders?showHeaders=true");
 ```
 
 **XML**
 
 ```xml
 <route>
-  <from uri="activemq:orders"/>
-  <to uri="log:com.mycompany.order?level=DEBUG"/>
-  <to uri="bean:processOrder"/>
+  <from uri="direct:orders"/>
+  <to uri="log:orders?showHeaders=true"/>
 </route>
 ```
 
@@ -106,34 +69,52 @@ from("activemq:orders")
 ```yaml
 - route:
     from:
-      uri: activemq:orders
+      uri: direct:orders
       steps:
         - to:
-            uri: log:com.mycompany.order
+            uri: log:orders
             parameters:
-              level: DEBUG
-        - to:
-            uri: bean:processOrder
+              showHeaders: true
 ```
 
-### Regular logger with formatter example
+```text
+INFO  orders : Exchange[Headers: {customer=Ann}, BodyType: String, Body: {"item": "Mug", "password": "secret"}]
+```
 
-In the route below we log the incoming orders at `INFO` level before the order is processed.
+The name after `log:`, here `orders`, is the name of the logger. Use it in the configuration of your logging to turn the lines on or off.
+
+## What to Log
+
+ 
+| Option | What you get |
+| --- | --- |
+| No option | The exchange pattern, the type of the body, and the body |
+| `showHeaders=true`, `showProperties=true`, `showVariables=true` | These too |
+| `showAll=true&multiline=true` | All that the exchange has, each part on a line of its own. Good to find an error |
+| `showCaughtException=true&showStackTrace=true` | The exception, such as in an `onException` or a `doCatch` |
+| `plain=true` | Only the body |
+| `level=DEBUG` | The line is written only when the logger has the level `DEBUG`. The default is `INFO` |
+| `maxChars=500` | The body is cut after this number of characters. The default is 10,000 |
+
+A body that is a stream or a file is not read, as the next step could not read it again. To see it anyway, use `showStreams=true` or `showFiles=true`.
+
+## Count the Messages
+
+With `groupSize` or `groupInterval`, it does not log the messages, but how many there were and how fast:
 
 **Java**
 
 ```java
-from("activemq:orders").
-    to("log:com.mycompany.order?showAll=true&multiline=true").to("bean:processOrder");
+from("direct:orders")
+    .to("log:throughput?groupInterval=10000");
 ```
 
 **XML**
 
 ```xml
 <route>
-  <from uri="activemq:orders"/>
-  <to uri="log:com.mycompany.order?showAll=true&amp;multiline=true"/>
-  <to uri="bean:processOrder"/>
+  <from uri="direct:orders"/>
+  <to uri="log:throughput?groupInterval=10000"/>
 </route>
 ```
 
@@ -142,219 +123,111 @@ from("activemq:orders").
 ```yaml
 - route:
     from:
-      uri: activemq:orders
+      uri: direct:orders
       steps:
         - to:
-            uri: log:com.mycompany.order
+            uri: log:throughput
             parameters:
-              showAll: true
-              multiline: true
-        - to:
-            uri: bean:processOrder
-```
-
-### Throughput logger with groupSize example
-
-In the route below we log the throughput of the incoming orders at `DEBUG` level grouped by 10 messages.
-
-**Java**
-
-```java
-from("activemq:orders").
-    to("log:com.mycompany.order?level=DEBUG&groupSize=10").to("bean:processOrder");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="activemq:orders"/>
-  <to uri="log:com.mycompany.order?level=DEBUG&amp;groupSize=10"/>
-  <to uri="bean:processOrder"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: activemq:orders
-      steps:
-        - to:
-            uri: log:com.mycompany.order
-            parameters:
-              level: DEBUG
-              groupSize: 10
-        - to:
-            uri: bean:processOrder
-```
-
-### Throughput logger with groupInterval example
-
-This route will result in message stats logged every 10s, with an initial 60s delay, and stats should be displayed even if there isn’t any message traffic.
-
-**Java**
-
-```java
-from("activemq:orders").
-    to("log:com.mycompany.order?level=DEBUG&groupInterval=10000&groupDelay=60000&groupActiveOnly=false").to("bean:processOrder");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="activemq:orders"/>
-  <to uri="log:com.mycompany.order?level=DEBUG&amp;groupInterval=10000&amp;groupDelay=60000&amp;groupActiveOnly=false"/>
-  <to uri="bean:processOrder"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: activemq:orders
-      steps:
-        - to:
-            uri: log:com.mycompany.order
-            parameters:
-              level: DEBUG
               groupInterval: 10000
-              groupDelay: 60000
-              groupActiveOnly: false
-        - to:
-            uri: bean:processOrder
 ```
 
-The following will be logged:
+ 
+| Option | It writes a line |
+| --- | --- |
+| `groupSize=100` | For every 100 messages: `Received: 200 messages so far. Last group took: 1018 millis which is: 98.232 messages per second. average: 97.609` |
+| `groupInterval=10000` | Every 10 seconds: `Received: 197 new messages, with total 293 so far. Last group took: 2000 millis which is: 98.5 messages per second. average: 97.667` |
 
-```
-"Received: 1000 new messages, with total 2000 so far. Last group took: 10000 millis which is: 100 messages per second. average: 100"
-```
+With `groupInterval`, there is no line for a time without messages. To have one, use `groupActiveOnly=false`.
 
-### Masking sensitive information like password
+## Hide Passwords
 
-You can enable security masking for logging by setting `logMask` flag to `true`. Note that this option also affects Log EIP.
+With `logMask=true`, the values of JSON fields, XML elements and `key=value` pairs that have a name such as `password` are replaced:
 
-To enable mask in Java DSL at CamelContext level:
-
-_Java-only: enabling log masking on CamelContext_
-
-```java
-camelContext.setLogMask(true);
+```text
+{"item": "Mug", "password": "xxxxx"}
 ```
 
-Or in `application.properties`:
+Set it on one endpoint with `log:orders?logMask=true`, or for all logging of Camel in `application.properties`:
 
 ```properties
 camel.main.logMask = true
 ```
 
-You can also turn it on|off at endpoint level. To enable mask in Java DSL at endpoint level, add logMask=true option in the URI for the log endpoint:
+It knows common names only, so other personal data, such as an address, is still written. For your own rules, put a bean of the type `org.apache.camel.spi.MaskingFormatter` with the name `CamelCustomLogMask` in the [Registry](../../manual/registry.md).
 
-**Java**
+## Your Own Format
+
+To write the lines in another way, such as for a log analysis tool, add a bean that implements `ExchangeFormatter`. All log endpoints use it when it is the only one, or when its name is `logFormatter`:
+
+_Java-only: a formatter that writes the id and the size_
 
 ```java
-from("direct:start").to("log:foo?logMask=true");
+package com.foo;
+
+import org.apache.camel.BindToRegistry;
+import org.apache.camel.Exchange;
+import org.apache.camel.spi.ExchangeFormatter;
+
+@BindToRegistry("logFormatter")
+public class ShortFormatter implements ExchangeFormatter {
+
+    @Override
+    public String format(Exchange exchange) {
+        String body = exchange.getMessage().getBody(String.class);
+        return "id=" + exchange.getExchangeId() + " size=" + (body == null ? 0 : body.length());
+    }
+}
 ```
+
+```text
+INFO  orders : id=3DF2D9F2C0A1F29-0000000000000000 size=37
+```
+
+To use it only for some endpoints, remove `@BindToRegistry` from the class, and create a second log component with it, here `shortlog`. Then use `shortlog:orders` in the routes:
 
 **XML**
 
 ```xml
-<route>
-  <from uri="direct:start"/>
-  <to uri="log:foo?logMask=true"/>
-</route>
+<camel>
+  <bean name="shortlog" type="org.apache.camel.component.log.LogComponent">
+    <properties>
+      <property key="exchangeFormatter" value="#class:com.foo.ShortFormatter"/>
+    </properties>
+  </bean>
+</camel>
 ```
 
 **YAML**
 
 ```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - to:
-            uri: log:foo
-            parameters:
-              logMask: true
+- beans:
+    - name: shortlog
+      type: org.apache.camel.component.log.LogComponent
+      properties:
+        exchangeFormatter: "#class:com.foo.ShortFormatter"
 ```
 
-`org.apache.camel.support.processor.DefaultMaskingFormatter` is used for the masking by default. If you want to use a custom masking formatter, put it into registry with the name `CamelCustomLogMask`. Note that the masking formatter must implement `org.apache.camel.spi.MaskingFormatter`.
+**Application Properties**
 
-### Full customization of the logging output
-
-With the options outlined in the [#Formatting](#) section, you can control much of the output of the logger. However, log lines will always follow this structure:
-
-```
-Exchange[Id:ID-machine-local-50656-1234567901234-1-2, ExchangePattern:InOut,
-Properties:{CamelToEndpoint=log://org.apache.camel.component.log.TEST?showAll=true,
-CamelCreatedTimestamp=Thu Mar 28 00:00:00 WET 2013},
-Headers:{breadcrumbId=ID-machine-local-50656-1234567901234-1-1}, BodyType:String, Body:Hello World, Out: null]
+```properties
+camel.beans.shortlog = #class:org.apache.camel.component.log.LogComponent
+camel.beans.shortlog.exchangeFormatter = #class:com.foo.ShortFormatter
 ```
 
-This format is unsuitable in some cases, perhaps because you need to…​
-
--   …​ filter the headers and properties that are printed, to strike a balance between insight and verbosity.
-    
--   …​ adjust the log message to whatever you deem most readable.
-    
--   …​ tailor log messages for digestion by log mining systems, e.g. Splunk.
-    
--   …​ print specific body types differently.
-    
--   …​ etc.
-    
-
-Whenever you require absolute customization, you can create a class that implements the [`ExchangeFormatter`](https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/spi/ExchangeFormatter.html) interface. Within the `format(Exchange)` method you have access to the full Exchange, so you can select and extract the precise information you need, format it in a custom manner and return it. The return value will become the final log message.
-
-You can have the Log component pick up your custom `ExchangeFormatter` in either of two ways:
-
-**Explicitly instantiating the LogComponent in your Registry:**
-
-_XML-only: bean declaration for custom `LogComponent` with \`ExchangeFormatter\`_
-
-```xml
-<bean name="log" type="org.apache.camel.component.log.LogComponent">
-  <properties>
-    <property key="exchangeFormatter" value="#bean:myCustomFormatter"/>
-  </properties>
-</bean>
-```
-
-#### Convention over configuration:\*
-
-Simply by registering a bean with the name `logFormatter`; the Log Component is intelligent enough to pick it up automatically.
-
-_XML-only: bean registration for auto-detected \`ExchangeFormatter\`_
-
-```xml
-<bean name="logFormatter" type="com.xyz.MyCustomExchangeFormatter"/>
-```
-
-> **Note**
-> The `ExchangeFormatter` gets applied to **all Log endpoints within that Camel Context**. If you need different ExchangeFormatters for different endpoints, instantiate the LogComponent as many times as needed, and use the relevant bean name as the endpoint prefix.
-
-When using a custom log formatter, you can specify parameters in the log uri, which gets configured on the custom log formatter. Though when you do that, you should define the "logFormatter" as prototype scoped, so it’s not shared if you have different parameters. This is `@Scope("prototype")` on the bean in Spring Boot, and `@Dependent` in Quarkus. With Camel only:
+The formatter can have options of its own. Each one with a setter can be set in the address, such as `log:orders?prefix=shop`. Then each endpoint needs its own object, so the bean must be a prototype: `@Scope("prototype")` in Spring Boot, `@Dependent` in Quarkus. With Camel only:
 
 _Java-only: a formatter of its own for each endpoint_
 
 ```java
-context.getRegistry().bindAsPrototype("logFormatter", ExchangeFormatter.class, MyCustomExchangeFormatter::new);
+context.getRegistry().bindAsPrototype("logFormatter", ExchangeFormatter.class, ShortFormatter::new);
 ```
 
-And then we can have Camel routes using the log uri with different options:
+### Your Own Logger
 
-_XML-only: example `<to>` elements showing different log endpoint URIs_
+Camel writes with [SLF4J](https://www.slf4j.org/), so it uses the logging library of your application. To give an endpoint a logger object, use `log:orders?logger=#myLogger`.
 
-```xml
-<to uri="log:foo?param1=foo&amp;param2=100"/>
-
-<to uri="log:bar?param1=bar&amp;param2=200"/>
-```
+> **Note**
+> When the registry has exactly one bean of the type `org.slf4j.Logger`, all log endpoints use it, and the name in the address is not used.
 
 ## Configuring Options
 

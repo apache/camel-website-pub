@@ -1,6 +1,6 @@
 # Kafka
 
-The Kafka component is used for communicating with [Apache Kafka](http://kafka.apache.org/) message broker.
+Send records to [Apache Kafka](https://kafka.apache.org/), and read them.
 
 -   **Category**: Messaging
 -   **Use it as**: Consumer (`from`) and producer (`to`)
@@ -46,94 +46,164 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## URI format
+Jump to: [Endpoint Options](#_generated_endpoint) (133) | [Component Options](#_generated_component) (142) | [Message Headers](#_generated_headers) (14) | [Message Body](#_generated_body)
 
-```
-kafka:topic[?options]
-```
+## Example
 
-Jump to: [Endpoint Options](#_generated_endpoint) (131) | [Component Options](#_generated_component) (140) | [Message Headers](#_generated_headers) (14) | [Message Body](#_generated_body)
+The address is `kafka:topic`, with the name of your topic, and the options after it. The first route writes an order to the topic `orders`, and the second one reads it:
 
-For more information about Producer/Consumer configuration:
-
-[http://kafka.apache.org/documentation.html#newconsumerconfigs](http://kafka.apache.org/documentation.html#newconsumerconfigs) [http://kafka.apache.org/documentation.html#producerconfigs](http://kafka.apache.org/documentation.html#producerconfigs)
-
-If you want to send a message to a dynamic topic then use the `CamelKafkaOverrideTopic` header as it is used as a one-time header that is not sent along the message, and actually is removed in the producer.
-
-## Usage
-
-These topics have their own pages:
-
--   [Security](others/kafka-security.md) - TLS, SSL configuration, SASL and JAAS authentication, and Kerberos
-    
--   [Schema Registry](others/kafka-schema-registry.md) - Avro, JSON Schema and Protobuf with a schema registry
-    
--   [Transactions](others/kafka-transactions.md) - Kafka transactions and exactly-once (read-process-write)
-    
--   [Commits and Idempotency](others/kafka-commits.md) - Manual commits, the batching consumer and its commits, and the Kafka idempotent repository
-    
-
-### Share groups (queues)
-
-To consume the records of a topic like a queue, with more consumers than partitions and an acknowledgement per record, use a share group (KIP-932) with the [Kafka Share](kafka-share-component.md) component.
-
-### Consumer error handling
-
-While kafka consumer is polling messages from the kafka broker, then errors can happen. This section describes what happens and what you can configure.
-
-The consumer may throw exception when invoking the Kafka `poll` API. For example, if the message cannot be deserialized due to invalid data, and many other kinds of errors. Those errors are in the form of `KafkaException` which are either _retriable_ or not. The exceptions which can be retried (`RetriableException`) will be retried again (with a poll timeout in between). All other kinds of exceptions are handled according to the _pollOnError_ configuration. This configuration has the following values:
-
--   DISCARD will discard the message and continue to poll the next message.
-    
--   ERROR\_HANDLER will use Camel’s error handler to process the exception, and afterwards continue to poll the next message.
-    
--   RECONNECT will re-connect the consumer and try to poll the message again.
-    
--   RETRY will let the consumer retry polling the same message again
-    
--   STOP will stop the consumer (it has to be manually started/restarted if the consumer should be able to consume messages again).
-    
-
-The default is **ERROR\_HANDLER**, which will let Camel’s error handler (if any configured) process the caused exception. Afterwards continue to poll the next message. This behavior is similar to the _bridgeErrorHandler_ option that Camel components have.
-
-An authentication or authorization error, such as a `TopicAuthorizationException`, is an exception, too. With ERROR\_HANDLER, the error handler handles it, and then the consumer stops polling. With RECONNECT, an authentication error also stops the consumer, as it does not reconnect. The consumer thread then ends: restart the route once the cause is fixed. To keep polling until the broker accepts the consumer, use RETRY.
-
-The _pollOnError_ configuration applies to exceptions only. The Kafka client wraps only a `RuntimeException` of a deserializer in a `RecordDeserializationException`. A `java.lang.Error`, such as an `ExceptionInInitializerError` or `NoClassDefFoundError` of a deserializer whose classes cannot be loaded, fails every poll the same way. The consumer thread then logs the error, closes its Kafka consumer and terminates, and the consumer health check reports DOWN. Fix the cause (for example, a dependency version), and then restart the route or the application.
-
-For advanced control a custom implementation of `org.apache.camel.component.kafka.PollExceptionStrategy` can be configured on the component level, which allows controlling which of the strategies to use for each exception.
-
-A single `PollExceptionStrategy` is shared by all consumer threads of an endpoint. If the strategy must be bound to its consumer thread, for example to drive a reconnect or to wrap one of the built-in strategies, configure a `org.apache.camel.component.kafka.PollExceptionStrategyFactory` with the `pollExceptionStrategyFactory` option instead. The factory is invoked each time a consumer thread creates its Kafka consumer, so each thread gets its own strategy. Use it when the endpoint runs more than one consumer thread (`consumersCount` > 1), or to decorate a built-in strategy by extending `org.apache.camel.component.kafka.consumer.errorhandler.DefaultPollExceptionStrategyFactory`.
-
-### Consumer error handling (advanced)
-
-By default, Camel will poll using the **ERROR\_HANDLER** to process exceptions. How Camel handles a message that results in an exception can be altered using the `breakOnFirstError` attribute in the configuration. By default, a record that fails is logged and skipped, and the consumer continues with the next record. With `breakOnFirstError=true`, the consumer stops routing the records of the poll at the failed record. It keeps the same Kafka consumer, seeks back to the last committed offset, waits `breakOnFirstErrorDelayMs` (1000 ms by default), and polls again. A partition with no committed offset is seeked to the first record of the poll, or to the first record of the failed batch when that batch started in an earlier poll, so `autoOffsetReset=latest` does not skip it. With `offsetRepository` or a resume strategy, the consumer seeks to the stored offset instead of the Kafka committed offset. If the seek-back cannot work out the position, the consumer reconnects and starts from the committed offset. A partition with no committed offset then follows `autoOffsetReset`. So the record that failed is consumed again when its offset was not committed. The consumer does not leave the group, so a failed record does not trigger a rebalance.
-
-What is committed at the break depends on the `CommitManager`. With a synchronous or asynchronous commit manager, Camel commits the offset of the records before the failed one. With the default `NoopCommitManager`, Camel commits nothing at the break: the same Kafka consumer seeks back to the offset that the route (with `KafkaManualCommit`) or the Kafka client (with `autoCommitEnable=true`) committed last. Records before the failed one can then be processed again.
-
-You can configure this on the component level, either programmatically in Java, or via configuration properties:
-
-_Java-only: programmatic component configuration_
+**Java**
 
 ```java
-KafkaComponent kafka = new KafkaComponent();
-kafka.setBreakOnFirstError(true);
-camelContext.addComponent("kafka", kafka);
+from("timer:order?repeatCount=1")
+    .setHeader("CamelKafkaKey", constant("anna"))
+    .setBody(constant("2 mugs"))
+    .to("kafka:orders");
+
+from("kafka:orders?groupId=shop&autoOffsetReset=earliest")
+    .log("Order of ${header.CamelKafkaKey}: ${body}");
 ```
 
-Or using configuration properties:
+**XML**
+
+```xml
+<routes>
+  <route>
+    <from uri="timer:order?repeatCount=1"/>
+    <setHeader name="CamelKafkaKey">
+      <constant>anna</constant>
+    </setHeader>
+    <setBody>
+      <constant>2 mugs</constant>
+    </setBody>
+    <to uri="kafka:orders"/>
+  </route>
+  <route>
+    <from uri="kafka:orders?groupId=shop&amp;autoOffsetReset=earliest"/>
+    <log message="Order of ${header.CamelKafkaKey}: ${body}"/>
+  </route>
+</routes>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: timer:order
+      parameters:
+        repeatCount: 1
+      steps:
+        - setHeader:
+            name: CamelKafkaKey
+            expression:
+              constant:
+                expression: anna
+        - setBody:
+            expression:
+              constant:
+                expression: 2 mugs
+        - to:
+            uri: kafka:orders
+- route:
+    from:
+      uri: kafka:orders
+      parameters:
+        groupId: shop
+        autoOffsetReset: earliest
+      steps:
+        - log:
+            message: "Order of ${header.CamelKafkaKey}: ${body}"
+```
+
+To try it, start Kafka with the Camel CLI, which needs Docker or Podman. Then run the route with its address:
+
+```bash
+camel infra run kafka --background
+camel run orders.camel.yaml --prop=camel.component.kafka.brokers=localhost:9092
+```
+
+The log says `Order of anna: 2 mugs`.
+
+## The Connection
+
+Set the address of Kafka in `application.properties`, for all endpoints:
 
 ```properties
-camel.component.kafka.break-on-first-error=true
-camel.component.kafka.break-on-first-error-delay-ms=1000
+camel.component.kafka.brokers=broker1:9092,broker2:9092
 ```
 
-It is recommended that you read the section below "Manual commits with the Kafka consumer" to understand how `breakOnFirstError` will work based on the `CommitManager` that is configured.
+The option `brokers` of an endpoint does the same for this endpoint only. When your Kafka needs a password or TLS, see [Security](others/kafka-security.md).
 
-#### Retrying a failed record
+A setting of the Kafka client that has no option here can be set with the prefix `additionalProperties.`, such as `additionalProperties.fetch.max.wait.ms=100` in an address. See the settings of Kafka for [consumers](https://kafka.apache.org/documentation.html#consumerconfigs) and [producers](https://kafka.apache.org/documentation.html#producerconfigs).
 
-A consumer thread routes the records of a poll one at a time, and waits for each exchange to complete. The redeliveries of the error handler (`maximumRedeliveries` and `redeliveryDelay`) run on that thread too, before the next record. Kafka expects the consumer to poll again within `maxPollIntervalMs` (5 minutes by default). Keep the time to route all the records of one poll below it, redeliveries included: a poll returns up to `maxPollRecords` (500 by default) records. Otherwise Kafka considers the consumer failed and rebalances the group, and the records whose offset was not committed are consumed again.
+## What the Route Gets
 
-With `breakOnFirstError=true`, the same Kafka consumer seeks back and waits `breakOnFirstErrorDelayMs` (1000 ms by default) before it polls again. A record that always fails (a poison record) is then consumed again and again, and the records after it in the partition are not processed. Use the error handler to retry with a longer delay, and a Dead Letter Channel to move such a record out of the way. After the last redelivery, the Dead Letter Channel sends the record to its dead letter endpoint, for example another Kafka topic. The exchange is then handled, and the consumer continues with the next record.
+The body is the value of the record, as a text. The rest is in headers:
+
+ 
+| Header | Value |
+| --- | --- |
+| `CamelKafkaKey` | The key |
+| `CamelKafkaTopic` | The topic |
+| `CamelKafkaPartition` | The partition |
+| `CamelKafkaOffset` | The number of the record in this partition |
+| `CamelKafkaTimestamp` | The time of the record, in milliseconds |
+
+The headers of the record are also headers of the message, each as a `byte[]`. In a text such as `${header.user}`, Camel makes a text of it. In Java, use `getHeader("user", String.class)`. For numbers, see [Headers](others/kafka-more.md#_kafka_headers_propagation).
+
+For other data than text, change how the value is read, such as `valueDeserializer=org.apache.kafka.common.serialization.ByteArrayDeserializer` for a `byte[]`. For Avro, JSON Schema and Protobuf, see [Schema Registry](others/kafka-schema-registry.md).
+
+## Groups, Partitions and Threads
+
+![A topic with 3 partitions and two instances of an application with the same groupId. Each instance has two consumers. Each partition goes to one consumer, which reads one record after the other. There are 4 consumers and only 3 partitions, so the fourth consumer has nothing to do. Records with the same key are always in the same partition](_images/kafka-partitions.svg)
+
+**Always set `groupId`.** All consumers with the same `groupId` share the records: each record goes to one of them. Two groups get all records each. Kafka remembers how far each group has read, so after a restart, your application goes on where it was.
+
+> **Warning**
+> Without `groupId`, Camel makes a new name at each start, and warns about it. So records that come while the application is stopped are not read, and with several instances, each one gets every record.
+
+**A consumer reads one record after the other.** It takes the next one when the route is done with this one. To read more at the same time, use more consumers: set `consumersCount`, or start more instances of your application. More consumers than partitions do not help, as each partition has only one consumer.
+
+**The order is kept in a partition**, and not in the whole topic. Records with the same key are in the same partition. So when the orders of a customer must stay in order, use the customer as the key.
+
+> **Warning**
+> After a step such as `seda` or `wireTap`, the message goes on in another thread. Then the consumer takes the next record at once, so the order is not kept. And when the application crashes, records that are still waiting there are lost, as Kafka counts them as read.
+
+**A suspended route** stays in the group, and does not read. When it is resumed, it goes on with the next record.
+
+To use more consumers than partitions, with an answer for each record, like a queue, see [Kafka Share](kafka-share-component.md).
+
+## Where a New Group Starts
+
+When a group reads a topic for the first time, `autoOffsetReset` says where it starts:
+
+ 
+| Value | The group starts with |
+| --- | --- |
+| `latest` | The next new record. Records that are there already are not read. This is the default |
+| `earliest` | The oldest record that Kafka still has |
+| `by_duration:PT1H` | The records of the last hour, here. `P1D` is one day. This needs Kafka 4.0 or later |
+| `none` | Nothing. It is an error, so you see when the name of the group is wrong |
+> **Warning**
+> This counts only for a group that Kafka does not know, or has forgotten after some time. After that, the group goes on where it was, whatever you set. To read all records again, use a new `groupId`, or the option `seekTo`.
+
+`seekTo=BEGINNING` and `seekTo=END` count at each start of the route, for a group that is known too. When a partition goes to another consumer later, this one goes on where the other one was.
+
+### Several Topics
+
+ 
+| You want to read | Address |
+| --- | --- |
+| Some topics | `kafka:orders,returns?groupId=shop` |
+| All topics that match a regular expression | `kafka:orders-.*?groupId=shop&topicIsPattern=true` |
+
+## When a Record Fails
+
+> **Warning**
+> By default, a record that fails is written to the log, and then skipped. The next one is read, and the failed one is lost for your application.
+
+To keep these records, put them in a topic of their own, with the [Dead Letter Channel](eips/dead-letter-channel.md). Here Camel tries each record 3 more times before that:
 
 **Java**
 
@@ -165,208 +235,41 @@ from("kafka:orders?groupId=orders")
             uri: bean:orderService
 ```
 
-### Consumer groups
+ 
+| You want to | Use |
+| --- | --- |
+| Skip it, after some more tries | An [error handler](../../manual/error-handler.md) with redeliveries |
+| Keep it in another topic | The Dead Letter Channel, as above |
+| Stop at it, and read it again until it works | `breakOnFirstError=true`. The records after it must wait |
+| Decide yourself which records are done | [Manual commits](others/kafka-commits.md) |
+> **Warning**
+> Kafka gives a consumer 5 minutes (`maxPollIntervalMs`) for all records of one poll, which are up to 500 (`maxPollRecords`). Tries again count too. When it takes longer, Kafka gives the partition to another consumer, and these records are read a second time. For slow routes, set `maxPollRecords` to a lower number.
 
-The `groupId` option sets the Kafka consumer group of the consumer. The consumers of a group share the partitions of the topic, so each record is processed by one of them. The group keeps the committed offsets: after a restart, a consumer resumes where the group stopped.
+For all details, and for errors while Camel reads from Kafka, see [Errors](others/kafka-errors.md).
 
-The group can also be set with the `group.id` Kafka property in `additionalProperties` (`additionalProperties.group.id=my-group` on the endpoint, or `camel.component.kafka.additional-properties[group.id]` on the component). When both `groupId` and the `group.id` property are set, `groupId` is used. A `group.id` set on the component applies to every consumer endpoint without `groupId`, so routes that consume the same topic share its records.
+## Write Records
 
-Without either, the consumer uses a generated group id, a new one at each start, and logs a WARN when it starts:
-
--   After a restart the consumer does not resume from the offsets committed before. It starts where `autoOffsetReset` says: with the default `latest`, the records sent while the application was stopped are not consumed.
-    
--   Each instance of the application (for example each replica of a deployment) is a group of its own, and receives every record.
-    
-
-This only suits a consumer that must receive every record in each instance, from the time it starts. Set `groupId` on the other consumers.
-
-### Consumer threads, ordering and parallelism
-
-The consumer runs `consumersCount` threads (1 by default), and each thread has its own Kafka consumer in the group. A thread polls records and routes them one at a time, in the order of their partition. It waits for each exchange to complete before it routes the next record.
-
-Kafka assigns each partition to one consumer of the group. So the number of partitions limits the parallelism: with three partitions, at most three consumers get records, counting the consumers of all the application instances. To process more records in parallel, add partitions to the topic and raise `consumersCount` or the number of instances.
-
-The order of the records holds within a partition, not across partitions. A step that hands the exchange over to an asynchronous endpoint, such as `seda`, completes the exchange for the consumer once the message is queued. The consumer then routes the next record while the previous ones are still processed, so the records are no longer processed in order. Their offsets can also be committed while the messages wait in the in-memory queue, and they are lost if the application crashes. The `parallelProcessing` option of EIPs such as Split or Multicast processes the parts of one record in parallel; the consumer still waits for the EIP to complete before the next record.
-
-Suspending the route pauses the Kafka consumers after the records of the current poll are routed. The threads keep polling with the partitions paused, so the consumers stay in the group and the group does not rebalance. On resume, the consumers continue from the committed offsets.
-
-### Where a new consumer group starts reading
-
-The `autoOffsetReset` option controls where a Kafka consumer group begins reading when it has **no previously committed offset** for the topic partition, or when the committed offset is no longer available on the broker (e.g. it has been deleted by retention).
-
-> **Important**
-> `autoOffsetReset` is **only consulted for new or reset consumer groups**. If the group already has a committed offset, Kafka resumes from that offset and ignores this option entirely. Setting `by_duration:PT5M` does **not** rewind an existing consumer group by 5 minutes — it only affects the very first read of a brand-new group, or a group whose offsets have expired.
-
-The available values are:
-
-`latest` (default)
-
-The consumer starts at the end of the partition (the latest offset). Messages produced before the consumer first connected are skipped.
-
-`earliest`
-
-The consumer starts at the beginning of the partition. All retained messages are replayed from the oldest available offset.
-
-`none`
-
-An exception is thrown if no previous offset is found. Use this to detect accidental group-name changes or offset expiry.
-
-`by_duration:<ISO-8601 duration>`
-
-**(Kafka 4.0+)** The consumer starts at the first offset with a timestamp at or after `now - duration`. For example, `by_duration:PT1H` starts one hour back and `by_duration:P1D` starts one day back. Like the other values, this only takes effect when the group has no committed offset.
-
-**Java**
-
-```java
-// New consumer group starting 1 hour back (only on first run)
-from("kafka:orders?brokers=localhost:9092&groupId=reporting&autoOffsetReset=by_duration:PT1H")
-    .log("Order received: ${body}");
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: kafka:orders
-      parameters:
-        brokers: "localhost:9092"
-        groupId: reporting
-        autoOffsetReset: "by_duration:PT1H"
-      steps:
-        - log:
-            message: "Order received: ${body}"
-```
-
-> **Note**
-> If you want to reposition an **existing** consumer group on every restart, use the `seekTo` option (`BEGINNING` or `END`) instead. Unlike `autoOffsetReset`, `seekTo` applies unconditionally when a partition is assigned after the route starts, regardless of whether committed offsets exist, until the first records of that partition have been polled. A later assignment of the same partition, after a rebalance or a reconnect, keeps the committed offset. If the partition moves to another consumer of the same route before that first poll, `seekTo` is applied again on the new owner.
-
-### Pausable Consumers
-
-The Kafka component supports pausable consumers. This type of consumer can pause consuming data based on conditions external to the component itself, such as an external system being unavailable or other transient conditions.
-
-_Java-only: pausable consumer with lambda_
-
-```java
-from("kafka:topic?groupId=my-group")
-    .pausable(new KafkaConsumerListener(), () -> canContinue())
-    .routeId("pausable-route")
-    .process(this::process)
-    .to("some:destination");
-```
-
-In this example, consuming messages can pause (by calling the Kafka’s Consumer pause method) if the result from `canContinue` is false.
-
-The check runs after every poll, before the records of the poll are processed. When it returns false, or when the processing of a record fails, the consumer pauses the partitions and seeks each partition back to its first record that was not processed: the records of that poll, or the failed record and the records after it. After the consumer resumes, it continues with that record. The `seekTo` option only applies when the consumer starts.
-
-This holds for the running consumer. With an `offsetRepository`, the offset of a failed record is saved as well (unless `breakOnFirstError=true`), so a consumer that starts, or gets the partition in a rebalance, before the failed record is processed again continues after it.
-
-> **Note**
-> Use the pausable EIP with `consumersCount=1` (the default). The consumer threads of an endpoint share one `KafkaConsumerListener`, which works with one Kafka consumer at a time.
-
-> **Important**
-> The pausable EIP is meant to be used as a support mechanism when **there is an exception** somewhere in the route that prevents the exchange from being processed. More specifically, the check called by the `pausable` EIP should be used to test for transient conditions preventing the exchange from being processed.
-
-> **Note**
-> When using pausable consumers, it is recommended to set `autoCommitEnable=false` and `allowManualCommit=true` so that offsets are only committed after successful processing. With `autoCommitEnable=true`, Kafka may auto-commit offsets for records that were polled but not yet processed, which can lead to message loss during pause/resume cycles.
-
-> **Note**
-> most users should prefer using the [RoutePolicy](../../manual/route-policy.md), which offers better control of the route.
-
-### Kafka Headers propagation
-
-When consuming messages from Kafka, headers will be propagated to camel exchange headers automatically. Producing flow backed by same behaviour - camel headers of particular exchange will be propagated to kafka message headers.
-
-Since kafka headers allow only `byte[]` values, in order camel exchange header to be propagated its value should be serialized to `bytes[]`, otherwise header will be skipped. The following header value types are supported: `String`, `Integer`, `Long`, `Double`, `Boolean`, `byte[]`. Note: all headers propagated **from** kafka **to** camel exchange will contain `byte[]` value by default.
-
-The default header serializer writes the values as follows:
+The body is the value of the record. The producer makes a text of it, so use `marshal` for JSON first. The step waits until Kafka has the record on all its copies, and the body stays the same.
 
  
-| Type | Bytes in the Kafka header |
+| You want to set | Use |
 | --- | --- |
-| `String` | The text in the default charset of the JVM (UTF-8 by default) |
-| `Integer` | 4 bytes, binary big-endian |
-| `Long` | 8 bytes, binary big-endian |
-| `Double` | 8 bytes, binary big-endian (IEEE 754) |
-| `Boolean` | The text `true` or `false` |
-| `byte[]` | As is |
-| Other types | Converted to `byte[]` with the type converter; the header is skipped when that fails |
+| The key | The option `key`, or the header `CamelKafkaKey`. A key that the message got from another topic is sent too |
+| The topic, for each message | The header `CamelKafkaOverrideTopic`. It is removed after the record is sent |
+| The partition | The option `partitionKey`, or the header `CamelKafkaPartitionKey`. Without it, Kafka takes it from the key |
+| Headers | Headers of the message. Names that start with `Camel` are not sent, see [Headers](others/kafka-more.md#_kafka_headers_propagation) |
+| The time | The header `CamelKafkaOverrideTimestamp`, in milliseconds |
 
-On the consumer side, with the default header deserializer, a header value is the `byte[]` of the Kafka header. Read a text header with `getHeader("name", String.class)`. A number that a Camel producer wrote as an `Integer` or `Long` is binary, not text: read it with `KafkaSerdeHelper.numericHeader` or a custom `headerDeserializer`, as shown in [The Kafka idempotent repository](others/kafka-commits.md#_the_kafka_idempotent_repository).
+To know where the record went, set `recordMetadata=true`. Then the header `CamelKafkaRecordMeta` has its partition and its number.
 
-To override default functionality, these uri parameters can be set: `headerDeserializer` for `from` route and `headerSerializer` for `to` route. For example:
+For records that must be written all together or not at all, see [Transactions](others/kafka-transactions.md).
 
-**Java**
+### Several Records at Once
 
-```java
-from("kafka:my_topic?headerDeserializer=#myDeserializer")
-    .to("kafka:my_topic?headerSerializer=#mySerializer");
-```
+> **Warning**
+> When the body is a list, each element is sent as a record of its own. To send the list as one record, set `useIterator=false`, or use `marshal`.
 
-**XML**
-
-```xml
-<route>
-  <from uri="kafka:my_topic?headerDeserializer=#myDeserializer"/>
-  <to uri="kafka:my_topic?headerSerializer=#mySerializer"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: kafka:my_topic
-      parameters:
-        headerDeserializer: "#myDeserializer"
-      steps:
-        - to:
-            uri: kafka:my_topic
-            parameters:
-              headerSerializer: "#mySerializer"
-```
-
-By default, all headers are being filtered by `KafkaHeaderFilterStrategy`. Strategy filters out headers which start with `Camel` or `org.apache.camel` prefixes. Default strategy can be overridden by using `headerFilterStrategy` uri parameter in both `to` and `from` routes:
-
-**Java**
-
-```java
-from("kafka:my_topic?headerFilterStrategy=#myStrategy")
-    .to("kafka:my_topic?headerFilterStrategy=#myStrategy");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="kafka:my_topic?headerFilterStrategy=#myStrategy"/>
-  <to uri="kafka:my_topic?headerFilterStrategy=#myStrategy"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: kafka:my_topic
-      parameters:
-        headerFilterStrategy: "#myStrategy"
-      steps:
-        - to:
-            uri: kafka:my_topic
-            parameters:
-              headerFilterStrategy: "#myStrategy"
-```
-
-`myStrategy` object should be a subclass of `HeaderFilterStrategy` and must be placed in the Camel registry, either manually or by registration as a bean in Spring, as it is `CamelContext` aware.
-
-### Sending several records at once
-
-With `useIterator=true` (the default), the producer does not send a body that is an `Iterable` or an `Iterator` as one record. It sends one record per element, and the exchange continues once Kafka has acknowledged all of them. A Jackson JSON array node is also sent as one record per element. Set `useIterator=false` to send such a body as one record.
-
-An element can be an `Exchange` or a `Message`, for example the `List<Exchange>` that the Aggregate EIP builds with `AggregationStrategies.groupedExchange()`. For such an element, the producer reads these headers from the element:
+An element of the list can be an `Exchange` or a `Message`, for example the `List<Exchange>` that the Aggregate EIP builds with `AggregationStrategies.groupedExchange()`. For such an element, the producer reads these headers from the element:
 
 -   `CamelKafkaKey`: the key of the record. The `key` option is only used when the element has no such header.
     
@@ -383,99 +286,9 @@ By default, every record gets the Kafka headers made from the message that holds
 
 With `recordMetadata=true`, the `CamelKafkaRecordMeta` header holds the `RecordMetadata` of every record, and each `Exchange` or `Message` element gets the metadata of its own record.
 
-> **Note**
-> The Kafka producer has no request-reply. With the `InOut` exchange pattern, the exchange continues once Kafka has acknowledged the record, and the body is unchanged.
+### Write Faster
 
-### Custom Subscription Adapters
-
-Applications with complex subscription logic may provide a custom bean to handle the subscription process. To so, it is necessary to implement the interface `SubscribeAdapter`.
-
-_Java-only: custom subscribe adapter class_
-
-```java
-public class CustomSubscribeAdapter implements SubscribeAdapter {
-    @Override
-    public void subscribe(Consumer<?, ?> consumer, ConsumerRebalanceListener reBalanceListener, TopicInfo topicInfo) {
-        if (topicInfo.isPattern()) {
-            consumer.subscribe(topicInfo.getPattern(), reBalanceListener);
-        } else {
-            consumer.subscribe(topicInfo.getTopics(), reBalanceListener);
-        }
-    }
-}
-```
-
-Then, it is necessary to add it as a named bean instance to the registry:
-
-_Java-only: registering the bean_
-
-```java
-context.getRegistry().bind("subscribeAdapter", new CustomSubscribeAdapter());
-```
-
-The adapter is looked up by the name `subscribeAdapter`, and every Kafka consumer of the CamelContext uses it.
-
-To consume chosen partitions instead of subscribing to the topics, call `assign` in the adapter:
-
-_Java-only: subscribe adapter that assigns partition 0 of each topic_
-
-```java
-public class AssignSubscribeAdapter implements SubscribeAdapter {
-    @Override
-    public void subscribe(Consumer<?, ?> consumer, ConsumerRebalanceListener reBalanceListener, TopicInfo topicInfo) {
-        consumer.assign(topicInfo.getTopics().stream().map(t -> new TopicPartition(t, 0)).toList());
-    }
-}
-```
-
-With `assign`, Kafka does not rebalance, and does not call the rebalance listener. The consumer starts from the committed offset of its `groupId`, or else from `autoOffsetReset`. The `seekTo` option and a resume strategy, which act when partitions are assigned by a rebalance, are not applied. With `consumersCount` greater than 1, each consumer assigns itself the same partitions, so they all read the same records.
-
-### Interoperability
-
-#### JMS
-
-When interoperating Kafka and JMS, it may be necessary to coerce the JMS headers into their expected type.
-
-For instance, when consuming messages from Kafka carrying JMS headers and then sending them to a JMS broker, those headers are first deserialized into a byte array. Then, the `camel-jms` component tries to coerce this byte array into the specific type used by. However, both the origin endpoint as well as how this was setup on the code itself may affect how the data is serialized and deserialized. As such, it is not feasible to naively assume the data type of the byte array.
-
-To address this issue, we provide a custom header deserializer to force Kafka to de-serialize the JMS data according to the JMS specification. This approach ensures that the headers are properly interpreted and processed by the camel-jms component.
-
-Due to the inherent complexity of each possible system and endpoint, it may not be possible for this deserializer to cover all possible scenarios. As such, it is provided as model that can be modified and/or adapted for the specific needs of each application.
-
-To utilize this solution, you need to modify the route URI on the consumer end of the pipeline by including the `headerDeserializer` option. For example:
-
-**Java**
-
-```java
-from("kafka:topic?headerDeserializer=#class:org.apache.camel.component.kafka.consumer.support.interop.JMSDeserializer")
-    .to("direct:process");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="kafka:topic?headerDeserializer=#class:org.apache.camel.component.kafka.consumer.support.interop.JMSDeserializer"/>
-  <to uri="direct:process"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: kafka:topic
-      parameters:
-        headerDeserializer: "#class:org.apache.camel.component.kafka.consumer.support.interop.JMSDeserializer"
-      steps:
-        - to:
-            uri: direct:process
-```
-
-### Producer Performance
-
-If the producer is performing too slowly for your needs, you may want to aggregate the exchanges before sending.
+Each step waits for the answer of Kafka. With many messages in one thread, this is slow. Collect them first, and send them together:
 
 **Java**
 
@@ -521,266 +334,22 @@ from("direct:start")
 ```
 
 > **Tip**
-> In XML and YAML, register the `GroupedExchangeAggregationStrategy` as a bean named `groupedExchange` in the registry.
+> In XML and YAML, add the class `org.apache.camel.processor.aggregate.GroupedExchangeAggregationStrategy` as a bean with the name `groupedExchange`.
 
-The reason for this is related to how the producer handles the two different cases:
+When the application crashes, the messages that are still being collected are lost.
 
--   with the `aggregate` it should process the messages in a "batch-sized chunk" semi-asynchronously (that is, send all messages in the batch and then wait for their acknowledgements)
-    
--   without that, it sends synchronously, eventually blocking on the record metadata fetch per exchange.
-    
+## More About Kafka
 
-> **Note**
-> the downside of this approach is an increased number of in-flight exchanges and the potential risks (even though small and rare) associated with that.
-
-## Examples
-
-### Consuming messages from Kafka
-
-Here is the minimal route you need to read messages from Kafka. Set `groupId` so that the consumer resumes from its committed offsets after a restart (see [Consumer groups](#_consumer_groups)).
-
-**Java**
-
-```java
-from("kafka:test?brokers=localhost:9092&groupId=my-group")
-    .log("Message received from Kafka : ${body}")
-    .log("    on the topic ${headers[CamelKafkaTopic]}")
-    .log("    on the partition ${headers[CamelKafkaPartition]}")
-    .log("    with the offset ${headers[CamelKafkaOffset]}")
-    .log("    with the key ${headers[CamelKafkaKey]}")
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="kafka:test?brokers=localhost:9092&amp;groupId=my-group"/>
-  <log message="Message received from Kafka : ${body}"/>
-  <log message="    on the topic ${headers[CamelKafkaTopic]}"/>
-  <log message="    on the partition ${headers[CamelKafkaPartition]}"/>
-  <log message="    with the offset ${headers[CamelKafkaOffset]}"/>
-  <log message="    with the key ${headers[CamelKafkaKey]}"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: kafka:test
-      parameters:
-        brokers: "localhost:9092"
-        groupId: my-group
-      steps:
-        - log:
-            message: "Message received from Kafka : ${body}"
-        - log:
-            message: "    on the topic ${headers[CamelKafkaTopic]}"
-        - log:
-            message: "    on the partition ${headers[CamelKafkaPartition]}"
-        - log:
-            message: "    with the offset ${headers[CamelKafkaOffset]}"
-        - log:
-            message: "    with the key ${headers[CamelKafkaKey]}"
-```
-
-If you need to consume messages from multiple topics, you can use a comma separated list of topic names.
-
-**Java**
-
-```java
-from("kafka:test,test1,test2?brokers=localhost:9092&groupId=my-group")
-    .log("Message received from Kafka : ${body}")
-    .log("    on the topic ${headers[CamelKafkaTopic]}")
-    .log("    on the partition ${headers[CamelKafkaPartition]}")
-    .log("    with the offset ${headers[CamelKafkaOffset]}")
-    .log("    with the key ${headers[CamelKafkaKey]}")
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="kafka:test,test1,test2?brokers=localhost:9092&amp;groupId=my-group"/>
-  <log message="Message received from Kafka : ${body}"/>
-  <log message="    on the topic ${headers[CamelKafkaTopic]}"/>
-  <log message="    on the partition ${headers[CamelKafkaPartition]}"/>
-  <log message="    with the offset ${headers[CamelKafkaOffset]}"/>
-  <log message="    with the key ${headers[CamelKafkaKey]}"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: "kafka:test,test1,test2"
-      parameters:
-        brokers: "localhost:9092"
-        groupId: my-group
-      steps:
-        - log:
-            message: "Message received from Kafka : ${body}"
-        - log:
-            message: "    on the topic ${headers[CamelKafkaTopic]}"
-        - log:
-            message: "    on the partition ${headers[CamelKafkaPartition]}"
-        - log:
-            message: "    with the offset ${headers[CamelKafkaOffset]}"
-        - log:
-            message: "    with the key ${headers[CamelKafkaKey]}"
-```
-
-It’s also possible to subscribe to multiple topics giving a pattern as the topic name and using the `topicIsPattern` option.
-
-**Java**
-
-```java
-from("kafka:test.*?brokers=localhost:9092&groupId=my-group&topicIsPattern=true")
-    .log("Message received from Kafka : ${body}")
-    .log("    on the topic ${headers[CamelKafkaTopic]}")
-    .log("    on the partition ${headers[CamelKafkaPartition]}")
-    .log("    with the offset ${headers[CamelKafkaOffset]}")
-    .log("    with the key ${headers[CamelKafkaKey]}")
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="kafka:test.*?brokers=localhost:9092&amp;groupId=my-group&amp;topicIsPattern=true"/>
-  <log message="Message received from Kafka : ${body}"/>
-  <log message="    on the topic ${headers[CamelKafkaTopic]}"/>
-  <log message="    on the partition ${headers[CamelKafkaPartition]}"/>
-  <log message="    with the offset ${headers[CamelKafkaOffset]}"/>
-  <log message="    with the key ${headers[CamelKafkaKey]}"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: "kafka:test.*"
-      parameters:
-        brokers: "localhost:9092"
-        groupId: my-group
-        topicIsPattern: true
-      steps:
-        - log:
-            message: "Message received from Kafka : ${body}"
-        - log:
-            message: "    on the topic ${headers[CamelKafkaTopic]}"
-        - log:
-            message: "    on the partition ${headers[CamelKafkaPartition]}"
-        - log:
-            message: "    with the offset ${headers[CamelKafkaOffset]}"
-        - log:
-            message: "    with the key ${headers[CamelKafkaKey]}"
-```
-
-When consuming messages from Kafka, you can use your own offset management and not delegate this management to Kafka. To keep the offsets, the component needs a `StateRepository` implementation such as `FileStateRepository`. This bean should be available in the registry. Here how to use it :
-
-> **Note**
-> The `FileStateRepository` bean must be registered in the Camel registry before it can be referenced by the route.
-
-_Java-only: registering the bean_
-
-```java
-FileStateRepository repository = FileStateRepository.fileStateRepository(new File("/path/to/repo.dat"));
-
-// Bind this repository into the Camel registry
-Registry registry = createCamelRegistry();
-registry.bind("offsetRepo", repository);
-```
-
-**Java**
-
-```java
-from("kafka:my-topic?brokers=localhost:9092&groupId=A&autoOffsetReset=earliest&offsetRepository=#offsetRepo")
-    .to("mock:result");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="kafka:my-topic?brokers=localhost:9092&amp;groupId=A&amp;autoOffsetReset=earliest&amp;offsetRepository=#offsetRepo"/>
-  <to uri="mock:result"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: kafka:my-topic
-      parameters:
-        brokers: "localhost:9092"
-        groupId: A
-        autoOffsetReset: earliest
-        offsetRepository: "#offsetRepo"
-      steps:
-        - to:
-            uri: mock:result
-```
-
-### Producing messages to Kafka
-
-Here is the minimal route you need to produce messages to Kafka.
-
-**Java**
-
-```java
-from("direct:start")
-    .setBody(constant("Message from Camel"))
-    .setHeader("CamelKafkaKey", constant("Camel"))
-    .to("kafka:test?brokers=localhost:9092");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:start"/>
-  <setBody>
-    <constant>Message from Camel</constant>
-  </setBody>
-  <setHeader name="CamelKafkaKey">
-    <constant>Camel</constant>
-  </setHeader>
-  <to uri="kafka:test?brokers=localhost:9092"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - setBody:
-            expression:
-              constant:
-                expression: "Message from Camel"
-        - setHeader:
-            name: CamelKafkaKey
-            expression:
-              constant:
-                expression: "Camel"
-        - to:
-            uri: kafka:test
-            parameters:
-              brokers: "localhost:9092"
-```
-
-> **Tip**
-> The header name is `CamelKafkaKey`.
+ 
+| Page | What is on it |
+| --- | --- |
+| [Errors](others/kafka-errors.md) | Records that fail, `breakOnFirstError`, and errors while Camel reads from Kafka |
+| [Commits and Idempotency](others/kafka-commits.md) | Say yourself when a record is done, read records in batches, and skip records that were read already |
+| [Transactions](others/kafka-transactions.md) | Write several records all together or not at all, and exactly-once |
+| [Security](others/kafka-security.md) | User and password, TLS and Kerberos |
+| [Schema Registry](others/kafka-schema-registry.md) | Avro, JSON Schema and Protobuf |
+| [More Settings](others/kafka-more.md) | Headers, pause while another system is down, your own store for the offsets, chosen partitions, headers for JMS |
+| [Kafka Share](kafka-share-component.md) | Share groups, to use a topic like a queue |
 
 ## Configuring Options
 
@@ -1061,6 +630,8 @@ Enum values:
 | **kerberosBeforeReloginMinTime** (security) | Login thread sleep time between refresh attempts. | 60000 | Integer |
 | **kerberosConfigLocation** (security) | Location of the kerberos config file. |  | String |
 | **kerberosInitCmd** (security) | Kerberos kinit command path. Default is /usr/bin/kinit. | /usr/bin/kinit | String |
+| **kerberosKeytab** (security) | Path to the Kerberos keytab file used when saslAuthType is set to KERBEROS. |  | String |
+| **kerberosPrincipal** (security) | Kerberos principal used when saslAuthType is set to KERBEROS. Optional when using an external JAAS configuration. |  | String |
 | **kerberosPrincipalToLocalRules** (security) | A list of rules for mapping from principal names to short names (typically operating system usernames). The rules are evaluated in order, and the first rule that matches a principal name is used to map it to a short name. Any later rules in the list are ignored. By default, principal names made of a username, a hostname and a Kerberos realm are mapped to the username. For more details on the format, please see the Security Authorization and ACLs documentation (at the Apache Kafka project website). Multiple values can be separated by comma. | DEFAULT | String |
 | **kerberosRenewJitter** (security) | Percentage of random jitter added to the renewal time. | 0.05 | Double |
 | **kerberosRenewWindowFactor** (security) | Login thread will sleep until the specified window factor of time from last refresh to ticket’s expiry has been reached, at which time it will try to renew the ticket. | 0.8 | Double |
@@ -1128,7 +699,7 @@ Enum values:
 
 These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.kafka.`
 
-All 140 component options
+All 142 component options
 
    
 | Name | Description | Default | Type |
@@ -1378,6 +949,8 @@ Enum values:
 | **kerberosBeforeReloginMinTime** (security) | Login thread sleep time between refresh attempts. | 60000 | Integer |
 | **kerberosConfigLocation** (security) | Location of the kerberos config file. |  | String |
 | **kerberosInitCmd** (security) | Kerberos kinit command path. Default is /usr/bin/kinit. | /usr/bin/kinit | String |
+| **kerberosKeytab** (security) | Path to the Kerberos keytab file used when saslAuthType is set to KERBEROS. |  | String |
+| **kerberosPrincipal** (security) | Kerberos principal used when saslAuthType is set to KERBEROS. Optional when using an external JAAS configuration. |  | String |
 | **kerberosPrincipalToLocalRules** (security) | A list of rules for mapping from principal names to short names (typically operating system usernames). The rules are evaluated in order, and the first rule that matches a principal name is used to map it to a short name. Any later rules in the list are ignored. By default, principal names made of a username, a hostname and a Kerberos realm are mapped to the username. For more details on the format, please see the Security Authorization and ACLs documentation (at the Apache Kafka project website). Multiple values can be separated by comma. | DEFAULT | String |
 | **kerberosRenewJitter** (security) | Percentage of random jitter added to the renewal time. | 0.05 | Double |
 | **kerberosRenewWindowFactor** (security) | Login thread will sleep until the specified window factor of time from last refresh to ticket’s expiry has been reached, at which time it will try to renew the ticket. | 0.8 | Double |

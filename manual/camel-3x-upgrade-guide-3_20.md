@@ -24,7 +24,7 @@ No changes
 
 The option `backlogTracing=true` now automatic enabled the tracer on startup. The previous behavior was _surprisingly_ that the tracer was only made available, and had to be manually enabled afterwards. The old behavior can be archived by setting `backlogTracingStandby=true`.
 
-The [Backlog Tracer](backlog-tracer.md) has been enhanced and _fixed_ to trace message headers (also streaming types). This means that previously headers of type `InputStream` was not traced before, but is now included. This could mean that the header stream is positioned at the end, and logging the header afterward may appear as the header value is empty.
+The [Backlog Tracer](tracer.md) has been enhanced and _fixed_ to trace message headers (also streaming types). This means that previously headers of type `InputStream` was not traced before, but is now included. This could mean that the header stream is positioned at the end, and logging the header afterward may appear as the header value is empty.
 
 ### camel-micrometer-starter
 

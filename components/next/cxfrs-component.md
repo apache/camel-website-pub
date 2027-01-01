@@ -194,16 +194,18 @@ from("direct:newCustomer")
 **XML**
 
 ```xml
-<route>
-  <from uri="cxfrs:bean:rsServer?bindingStyle=SimpleConsumer"/>
-  <recipientList>
-    <simple>direct:${header.CamelCxfOperationName}</simple>
-  </recipientList>
-</route>
-<route>
-  <from uri="direct:newCustomer"/>
-  <log message="Request: type=${header.type}, active=${header.active}, customerData=${body}"/>
-</route>
+<routes>
+  <route>
+    <from uri="cxfrs:bean:rsServer?bindingStyle=SimpleConsumer"/>
+    <recipientList>
+      <simple>direct:${header.CamelCxfOperationName}</simple>
+    </recipientList>
+  </route>
+  <route>
+    <from uri="direct:newCustomer"/>
+    <log message="Request: type=${header.type}, active=${header.active}, customerData=${body}"/>
+  </route>
+</routes>
 ```
 
 **YAML**

@@ -141,7 +141,7 @@ The runtime of the request decides where the integration runs:
 
 As with `camel run`, a directory as the file to run (`camel run .`) runs the files of that directory, and the run reads `application.properties` (and the one of the profile) and completes the request with what they configure, such as the name of the integration and the files it found.
 
-When a run with the jbang runtime ends, its log can be kept as the log of the previous run of the integration (`~/.camel/<name>-previous.log`), which `camel log <name> --previous` shows, for example to see why an integration failed to start (see [The log of the previous run](camel-jbang-managing.md#_the_log_of_the_previous_run)). `camel run` does this on the command line; set `RunRequest.logFile` (the log file of the run) and `RunRequest.keepPreviousLog` for the same with the API.
+When a run with the jbang runtime ends, its log can be kept as the log of the previous run of the integration (`~/.camel/<name>-previous.log`), which `camel log <name> --previous` shows, for example to see why an integration failed to start (see [The log of the previous run](camel-jbang-tracing.md#_the_log_of_the_previous_run)). `camel run` does this on the command line; set `RunRequest.logFile` (the log file of the run) and `RunRequest.keepPreviousLog` for the same with the API.
 
 ### Configure, then start
 

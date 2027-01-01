@@ -253,34 +253,35 @@ from("direct:newDraft")
 **XML**
 
 ```xml
-<!-- Create a draft reply from a received message -->
-<route>
-    <from uri="google-mail-stream:0"/>
-    <setBody>
-        <constant>Thank you for your message. I will respond soon.</constant>
-    </setBody>
-    <transformDataType toType="google-mail:draft"/>
-    <to uri="google-mail:drafts/create?userId=me&amp;inBody=content"/>
-</route>
-
-<!-- Create a new draft (no threading) -->
-<route>
-    <from uri="direct:newDraft"/>
-    <setBody>
-        <constant>This is a new draft message</constant>
-    </setBody>
-    <setHeader name="CamelGoogleMailStreamFrom">
-        <constant>sender@example.com</constant>
-    </setHeader>
-    <setHeader name="CamelGoogleMailStreamTo">
-        <constant>recipient@example.com</constant>
-    </setHeader>
-    <setHeader name="CamelGoogleMailStreamSubject">
-        <constant>New Draft</constant>
-    </setHeader>
-    <transformDataType toType="google-mail:draft"/>
-    <to uri="google-mail:drafts/create?userId=me&amp;inBody=content"/>
-</route>
+<routes>
+  <!-- Create a draft reply from a received message -->
+  <route>
+      <from uri="google-mail-stream:0"/>
+      <setBody>
+          <constant>Thank you for your message. I will respond soon.</constant>
+      </setBody>
+      <transformDataType toType="google-mail:draft"/>
+      <to uri="google-mail:drafts/create?userId=me&amp;inBody=content"/>
+  </route>
+  <!-- Create a new draft (no threading) -->
+  <route>
+      <from uri="direct:newDraft"/>
+      <setBody>
+          <constant>This is a new draft message</constant>
+      </setBody>
+      <setHeader name="CamelGoogleMailStreamFrom">
+          <constant>sender@example.com</constant>
+      </setHeader>
+      <setHeader name="CamelGoogleMailStreamTo">
+          <constant>recipient@example.com</constant>
+      </setHeader>
+      <setHeader name="CamelGoogleMailStreamSubject">
+          <constant>New Draft</constant>
+      </setHeader>
+      <transformDataType toType="google-mail:draft"/>
+      <to uri="google-mail:drafts/create?userId=me&amp;inBody=content"/>
+  </route>
+</routes>
 ```
 
 ## More Information

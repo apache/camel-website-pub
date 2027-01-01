@@ -29,7 +29,7 @@ Press `u` to look up the newer releases in the Maven repositories of your Maven 
 
 ![The Maven Dependencies tab: camel-zipfile 4.18.0 among the Camel 4.24 JARs is mixed, snakeyaml 1.33 is loaded next to Camel’s 2.7 and has a CVE, and commons-text 1.9 has a newer release and a CVE](_images/jbang/camel-tui-observe-maven-dependencies.png)
 
-The same check is a command, `camel dependency outdated` (see [Checking for outdated dependencies](camel-jbang-projects.md#_checking_for_outdated_dependencies)).
+The same check is a command, `camel dependency outdated` (see [Checking for outdated dependencies](camel-jbang-dependencies.md#_checking_for_outdated_dependencies)).
 
 ## Upgrade
 
@@ -52,7 +52,7 @@ The title has the version in use and the target. The target is the version of th
 
 ![The Upgrade tab for an integration on Camel 4.18.2 and the target 4.24.0: the target needs Java 21 and fixes 12 security advisories, and the table has the breaking changes of camel-kafka, camel-ftp and camel-file, with the text of the selected one](_images/jbang/camel-tui-observe-upgrade.png)
 
-Press `c` to compare the known vulnerabilities (CVEs) before and after the upgrade, those of Camel and of the third-party libraries that its components bring. The top table has the numbers of the version in use, the releases on the way and the target, with the Spring Boot version or the Quarkus platform that goes with each. Below are the CVEs, those left in the target first, and the libraries that go to another major version. This is only looked up when you press `c`: it reads the libraries of each release from the Maven repositories, which can take a minute the first time, and looks up their CVEs at [OSV.dev](https://osv.dev), or in the offline database. `c` or `Esc` goes back to the report. See [Libraries and known vulnerabilities](camel-jbang-projects.md#_libraries_and_known_vulnerabilities_cves) for what is compared.
+Press `c` to compare the known vulnerabilities (CVEs) before and after the upgrade, those of Camel and of the third-party libraries that its components bring. The top table has the numbers of the version in use, the releases on the way and the target, with the Spring Boot version or the Quarkus platform that goes with each. Below are the CVEs, those left in the target first, and the libraries that go to another major version. This is only looked up when you press `c`: it reads the libraries of each release from the Maven repositories, which can take a minute the first time, and looks up their CVEs at [OSV.dev](https://osv.dev), or in the offline database. `c` or `Esc` goes back to the report. See [Libraries and known vulnerabilities](camel-jbang-upgrade.md#_libraries_and_known_vulnerabilities_cves) for what is compared.
 
 ![The CVEs of an opened Spring Boot project on Camel 4.18.2 and the target 4.24.0: a table with the Spring Boot version and the number of CVEs of each release, from 51 in 4.18.2 to 4 in 4.24.0, and the list of the CVEs with the 4 left ones first](_images/jbang/camel-tui-observe-upgrade-cves.png)
 
@@ -62,7 +62,7 @@ The project does not have to run. Open it with `F2` > _Open Project…​_ or `c
 
 ![The Upgrade tab of an opened Spring Boot project that is not running, on Camel 4.18.2 and the target 4.24.0, filtered to the breaking changes, such as Spring Boot 4 and those of camel-ftp and camel-kafka](_images/jbang/camel-tui-observe-upgrade-project.png)
 
-The same check is a command, `camel update check` (see [Checking an update](camel-jbang-projects.md#_checking_an_update)), and `camel update run` does the upgrade.
+The same check is a command, `camel update check` (see [Checking an update](camel-jbang-upgrade.md#_checking_an_update)), and `camel update run` does the upgrade.
 
 ## Catalog
 

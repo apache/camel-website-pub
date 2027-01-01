@@ -119,15 +119,16 @@ from("jt400://RINGO:OGNIR@LIVERPOOL/QSYS.LIB/BEATLES.LIB/PENNYLANE.DTAQ").to("mo
 **XML**
 
 ```xml
-<route>
-  <from uri="direct:george"/>
-  <to uri="jt400://GEORGE:EGROEG@LIVERPOOL/QSYS.LIB/BEATLES.LIB/PENNYLANE.DTAQ"/>
-</route>
-
-<route>
-  <from uri="jt400://RINGO:OGNIR@LIVERPOOL/QSYS.LIB/BEATLES.LIB/PENNYLANE.DTAQ"/>
-  <to uri="mock:ringo"/>
-</route>
+<routes>
+  <route>
+    <from uri="direct:george"/>
+    <to uri="jt400://GEORGE:EGROEG@LIVERPOOL/QSYS.LIB/BEATLES.LIB/PENNYLANE.DTAQ"/>
+  </route>
+  <route>
+    <from uri="jt400://RINGO:OGNIR@LIVERPOOL/QSYS.LIB/BEATLES.LIB/PENNYLANE.DTAQ"/>
+    <to uri="mock:ringo"/>
+  </route>
+</routes>
 ```
 
 **YAML**

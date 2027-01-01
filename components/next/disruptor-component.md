@@ -1,30 +1,12 @@
 # Disruptor
 
-The Disruptor component provides asynchronous [SEDA](https://en.wikipedia.org/wiki/Staged_event-driven_architecture) behavior similarly to the standard SEDA component. However, it uses a [Disruptor](https://github.com/LMAX-Exchange/disruptor) instead of a [BlockingQueue](http://docs.oracle.com/javase/1.5.0/docs/api/java/util/concurrent/BlockingQueue.html) used by the standard [SEDA](seda-component.md). Alternatively, this component supports a [disruptor-vm](disruptor-vm-component.md) endpoint.
+Send a message to another route of the same application, and go on at once, as with [SEDA](seda-component.md). The messages wait in a ring buffer of the [LMAX Disruptor](https://lmax-exchange.github.io/disruptor/), which is faster than a queue when many threads send at the same time.
 
-The main advantage of choosing to use the Disruptor component over the SEDA is performance in use cases where there is high contention between producer(s) and/or multicasted or concurrent Consumers. In those cases, significant increases in throughput and reduction of latency has been observed. Performance in scenarios without contention is comparable to the SEDA component.
-
-The Disruptor is implemented with the intention of mimicking the behavior and options of the SEDA component as much as possible. The main differences between them are the following:
-
--   The buffer used is always bounded in size (default 1024 exchanges).
-    
--   As the buffer is always bounded, the default behavior for the Disruptor is to block while the buffer is full instead of throwing an exception. This default behavior may be configured on the component (see options).
-    
--   The Disruptor endpoints don’t implement the `BrowsableEndpoint` interface. As such, the exchanges currently in the Disruptor can’t be retrieved, only the number of exchanges.
-    
--   The Disruptor requires its consumers (multicasted or otherwise) to be statically configured. Adding or removing consumers on the fly requires complete flushing of all pending exchanges in the Disruptor.
-    
--   While a Disruptor has no consumer, a reconfiguration (for example when its endpoint is added again) keeps the pending exchanges in a buffer for the first consumer. The queue can then hold more than `size` exchanges: `getRemainingCapacity()` does not count the buffered ones, and `getPendingExchangeCount()` does.
-    
--   As a result of the reconfiguration: Data sent over a Disruptor is directly processed and 'gone' if there is at least one consumer, late joiners only get new exchanges published after they’ve joined.
-    
--   The `pollTimeout` option is not supported by the Disruptor component.
-    
--   When a producer blocks on a full Disruptor, it does not respond to thread interrupts.
-    
+> **Warning**
+> The buffer is only in memory. When the application stops normally, Camel first finishes the messages in it, as long as the [shutdown timeout](../../manual/graceful-shutdown.md) allows. When it crashes, they are lost.
 
 > **Tip**
-> Is this the right one? See [Which one should I use](../../manual/choosing.md#_from_one_route_to_another) for calls between routes.
+> Start with SEDA. It has more options, and for most routes you will not see a difference in speed. Measure with your own route before you change. See also [Which one should I use](../../manual/choosing.md#_from_one_route_to_another).
 
 -   **Category**: Messaging
 -   **Use it as**: Consumer (`from`) and producer (`to`)
@@ -66,54 +48,112 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## URI format
-
-```
- disruptor:someId[?options]
-```
-
 Jump to: [Endpoint Options](#_generated_endpoint) (13) | [Component Options](#_generated_component) (9) | [Message Body](#_generated_body)
 
-Where _someId_ can be any string that uniquely identifies the endpoint within the current CamelContext.
+## Example
 
-## Options
-
-## Usage
-
-### Wait strategies
-
-The wait strategy effects the type of waiting performed by the consumer threads that are currently waiting for the next exchange to be published. The following strategies can be chosen:
-
-  
-| Name | Description | Advice |
-| --- | --- | --- |
-| Blocking | Blocking strategy that uses a lock and condition variable for Consumers waiting on a barrier. | This strategy can be used when throughput and low latency are not as important as CPU resource. |
-| Sleeping | Sleeping strategy that initially spins then uses a `Thread.yield()`, and eventually for the minimum number of nanos the OS and JVM will allow while the Consumers are waiting on a barrier. | This strategy is a good compromise between performance and CPU resource. Latency spikes can occur after quiet periods. |
-| BusySpin | Busy Spin strategy that uses a busy spin loop for Consumers waiting on a barrier. | This strategy will use CPU resource to avoid _syscalls_ which can introduce latency jitter. It is best used when threads can be bound to specific CPU cores. |
-| Yielding | Yielding strategy that uses a `Thread.yield()` for Consumers waiting on a barrier after an initially spinning. | This strategy is a good compromise between performance and CPU resource without incurring significant latency spikes. |
-
-### Using Request/Reply
-
-The Disruptor component supports using [Request/Reply](eips/requestReply-eip.md), where the caller will wait for the Async route to complete. For instance:
+The client gets its answer at once, and the work is done later:
 
 **Java**
 
 ```java
-from("mina:tcp://0.0.0.0:9876?textline=true&sync=true").to("disruptor:input");
-from("disruptor:input").to("bean:processInput").to("bean:createResponse");
+from("platform-http:/orders")
+    .to(ExchangePattern.InOnly, "disruptor:orders")
+    .setBody(constant("Thank you"));
+
+from("disruptor:orders")
+    .to("bean:warehouse?method=reserve");
+```
+
+**XML**
+
+```xml
+<routes>
+  <route>
+    <from uri="platform-http:/orders"/>
+    <to uri="disruptor:orders" pattern="InOnly"/>
+    <setBody>
+      <constant>Thank you</constant>
+    </setBody>
+  </route>
+  <route>
+    <from uri="disruptor:orders"/>
+    <to uri="bean:warehouse?method=reserve"/>
+  </route>
+</routes>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: platform-http:/orders
+      steps:
+        - to:
+            uri: disruptor:orders
+            pattern: InOnly
+        - setBody:
+            expression:
+              constant:
+                expression: Thank you
+- route:
+    from:
+      uri: disruptor:orders
+      steps:
+        - to:
+            uri: bean:warehouse
+            parameters:
+              method: reserve
+```
+
+The name after `disruptor:` is the name of the buffer. All endpoints with this name in the same `CamelContext` use the same one. To send messages to another `CamelContext` in the same JVM, use [Disruptor VM](disruptor-vm-component.md).
+
+## Disruptor or SEDA
+
+  
+| What | Disruptor | SEDA |
+| --- | --- | --- |
+| Size | 1024, and always a power of two. So 1000 becomes 1024 | 1000, any number |
+| When it is full | The sender waits, without a limit | The message fails at once |
+| Several threads | Each message has a fixed thread, see [Concurrent Consumers](#_concurrent_consumers) | The next free thread takes the message |
+| No route takes the messages | They wait | They wait, fail or are dropped, as you like |
+| Look into it | Only the number of messages | Also the messages, such as with `camel cmd browse` |
+| A route with this endpoint starts or stops | All waiting messages are done first | No effect on other routes |
+
+## Wait for the Answer, or Not
+
+ 
+| The message is | What your route does |
+| --- | --- |
+| `InOnly` | Goes on at once. Messages are `InOnly` when they come from a timer, a file, a message broker, or `sendBody` in Java |
+| `InOut` | Waits until the other route is done, and goes on with its answer. Messages are `InOut` when they come from an HTTP request or `requestBody` in Java |
+
+So without `InOnly` in the example above, the client would wait. To set it on the endpoint instead, use `waitForTaskToComplete` with `Never` or `Always`. Your route waits 30 seconds at most, or as long as `timeout` says. Then the message fails with an `ExchangeTimedOutException`.
+
+## When the Buffer Is Full
+
+When the other route is too slow, the buffer gets full. By default, the sender waits until there is space, for as long as it takes. With `blockWhenFull=false`, the message fails at once with `IllegalStateException: Disruptors ringbuffer was full`.
+
+Set the number of messages with `size`, and use the same one on all endpoints of the buffer.
+
+## Concurrent Consumers
+
+By default, one thread takes the messages, one after the other. Use `concurrentConsumers` for more:
+
+**Java**
+
+```java
+from("disruptor:orders?concurrentConsumers=5")
+    .to("bean:warehouse?method=reserve");
 ```
 
 **XML**
 
 ```xml
 <route>
-  <from uri="mina:tcp://0.0.0.0:9876?textline=true&amp;sync=true"/>
-  <to uri="disruptor:input"/>
-</route>
-<route>
-  <from uri="disruptor:input"/>
-  <to uri="bean:processInput"/>
-  <to uri="bean:createResponse"/>
+  <from uri="disruptor:orders?concurrentConsumers=5"/>
+  <to uri="bean:warehouse?method=reserve"/>
 </route>
 ```
 
@@ -122,124 +162,102 @@ from("disruptor:input").to("bean:processInput").to("bean:createResponse");
 ```yaml
 - route:
     from:
-      uri: mina:tcp://0.0.0.0:9876
+      uri: disruptor:orders
       parameters:
-        textline: true
-        sync: true
+        concurrentConsumers: 5
       steps:
         - to:
-            uri: disruptor:input
+            uri: bean:warehouse
+            parameters:
+              method: reserve
+```
+
+> **Warning**
+> The threads take turns: with 2 threads, one has the messages 1, 3, 5, and the other one 2, 4, 6. When message 1 is slow, then 3 and 5 wait, even if the other thread has nothing to do. So for work that is sometimes slow, such as calls over the network, SEDA is the better choice.
+
+Do not add `threads()` to such a route. Its pool has a queue of its own, and this is what you want to avoid with a Disruptor.
+
+## A Copy for Each Route
+
+With `multipleConsumers=true`, several routes can take the messages, and each one gets a copy of every message:
+
+**Java**
+
+```java
+from("disruptor:orders?multipleConsumers=true").routeId("stock")
+    .log("Stock: ${body}");
+
+from("disruptor:orders?multipleConsumers=true").routeId("invoice")
+    .log("Invoice: ${body}");
+```
+
+**XML**
+
+```xml
+<routes>
+  <route id="stock">
+    <from uri="disruptor:orders?multipleConsumers=true"/>
+    <log message="Stock: ${body}"/>
+  </route>
+  <route id="invoice">
+    <from uri="disruptor:orders?multipleConsumers=true"/>
+    <log message="Invoice: ${body}"/>
+  </route>
+</routes>
+```
+
+**YAML**
+
+```yaml
 - route:
+    id: stock
     from:
-      uri: disruptor:input
+      uri: disruptor:orders
+      parameters:
+        multipleConsumers: true
       steps:
-        - to:
-            uri: bean:processInput
-        - to:
-            uri: bean:createResponse
+        - log:
+            message: "Stock: ${body}"
+- route:
+    id: invoice
+    from:
+      uri: disruptor:orders
+      parameters:
+        multipleConsumers: true
+      steps:
+        - log:
+            message: "Invoice: ${body}"
 ```
 
-In the route above, we have a TCP listener on port 9876 that accepts incoming requests. The request is routed to the _disruptor:input_ buffer. As it is a Request Reply message, we wait for the response. When the consumer on the _disruptor:input_ buffer is complete, it copies the response to the original message response.
+Set the option on all routes that take from the buffer. Otherwise, the second one does not start. The message is done when all routes are done with it. When one of them fails, the message fails for a sender that waits.
 
-### Concurrent consumers
+A suspended route still gets its copy, which waits for it. A stopped route does not.
 
-By default, the Disruptor endpoint uses a single consumer thread, but you can configure it to use concurrent consumer threads. So instead of thread pools, you can use:
+## Faster, with More CPU
 
-_Java-only: concurrent consumers example (incomplete route)_
+When there are no messages, the threads of your route wait for the next one. The option `waitStrategy` says how:
+
+  
+| Strategy | How a thread waits | CPU without messages |
+| --- | --- | --- |
+| `Blocking` | It sleeps until it is woken up. This is the default | None |
+| `Sleeping` | It looks again and again, with very short pauses | Some |
+| `Yielding` | It looks again and again, and lets other threads go first | One core for each thread |
+| `BusySpin` | It looks again and again without a pause. Only for threads that have a CPU core of their own | One core for each thread |
+
+When only one thread ever sends to the buffer, `producerType=Single` is a bit faster. With more than one thread, messages get lost or mixed up.
+
+## See How Full It Is
+
+_Java-only: the number of messages in the buffer_
 
 ```java
-from("disruptor:stageName?concurrentConsumers=5").process(...)
+DisruptorEndpoint orders = context.getEndpoint(
+        "disruptor:orders", DisruptorEndpoint.class);
+long waiting = orders.getPendingExchangeCount();
 ```
 
-As for the difference between the two, note that a thread pool can increase/shrink dynamically at runtime depending on load. Whereas the number of concurrent consumers is always fixed and supported by the Disruptor internally, so performance will be higher.
-
-### Thread pools
-
-Be aware that adding a thread pool to a Disruptor endpoint by doing something like:
-
-_Java-only: incomplete route (thread pool example)_
-
-```java
-from("disruptor:stageName").threads(5).process(...)
-```
-
-Can wind up with adding a normal [BlockingQueue](http://docs.oracle.com/javase/1.5.0/docs/api/java/util/concurrent/BlockingQueue.html) to be used in conjunction with the Disruptor, effectively negating part of the performance gains achieved by using the Disruptor. Instead, it is advices to directly configure the number of threads that process messages on a Disruptor endpoint using the concurrentConsumers option.
-
-## Examples
-
-### Requests to async queue
-
-In the route below, we use the Disruptor to send the request to this async queue. As such, it is able to send a _fire-and-forget_ message for further processing in another thread, and return a constant reply in this thread to the original caller.
-
-_Java-only: Java RouteBuilder with multiple routes_
-
-```java
-public void configure() {
-    from("direct:start")
-        // send it to the disruptor that is async
-        .to("disruptor:next")
-        // return a constant response
-        .transform(constant("OK"));
-
-    from("disruptor:next").to("mock:result");
-}
-```
-
-Here we send a _Hello World_ message and expect the reply to be _OK_.
-
-_Java-only: Java test API (ProducerTemplate)_
-
-```java
-Object out = template.requestBody("direct:start", "Hello World");
-assertEquals("OK", out);
-```
-
-The "Hello World" message will be consumed from the Disruptor from another thread for further processing. Since this is from a unit test, it will be sent to a mock endpoint where we can do assertions in the unit test.
-
-### Using multipleConsumers
-
-In this example, two beans consume from the same endpoint:
-
-_Java-only: two consumers of one endpoint_
-
-```java
-public class FooEventConsumer {
-
-    @EndpointInject("mock:result")
-    private ProducerTemplate destination;
-
-    @Consume("disruptor:foo?multipleConsumers=true")
-    public void doSomething(String body) {
-        destination.sendBody("foo" + body);
-    }
-
-}
-
-public class AnotherFooEventConsumer {
-
-    @EndpointInject("mock:result")
-    private ProducerTemplate destination;
-
-    @Consume("disruptor:foo?multipleConsumers=true")
-    public void doSomethingElse(String body) {
-        destination.sendBody("bar" + body);
-    }
-
-}
-```
-
-Since we have specified multipleConsumers=true on the Disruptor foo endpoint, we can have those two or more consumers receive their own copy of the message as a kind of _publish/subscriber_ style messaging. The message is completed once all consumers are done with it (as with SEDA): if a consumer fails, its failure is copied back to the message (the results of the consumers are not aggregated), so a producer waiting for the reply gets the failure, and the on completions of the caller run, only when all consumers are done. All the endpoints of the same name share one ring buffer, also when their URIs differ (for example `disruptor:foo` and `disruptor:foo?concurrentConsumers=5`), and with `disruptor-vm` also between CamelContexts. So the consumers of all these endpoints receive every message: set `multipleConsumers=true` on every endpoint of the name that has a consumer. A consumer on another endpoint of the name fails to start when `multipleConsumers` is not true on both endpoints. A suspended route still counts as a consumer, a stopped route does not.
-
-### Extracting disruptor information
-
-If needed, information such as buffer size, etc. can be obtained without using JMX in this fashion:
-
-_Java-only: Java endpoint API_
-
-```java
-DisruptorEndpoint disruptor = context.getEndpoint("disruptor:xxxx");
-int size = disruptor.getBufferSize();
-```
+`getBufferSize()` is the size of the buffer. In JMX, these are attributes of the endpoint.
 
 ## Configuring Options
 

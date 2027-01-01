@@ -100,15 +100,17 @@ from("direct:getPetById")
 **XML**
 
 ```xml
-<rest>
-  <openApi specification="petstore-v3.json"/>
-</rest>
-<route>
-  <from uri="direct:getPetById"/>
-  <setBody>
-    <simple>{"id": ${header.petId}, "name": "Rex"}</simple>
-  </setBody>
-</route>
+<camel>
+  <rest>
+    <openApi specification="petstore-v3.json"/>
+  </rest>
+  <route>
+    <from uri="direct:getPetById"/>
+    <setBody>
+      <simple>{"id": ${header.petId}, "name": "Rex"}</simple>
+    </setBody>
+  </route>
+</camel>
 ```
 
 **YAML**
@@ -521,7 +523,7 @@ Enum values:
 
 
  |  | ExchangePattern |
-| **mockIncludePattern** (consumer (advanced)) | Ant-style patterns, separated by comma, of the mock data files for missingOperation=mock, such as `classpath:camel-mock/` **or `file:mocks/`**. For a request of an operation without a route, the first file whose path without extension ends with the request path is the response, with HTTP 200; when the request has a JSON or XML Content-Type, only a .json or .xml file matches. | classpath:camel-mock/\*\* | String |
+| **mockIncludePattern** (consumer (advanced)) | Ant-style patterns, separated by comma, of the mock data files for missingOperation=mock, such as `classpath:camel-mock/**` or `file:mocks/**`. For a request of an operation without a route, the first file whose path without extension ends with the request path is the response, with HTTP 200; when the request has a JSON or XML Content-Type, only a .json or .xml file matches. | classpath:camel-mock/\*\* | String |
 | **restOpenapiProcessorStrategy** (consumer (advanced)) | A custom RestOpenapiProcessorStrategy, which checks the operations of the specification against the routes at startup and processes the requests of each operation. The default strategy routes each operation to `direct:` and its operationId, and applies missingOperation and mockIncludePattern. Overrides the component option. |  | RestOpenapiProcessorStrategy |
 | **unmatchedRequestHandling** (consumer (advanced)) | 
 
@@ -599,7 +601,7 @@ Enum values:
  | fail | String |
 | **bindingPackageScan** (consumer (advanced)) | Package names, separated by comma, to scan for the POJO classes the consumer binds the request and response bodies to when the REST configuration has a binding mode: the class whose simple name is the schema name (or title) of a JSON content, or the xml name of an XML content, of the operation. When not set: the bindingPackageScan of the REST configuration, then the base package scan of the CamelContext. |  | String |
 | **consumerComponentName** (consumer (advanced)) | Name of the component that receives the HTTP requests of the consumer, which must implement RestOpenApiConsumerFactory, such as platform-http; it is looked up in the registry, then as a component. When not set: the first component in the CamelContext that implements RestOpenApiConsumerFactory, then platform-http if it is on the classpath, then the only RestOpenApiConsumerFactory in the registry. |  | String |
-| **mockIncludePattern** (consumer (advanced)) | Ant-style patterns, separated by comma, of the mock data files for missingOperation=mock, such as `classpath:camel-mock/` **or `file:mocks/`**. For a request of an operation without a route, the first file whose path without extension ends with the request path is the response, with HTTP 200; when the request has a JSON or XML Content-Type, only a .json or .xml file matches. | classpath:camel-mock/\*\* | String |
+| **mockIncludePattern** (consumer (advanced)) | Ant-style patterns, separated by comma, of the mock data files for missingOperation=mock, such as `classpath:camel-mock/**` or `file:mocks/**`. For a request of an operation without a route, the first file whose path without extension ends with the request path is the response, with HTTP 200; when the request has a JSON or XML Content-Type, only a .json or .xml file matches. | classpath:camel-mock/\*\* | String |
 | **restOpenapiProcessorStrategy** (consumer (advanced)) | A custom RestOpenapiProcessorStrategy, which checks the operations of the specification against the routes at startup and processes the requests of each operation. The default strategy routes each operation to `direct:` and its operationId, and applies missingOperation and mockIncludePattern. Set on the component, the one strategy is used by all its endpoints. |  | RestOpenapiProcessorStrategy |
 | **unmatchedRequestHandling** (consumer (advanced)) | 
 

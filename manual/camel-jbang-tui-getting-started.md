@@ -57,7 +57,7 @@ Before launching, a run options form lets you choose how the example runs. `Up`/
 | Dev mode (live reload) | Reloads the routes when you save them (`--dev`); not for a Maven project. |
 | Observe (health + metrics) | Health checks and metrics (`--observe`). |
 | Backlog trace | Traces the messages for the [Inspect](camel-jbang-tui-observe.md#_live_tracing) tab (`--backlog-trace`). |
-| Stub (no Docker needed) | Replaces the remote endpoints with stubs (`--stub=remote`). Only JBang has stubs, so it picks that runtime; not for a Maven project. When the folder has recordings (`recordings/`), `Left`/`Right` picks the one whose [answers the stubs give](camel-jbang-managing.md#_developing_with_recorded_answers) (`--stub-answers`). |
+| Stub (no Docker needed) | Replaces the remote endpoints with stubs (`--stub=remote`). Only JBang has stubs, so it picks that runtime; not for a Maven project. When the folder has recordings (`recordings/`), `Left`/`Right` picks the one whose [answers the stubs give](camel-jbang-replay.md#_developing_with_recorded_answers) (`--stub-answers`). |
 | OTel Java Agent | Instruments the integration with the OpenTelemetry Java agent, exporting to the TUI or to Jaeger (`Left`/`Right`). |
 | Java Flight Recorder (JFR) | Records with JFR for the [JFR](camel-jbang-tui-more-tabs.md#_jfr_runtime_profiling) tab (`--jfr`). |
 | Chaos testing | Turns on camel-chaos to inject faults (`--chaos`); not with profile `prod`. |

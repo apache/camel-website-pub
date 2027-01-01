@@ -5,12 +5,12 @@ This document is for helping you upgrade your Apache Camel application from Came
 > **Note**
 > [The Camel Upgrade Recipes project](https://github.com/apache/camel-upgrade-recipes/) provides automated assistance for some common migration tasks. Note that manual migration is still required. See the [documentation](camel-upgrade-recipes-tool.md) page for details.
 
-522 entries in this guide:
+566 entries in this guide:
 
--   199 Breaking
--   288 Behavior change
+-   202 Breaking
+-   326 Behavior change
 -   22 Deprecation
--   13 Good to know
+-   16 Good to know
 
 ## Upgrading Camel 4.24 to 4.25
 
@@ -115,6 +115,14 @@ Several dev consoles return different data, which matters to a tool that reads t
 -   `jvm`: `showClasspath=false` leaves out the classpath and the boot classpath.
     
 
+### camel-core - a constant with a Simple function logs a WARN
+
+Behavior change
+
+A `constant` is used as written, so `constant("Hello ${body}")` gives the text `Hello ${body}`. Camel now logs a WARN for such a constant when it creates the route, and the WARN says to use `simple`. The route works as before. There is no WARN for a header, property or variable with `template` in its name, such as `CamelVelocityTemplate`. If another constant is meant to have the `${…​}`, the WARN can be ignored, or turned off by setting the level of the logger `org.apache.camel.reifier.AbstractReifier` to `ERROR`.
+
+The errors of some Simple functions also say more, such as the valid commands of `date` and the type of a value that is not a number. An application that compares the full text of these messages needs to be changed.
+
 ### camel-core - a dynamic uri keeps the uri text of the options that a component evaluates for each message
 
 Breaking
@@ -138,6 +146,23 @@ Behavior change
 
 When an exchange fails before the first step of a route runs, such as an invalid request body in the rest-dsl binding, a failed input type validation, or a consumer failure with `bridgeErrorHandler`, the failure is now reported at the route input: the `Failed delivery …​ at` log, and the `CamelFailureNodeId` and `CamelFailureLocation` exchange properties, name the route id and the line of its `from`. Before, they named the first step of the route, which did not run.
 
+### camel-core - a failure before the first step does not run any step
+
+Behavior change
+
+An exchange can fail before the first step of a route, such as when the validator of the `inputType` rejects the message, when the rest-dsl binding cannot read the request, or when a consumer with `bridgeErrorHandler` reports an error. The error handler of the route, with its `onException`, now handles this error, and no step runs. Before, this depended on the first step:
+
+-   With redeliveries (`maximumRedeliveries`), the first step was redelivered, and the route went on with the message that was rejected. Such an error is no longer redelivered.
+    
+-   When the first step was `doTry`, its steps ran, and its `doCatch` could catch the error. A dead letter channel did not get it. Use `onException` for these errors.
+    
+-   With `noErrorHandler`, the first step ran, and then the route stopped.
+    
+
+With `onException` and `continued(true)`, the route now runs all its steps. Before, it left out the first one.
+
+The `onCompletion` of the route now runs for such an error too. Before, it only ran with `noErrorHandler`.
+
 ### camel-core - a route dump has the rest configuration, and the error handler of all the routes
 
 Behavior change
@@ -148,11 +173,23 @@ A route dump (`camel.main.dumpRoutes`) that includes `rests` or `all` now starts
 
 `org.apache.camel.model.Model` has the new methods `getRestConfigurationDefinitions` and `addRestConfigurationDefinition`, which a custom implementation of `Model` must have.
 
+### camel-core - a routeConfigurationId that matches no route configuration is warned about
+
+Behavior change
+
+When a route selects a route configuration with `routeConfigurationId`, and an id or pattern of it matches no route configuration, Camel now logs a WARN at startup for each such id or pattern, naming the route and the id. Before, nothing was logged: the route started without any route configuration, also without the default one, so a typo in the id was only seen when the first message failed without the expected error handling. The route still starts, as the configuration can be optional, or have a precondition that is not met. A route without a `routeConfigurationId` is not warned about, also when there is no default route configuration. In XML, each id of a comma separated `routeConfigurationId` is now trimmed, as it already was in Java, so `routeConfigurationId="first, second"` now selects both configurations; before, the second id did not match because of the leading space.
+
 ### camel-core - adviceWith no longer merges the route configurations into the route a second time
 
 Behavior change
 
 `AdviceWith` prepares the advised route again, and this merged the definitions of the route configurations into the route a second time. The advised route had each `onException`, `intercept`, `interceptFrom` and `interceptSendToEndpoint` of a route configuration twice, and an `intercept` or `interceptSendToEndpoint` of a route configuration ran more than once per step or call. They are now in the advised route once, and run once, as in the route without `adviceWith`. A test that expects the higher counts on the mock endpoints of such an intercept must be updated.
+
+### camel-core - adviceWith weaveById matches ids that use property placeholders or route template parameters
+
+Behavior change
+
+`AdviceWith` `weaveById` now also resolves property placeholders and route template parameters in node ids before matching. On a `CamelContext` that has not been started yet, a wildcard pattern (such as `step-*`) or `selectLast()` can now match additional steps whose ids use `{{…​}}` placeholders, matching the behavior when the context is already started. Update any test whose `replace()`, `remove()`, or `selectLast()` matches more steps than before.
 
 ### camel-core - Aggregate EIP: completeAllOnStop completes the groups that form while the route or CamelContext stops
 
@@ -199,24 +236,31 @@ Breaking
 
 The check for duplicate node ids now also looks at the steps inside a `transacted` and a `saga`. Before, these steps were not checked, so a custom id of a step inside a `transacted` (or `saga`) could repeat an id of the same route or of another route. Now this is rejected with `Duplicate id detected`, as for the other steps. Give such steps unique ids.
 
+### camel-core - Endpoint transformer: an error is no longer ignored
+
+Behavior change
+
+When the endpoint of an `endpointTransformer` (`transformer().withUri(…​)` in Java) fails, the message fails too, and the error handler of the route handles the error. Before, the error was ignored, and the route went on with the old body.
+
+An `endpointValidator` that runs after such a transformer now rejects a message that is not valid. Before, the message was accepted. Check that your routes can handle these errors, such as with `onException`.
+
 ### camel-core - enrich, wireTap and saga keep the object-valued options of an Endpoint DSL builder
 
 Breaking
 
-`enrich` and `enrichWith` now resolve an Endpoint DSL builder as `toD` does. `saga`, and a `wireTap` that resolves its endpoint once, now resolve it as `to` does. For them, these are the main changes:
+`enrich` and `enrichWith` now resolve an Endpoint DSL builder as `toD` does. `saga`, and a `wireTap` that resolves its endpoint once, now resolve it as `to` does. So an object-valued option can now take effect, such as the queue in `seda("orders").advanced().queue(myQueue)`, and the builder binds the object to the registry. An option that a method of the builder sets to `{{?key}}`, an optional placeholder, can now take effect too. Before, these EIPs left out both kinds of option, and the endpoint uri had a `hash` parameter in place of the object. A value from a property placeholder in an option, such as `a+b`, can now reach the endpoint as it is. Before, it could arrive as `a b`. Write `a b` in the property if the endpoint must still get `a b`.
 
--   The builder binds an object-valued option to the registry under a name, and its uri refers to that name. An example is the queue in `seda("orders").advanced().queue(myQueue)`. Before, these EIPs left out such an option, and that uri had a `hash` parameter instead.
-    
--   An option that a method of the builder sets to `{{?key}}`, an optional placeholder, can now take effect. Before, these EIPs left out such an option.
-    
--   The builder can now resolve the property placeholders in the values of its options itself. So a property value such as `a+b` or `a%20b` can reach the endpoint as it is. Before, it could arrive as `a b`.
-    
--   `enrich`, `enrichWith`, `pollEnrich` and `pollEnrichWith` now read the builder when Camel creates their processor. Before, they read it in the DSL method, so a later change of the same builder object did not count.
-    
+A route can now fail where these EIPs left out an option before. To leave out such an option as before, use a builder without it for these EIPs. `enrich`, `pollEnrich` and `toD` can now fail for each message when a file endpoint has `fileName("{{?key}}")` and the property has a value (CAMEL-28992).
 
-A route can now fail where these EIPs left out an option before. `enrich` can fail for each message when a file endpoint has `fileName("{{?key}}")` and the property has a value. `toD` with such a builder can fail in the same way (CAMEL-28992).
+`enrich`, `enrichWith`, `pollEnrich` and `pollEnrichWith` now read the builder again when Camel creates their processor. Before, they read it only in the DSL method. So do not change a builder after you pass it to one of them.
 
-To leave out such an option as before, use a builder without it for these EIPs. For the third point, write `a b` into the property when the endpoint must still get `a b`. For the fourth point, do not change a builder after you pass it to `enrich`, `enrichWith`, `pollEnrich` or `pollEnrichWith`.
+### camel-core - Failover load balancer in round robin mode waits before it calls all endpoints again
+
+Behavior change
+
+With `roundRobin` and no `maximumFailoverAttempts` (or `-1`), the Failover load balancer never gives up. When all endpoints have failed for a message, it now waits one second before it starts again with the first one. Before, it started again at once, and called the endpoints as fast as it could. The message waits without a thread, except in a transaction.
+
+The new option `roundRobinDelay` changes the delay, and `0` turns it off. With `maximumFailoverAttempts`, there is no delay, unless you set the option.
 
 ### camel-core - global route configurations are replaced and removed
 
@@ -265,6 +309,16 @@ The other changes are to routes that failed before and still fail, with a messag
 
 A test or a log alert that checks the old messages or the exception type can need an update.
 
+### camel-core - logMask masks JSON and XML anywhere in the text
+
+Behavior change
+
+With `logMask` turned on, the values of JSON fields such as `password` and of XML elements such as `<password>` were masked only when the text started with the JSON or XML. A log line such as `Order {"password": "secret"}` showed the value. They are masked anywhere in the text now, and so are `key=value` pairs inside of JSON.
+
+So some log lines can have more masked values than before. There is nothing to change, unless a tool of yours reads these values from the log.
+
+A `MaskingFormatter` of your own that extends `DefaultMaskingFormatter` with other patterns: a pattern is used only when the text has the characters of its format, which are `</` for XML, a double quote for JSON and `=` for `key=value`.
+
 ### camel-core - java() of the bean factory DSL uses the java language
 
 Deprecation
@@ -280,6 +334,14 @@ The catalog no longer has the `joor` model, and `joor` is no longer a value of t
 Breaking
 
 Chaining a second `onCompletion()` onto an `onCompletion()` (for example a global `onCompletion()` or one on a `routeConfiguration()`, with or without `end()`, or inside a route without closing the first one with `end()`), or an `onCompletion` nested inside another `onCompletion` in XML or YAML routes and route configurations, did not run as its own completion callback. This now throws an `IllegalArgumentException`. Write each global or route configuration `onCompletion` as its own statement, and inside a route close the previous `onCompletion()` with `end()` before starting the next one.
+
+### camel-core - Resequence EIP: a shutdown sends the waiting messages
+
+Behavior change
+
+When the `CamelContext` stops, the Resequence EIP now sends the messages that wait in it, in order, in both batch and stream mode. Before, they were lost without a message in the log. In stream mode, it does not wait for the missing messages.
+
+So a shutdown can take longer, up to the shutdown timeout. When this timeout passes, the messages that are not sent yet are lost, and the log has a WARN with their number. When only the route is stopped or suspended, the messages are kept for the next start, as before.
 
 ### camel-core - Resequence EIP and camel-mock: two numbers are compared with their decimals
 
@@ -516,6 +578,24 @@ Behavior change
 
 The option `camel.main.tracingPattern`, and `setTracingPattern` of the `CamelContext`, had no effect: with tracing enabled, all routes and nodes were logged. Now only those that match the pattern are logged, as the documentation says. The lines for the start and the end of a route are only logged when the pattern matches the id of the route, also when the pattern is set on the `Tracer` or in JMX.
 
+### camel-core - Throttle EIP: a correlation expression that gives no value fails with a message
+
+Behavior change
+
+With a `correlationExpression` on the Throttle EIP, a message for which the expression gives no value (such as a message without the header that the expression reads) failed with a `NullPointerException` without a message, in both throttling modes. It now fails with a `RuntimeExchangeException` that says `The correlationExpression was evaluated as null`, as a limit expression that gives no value already did. A correlation value of an empty string is still a group of its own.
+
+### camel-core - useOriginalMessage gives the error handler a copy of the original message
+
+Behavior change
+
+With `useOriginalMessage()`, the error handler (`onException` or a dead letter channel) now receives a copy of the unit of work’s original IN message instead of the original instance itself. The same applies to `onCompletion().useOriginalBody()`. Previously, modifying the body or headers inside those steps mutated the original message, so subsequent failing parts of a `split` or `multicast` with `shareUnitOfWork()`, a second `onCompletion()` with `useOriginalBody()`, or a later `${originalBody}` saw the modified message. They now see the message as it was received.
+
+### camel-health - unhealthyOnRestarting=false and unhealthyOnExhausted=false keep the route and consumer checks UP
+
+Behavior change
+
+With `camel.routecontroller.unhealthyOnRestarting=false`, only the check of the route controller stayed `UP` while the supervising route controller was restarting a route. The checks of the route and its consumer still said `DOWN`, so readiness was `503`, although the option says that the application is reported as `UP`. Now all three checks stay `UP` while the route is restarting. With `camel.routecontroller.unhealthyOnExhausted=false`, the checks of an exhausted route and its consumer said `UNKNOWN`, so readiness was still `503`; now all three checks stay `UP` when the controller has given up on the route. With the defaults, both `true`, nothing changes.
+
 ### camel-main - a class in routesBuilderClasses that cannot be found fails the start
 
 Breaking
@@ -550,11 +630,25 @@ With `camel.main.durationMaxIdleSeconds`, Camel Main restarted the idle time whe
 
 Camel can therefore stop later than before. An application that gets its next message within the idle time after the end of the previous one can now keep running, where it could stop before: for example with an idle time of 3 seconds, and a message every 5 seconds that takes 3.5 seconds. `durationMaxMessages` or `durationMaxSeconds` can stop Camel after a number of messages or after a time.
 
+### camel-main - policies and strategies with @BindToRegistry are in use
+
+Behavior change
+
+A `RoutePolicyFactory`, `InterceptStrategy`, `LifecycleStrategy`, `ModelLifecycleStrategy` or `EventNotifier` that was bound with `@BindToRegistry` or `camel.beans` was in the registry, but Camel Main and `camel run` did not use it, and nothing was logged about it (only an `EventNotifier` in a Java file of `camel run` was in use). Now they are all in use, as when they are bound with `main.bind` or in the `beans` of a YAML file. If you have such a bean that should not apply to all the routes, remove it from the registry. If you also add it in code, such as with `addRoutePolicyFactory`, make sure that it is the same instance, or remove one of the two.
+
+A bean with `@BindToRegistry(lazy = true)` is still not used this way.
+
 ### camel-main - port options can be set with environment variables
 
 Behavior change
 
 The environment variables `CAMEL_SERVER_PORT`, `CAMEL_MANAGEMENT_PORT`, `CAMEL_REST_PORT` and `CAMEL_VAULT_HASHICORP_PORT` had no effect, as Camel Main skipped every variable with a name that ends in `_PORT`. They now set `camel.server.port`, `camel.management.port`, `camel.rest.port` and `camel.vault.hashicorp.port`, and win over `application.properties`, like all others. The variables that Kubernetes adds for its services, such as `CAMEL_SERVER_PORT=tcp://10.0.0.11:8080`, are still skipped.
+
+### camel-main - startup conditions bound with @BindToRegistry or camel.beans are now checked
+
+Behavior change
+
+`StartupCondition` beans registered after Camel Main configures the `CamelContext` (for example with `@BindToRegistry` or `camel.beans.*`) were previously ignored because the early check marked startup conditions as done. They are now checked when the `CamelContext` starts, so an application with such a bean that does not pass waits up to `timeout` and then stops (or fails, depending on `onTimeout`).
 
 ### camel-main - startupRecorder jfr fails the start without camel-jfr, and the dev profile honors tracingStandby=false
 
@@ -596,6 +690,24 @@ The `recordExceptions` and `ignoreExceptions` of a named Resilience4j configurat
     
 
 A list in the inline configuration replaces the one of the named configuration, as for the other options.
+
+### camel-support - KeyValueIdempotentRepository can forget old ids, and MemoryKeyValueRepository can have a limit
+
+Good to know
+
+`KeyValueIdempotentRepository` has the new option `ttl`, which is how long a message id is kept, and `MemoryKeyValueRepository` has the new option `maximumSize`, which is how many entries it keeps. By default, there is no limit, as before.
+
+Use them when you have replaced the deprecated `MemoryIdempotentRepository`: it kept the last 1000 ids, but a `KeyValueIdempotentRepository` in memory keeps the id of every message until the application stops. The same limit as before, with the ids that were added first removed:
+
+```java
+MemoryKeyValueRepository store = new MemoryKeyValueRepository();
+store.setMaximumSize(1000);
+IdempotentRepository repo = new KeyValueIdempotentRepository(store);
+```
+
+`MemoryKeyValueRepository` now also removes expired entries that nobody reads, when new entries with a time to live are stored. Before, they stayed in memory until `keys()` or `size()` was called. This is also the store that the Cache EIP and the State Store component use by default.
+
+See [A limit for the ids](../components/next/eips/idempotentConsumer-eip.md#_a_limit_for_the_ids).
 
 ### camel-support - KeyValueRepository stores text as text and binary as byte\[\], never Java serialization
 
@@ -745,6 +857,35 @@ The `configAdminPid` and `configAdminFileName` parameters of the `camel:run` goa
 
 The Camel CLI (`camel-kamelet-main`) no longer ships Spring Framework (`spring-context` and its dependencies), as it was only there for the Spring XML support. The Spring annotations for dependency injection (`@Component`, `@Autowired`, …​) are still downloaded on demand. Routes or beans that use other Spring classes must add the dependency, such as `camel.jbang.dependencies=org.springframework:spring-context:<version>`.
 
+### camel-xml-io-dsl, camel-yaml-dsl - transformers and validators in XML and YAML files are used
+
+Behavior change
+
+The `transformers` and `validators` of a YAML file, and of an XML file with `<transformers>` or `<validators>` as the root element, are now registered, and the routes use them. Before, they were read, or ignored, without a message, and a route with a matching `inputType` or `outputType` failed with `No Transformer found` or `No Validator found`.
+
+They can also be inside `<camel>`, after `<dataFormats>`:
+
+```xml
+<camel>
+  <transformers>
+    <endpointTransformer uri="direct:upper" fromType="raw" toType="shout"/>
+  </transformers>
+  <validators>
+    <predicateValidator type="shout">
+      <simple>${body} contains '!'</simple>
+    </predicateValidator>
+  </validators>
+  <!-- routes -->
+</camel>
+```
+
+If you have such definitions in your files, check them before you upgrade:
+
+-   A validator can now reject messages, and a transformer changes them.
+    
+-   Camel does not start if a definition refers to a class, bean, or endpoint that does not exist.
+    
+
 ### camel-xml-jaxp - the SAX parser of XmlConverter refuses a DOCTYPE
 
 Breaking
@@ -777,6 +918,16 @@ These endpoints still accept a `DOCTYPE`, as before, and Camel still does not re
 -   `xquery` with your own Saxon `Configuration`, when that `Configuration` accepts a `DOCTYPE`.
     
 
+### camel-yaml-dsl - a bean can use a bean that is created later
+
+Good to know
+
+A bean in a YAML file can now use a bean from `camel.beans` in `application.properties`, from a Java or Groovy class, or from another YAML file, as in XML. Its type can also be a Groovy class. Before, the application did not start, with `No bean could be found in the registry`.
+
+Camel tries to create the beans of the YAML files early, as before. A bean that cannot be created at that time is now created when the routes are loaded, and Camel logs the reason at INFO level. When it is still not possible, such as for a wrong class name, the application does not start, with the same error as before.
+
+In dev mode, the beans of a file that failed to load are now created again when you correct the file.
+
 ### camel-yaml-dsl - a top-level errorHandler is for the routes of its own file
 
 Breaking
@@ -795,6 +946,14 @@ If you have several files and rely on the `errorHandler` of one of them, the rou
 Camel logs a WARN for a file with a top-level `errorHandler` and nothing it is for.
 
 The top-level `errorHandler` of a file is now also used before the one of a route configuration, as in Java. To use the one of a route configuration in some of the routes of the file, write the `errorHandler` on the other routes instead of at the top level.
+
+### camel-yaml-dsl - map keys in brackets of bean properties are kept as written
+
+Behavior change
+
+In the properties of a bean and the parameters of a Kamelet in YAML, keys inside `[…​]` are now passed as written instead of being converted from dash-case to camelCase. For example, `args[x-message-ttl]` used to bind as the key `xMessageTtl`, and now binds as `x-message-ttl`. Code that reads the camel-cased key from that map must be updated. The property name outside the brackets is still converted from dash-case to camelCase.
+
+A YAML list as a property value still fails, but the error now names the property and suggests `name[0]: value` or `name[key]: value` instead of only `Unsupported type: SEQUENCE`.
 
 ### camel-yaml-dsl - the steps after an onException with no steps of its own stay in the route
 
@@ -816,7 +975,7 @@ With `clientRequestValidation`, the answer to a request that is refused had the 
 
 Behavior change
 
-With `bindingMode` `auto` or `json_xml`, an `Accept` header that names only one of JSON and XML selected that format, even when `produces` named only the other one or, with `auto`, the service had no data format for it. A browser, which accepts XML and `**/**`, then got a 500, the `toString()` of the object, or XML with the `Content-Type` `application/json` from a service that answers JSON. The object is now written in the other format in these cases. A `Content-Type` of the selected format that the route sets, and a body that is already text, bytes or a stream, are kept.
+With `bindingMode` `auto` or `json_xml`, an `Accept` header that names only one of JSON and XML selected that format, even when `produces` named only the other one or, with `auto`, the service had no data format for it. A browser, which accepts XML and `*/*`, then got a 500, the `toString()` of the object, or XML with the `Content-Type` `application/json` from a service that answers JSON. The object is now written in the other format in these cases. A `Content-Type` of the selected format that the route sets, and a body that is already text, bytes or a stream, are kept.
 
 ### camel-core - Rest DSL: CORS credentials require a configured origin
 
@@ -1122,6 +1281,12 @@ The exception is a `com.aliyun.tea.TeaException` in the form that the SDK throws
 
 A route that tests the `code` key of the body for an error needs `onException`, or `doTry` and `doCatch`, now. An error handler that redelivers now sends such a request again. A test that mocks the client must return a body with the `Code` `OK` for a send that succeeds.
 
+### camel-amqp - CamelAmqpContentType header maps AMQP content-type
+
+Behavior change
+
+The `camel-amqp` consumer now sets the `CamelAmqpContentType` header from the AMQP `content-type` property of each received message (regardless of `includeAmqpAnnotations`), and the producer sets the AMQP `content-type` property of the sent message from `CamelAmqpContentType` when sending a `BytesMessage` (an AMQP `data` section, such as a `byte[]` body or with `jmsMessageType=Bytes`). Previously, `CamelAmqpContentType` was dropped by the default `Camel*`/`camel*` out filter of `JmsHeaderFilterStrategy` and was never sent. A bridging route (`from("amqp:…​") …​ .to("amqp:…​")`) now forwards the received `content-type` when sending a `BytesMessage`, even if the route changed the body. To opt out, remove the header with `removeHeader("CamelAmqpContentType")` before the producer.
+
 ### camel-amqp - includeAmqpAnnotations with a plain JmsConfiguration
 
 Breaking
@@ -1195,6 +1360,14 @@ Note that the content of a `resource:` location is read as text and evaluated as
 Behavior change
 
 The default `delay` of the `aws-cloudtrail` consumer is now 5000 ms (5 seconds) instead of 500 ms. AWS allows two `LookupEvents` requests per second per account and Region, so one consumer polling every 500 ms used the whole quota, and CloudTrail makes events visible minutes after they happen anyway. Set `delay=500` on the endpoint to keep the old polling rate.
+
+### camel-aws-cloudtrail, camel-couchdb, camel-jooq, camel-keycloak - the consumers set the batch properties
+
+Behavior change
+
+These consumers now set the `CamelBatchSize`, `CamelBatchIndex` and `CamelBatchComplete` exchange properties on each exchange of a poll, as the other batch consumers do. The batch of the `couchdb` consumer has only the changes that it routes, not the ones skipped by `updates=false` or `deletes=false`.
+
+An aggregator with `completionFromBatchConsumer` now completes its groups at the end of each poll of these consumers. Before, it only completed them by another completion, such as `completionTimeout` or `completionSize`. If the groups should still collect the exchanges of several polls, remove `completionFromBatchConsumer` from the aggregator.
 
 ### camel-aws-parameter-store - the names in the CamelAwsParameterStoreNames header are trimmed
 
@@ -1300,6 +1473,16 @@ When the `aws2-s3` consumer is configured with `fileName` (single-object mode), 
     
 
 Other errors (such as `NoSuchBucket` or `403 AccessDenied`) still fail the poll. With `ignoreBody=true`, the consumer calls `HeadBucket` once on the first missing object to distinguish a missing bucket from a missing key (a `403` from `HeadBucket` keeps the empty poll for object-only permissions).
+
+### camel-aws2-s3 - copyObject applies CamelAwsS3CannedAcl, CamelAwsS3Metadata, CamelAwsS3StorageClass and storageClass
+
+Behavior change
+
+The `copyObject` producer operation of `camel-aws2-s3` now applies the `CamelAwsS3CannedAcl`, `CamelAwsS3Metadata` (with `MetadataDirective.REPLACE` when the map is non-empty), and `CamelAwsS3StorageClass` headers as well as the `storageClass` endpoint option. Before, `copyObject` ignored them.
+
+Because the `aws2-s3` consumer and the `getObject` and `headObject` operations set `CamelAwsS3Metadata` and `CamelAwsS3StorageClass` on the message, routes that consume or fetch an object and then run `copyObject` on the same exchange will now apply those headers to the copied object (and send `MetadataDirective.REPLACE` when `CamelAwsS3Metadata` is non-empty). With `MetadataDirective.REPLACE`, S3 replaces system metadata (`Content-Type`, `Cache-Control`, `Content-Disposition`, and `Content-Encoding`) as well as user metadata; `copyObject` forwards `CamelAwsS3ContentType`, `CamelAwsS3ContentControl`, `CamelAwsS3ContentDisposition`, and `CamelAwsS3ContentEncoding` when set, otherwise S3 defaults `Content-Type` to `binary/octet-stream` and clears the other system headers. For example, a restored `GLACIER` object reports `CamelAwsS3StorageClass=GLACIER`, so a restore-then-copy route will now archive the copy again instead of creating a `STANDARD` copy unless `CamelAwsS3StorageClass` is removed or overridden. Remove those headers before `copyObject` if you want S3 to keep its default server-side copy behavior.
+
+In addition, `CamelAwsS3CannedAcl` now accepts S3 canned ACL values such as `public-read` as well as `ObjectCannedACL` enum names such as `PUBLIC_READ`, and fails with the list of allowed values when an unknown value is given.
 
 ### camel-aws2-s3 - includeFolders=false also skips zero-byte objects whose key ends with /
 
@@ -1418,6 +1601,12 @@ Behavior change
 
 `EventhubsReloadTriggerTask` now writes an Event Hubs checkpoint after each event. Previously no checkpoint was written, so after a restart the task started at `EventPosition.latest()` and ignored `SecretNewVersionCreated` events that arrived while the application was down (the application resolves the current secret values when it starts). Now a restart replays the `SecretNewVersionCreated` events since the last checkpoint, up to the retention of the hub, and a matching event triggers a context reload right after startup.
 
+### camel-azure-storage-blob - accessKey and sasToken infer credentialType when it is not set
+
+Behavior change
+
+When `credentialType` is not set, all three client identity options (`azureClientId`, `azureClientSecret` and `azureTenantId`) select `AZURE_IDENTITY` first, even when another credential option is also set. Otherwise, a configured `credentials` object selects `SHARED_KEY_CREDENTIAL`, a non-empty `accessKey` selects `SHARED_ACCOUNT_KEY`, and a non-empty `sasToken` selects `AZURE_SAS`; when none is set the component uses `AZURE_IDENTITY`. If both `accessKey` and `sasToken` are set, the access key takes precedence. Empty `accessKey` and `sasToken` values do not trigger inference. An explicitly configured `credentialType` is unchanged. If an endpoint sets only `accessKey` or `sasToken` but intends to use `AZURE_IDENTITY`, set `credentialType=AZURE_IDENTITY` explicitly.
+
 ### camel-azure-storage-blob - an unsupported credentialType fails at startup
 
 Breaking
@@ -1429,6 +1618,36 @@ The `credentialType` option supports `SHARED_ACCOUNT_KEY`, `SHARED_KEY_CREDENTIA
 Breaking
 
 A URI with path segments after the container, such as `azure-storage-blob://account/container/folder/file.txt`, now fails at startup; before, the extra segments were silently ignored. Set the blob with the `blobName` option instead. The same applies to `azure-storage-datalake` after the file system name (use the `directoryName` and `fileName` options).
+
+### camel-azure-storage-datalake - createFile no longer sets the CamelAzureStorageDataLakeFileClient header
+
+Behavior change
+
+The `createFile` operation still returns the created `DataLakeFileClient` as the message body, but it no longer sets the `CamelAzureStorageDataLakeFileClient` header on the exchange. Previously, a later file operation in the same route silently used that header and acted on the newly created file regardless of its own `fileName`. For example, `createFile?directoryName=dir&fileName=a.txt` followed by `appendToFile?fileName=a.txt` appended to `dir/a.txt`, and now appends to `a.txt` in the root of the file system, as the file operations take `fileName` from there.
+
+To keep the old behavior, give the file operation the full path, such as `appendToFile?fileName=dir/a.txt`, or set the header from the body after `createFile`, and before the body is replaced with the content to append:
+
+```java
+from("direct:start")
+    .to("azure-storage-datalake:account/fs?operation=createFile&directoryName=dir&fileName=a.txt")
+    .setHeader("CamelAzureStorageDataLakeFileClient", body())
+    .setBody(constant("some content"))
+    .to("azure-storage-datalake:account/fs?operation=appendToFile");
+```
+
+With this header, `fileName` and `fileSystemName` are no longer required for a file operation.
+
+### camel-azure-storage-datalake - The CamelAzureStorageDataLakeLeaseId header is now used
+
+Behavior change
+
+The producer ignored the `CamelAzureStorageDataLakeLeaseId` header. It is now the lease ID of the request for `appendToFile`, `getFile`, `downloadToFile`, `deleteFile`, `flushToFile`, `upload`, `uploadFromFile`, `createFile`, `deleteDirectory` and `deleteFileSystem`, unless the `CamelAzureStorageDataLakeRequestCondition` header has a lease ID. A route that sets the header, or still has it from an earlier step, now fails with the HTTP status 412 when the lease does not match. Remove the header before the operations that must not check the lease.
+
+### camel-azure-storage-datalake - The recursive consumer with fileDir keeps subdirectories
+
+Behavior change
+
+The consumer with `fileDir` and `recursive=true` now writes each listed file to its path relative to the `path` option under `fileDir`, creating subdirectories as needed, instead of directly into `fileDir`. Previously, files with the same name in different directories (for example `a/x.csv` and `b/x.csv`) overwrote each other. A consumer without `recursive=true` or with `fileName`, and the `downloadToFile` operation, still write directly into `fileDir`.
 
 ### camel-azure-storage-queue - an unsupported credentialType fails at startup
 
@@ -1451,6 +1670,14 @@ In a CSV model (`@CsvRecord` and the classes it links to), two `@DataField` anno
 Positions with gaps (for example `1`, `2`, `4`) are still allowed, and the default values of such a model are now also set when a line has fewer fields than the model, instead of failing with a `NullPointerException`. The default values are now also set when a line only misses its last field (with or without gaps in the positions): before, they were only set when the line was short by more than one field. A primitive field (for example `int`) at a position that the line does not have now gets its default value too; before, it kept the Java default (`0`).
 
 A CSV line with a value at a position that has no `@DataField` still fails, but with an `IllegalArgumentException` that names the line and the position, instead of "No position N defined for the field". In all the Bindy formats (CSV, fixed-length and key-value pair), unmarshalling with a model that has an interface or an abstract class as the type of a `@Link` field now fails with an `IllegalArgumentException` that names the field, instead of a `RuntimeCamelException` caused by an `InstantiationException`. Such a model can still be marshalled.
+
+### camel-bindy - CSV unmarshal skips blank lines and always honours @CsvRecord(allowEmptyStream)
+
+Behavior change
+
+CSV unmarshalling now skips empty lines, and lines with only whitespace when `trimLine` is enabled (the default), as the fixed-length format does. Before, such a line was bound as a record with default values, or it failed with a mandatory field error when the model has required fields.
+
+`@CsvRecord(allowEmptyStream = true)` is now honoured whenever unmarshalling produces no records (for example, a stream with only a header line or blank lines), instead of only when `InputStream.available() == 0`. Streams that report `available() == 0` while still containing data are now read normally instead of returning an empty list.
 
 ### camel-box - getAllEnterpriseOrExternalUsers honors fields without filterTerm
 
@@ -1483,6 +1710,14 @@ Behavior change
 The `GET_ALL` and `INVALIDATE_ALL` actions of `caffeine-cache` and `caffeine-loadcache` now take the `CamelCaffeineKeys` header as a `Set`, any other `Iterable` or array, or a comma separated `String` of keys. Before, a value that did not convert to a `Set` (such as a `String`) made `GET_ALL` fail and made `INVALIDATE_ALL` remove every entry of the cache. Now a header of any other type fails the exchange with an `IllegalArgumentException`, and `INVALIDATE_ALL` removes every entry only when the header is not set.
 
 The keys of `PUT_ALL`, `GET_ALL` and `INVALIDATE_ALL` are now converted to a `String`, the same way as the `CamelCaffeineKey` header of the single-key actions. `PUT_ALL` stores the keys of the `Map` as a `String`, and `GET_ALL` and `INVALIDATE_ALL` convert each key of the `CamelCaffeineKeys` header to a `String`. An entry that your application put into a shared cache with a key of another type (such as an `Integer`) is no longer found or removed by these actions, and the `CacheLoader` of `caffeine-loadcache` gets `String` keys on `GET_ALL`. Use `String` keys for entries that routes read or remove.
+
+### camel-caffeine, camel-ehcache, camel-hazelcast, camel-infinispan, camel-jcache, camel-redis - the aggregation repositories keep a group that is a list
+
+Behavior change
+
+The aggregation repositories of these components, and `KeyValueAggregationRepository` with a `MemoryKeyValueRepository`, now store the group of `GroupedBodyAggregationStrategy` also when `allowSerializedHeaders` is `false`, which is the default. Before, only the last message of each group was left, and the others were lost without an error.
+
+With `GroupedExchangeAggregationStrategy` and `GroupedMessageAggregationStrategy`, the exchange now fails with an error, as their values cannot be serialized. Before, messages were lost here too. Nothing changes when `allowSerializedHeaders` is `true`.
 
 ### camel-camunda - failJob of the job of the worker keeps retries
 
@@ -1605,6 +1840,18 @@ Breaking
 
 `DigitalSignatureConfiguration.getPrivateKey()` and `DigitalSignatureEndpoint.getPrivateKey()` now return the value of the `privateKey` option. Before, they looked up the key of the `alias` in the keystore with the `password` option, and failed with a `NullPointerException` when no password was set. Code that wants the keystore entry calls `DigitalSignatureConfiguration.getPrivateKey(alias, password)`. The sign operation itself is not changed.
 
+### camel-cxf - POJO producer requires Holder for OUT parameters
+
+Breaking
+
+The CXF POJO producer now requires a `jakarta.xml.ws.Holder` argument for every pure `OUT` parameter at its Java method-argument position. With `wrapped=true`, the request wrapper occupies the first position, so a body `OUT` or `INOUT` parameter in that position is represented by the wrapper and its updated value is read from the reply `MessageContentsList`.
+
+Previously, a missing `OUT` `Holder` could be accepted in some cases. For example, a SOAP-header combination such as `[in, null, header]` could pass validation. An `OUT` parameter before an input parameter could also cause the service to be invoked with `null` for that input. In other cases, CXF failed later while processing the response, after the service had run. These requests are now rejected before the service is invoked.
+
+For `wrapped=false`, provide the `Holder` at the corresponding Java method argument position. For `wrapped=true`, later `OUT` and `INOUT` parameters require a `Holder` at their corresponding positions. Fill intervening positions between the request wrapper and a later output parameter with empty `Holder` instances.
+
+For `INOUT` parameters with `wrapped=false`, a plain value remains valid. Supplying a `Holder` is optional and allows the updated value to be copied into it. With `wrapped=true`, a later `INOUT` parameter requires a `Holder` because its input value is already in the request wrapper. An `INOUT` SOAP header (`header = true`) is not part of the request wrapper: set the input header value on its `Holder`.
+
 ### camel-cxf, camel-cxfrs - the continuation timeout error names the continuationTimeout option
 
 Behavior change
@@ -1626,6 +1873,12 @@ A `CamelDestination` or `CamelConduit` created without a `HeaderFilterStrategy` 
 Behavior change
 
 When the `cxfrs` producer copies the headers of a response to the message, a header named after one of the CXF request properties `org.apache.cxf.request.uri`, `org.apache.cxf.request.method`, `org.apache.cxf.message.Message.PATH_INFO` and `org.apache.cxf.message.Message.QUERY_STRING` was set as `CamelHttpUri`, `CamelHttpMethod`, `CamelHttpPath` or `CamelHttpQuery`. Such a header now keeps its own name. The header filter strategy now also applies to the Camel header name that a response header is mapped to: with the default `CxfRsHeaderFilterStrategy`, a response header named `org.apache.cxf.message.Message.ENCODING` or `org.apache.cxf.message.Message.RESPONSE_CODE` no longer sets `CamelHttpCharacterEncoding` or `CamelHttpResponseCode`. `Content-Type` is mapped as before, and the producer still sets `CamelHttpResponseCode` from the status of the response.
+
+### camel-cxfrs - the proxy-based producer no longer fails with an InvocationTargetException
+
+Behavior change
+
+With the proxy-based client API (`httpClientAPI=false`) and `synchronous=true`, an HTTP error of the service failed the exchange with a `java.lang.reflect.InvocationTargetException`. It is now a `CxfOperationException`, as without `synchronous=true`, or the `WebApplicationException` of CXF with `throwExceptionOnFailure=false`. Any other exception of the proxy, for example a `ProcessingException` when the connection fails, is no longer wrapped either. Without `synchronous=true`, the same applies to an exception that the proxy throws before it sends the request. A route that catches `InvocationTargetException` must catch these exceptions instead.
 
 ### camel-cyberark-vault - the conjurClient option is an advanced option, the component secretId option is deprecated
 
@@ -1684,7 +1937,7 @@ A DataSonnet script that `camel transform dataweave` of an older version generat
 
 Breaking
 
-DataSonnet read every number of more than 15 digits in a JSON document, also a decimal such as `51.50735091234567`, as a string with an internal marker, and wrote it in JSON as `"_LARGE_INT_51.50735091234567"`. Such a number is now written as the number. A script that removed the marker itself can stop doing that.
+DataSonnet read every number of more than 15 digits in a JSON document, also a decimal such as `51.50735091234567`, as a string with an internal marker, and wrote it in JSON as `"__LARGE_INT__51.50735091234567"`. Such a number is now written as the number. A script that removed the marker itself can stop doing that.
 
 A number below 2^53 is an ordinary number that a script can calculate with. A larger number, such as the id `12345678901234567`, is written with all its digits, and calculating with it fails.
 
@@ -1992,6 +2245,16 @@ Breaking
 With the default `jailStartingDirectory=true`, a `file` producer whose endpoint has no directory, and which therefore writes a relative file name in the working directory of the JVM, now refuses an absolute file name: a name starting with `/` or `\`, or with a drive such as `C:/`, `C:\` or `C:` alone, on any platform. On Windows, any other name with a drive, such as `C:report.txt`, is refused too, as it is relative to the current directory of that drive. The exchange fails with an `IllegalArgumentException` stating that the filename is jailed to the starting directory, as for a name that goes above the working directory. The remote file producers (`ftp`, `ftps`, `sftp`, `mina-sftp`, `scp` and `azure-files`) refuse such a name in the same case since Camel 4.24.
 
 When the endpoint has a directory, an absolute name is relative to it, as before. To write files at absolute paths, put the directory in the endpoint uri and use a relative file name, or set `jailStartingDirectory=false` on the endpoint. The `smb` producer is not affected: without a path, it writes in the root directory of the share.
+
+### camel-file - local work file handle is updated after rename
+
+Behavior change
+
+When a `file` producer renames a local work file (from `CamelFileLocalWorkPath`) to its target and clears the header, it now updates the message body’s `java.io.File` handle (a `File` body, `GenericFile.getBody()`, and/or `GenericFile.getFile()`) to the renamed target file. When `tempFileName` or `tempPrefix` is used, the handle is also updated after the temporary file is renamed to the final target.
+
+A plain route pipeline with a second `file` producer (or a later step that reads the body) no longer fails and no longer needs the `convertBodyTo(byte[].class)` workaround described in the Camel 4.24 entry "camel-mina-sftp - the local work file is deleted when the exchange is done".
+
+An exchange copy made before the rename (for example with `multicast`, `wireTap`, or `aggregate`) still has the `CamelFileLocalWorkPath` header, so a `file` producer in that copy fails. When the `CamelFileLocalWorkPath` header names a local work file that no longer exists, the `file` producer now throws a `GenericFileOperationFailedException` naming the missing file instead of falling back to streaming the body and failing to read the missing file. A route that replaces the body with another `File` while keeping the `CamelFileLocalWorkPath` header used to write that file, and now gets this exception; remove the header when setting the new body (`removeHeader(Exchange.FILE_LOCAL_WORK_PATH)`).
 
 ### camel-file - readLock=fileLock deletes orphaned marker files on startup
 
@@ -2362,6 +2625,12 @@ Breaking
 
 The `sslContextParameters` option of `iggy`, and `useGlobalSslContextParameters` of its component, never had an effect: the Iggy Java client has no option for these TLS settings, so they only turned TLS on, and the configured trust store, key store (client certificate), protocols and cipher suites were not used. The server certificate was checked with `tlsCertificatePath` or the default trust store of the JVM. An endpoint with `sslContextParameters`, or with `useGlobalSslContextParameters=true` and a global `SSLContextParameters`, now fails to start. Remove the option, and use `tlsEnabled` and `tlsCertificatePath`. Without `tlsCertificatePath`, the server certificate is checked with the default trust store of the JVM, which the `javax.net.ssl.*` system properties configure.
 
+### camel-infinispan - a cache that the server does not have is named in the error
+
+Behavior change
+
+When the cache of a remote Infinispan endpoint or repository does not exist on the server, it failed with a `NullPointerException` that did not name the cache: a consumer at start, when it resolves the cache to add its listener, and a producer or a repository on first use. It still fails at the same point, now with an `IllegalStateException` that names the cache, such as `The cache products does not exist on the Infinispan server`.
+
 ### camel-infinispan - no longer depends on infinispan-query
 
 Breaking
@@ -2379,6 +2648,14 @@ The remote aggregation repository (`InfinispanRemoteAggregationRepository`) now 
 Setting `hosts` is now required when neither `cacheContainer` nor `cacheContainerConfiguration` is set. Omitting all three now fails at startup with a clear error message, instead of silently connecting to `127.0.0.1:11222`.
 
 Additionally, setting `secure=true` without both `username` and `password` now fails at startup with a clear error message, instead of silently connecting without authentication and failing later at the Infinispan server.
+
+### camel-infinispan, camel-zookeeper - the id of the cluster service is optional
+
+Good to know
+
+The Infinispan and ZooKeeper cluster services now use a random id when you do not set one, and log it. Before, they did not start without an `id`. An `id` that you set is used as before.
+
+Check that your `id` is different for each member of the cluster. With Infinispan, two members with the same `id` can both be the leader at the same time. If you have only one configuration for all members, remove the `id`.
 
 ### camel-influxdb - checkDatabaseExistence and the retentionPolicy default
 
@@ -2571,6 +2848,12 @@ Breaking
 
 `allowContextMapAll` is no longer listed as an option of the `json-validator` endpoint. It was inherited from the resource endpoints, where it is meant for template components, and it had no effect on `json-validator`: remove it from the URI. The Endpoint DSL builder of `json-validator` no longer has the `allowContextMapAll()` method: remove the call.
 
+### camel-jsonpath - rootless easy predicates also test the root object, and rooted deep scans keep ..
+
+Behavior change
+
+Rootless easy JSONPath predicates (such as `price < 10`) are now parsed as `$..[?(@.price < 10)]` instead of `$..*[?(@.price < 10)]`, so they can now also match the root object (for example `{"price": 5}`). Rooted deep-scan predicates (such as `$..price < 10` or `$..a.b < 1`) now keep `..` instead of dropping it.
+
 ### camel-jt400 - the component no longer closes the connection pool set on it
 
 Behavior change
@@ -2604,6 +2887,16 @@ A batch that always fails is now consumed again and again, and the consumer does
 Behavior change
 
 With `breakOnFirstError=true`, a failed record no longer closes the Kafka consumer and creates a new one. The same consumer seeks back to the last committed offset, waits `breakOnFirstErrorDelayMs` milliseconds (default 1000), and polls again. A partition with no committed offset is seeked to the first record of the poll, or to the first record of the failed batch when that batch started in an earlier poll. With `offsetRepository` or a resume strategy, the consumer seeks to the stored offset. If the seek-back cannot work out the position, the consumer reconnects. A partition with no committed offset then follows `autoOffsetReset`. The failed record is still consumed again, and a record that always fails is still retried. The consumer stays in the group, so a break does not trigger a rebalance. Set `breakOnFirstErrorDelayMs=0` to poll again at once. The delay must stay below `max.poll.interval.ms`.
+
+### camel-kafka - clear() of the Kafka repositories works on a compacted topic
+
+Behavior change
+
+`KafkaIdempotentRepository.clear()` and `KafkaKeyValueRepository.clear()` now write a clear record with the reserved key `camel-repository-clear` to every partition of the topic, instead of one record without a key. A topic with `cleanup.policy=compact`, as the documentation of the repositories recommends, rejects a record without a key, so `clear()` failed on such a topic and nothing was removed. A clear record is the latest record of the reserved key in its partition, so compaction keeps it. Kafka orders records only within a partition, so a clear record removes only the entries of its own partition that were written before it: on a restart, on a topic with any number of partitions, the entries written before the clear do not come back, and the entries written after it are not removed by a clear record of another partition that is read back after them. Before, one clear record could be read back before the entries written before it in another partition, which came back on every restart, and after the entries written after it in another partition, which it removed.
+
+A clear record written by an older version, without a key or to one partition only, clears only its own partition, so entries of the other partitions that were written before it can come back on a restart until the next clear. An older version applies every clear record to the whole cache, so do not clear while older instances still use the topic: a clear record of one partition can remove entries written after the clear in another partition there. When writing a clear record to a partition fails, the other partitions are still tried and the failure is thrown; clear again to clear the partitions that failed. When no clear record could be written, the repository keeps its entries; when at least one was written, it stays cleared, as that partition is cleared on the other instances and on a restart.
+
+The key `camel-repository-clear` is reserved and cannot be used as a message id of `KafkaIdempotentRepository`, or as a key of `KafkaKeyValueRepository`: `add`, `remove`, `put`, `putIfAbsent` and `delete` of that key now throw an `IllegalArgumentException`, and a record of that key that is not a clear is ignored with a WARN. A put or add of that key after a clear would replace the clear record of its partition in a compacted topic, and the entries before the clear would come back on a restart.
 
 ### camel-kafka - closing the consumer waits at most commitTimeoutMs
 
@@ -3061,6 +3354,12 @@ and kqueue on macOS and BSD:
 
 Without them, `nativeTransport=true` and `unixDomainSocketPath` fail with `Unable to use native transport - both Epoll and KQueue are not available` (respectively `Unable to use unix domain sockets - …​`), as they already did when the jar of the platform was missing.
 
+### camel-netty-http - a request that cannot be turned into a message gets HTTP status 400
+
+Behavior change
+
+When the consumer cannot turn a request into a message, for example because of a malformed escape such as `%zz` in the request URI, it now answers with the HTTP status 400 and closes the connection. Before, it closed the connection without a response. This also applies to an exception that a custom `NettyHttpBinding` throws from `toCamelMessage`. The body of the response is empty, or the message of the exception with `muteException=false`. The consumer logs a WARN, which `logWarnOnBadRequest=false` turns off.
+
 ### camel-netty-http - CamelHttpAuthentication is set only after Camel checked the login
 
 Behavior change
@@ -3218,7 +3517,7 @@ A percent-encoded character in the key is now sent as given: before, it was deco
 
 Behavior change
 
-A value of the `body`, `header.`**, `variable.`** or `exchangeProperty.*` options that is loaded from a resource (`file:`, `classpath:`, `http:` and so on) is now converted in the same way as a value written in the option: a whole number becomes an `Integer`, or a `Long` if it is too large for an `Integer`. Before, only `true` and `false` were converted (to a `Boolean`), and a number loaded from a resource stayed a `String`. A trailing line break or spaces around the number, or around `true` and `false`, do not matter: a resource with `123` and a line break becomes the `Integer` 123. Any other text from a resource is kept as is, line breaks included.
+A value of the `body`, `header.*`, `variable.*` or `exchangeProperty.*` options that is loaded from a resource (`file:`, `classpath:`, `http:` and so on) is now converted in the same way as a value written in the option: a whole number becomes an `Integer`, or a `Long` if it is too large for an `Integer`. Before, only `true` and `false` were converted (to a `Boolean`), and a number loaded from a resource stayed a `String`. A trailing line break or spaces around the number, or around `true` and `false`, do not matter: a resource with `123` and a line break becomes the `Integer` 123. Any other text from a resource is kept as is, line breaks included.
 
 ### camel-openai - audio replies are read as with Camel 4.22
 
@@ -3312,6 +3611,12 @@ Behavior change
 Good to know
 
 The `batch` operation now resolves a `jsonSchema` such as `resource:classpath:schemas/ticket.schema.json` when the endpoint starts, as the `chat-completion` and `responses` operations do. Before, it took the value as the schema itself and failed every exchange with `Invalid JSON schema content provided in header/option`.
+
+### camel-openapi-java - a query template of a Rest DSL path is no longer part of the OpenAPI path
+
+Behavior change
+
+For a Rest DSL path with a query template, such as `get("/users?auth={myAuth}")`, the generated OpenAPI document had the path `/users?auth={myAuth}`, which is not valid, and a query parameter `myAuth`. It now has the path `/users` and the query parameter `auth`, which is the name that the client sends. A parameter that the Rest DSL declares for it must be named `auth` as well. The routes work as before. Clients generated from the document may have to be generated again.
 
 ### camel-openapi-rest-dsl-generator - generated XML with a rest configuration has camel as root element
 
@@ -3658,6 +3963,14 @@ Idle core threads can still time out after 60 seconds with the default executor 
 
 The `CamelReactiveStreamsServiceFactory` SPI now provides an additional `newInstance` overload that accepts a `ReactiveStreamsBackpressureStrategy`. Existing custom implementations remain compatible and inherit the default implementation, which delegates to the original `newInstance` method.
 
+### camel-resilience4j, camel-microprofile-fault-tolerance - inheritErrorHandler: a call that the open circuit breaker rejects fails
+
+Behavior change
+
+With `inheritErrorHandler=true` and no `onFallback`, a call that is rejected because the circuit breaker is open now fails, and the error handler of the route handles the exception (`CallNotPermittedException` with Resilience4j, `CircuitBreakerOpenException` with Fault Tolerance). Before, the route went on as if the call had worked, also when the circuit breaker opened between two redeliveries of the same message, so the message was lost.
+
+With Resilience4j, set `throwExceptionWhenHalfOpenOrOpenState` to `false` to keep the old behavior. Without `inheritErrorHandler`, nothing changes.
+
 ### camel-resilience4j - rejections and timeouts always count as failures for fallback
 
 Behavior change
@@ -3805,6 +4118,31 @@ Behavior change
 When all producers of a SEDA endpoint stop, the endpoint’s queue reference is now kept as long as it still holds messages — it is only removed when the queue is empty. Previously, the queue reference was always removed on the last producer stop, so a consumer that started afterwards received a fresh empty queue and lost the buffered messages. The empty-queue case is unaffected: a queue that holds no messages when its last producer stops is still removed as before.
 
 A retained queue is released once a consumer has drained it and its endpoint shuts down, or when the SEDA component (or the CamelContext) itself stops. While the queue holds undelivered messages, any attempt to create a new SEDA endpoint for the same key with different queue parameters (for example a different `size` or `multipleConsumers` setting) will raise an `IllegalArgumentException` ("Cannot use existing queue …​") when its producer or consumer starts, the same error that was already raised when the endpoint was still active. Before this change, the released queue was silently replaced with a fresh one, which caused the buffered messages to be discarded.
+
+### camel-seda - failed multicast copies are reported to the consumer ExceptionHandler
+
+Behavior change
+
+With `multipleConsumers=true` (even with a single consumer), a multicast copy that still has an exception when the consumer finishes is now reported to that consumer’s `ExceptionHandler`. The multicast has no aggregation strategy, so previously the original exchange never received the copy’s exception and the consumer’s `ExceptionHandler` was not called.
+
+This changes the runtime behavior in three cases:
+
+-   `@Consume` and `noErrorHandler()` consumers now log a `WARN` where they were previously silent.
+    
+-   Routes using the default error handler now log a `WARN` with a stack trace after the `Failed delivery` `ERROR`, matching the single-consumer path.
+    
+-   With `bridgeErrorHandler=true`, the failure is also bridged.
+    
+
+Exceptions that are handled by an error handler (such as `onException().handled(true)` or a dead letter channel) are cleared from the exchange and are not reported. The single-consumer path is unchanged.
+
+### camel-seda - idle consumers no longer delay the shutdown
+
+Behavior change
+
+When Camel stops, the idle threads of a `seda` consumer now end at once. Before, each consumer waited up to its `pollTimeout` (1 second by default), one consumer after the other, so an application with many `seda` routes stopped slowly or reached the shutdown timeout.
+
+Messages that are on the queue when Camel stops are still processed. A message that is sent to the queue while Camel already stops was often still processed during this wait. Now this is less likely, so stop sending before you stop Camel.
 
 ### camel-seda - size and concurrentConsumers sentinel values are now respected
 
@@ -4159,7 +4497,7 @@ When `tableName` is set on `JdbcMessageIdRepository` (including `JdbcCachedMessa
 
 Breaking
 
-`camel-sql` now provides a properties function named `sql`, which reads secrets from a database table configured with the `camel.vault.sql.` **options (see [Configuration Security using Vaults](security.md)). When `camel-sql` is on the classpath, a placeholder that starts with `sql:`, such as `{{sql:timeout}}` for a property named `sql` with a default value, is now resolved by this function, which fails when the `camel.vault.sql.`** options are not set. Rename such a property.
+`camel-sql` now provides a properties function named `sql`, which reads secrets from a database table configured with the `camel.vault.sql.*` options (see [Configuration Security using Vaults](security.md)). When `camel-sql` is on the classpath, a placeholder that starts with `sql:`, such as `{{sql:timeout}}` for a property named `sql` with a default value, is now resolved by this function, which fails when the `camel.vault.sql.*` options are not set. Rename such a property.
 
 ### camel-sql - with allowNamedParameters=false, :#name text in the query is not a named parameter
 
@@ -4168,6 +4506,16 @@ Behavior change
 With `allowNamedParameters=false`, a query that contains the text `:#name` (for example inside a string literal) was still read as a query with named parameters: its parameters took the values of those names, or the exchange failed with `Cannot find key [name]`. Its parameters now take their values, in order, from the message body, as in any query without named parameters, and text such as `:#${header.name}` is no longer evaluated as a Simple expression. The same applies to the text `:?name` in a query that `useMessageBodyForSql=true` takes from the message body: its parameters take their values, in order, from the `CamelSqlParameters` header.
 
 `DefaultSqlPrepareStatementStrategy.createPopulateIterator` now takes the named values only when the prepared query no longer has the named parameters, so a subclass whose `prepareQuery` keeps them in the query gets the values in order, unless it also overrides `createPopulateIterator`.
+
+### camel-sql, camel-cassandraql - the aggregation repository keeps the group of the grouped and string strategies
+
+Behavior change
+
+`JdbcAggregationRepository` and `CassandraAggregationRepository` now store the group of the strategies that keep it in an exchange property until the group is complete, such as `GroupedBodyAggregationStrategy` and `StringAggregationStrategy`. Before, only the last message of each group was left, and the others were lost without an error.
+
+The values of the group must be serializable. With `GroupedExchangeAggregationStrategy` and `GroupedMessageAggregationStrategy` they are not, so the exchange now fails with an error that says so. Before, messages were lost here too. Use `GroupedBodyAggregationStrategy`, or a strategy that keeps its result in the message body.
+
+A class of your own in the group must be allowed by the option `deserializationFilter`, as for the message body.
 
 ### camel-sql - sql and sql-stored: usePlaceholder, maxRows, outputHeader and batch expressions
 
@@ -4279,7 +4627,7 @@ Breaking
 
 A `@CamelSpringBootTest` class now fails at setup with an `IllegalStateException` when it has one of the annotations `@AutoStartupExclude`, `@EnableRouteCoverage`, `@EnableRouteDiagramDump` (camel-test-spring-junit6 only), `@EnableRouteDump`, `@MockEndpoints`, `@MockEndpointsAndSkip`, `@ShutdownTimeout` or `@StubEndpoints`, and its Spring context has no `SpringCamelContext`. Before, these annotations were ignored without a message. This usually happens when the Camel Spring Boot auto-configuration did not run: check that `camel-spring-boot-starter` is on the classpath, and use `@SpringBootTest` with a `@SpringBootApplication` class, or add `@EnableAutoConfiguration`. A `CamelContext` in a parent of the Spring context, or a lazily initialized one (for example with `spring.main.lazy-initialization=true`), is not found either. If the test does not need Camel, remove the annotations.
 
-With `@TestInstance(Lifecycle.PER_CLASS)`, the `CamelContext` is now started before the test methods run, unless `@UseAdviceWith` is used. Before, it was never started, and a call to `camelContext.start()` was ignored. A workaround that calls `SpringCamelContext.setNoStart(false)` and starts the `CamelContext` in the test is no longer needed. If the test advises the routes in a test method or in a `@BeforeEach` method, add `@UseAdviceWith`, as otherwise the routes are already running. When `@DirtiesContext` discards the Spring context after a test method, the Camel annotations are now also applied to the new one.
+With `@TestInstance(Lifecycle.PER_CLASS)`, the `CamelContext` is now started before the test methods run, unless `@UseAdviceWith` is used. Before, it was never started, and a call to `camelContext.start()` was ignored. A workaround that calls `SpringCamelContext.setNoStart(false)` and starts the `CamelContext` in the test is no longer needed. If the test advises the routes in a test method or in a `@BeforeEach` method, add `@UseAdviceWith`, as otherwise the routes are already running. When `@DirtiesContext` discards the Spring context after a test method, the Camel annotations are now also applied to the new one. The Camel annotations are now also applied when the beans are injected as constructor parameters. Before, the `CamelContext` could be started without them, for example with `@UseAdviceWith`: such a test now has to start the `CamelContext` itself.
 
 ### camel-test-spring-junit5, camel-test-spring-junit6 - @UseOverridePropertiesWithPropertiesComponent takes effect with @CamelSpringBootTest
 
@@ -4318,6 +4666,14 @@ Behavior change
 
 A timer with `fixedRate=true` and a `period` of 0 or less used to fail when the route started, because `java.util.Timer` rejects such a fixed-rate schedule. It now fires once, as a timer without `fixedRate` already does. `runLoggingLevel=OFF` now also turns off the "Timer task started" and "Timer task completed" lines, which were logged at TRACE before.
 
+### camel-tooling-maven - the ID of a Maven repository that is given as a URL
+
+Behavior change
+
+A Maven repository that is given as a plain URL, such as with the `--repos` option of the Camel CLI, now has an ID that is made from the URL, such as `custom-1f0c8e0f7a52`. Before, the IDs were `custom1`, `custom2` and so on, in the order of the repositories, so the same ID was used for other repositories in the next run.
+
+The local Maven repository keeps the ID that an artifact was downloaded from. So Camel looks up the artifacts of such a repository online once more, and an offline run may not find them before that. If your `settings.xml` has a server or mirror for an ID such as `custom1`, then give the repository an ID of your own, as in `--repos=myrepo=https://repo.example.com/maven`, and use that ID in `settings.xml`.
+
 ### camel-tooling-maven, camel-launcher - Maven and Maven Resolver upgrade
 
 Breaking
@@ -4333,7 +4689,7 @@ The bundled Maven and Maven Resolver libraries in `camel-tooling-maven` and `cam
 
 Maven Resolver 2.x ships with Maven 3.10.x and Maven 4. Users who embed or extend `camel-tooling-maven` and reference `maven-resolver-transport-http` directly must rename that dependency to `maven-resolver-transport-apache` (the artifact was renamed in Resolver 2.x).
 
-**Timeout system properties renamed.** Maven Resolver 2.x reads `aether.transport.http.connectTimeout` and `aether.transport.http.requestTimeout` (in millis). The previous names `aether.connector.connectTimeout` and `aether.connector.requestTimeout` are no longer recognised. The default connect timeout increased from 10 seconds to 30 seconds; Camel keeps its own default of 60 seconds for the request timeout. The full family of `aether.connector.` **properties (including `aether.connector.http.connectionMaxTtl`, `aether.connector.http.retryHandler.count`, `aether.connector.http.headers`, and others) has moved to `aether.transport.http.`** and `aether.transport.https.*`. Only `aether.connector.http.userAgent` still reads its old name as a fallback. Update any `JAVA_TOOL_OPTIONS` or JVM system property overrides to the new names.
+**Timeout system properties renamed.** Maven Resolver 2.x reads `aether.transport.http.connectTimeout` and `aether.transport.http.requestTimeout` (in millis). The previous names `aether.connector.connectTimeout` and `aether.connector.requestTimeout` are no longer recognised. The default connect timeout increased from 10 seconds to 30 seconds; Camel keeps its own default of 60 seconds for the request timeout. The full family of `aether.connector.*` properties (including `aether.connector.http.connectionMaxTtl`, `aether.connector.http.retryHandler.count`, `aether.connector.http.headers`, and others) has moved to `aether.transport.http.*` and `aether.transport.https.*`. Only `aether.connector.http.userAgent` still reads its old name as a fallback. Update any `JAVA_TOOL_OPTIONS` or JVM system property overrides to the new names.
 
 **Local-repository tracking keys.** Since Maven Resolver 2.0.23, the default tracking-key function is `nid_hurl`, which writes URL-qualified keys to `_remote.repositories`. Artifacts downloaded by `camel run` may not be recognised as already-available by a Maven 3.9.x build using the same local repository, so Maven 3.9 may re-fetch them and `mvn -o` (offline mode) may fail for those artifacts.
 
@@ -4368,6 +4724,12 @@ A form with an empty file, or with a file input that has no file chosen, is now 
 Behavior change
 
 The producer now fails the exchange with an `InvalidPayloadException` for any method other than GET, HEAD, DELETE, OPTIONS and TRACE when the body is a Map, a List or an object, as it does for a POST, PUT or PATCH. This is new for methods such as QUERY, or PROPFIND and SEARCH of WebDAV. Before, it sent such a request without a body. Marshal the body first, for example with `marshal().json()`.
+
+### camel-univocity-parsers - the columns of a message do not stay for the following messages
+
+Breaking
+
+When marshalling without configured headers, the columns were the keys of all maps marshalled so far: a key of one message added an empty column to all later messages, so the rows of a message depended on the messages before it and differed after a restart. Now the columns are the keys of the maps of the message that is marshalled. A key that a later row of a list adds is still a column of its own row and of the rows after it in that list (the rows before it are shorter), but it does not stay for the following messages. The column order now follows the maps of each message, in the order in which their keys first come, so a message whose map has the same keys in another order writes its columns in that order, and the values silently swap places for a reader that expects a fixed order. Set the headers when all messages must have the same columns in the same order, in particular when the messages are appended to the same file.
 
 ### camel-velocity - logger name of the Velocity engine, encoding of included classpath templates
 
@@ -4602,6 +4964,14 @@ Behavior change
 
 An option given to `camel export` (and to `camel dependency list` and `camel sbom`) on the command line now wins over the same setting in `application.properties` and the profile file, as for `camel run` since 4.24. Before, the file won: with `camel.jbang.camel-version=4.10.0` in the file, `camel export --camel-version=4.18.0` exported a project with Camel 4.10.0. This applies to `--runtime`, `--gav`, `--parent-pom`, `--java-version`, `--camel-version`, `--kamelets-version`, `--local-kamelet-dir`, `--spring-boot-version`, `--camel-spring-boot-version`, `--maven-wrapper`, `--camel-wrapper`, `--dir`, `--open-api`, `--exclude` and the Maven settings options. An option that is not given still takes its value from the file. A value of the user configuration (`camel config set`) is not given on the command line: the file wins over it, with `camel export` and also with `camel run`, where in 4.24 the user configuration won over the file.
 
+### Camel CLI - camel export to Spring Boot adds the starter of the cluster service
+
+Behavior change
+
+With `camel.cluster.<type>.` options in `application.properties`, `camel export --runtime=spring-boot` now adds the starter of the cluster service, such as `camel-kubernetes-cluster-service-starter`, for `consul`, `file`, `infinispan`, `jgroups-raft`, `kubernetes` and `zookeeper`. Before, the project had only the starter of the component, which does not set up the cluster service. If you added the starter with `--dep`, you no longer need it.
+
+The export also renames the options that have another name on Spring Boot, such as `camel.cluster.infinispan.hosts` to `camel.cluster.infinispan.remote.hosts`.
+
 ### Camel CLI - camel export without files has the routes of the directory
 
 Behavior change
@@ -4624,6 +4994,14 @@ After `camel run` of a directory, such as `camel run .`, an export without files
 Deprecation
 
 The `--openapi-version` option of `camel generate rest` is deprecated. It never had an effect: the OpenAPI version (3.0 or 3.1) is read from the specification. The option is still accepted, and will be removed in a future release.
+
+### Camel CLI - camel kubernetes adds the health probes with Camel Main
+
+Behavior change
+
+With `--runtime=main`, `camel kubernetes export` and `camel kubernetes run` now add a startup, a liveness and a readiness probe to the Deployment, as they do with Spring Boot and Quarkus. Before, there were none. A pod now gets requests only when its routes have started, and Kubernetes restarts it when Camel does not start within two minutes, or when the liveness check fails later.
+
+To have no probes, turn the health checks off with `camel.management.healthCheckEnabled=false`. This option, `camel.management.enabled=false` and your own `camel.management.port` are now kept in the exported project. Before, the export replaced them.
 
 ### Camel CLI - camel kubernetes no longer reads the --property application properties as traits
 
@@ -4809,6 +5187,12 @@ The reference data of the server changed too:
     
 -   The `camel://testing/infra-services` and `camel://testing/infra-service/{scheme}` resources know more component schemes. `spring-rabbitmq` replaces `rabbitmq`, and `elasticsearch-rest-client` replaces `elasticsearch-rest`. The usage snippets of the JMS and FTP schemes called a factory method that does not exist. They now compile, and `sftp` and `ftps` get a server of their own protocol. The new `creation` and `imports` have the expression that creates the service and the types it needs. `factoryClass` is absent for a service that is created with its constructor (`sftp` and `mina-sftp`), and several entries of the list can have the same `serviceClass`.
     
+
+### camel-jbang-mcp - camel\_eval\_expression accepts only data-navigation languages below admin
+
+Breaking
+
+With the security layer of the Camel CLI MCP server enabled (`camel.mcp.security.enabled=true`) and the access level (`camel.mcp.security.access-level`) set below `admin`, the `camel_eval_expression` tool now accepts only the data-navigation expression languages (`simple`, `jsonpath`, `jq`, `xpath`) and the default (`simple`, used when no language is given). A call at `read-only` or `read-write` that asks for any other language, such as `groovy`, `java`, `bean`, `python3`, `js` or `mvel`, is now refused where it was evaluated before. Set `camel.mcp.security.access-level=admin` for a client that must evaluate those languages. The access level defaults to `admin`, so a server left at the default, or with the security layer off, is unchanged. The `simple` language stays available below `admin` and can still call static methods through a bean reference (`${bean:type:Foo?method=…​}`), so this is not a hard boundary against running code; `read-write` also still offers `camel_edit_file` and `camel_run`. `camel_eval_dataformat` has no `language` argument and is unaffected.
 
 ### camel-jbang-mcp - camel\_security\_advisories needs a camelVersion of the form x.y.z
 

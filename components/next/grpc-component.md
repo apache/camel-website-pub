@@ -209,14 +209,16 @@ from("direct:next")
 **XML**
 
 ```xml
-<route>
-  <from uri="grpc://localhost:1101/org.apache.camel.component.grpc.PingPong?routeControlledStreamObserver=true"/>
-  <toD uri="grpc://remotehost:1101/org.apache.camel.component.grpc.PingPong?method=${header.CamelGrpcMethodName}&amp;streamRepliesTo=direct:next&amp;forwardOnError=true&amp;forwardOnCompleted=true&amp;inheritExchangePropertiesForReplies=true"/>
-</route>
-<route>
-  <from uri="direct:next"/>
-  <to uri="grpc://dummy:0/?toRouteControlledStreamObserver=true"/>
-</route>
+<routes>
+  <route>
+    <from uri="grpc://localhost:1101/org.apache.camel.component.grpc.PingPong?routeControlledStreamObserver=true"/>
+    <toD uri="grpc://remotehost:1101/org.apache.camel.component.grpc.PingPong?method=${header.CamelGrpcMethodName}&amp;streamRepliesTo=direct:next&amp;forwardOnError=true&amp;forwardOnCompleted=true&amp;inheritExchangePropertiesForReplies=true"/>
+  </route>
+  <route>
+    <from uri="direct:next"/>
+    <to uri="grpc://dummy:0/?toRouteControlledStreamObserver=true"/>
+  </route>
+</routes>
 ```
 
 **YAML**
@@ -274,14 +276,16 @@ from("direct:next")
 **XML**
 
 ```xml
-<route>
-  <from uri="grpc://localhost:1101/org.apache.camel.component.grpc.PingPong?routeControlledStreamObserver=true&amp;consumerStrategy=DELEGATION&amp;forwardOnError=true&amp;forwardOnCompleted=true"/>
-  <toD uri="grpc://remotehost:1101/org.apache.camel.component.grpc.PingPong?method=${header.CamelGrpcMethodName}&amp;producerStrategy=STREAMING&amp;streamRepliesTo=direct:next&amp;forwardOnError=true&amp;forwardOnCompleted=true&amp;inheritExchangePropertiesForReplies=true"/>
-</route>
-<route>
-  <from uri="direct:next"/>
-  <to uri="grpc://dummy:0/?toRouteControlledStreamObserver=true"/>
-</route>
+<routes>
+  <route>
+    <from uri="grpc://localhost:1101/org.apache.camel.component.grpc.PingPong?routeControlledStreamObserver=true&amp;consumerStrategy=DELEGATION&amp;forwardOnError=true&amp;forwardOnCompleted=true"/>
+    <toD uri="grpc://remotehost:1101/org.apache.camel.component.grpc.PingPong?method=${header.CamelGrpcMethodName}&amp;producerStrategy=STREAMING&amp;streamRepliesTo=direct:next&amp;forwardOnError=true&amp;forwardOnCompleted=true&amp;inheritExchangePropertiesForReplies=true"/>
+  </route>
+  <route>
+    <from uri="direct:next"/>
+    <to uri="grpc://dummy:0/?toRouteControlledStreamObserver=true"/>
+  </route>
+</routes>
 ```
 
 **YAML**
@@ -426,14 +430,16 @@ from("direct:grpc-response-stream")
 **XML**
 
 ```xml
-<route>
-  <from uri="direct:grpc-request-stream"/>
-  <to uri="grpc://remotehost:1101/org.apache.camel.component.grpc.PingPong?method=PingAsyncAsync&amp;producerStrategy=STREAMING&amp;streamRepliesTo=direct:grpc-response-stream"/>
-</route>
-<route>
-  <from uri="direct:grpc-response-stream"/>
-  <log message="Response received: ${body}"/>
-</route>
+<routes>
+  <route>
+    <from uri="direct:grpc-request-stream"/>
+    <to uri="grpc://remotehost:1101/org.apache.camel.component.grpc.PingPong?method=PingAsyncAsync&amp;producerStrategy=STREAMING&amp;streamRepliesTo=direct:grpc-response-stream"/>
+  </route>
+  <route>
+    <from uri="direct:grpc-response-stream"/>
+    <log message="Response received: ${body}"/>
+  </route>
+</routes>
 ```
 
 **YAML**

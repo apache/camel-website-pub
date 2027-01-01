@@ -2,7 +2,7 @@
 
 List semantic definitions and expert contracts
 
-Guide: [Camel CLI - Managing Integrations](../camel-jbang-managing.md)
+Guide: [Camel CLI - Semantic Commands](../camel-jbang-semantic.md)
 
 ## Usage
 

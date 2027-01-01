@@ -90,8 +90,7 @@ camel run route.camel.yaml MaskEmailFunction.groovy --dev
 
 In dev mode a saved `.groovy` file is recompiled and its beans are bound again, so the change takes effect without a restart. See [Simple Advanced Features](../components/4.22.x/languages/simple-advanced.md) for using this as a custom simple function.
 
-> **Note**
-> A `.groovy` file is compiled after the beans of the YAML and XML files have been created, so a `- beans:` entry cannot refer to a Groovy class by its `type`; use `@BindToRegistry` on the class instead, or create the bean with an inline Groovy `script` in the `- beans:` entry.
+A bean in a YAML or an XML file can also have a Groovy class as its `type`, or use a bean of a Groovy class with `"#bean:name"`.
 
 > **Note**
 > The Camel annotations (`@BindToRegistry`, `@Configuration`, `@Converter`) on a `.groovy` file keep working in a project created with `camel export`, as the Groovy compiler in camel-groovy handles them itself in every runtime; the Spring and Quarkus annotations are handled by the Camel CLI only. The bean lives in Camel’s registry, not in the Spring or CDI container.

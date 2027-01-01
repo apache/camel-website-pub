@@ -1,11 +1,9 @@
 # Scheduler
 
-The Scheduler component is used to generate message exchanges when a scheduler fires. This component is similar to the [Timer](timer-component.md) component, but it offers more functionality in terms of scheduling. Also, this component uses JDK `ScheduledExecutorService`, whereas the timer uses a JDK `Timer`.
-
-You can only consume events from this endpoint.
+Starts a route again and again, with a pause in between. It is like the [Timer](timer-component.md) component, and can do more: several threads for each name, run again at once while there is work, and wait longer when there is none.
 
 > **Tip**
-> Is this the right one? See [Which one should I use](../../manual/choosing.md#_something_that_runs_again_and_again) for timers.
+> Not sure which one is right? See [Which one should I use](../../manual/choosing.md#_something_that_runs_again_and_again) for timers.
 
 -   **Category**: Core, Scheduling
 -   **Use it as**: Consumer only (`from`)
@@ -49,76 +47,25 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## URI format
-
-```
-scheduler:name[?options]
-```
-
 Jump to: [Endpoint Options](#_generated_endpoint) (24) | [Component Options](#_generated_component) (6) | [Message Headers](#_generated_headers) (1) | [Message Body](#_generated_body)
-
-Where `name` is the name of the scheduler, which is created and shared across endpoints. So if you use the same name for all your scheduler endpoints, only one scheduler thread pool and thread will be used - but you can configure the thread pool to allow more concurrent threads.
-
-**Note:** The IN body of the generated exchange is `null`. So `exchange.getIn().getBody()` returns `null`.
-
-## More information
-
-The scheduler has the same options for its schedule as the consumers that poll, such as `delay`, `greedy` and the backoff options. See [Scheduled Polling](../../manual/scheduled-polling.md) for how they work.
-
-## Usage
-
-### Exchange Properties
-
-With `includeMetadata=true`, when the scheduler fires, the consumer adds the following information as properties to the `Exchange`:
-
-  
-| Name | Type | Description |
-| --- | --- | --- |
-| `Exchange.TIMER_NAME` | `String` | The value of the `name` option. |
-| `Exchange.TIMER_FIRED_TIME` | `Date` | The time when the consumer fired. |
-
-It also sets the `CamelMessageTimestamp` header to the same time, in milliseconds since the epoch.
-
-With the default `includeMetadata=false`, the consumer sets none of these properties, nor the header.
-
-### Long-running routes and overlapping fires
-
-A consumer does not fire again while the route still processes its previous exchange on the scheduler thread. With the default `useFixedDelay=true`, the next fire comes `delay` after the route has completed. With `useFixedDelay=false` (a fixed rate), the fires are planned from the first one, and a late fire starts as soon as the route completes.
-
-The consumers that use the same scheduler name share its thread pool, which has `poolSize` threads (1 by default). With one thread, a slow route delays the fires of the other routes with that name. Raise `poolSize`, or give the route a scheduler name of its own.
-
-When a step of the route continues asynchronously on another thread, the scheduler can fire again while the previous exchange is still routed. Set `synchronous=true` to let the consumer wait until the route has completed the exchange.
-
-### Forcing the scheduler to trigger immediately when completed
-
-To let the scheduler trigger as soon as the previous task is complete, you can set the option `greedy=true`. But beware then the scheduler will keep firing all the time. So use this with caution.
-
-### Forcing the scheduler to be idle
-
-There can be use cases where you want the scheduler to trigger and be greedy. But sometimes you want to "tell the scheduler" that there was no task to poll, so the scheduler can change into idle mode using the backoff options. To do this, you would need to set a property on the exchange with the key `Exchange.SCHEDULER_POLLED_MESSAGES` to a boolean value of false. This will cause the consumer to indicate that there were no messages polled.
-
-The consumer will otherwise as by default return 1 message polled to the scheduler, every time the consumer has completed processing the exchange.
-
-### Firing on one node of a cluster
-
-Each instance of the application runs its own scheduler. To fire on one node of a cluster only, use the [Master](master-component.md) component with a cluster service (see [Clustering](../../manual/clustering.md)), for example `from("master:myLock:scheduler:job?delay=600000")`.
 
 ## Example
 
-To set up a route that generates an event every 60 seconds:
+This route calls the method `run` of the bean `cleanup` every 60 seconds:
 
 **Java**
 
 ```java
-from("scheduler://foo?delay=60000").to("bean:myBean?method=someMethodName");
+from("scheduler:cleanup?delay=60000")
+    .to("bean:cleanup?method=run");
 ```
 
 **XML**
 
 ```xml
 <route>
-  <from uri="scheduler://foo?delay=60000"/>
-  <to uri="bean:myBean?method=someMethodName"/>
+  <from uri="scheduler:cleanup?delay=60000"/>
+  <to uri="bean:cleanup?method=run"/>
 </route>
 ```
 
@@ -127,17 +74,150 @@ from("scheduler://foo?delay=60000").to("bean:myBean?method=someMethodName");
 ```yaml
 - route:
     from:
-      uri: scheduler:foo
+      uri: scheduler:cleanup
       parameters:
         delay: 60000
       steps:
         - to:
-            uri: bean:myBean
+            uri: bean:cleanup
             parameters:
-              method: someMethodName
+              method: run
 ```
 
-The above route will generate an event and then invoke the `someMethodName` method on the bean called `myBean` in the Registry such as JNDI or Spring.
+The first call comes one second after the start (`initialDelay`). The message has no body.
+
+## When It Runs
+
+ 
+| What you want | Options |
+| --- | --- |
+| Wait 60 seconds after each run | `delay=60000`. This is the default way. A slow run moves all later ones |
+| Start every 60 seconds, however long a run takes | `delay=60000&useFixedDelay=false`. When a run takes longer, the next one starts right after it |
+| Run again at once while there is work | `greedy=true`, see [While There Is Work](#_forcing_the_scheduler_to_trigger_immediately_when_completed) |
+| Run ten times only | `repeatCount=10` |
+| Run at a time of the day | The [Quartz](quartz-component.md) or [Cron](cron-component.md) component |
+| Run on one instance of several | `master:cleanup:scheduler:cleanup?delay=60000`, see [One Node of a Cluster](#_firing_on_one_node_of_a_cluster) |
+
+Other components that ask for new messages again and again, such as [File](file-component.md), have the same options. See [Scheduled Polling](../../manual/scheduled-polling.md) for all of them, with a picture.
+
+## While There Is Work
+
+With `greedy=true`, the next run starts at once, without the delay. The scheduler does not know whether there is more to do, so your route must say when it is done. Otherwise, it runs without a pause for ever. To do so, set the exchange property `CamelSchedulerPolledMessages` to `false`:
+
+**Java**
+
+```java
+from("scheduler:jobs?delay=10000&greedy=true")
+    .to("bean:jobs?method=next")
+    .filter(simple("${body} == null"))
+        .setProperty("CamelSchedulerPolledMessages", constant(false));
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="scheduler:jobs?delay=10000&amp;greedy=true"/>
+  <to uri="bean:jobs?method=next"/>
+  <filter>
+    <simple>${body} == null</simple>
+    <setProperty name="CamelSchedulerPolledMessages">
+      <constant>false</constant>
+    </setProperty>
+  </filter>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: scheduler:jobs
+      parameters:
+        delay: 10000
+        greedy: true
+      steps:
+        - to:
+            uri: bean:jobs
+            parameters:
+              method: next
+        - filter:
+            expression:
+              simple:
+                expression: "${body} == null"
+            steps:
+              - setProperty:
+                  name: CamelSchedulerPolledMessages
+                  expression:
+                    constant:
+                      expression: "false"
+```
+
+Here, the method `next` works on one job and returns it. When it returns `null`, the scheduler waits 10 seconds.
+
+To wait longer after several runs without work, add `backoffIdleThreshold=3&backoffMultiplier=6`: after 3 such runs, the scheduler leaves out the next 6.
+
+## Threads and Long Runs
+
+-   **A route does not run twice at the same time.** The next run waits until the last one is done.
+    
+-   **Except when a step goes on in another thread**, such as a delay or an asynchronous HTTP call. Then the next run can start before. Set `synchronous=true` to wait for the whole route.
+    
+-   **Routes with the same name share one thread.** So a slow route holds back the other one. Use another name for each route, or set `poolSize`.
+    
+
+## One Node of a Cluster
+
+Each instance of your application has its own scheduler, so with three pods, the job runs three times. With the [Master](master-component.md) component and a [cluster service](../../manual/clustering.md), only one of them runs it:
+
+**Java**
+
+```java
+from("master:cleanup:scheduler:cleanup?delay=60000")
+    .to("bean:cleanup?method=run");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="master:cleanup:scheduler:cleanup?delay=60000"/>
+  <to uri="bean:cleanup?method=run"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: master:cleanup:scheduler:cleanup
+      parameters:
+        delay: 60000
+      steps:
+        - to:
+            uri: bean:cleanup
+            parameters:
+              method: run
+```
+
+## The Time of the Run
+
+With `includeMetadata=true`, the message knows when it was started:
+
+  
+| Where | Type | Value |
+| --- | --- | --- |
+| Exchange property `CamelTimerFiredTime` | `Date` | The time of the run |
+| Header `CamelMessageTimestamp` | `long` | The same time in milliseconds |
+| Exchange property `CamelTimerName` | `String` | The name of the scheduler |
+
+## URI Format
+
+```
+scheduler:name[?options]
+```
 
 ## Configuring Options
 

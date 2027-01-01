@@ -2,7 +2,7 @@
 
 Remove a chaos rule of a running integration (camel-chaos, for development only)
 
-Guide: [Camel CLI - Managing Integrations](../camel-jbang-managing.md)
+Guide: [Camel CLI - Chaos Commands](../camel-jbang-chaos.md)
 
 ## Usage
 

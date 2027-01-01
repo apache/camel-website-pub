@@ -201,7 +201,13 @@ camel trace md-shop --action=dump --show-headers=false --show-exchange-variables
 
 ## IDE route debugging
 
-The Camel route debugger is available by default via JMX at `service:jmx:rmi:///jndi/rmi://localhost:1099/jmxrmi/camel`.
+Start the integration with the debugger for IDEs. Without it, the IDE cannot connect:
+
+```bash
+camel run hello.yaml --prop=camel.debug.enabled=true
+```
+
+The IDE connects over JMX to `service:jmx:rmi:///jndi/rmi://localhost:1099/jmxrmi/camel`. To hold the messages until it has connected, also add `--prop=camel.debug.waitForAttach=true`. See [Debugger](debugger.md#_camel_route_debugger_through_jmx).
 
 Supported IDE plugins: [IntelliJ](https://plugins.jetbrains.com/plugin/9371-apache-camel), [VS Code](https://marketplace.visualstudio.com/items?itemName=redhat.vscode-debug-adapter-apache-camel), [Eclipse Desktop](https://marketplace.eclipse.org/content/textual-debugging-apache-camel).
 

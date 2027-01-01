@@ -125,7 +125,6 @@ The master component leverages CamelClusterService you can configure using
     
     ```java
     ZooKeeperClusterService service = new ZooKeeperClusterService();
-    service.setId("camel-node-1");
     service.setNodes("myzk:2181");
     service.setBasePath("/camel/cluster");
     
@@ -136,7 +135,6 @@ The master component leverages CamelClusterService you can configure using
     
     ```properties
     camel.cluster.zookeeper.enabled  = true
-    camel.cluster.zookeeper.id       = camel-node-1
     camel.cluster.zookeeper.basePath = /camel/cluster
     camel.cluster.zookeeper.nodes    = myzk:2181
     ```

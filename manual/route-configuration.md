@@ -148,7 +148,7 @@ The Camel CLI finds the configuration in any of the files that you run, and Spri
 | `java*` | All whose id starts with `java` |
 | `.*error.*` | All whose id matches the regular expression |
 > **Important**
-> A route that selects a configuration does not get the default one, also not when the id matches _nothing_. Camel does not report a wrong id: a route with a typo in it has no error handling from any configuration. See [Check Which Ones Are Used](#_logging_summary) for how to check it.
+> A route that selects a configuration does not get the default one, also not when the id matches _nothing_: a route with a typo in it has no error handling from any configuration. Camel logs a WARN at startup for each id or pattern of a route that matches no route configuration, so that a typo is seen then and not when the first message fails. It is a warning and not a failure, as the configuration can be optional, or have a precondition that is not met. See [Check Which Ones Are Used](#_logging_summary) for how to check which configurations a route got.
 
 ## When the Route Has Its Own
 

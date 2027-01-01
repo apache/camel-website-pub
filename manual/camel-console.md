@@ -86,7 +86,7 @@ The output is plain text, unless the `Accept` header asks for `application/json`
 $ camel run foo.yaml myapp.properties --console
 ```
 
-The console is then at `[http://localhost:8080/q/dev](http://localhost:8080/q/dev)`. Most `camel get` and `camel cmd` commands of the Camel CLI, and the Camel TUI, read the same consoles from the running integrations, without HTTP. See [Managing integrations](camel-jbang-managing.md).
+The console is then at `[http://localhost:8080/q/dev](http://localhost:8080/q/dev)`. The option `--port` does not change this port, as it is for the HTTP endpoints of your routes. Use `--management-port` for the console. Most `camel get` and `camel cmd` commands of the Camel CLI, and the Camel TUI, read the same consoles from the running integrations, without HTTP. See [Managing integrations](camel-jbang-managing.md).
 
 ### With Camel Spring Boot
 
@@ -111,6 +111,33 @@ management.endpoints.web.exposure.include = info,health,camel
 ```
 
 `[http://localhost:8080/actuator/camel](http://localhost:8080/actuator/camel)` lists the consoles, and `[http://localhost:8080/actuator/camel/route](http://localhost:8080/actuator/camel/route)` calls one. The actuator endpoint returns JSON only, and takes no options. Camel Spring Boot adds a console of its own, `spring-boot-configuration`.
+
+## Which Console Do You Need
+
+ 
+| Your question | Console |
+| --- | --- |
+| Which routes run, and how many messages did they process? | `route` |
+| Which route or step is slow? | `top`, `processor` |
+| Why did a message fail? | `errors`, `message-history` |
+| Which messages are in process now, and does one hang? | `inflight`, `blocked` |
+| Which messages wait in a queue such as `seda`? | `browse` |
+| What happened to the last messages, step by step? | `trace`, `message-history` |
+| Is the application healthy? | `health` |
+| Which value does a property have, and where does it come from? | `properties`, `main-configuration` |
+| Is my bean there? | `bean` |
+| Which routes send messages to which other routes? | `route-topology`, `route-diagram` |
+| Which other systems does the application use? | `service`, `endpoint` |
+| Is it short of memory or threads? | `memory`, `heap-histogram`, `thread` |
+| Why does it start slowly? | `startup-recorder` |
+
+For example, this shows the last errors with the route and the step:
+
+```bash
+curl http://localhost:8080/q/dev/errors
+```
+
+All consoles are in [the list below](#_the_consoles).
 
 ## Configuring a console
 

@@ -2,7 +2,7 @@
 
 Displays all Camel dependencies required to run
 
-Guide: [Camel CLI - Export to Maven](../camel-jbang-projects.md)
+Guide: [Camel CLI - Dependencies and Vulnerabilities](../camel-jbang-dependencies.md)
 
 ## Usage
 

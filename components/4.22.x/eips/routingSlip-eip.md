@@ -42,12 +42,12 @@ The exchange properties are set on the `Exchange` by the EIP, unless otherwise s
 
 The Routing Slip EIP allows to route a message through a series of [endpoints](../../../manual/endpoint.md) (the slip).
 
-There can be 1 or more endpoint [uris](../../../manual/uris.md) in the slip.
+There can be 1 or more endpoint [uris](../../../manual/endpoint.md) in the slip.
 
 > **Tip**
 > A slip can be empty, meaning that the message will not be routed anywhere.
 
-The following route will take any messages sent to the Apache ActiveMQ queue cheese and use the header with key "whereTo" that is used to compute the slip (endpoint [uris](../../../manual/uris.md)).
+The following route will take any messages sent to the Apache ActiveMQ queue cheese and use the header with key "whereTo" that is used to compute the slip (endpoint [uris](../../../manual/endpoint.md)).
 
 **Java**
 

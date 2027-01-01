@@ -2,7 +2,7 @@
 
 Generate REST DSL source code from OpenApi specification
 
-Guide: [Camel CLI - Export to Maven](../camel-jbang-projects.md)
+Guide: [Camel CLI - Generate Routes and Code](../camel-jbang-generate.md)
 
 > **Note**
 > This command is provided by the `generate` plugin. Run the command, and the Camel CLI adds the plugin if it does not have it yet; `camel plugin add generate` adds it ahead of time.

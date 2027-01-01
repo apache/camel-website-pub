@@ -1,45 +1,24 @@
 # Property Placeholder Functions
 
-[Back to Property Placeholders](using-propertyplaceholder.md)
+A [property placeholder](using-propertyplaceholder.md), such as `{{shop.name}}`, gets its value from your properties. With a function in front, such as `{{env:SHOP_NAME}}`, it gets the value from somewhere else.
 
-The [Properties](../components/4.22.x/properties-component.md) component includes the following functions out of the box:
+## Example
 
--   `env` - A function to lookup the property from OS environment variables
-    
--   `sys` - A function to lookup the property from Java JVM system properties
-    
--   `bean` - A function to lookup the property from the return value of bean’s method (requires `camel-bean` JAR)
-    
--   `boolean` - A function to evaluate if a property key matches a condition and returns either `true` or `false`
-    
--   `service` - A function to lookup the property from OS environment variables using the service naming idiom
-    
--   `service.host` - A function to lookup the property from OS environment variables using the service naming idiom returning the hostname part only
-    
--   `service.port` - A function to lookup the property from OS environment variables using the service naming idiom returning the port part only
-    
-
-Other components add functions of their own, such as `base64` from camel-base64, which decodes a Base64 value: `{{base64:my.key}}` decodes the value of the property `my.key`, see [Base64](../components/4.22.x/dataformats/base64-dataformat.md).
-
-The vault components add functions to look up secrets: `aws:`, `aws-parameterstore:`, `azure:`, `cyberark:`, `gcp:`, `hashicorp:`, `ibm:` and `sql:`, see [Secrets and Vaults](vaults.md).
-
-These functions are intended to make it easy to lookup values from the environment, as shown in the example below:
+This route sends orders to a server. Its name is in an environment variable, and it is `localhost` when the variable is not there:
 
 **Java**
 
 ```java
-from("direct:start")
-  .to("{{env:SOMENAME}}")
-  .to("{{sys:MyJvmPropertyName}}");
+from("direct:orders")
+    .to("http://{{env:ORDER_SERVER:localhost}}/orders");
 ```
 
 **XML**
 
 ```xml
 <route>
-    <from uri="direct:start"/>
-    <to uri="{{env:SOMENAME}}"/>
-    <to uri="{{sys:MyJvmPropertyName}}"/>
+    <from uri="direct:orders"/>
+    <to uri="http://{{env:ORDER_SERVER:localhost}}/orders"/>
 </route>
 ```
 
@@ -48,82 +27,62 @@ from("direct:start")
 ```yaml
 - route:
     from:
-      uri: direct:start
+      uri: direct:orders
       steps:
         - to:
-            uri: "{{env:SOMENAME}}"
-        - to:
-            uri: "{{sys:MyJvmPropertyName}}"
+            uri: http://{{env:ORDER_SERVER:localhost}}/orders
 ```
 
-You can use default values as well, so if the property does not exist, you can define a default value as shown below, where the default value is a `log:foo` and `log:bar` value.
-
-**Java**
-
-```java
-from("direct:start")
-  .to("{{env:SOMENAME:log:foo}}")
-  .to("{{sys:MyJvmPropertyName:log:bar}}");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="direct:start"/>
-    <to uri="{{env:SOMENAME:log:foo}}"/>
-    <to uri="{{sys:MyJvmPropertyName:log:bar}}"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - to:
-            uri: "{{env:SOMENAME:log:foo}}"
-        - to:
-            uri: "{{sys:MyJvmPropertyName:log:bar}}"
-```
-
-The boolean function is intended for more flexibility when enabling or disabling EIP options.
-
-For example given we have a property with key `region` that has the value `EMEA`:
+It is often better to do this in `application.properties`, and to use `{{orderServer}}` in the routes:
 
 ```properties
-region = EMEA
+orderServer = {{env:ORDER_SERVER:localhost}}
 ```
 
-We can then configure EIPs whether they are disabled based on this condition as follows:
+## All Functions
+
+  
+| Function | What you get | Example |
+| --- | --- | --- |
+| `env` | An environment variable. `shop.region` finds `SHOP_REGION`, too. | `{{env:SHOP_REGION}}` |
+| `sys` | A Java system property | `{{sys:user.name}}` |
+| `bean` | What a method of a bean returns. The method is public and has no parameters. | `{{bean:shop.folder}}` |
+| `boolean` | `true` or `false`, from a condition with a property, see [below](#_turn_a_step_off_with_a_condition) | `{{boolean:region == 'EMEA'}}` |
+| `service` | Host and port of a service, see [below](#_services) | `{{service:FOO}}` |
+| `service.host`, `service.port` | Only the host, or only the port | `{{service.host:FOO}}` |
+| `configmap`, `secret` | A value of a Kubernetes ConfigMap or Secret, see [below](#_kubernetes_configmaps_and_secrets) | `{{secret:mydb/password}}` |
+| `configmap-binary`, `secret-binary` | The path of a file with the binary value | `{{secret-binary:tls/keystore}}` |
+| `base64` | The decoded value of a property, see [Base64](../components/4.22.x/dataformats/base64-dataformat.md) | `{{base64:my.key}}` |
+| `aws`, `aws-parameterstore`, `azure`, `cyberark`, `gcp`, `hashicorp`, `ibm`, `sql` | A secret from a vault, see [Secrets and Vaults](vaults.md) | `{{aws:shop/password}}` |
+| `spring-config` | A value from a Spring Cloud Config server | `{{spring-config:shop.region}}` |
+
+-   A default value comes after one more colon, such as `{{env:SHOP_REGION:EMEA}}` or `{{service:FOO:localhost:8080}}`. Without a default, Camel does not start when there is no value.
+    
+-   `bean` needs `camel-bean`, `base64` needs `camel-base64`, the functions for Kubernetes need `camel-kubernetes`, and those for a vault need the component of that vault.
+    
+
+> **Warning**
+> Camel does not tell you when a function does not exist. `{{envv:SHOP_REGION}}` is a property with the name `envv` and the default value `SHOP_REGION`, so you get the text `SHOP_REGION`.
+
+## Turn a Step Off with a Condition
+
+With `boolean`, a property can turn a step off. In this example, there is no audit when `region` is `EMEA`:
 
 **Java**
 
 ```java
-from("direct:start")
-    .choice().disabled("{{boolean:region == 'EMEA'}}")
-        .when(simple("${header.RetryAttempts} == null"))
-            .setProperty("HttpMessageMethod", constant("SET"))
-            .process("SetOriginalMessageProcessor")
-        .end();
+from("direct:orders")
+    .to("jms:queue:audit").disabled("{{boolean:region == 'EMEA'}}")
+    .to("jms:queue:orders");
 ```
 
 **XML**
 
 ```xml
 <route>
-    <from uri="direct:start"/>
-    <choice disabled="{{boolean:region == 'EMEA'}}">
-        <when>
-            <simple>${header.RetryAttempts} == null</simple>
-            <setProperty name="HttpMessageMethod">
-                <constant>SET</constant>
-            </setProperty>
-            <process ref="SetOriginalMessageProcessor"/>
-        </when>
-    </choice>
+    <from uri="direct:orders"/>
+    <to uri="jms:queue:audit" disabled="{{boolean:region == 'EMEA'}}"/>
+    <to uri="jms:queue:orders"/>
 </route>
 ```
 
@@ -132,525 +91,123 @@ from("direct:start")
 ```yaml
 - route:
     from:
-      uri: direct:start
+      uri: direct:orders
       steps:
-        - choice:
+        - to:
+            uri: jms:queue:audit
             disabled: "{{boolean:region == 'EMEA'}}"
-            when:
-            - expression:
-                simple:
-                  expression: "${header.RetryAttempts} == null"
-              steps:
-              - setProperty:
-                  name: "HttpMessageMethod"
-                  expression:
-                    constant:
-                      expression: "SET"
-              - process:
-                  ref: "SetOriginalMessageProcessor"
+        - to:
+            uri: jms:queue:orders
 ```
 
-> **Note**
-> Property placeholders can also be used in `application.properties` files, also with the functions such as ENV as shown:
->
-> ```properties
-> # server name read from ENV and fallback to use localhost as default value
-> myserver = {{env:MY_SERVER_NAME:localhost}}
-> ```
+The condition is in the [Simple](../components/4.22.x/languages/simple-language.md) language. The name on the left is a property.
 
-> **Tip**
-> The boolean function uses the [Simple](../components/4.22.x/languages/simple-language.md) language which has many functions and operators to build the condition.
+## Services
 
-The service function is for looking up a service which is defined using OS environment variables using the service naming idiom, to refer to a service location using `hostname : port`
-
--   _NAME_**\_SERVICE\_HOST**
-    
--   _NAME_**\_SERVICE\_PORT**
-    
-
-in other words the service uses `_SERVICE_HOST` and `_SERVICE_PORT` as prefix. So if the service is named FOO, then the OS environment variables should be set as
+Some platforms, such as Kubernetes, give the address of a service in two environment variables:
 
 ```bash
 export FOO_SERVICE_HOST=myserver
 export FOO_SERVICE_PORT=8888
 ```
 
-For example if the FOO service a remote HTTP service, then we can refer to the service in the Camel endpoint uri, and use the HTTP component to make the HTTP call:
+`{{service:FOO}}` is then `myserver:8888`, and you can use it in a URI, such as `http://{{service:FOO}}/orders`.
 
-**Java**
+## Kubernetes ConfigMaps and Secrets
 
-```java
-from("direct:start")
-  .to("http://{{service:FOO}}/myapp");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="direct:start"/>
-    <to uri="http://{{service:FOO}}/myapp"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - to:
-            uri: "http://{{service:FOO}}/myapp"
-```
-
-And we can use default values if the service has not been defined, for example to call a service on localhost, maybe for unit testing.
-
-**Java**
-
-```java
-from("direct:start")
-  .to("http://{{service:FOO:localhost:8080}}/myapp");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="direct:start"/>
-    <to uri="http://{{service:FOO:localhost:8080}}/myapp"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - to:
-            uri: "http://{{service:FOO:localhost:8080}}/myapp"
-```
-
-The bean function (you need to have `camel-bean` JAR on classpath) is for looking up the property from the return value of bean’s method.
-
-Assuming we have registered a bean named 'foo' that has a method called 'bar' that returns a directory name, then we can refer to the bean’s method in the camel endpoint url, and use the file component to poll a directory:
-
-**Java**
-
-```java
-from("file:{{bean:foo.bar}}")
-  .to("direct:result");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="file:{{bean:foo.bar}}"/>
-    <to uri="direct:result"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: file:{{bean:foo.bar}}
-      steps:
-        - to:
-            uri: "direct:result"
-```
-
-> **Important**
-> The method must be a public no-arg method (i.e. no parameters) and return a value such as a String, boolean, int.
-
-## Using Kubernetes property placeholder functions
-
-The `camel-kubernetes` component include the following functions:
-
--   `configmap` - A function to lookup the string property from Kubernetes ConfigMaps.
-    
--   `configmap-binary` - A function to lookup the binary property from Kubernetes ConfigMaps.
-    
--   `secret` - A function to lookup the string property from Kubernetes Secrets.
-    
--   `secret-binary` - A function to lookup the binary property from Kubernetes Secrets.
-    
-
-The syntax for both functions are:
-
-```text
-configmap:name/key[:defaultValue]
-```
-
-Where the default value is optional, for example the following will lookup `myKey`, and fail if there is no such configmap.
-
-```text
-configmap:mymap/mykey
-```
-
-In this example then it would not fail as a default value is provided:
-
-```text
-configmap:mymap/mykey:123
-```
-
-If the value stored in the configmap is in binary format, so it is stored as `Binary Data`, it will be downloaded in a file, and it returns the absolute path of the file
-
-```text
-configmap-binary:mymap/mybinkey
-```
-
-it returns a path like `/tmp/camel11787545916150467474/mybinkey`
-
-Before the Kubernetes property placeholder functions can be used they need to be configured with either (or both)
-
--   path - A _mount path_ that must be mounted to the running pod, to load the configmaps or secrets from local disk.
-    
--   kubernetes client - **Autowired** An `io.fabric8.kubernetes.client.KubernetesClient` instance to use for connecting to the Kubernetes API server.
-    
-
-Camel will first use _mount paths_ (if configured) to lookup, and then fallback to use the `KubernetesClient`.
-
-### Configuring mount paths for ConfigMaps and Secrets
-
-The configuration of the _mount path_ are used by the given order:
-
-1.  Reading configuration property with keys `camel.kubernetes-config.mount-path-configmaps` and `camel.kubernetes-config.mount-path-secrets`.
-    
-2.  Use JVM system property with key `camel.k.mount-path.configmaps` and `camel.k.mount-path.secrets` (Camel K compatible).
-    
-3.  Use OS ENV variable with key `CAMEL_K_MOUNT_PATH_CONFIGMAPS` and `CAMEL_K_MOUNT_PATH_SECRETS` (Camel K compatible).
-    
-
-For example to use `/etc/camel/resources/` as mount path, you can configure this in the `application.properties`:
+With `camel-kubernetes`, you write the name of the ConfigMap or Secret, a slash, and the key:
 
 ```properties
-camel.kubernetes-config.mount-path-configmaps = /etc/camel/myconfig/
-camel.kubernetes-config.mount-path-secrets = /etc/camel/mysecrets/
+drink = {{configmap:myconfig/drink:water}}
+
+db.username = {{secret:mydb/username}}
+db.password = {{secret:mydb/password}}
 ```
 
-### Configuring Kubernetes Client
+Camel looks in two places:
 
-Camel will autowire the `KubernetesClient` if a single instance of the client exists in the running application (lookup via the [Registry](registry.md)). Otherwise, a new `KubernetesClient` is created. The client can be configured from either
-
--   Using `camel.kubernetes-config.client.` properties (see below for example)
+1.  In the files that are mounted into the pod, when you have set a mount path
     
--   Attempt to auto-configure itself by a combination of OS Environment variables, reading from `~./kube/config` configuration, and service account token file. For more details see the [https://github.com/fabric8io/kubernetes-client](https://github.com/fabric8io/kubernetes-client) documentation.
+2.  In the API server of Kubernetes
     
 
-You most likely only need to explicit configure the `KubernetesClient` when you want to connect from a local computer to a remote Kubernetes cluster, where you can specify various options, such as the masterUrl and oauthToken as shown:
+### From Mounted Files
+
+Mount each ConfigMap and Secret into a folder with its name, such as `/etc/camel/secrets/mydb`. Then set the folder above it:
 
 ```properties
-camel.kubernetes-config.client.masterUrl = https://127.0.0.1:50179/
-camel.kubernetes-config.client.oauthToken = eyJhbGciOiJSUzI1NiIsImtpZCI...
-```
+camel.kubernetes-config.mount-path-configmaps = /etc/camel/config
+camel.kubernetes-config.mount-path-secrets = /etc/camel/secrets
 
-> **Tip**
-> The `KubernetesClient` has many options, see the [Kubernetes Client](https://github.com/fabric8io/kubernetes-client) documentation for more information for these options.
-
-If you only use _mount paths_, then it is good practice to disable `KubernetesClient` which can be done by setting enabled to false as show:
-
-```properties
+# do not ask the API server
 camel.kubernetes-config.client-enabled = false
 ```
 
-When running your Camel applications inside an existing Kubernetes cluster, then you often would not need to explicit configure the `KubernetesClient` and can rely on default settings.
+The pod then needs no permission to read Secrets from the API server. The Java system properties `camel.k.mount-path.configmaps` and `camel.k.mount-path.secrets`, and the environment variables `CAMEL_K_MOUNT_PATH_CONFIGMAPS` and `CAMEL_K_MOUNT_PATH_SECRETS`, work, too.
 
-> **Tip**
-> If you use Camel Quarkus, then it is recommended to use their [https://quarkus.io/guides/kubernetes-config](https://quarkus.io/guides/kubernetes-config) which automatic pre-configure the `KubernetesClient` which Camel then will reuse.
+### From the API Server
 
-### Using configmap with Kubernetes
+In a pod, there is nothing to configure: Camel uses the service account of the pod. This account must have the permission to `get` the ConfigMaps and Secrets.
 
-Given a configmap named `myconfig` in Kubernetes that has two entries:
-
-```properties
-drink = beer
-first = Carlsberg
-```
-
-Then these values can be used in your Camel routes such as:
-
-**Java**
-
-```java
-from("direct:start")
-  .log("What {{configmap:myconfig/drink}} do you want?")
-  .log("I want {{configmap:myconfig/first}}");
-```
-
-**XML**
-
-```xml
-  <route>
-    <from uri="direct:start"/>
-    <log message="What {{configmap:myconfig/drink}} do you want?"/>
-    <log message="I want {{configmap:myconfig/first}}"/>
-  </route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - log:
-            message: "What {{configmap:myconfig/drink}} do you want?"
-        - log:
-            message: "I want {{configmap:myconfig/first}}"
-```
-
-You can also provide a default value in case a key does not exist, such as `Heiniken` being the default value:
-
-**Java**
-
-```java
-from("direct:start")
-  .log("What {{configmap:myconfig/drink}} do you want?")
-  .log("I want {{configmap:myconfig/second:Heineken}}");
-```
-
-**XML**
-
-```xml
-  <route>
-    <from uri="direct:start"/>
-    <log message="What {{configmap:myconfig/drink}} do you want?"/>
-    <log message="I want {{configmap:myconfig/second:Heineken}}"/>
-  </route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - log:
-            message: "What {{configmap:myconfig/drink}} do you want?"
-        - log:
-            message: "I want {{configmap:myconfig/second:Heineken}}"
-```
-
-### Using secrets with Kubernetes
-
-Camel reads Secrets from the Kubernetes API Server. And when RBAC is enabled on the cluster, the ServiceAccount that is used to run the application needs to have the proper permissions for such access.
-
-A secret named `mydb` could contain username and passwords to connect to a database such as:
+On your own computer, Camel uses your `~/.kube/config`. To use another cluster, set the options of the [Kubernetes Client](https://github.com/fabric8io/kubernetes-client):
 
 ```properties
-myhost = killroy
-myport = 5555
-myuser = scott
-mypass = tiger
+camel.kubernetes-config.client.masterUrl = https://127.0.0.1:50179/
+camel.kubernetes-config.client.oauthToken = {{env:CLUSTER_TOKEN}}
 ```
 
-This can be used in Camel with for example the Postgres Sink Kamelet:
+When there is one `KubernetesClient` in the [registry](registry.md), Camel uses this one. On Quarkus, this is the one of the [Kubernetes Client extension](https://quarkus.io/guides/kubernetes-client).
 
-**Java**
+### Without Kubernetes, While You Develop
 
-```java
-String sink =
-"""
- kamelet:postgresql-sink?serverName={{secret:mydb/myhost}}
- &serverPort={{secret:mydb/myport}}
- &username={{secret:mydb/myuser}}
- &password={{secret:mydb/mypass}}
- &databaseName=cities
- &query=INSERT INTO accounts (username,city) VALUES (:#username,:#city)
-""";
-
-from("direct:rome")
-  .setBody(constant("{ \"username\":\"oscerd\", \"city\":\"Rome\"}"))
-  .to(sink);
-```
-
-**XML**
-
-```xml
-  <route>
-    <from uri="direct:rome"/>
-    <setBody>
-      <constant>{ "username":"oscerd", "city":"Rome"}</constant>
-    </setBody>
-    <to uri="kamelet:postgresql-sink?serverName={{secret:mydb/myhost}}
-             &amp;serverPort={{secret:mydb/myport}}
-             &amp;username={{secret:mydb/myuser}}
-             &amp;password={{secret:mydb/mypass}}
-             &amp;databaseName=cities
-             &amp;query=INSERT INTO accounts (username,city) VALUES (:#username,:#city)"/>
-  </route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct
-      parameters:
-        name: rome
-      steps:
-        - setBody:
-            expression:
-              constant:
-                expression: "{ \"username\":\"oscerd\", \"city\":\"Rome\"}"
-        - to:
-            uri: kamelet
-            parameters:
-              templateId: postgresql-sink
-              serverName: "{{secret:mydb/myhost}}"
-              serverPort: "{{secret:mydb/myport}}"
-              username: "{{secret:mydb/myuser}}"
-              password: "{{secret:mydb/mypass}}"
-              databaseName: 'cities'
-              query: "INSERT INTO accounts (username,city) VALUES (:#username,:#city)"
-```
-
-The postgres-sink Kamelet can also be configured in `application.properties` which reduces the configuration in the route above:
-
-```properties
-camel.kamelet.postgresql-sink.serverName={{secret:mydb/myhost}}
-camel.kamelet.postgresql-sink.serverPort={{secret:mydb/myport}}
-camel.kamelet.postgresql-sink.username={{secret:mydb/myuser}}
-camel.kamelet.postgresql-sink.password={{secret:mydb/mypass}}
-```
-
-Which reduces the route to:
-
-**Java**
-
-```java
-from("direct:rome")
-  .setBody(constant("{ \"username\":\"oscerd\", \"city\":\"Rome\"}"))
-  .to("kamelet:postgresql-sink?databaseName=cities&query=INSERT INTO accounts (username,city) VALUES (:#username,:#city)");
-```
-
-**XML**
-
-```xml
-  <route>
-    <from uri="direct:rome"/>
-    <setBody>
-      <constant>{ "username":"oscerd", "city":"Rome"}</constant>
-    </setBody>
-    <to uri="kamelet:postgresql-sink?databaseName=cities
-             &amp;query=INSERT INTO accounts (username,city) VALUES (:#username,:#city)"/>
-  </route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:rome
-      steps:
-        - setBody:
-            expression:
-              constant:
-                expression: "{ \"username\":\"oscerd\", \"city\":\"Rome\"}"
-        - to:
-            uri: kamelet
-            parameters:
-              templateId: postgresql-sink
-              databaseName: cities
-              query: "INSERT INTO accounts (username,city) VALUES (:#username,:#city)"
-```
-
-### Using configmap or secrets in local-mode
-
-During development, you may want to run in _local mode_ where you do not need access to a Kubernetes cluster, to lookup the configmap. In the local mode, then Camel will lookup the configmap _keys_ from local properties, eg:
-
-For example the example above with the Postgres kamelet, that was configured using a secret:
-
-```properties
-camel.kamelet.postgresql-sink.serverName={{secret:mydb/myhost}}
-camel.kamelet.postgresql-sink.serverPort={{secret:mydb/myport}}
-camel.kamelet.postgresql-sink.username={{secret:mydb/myuser}}
-camel.kamelet.postgresql-sink.password={{secret:mydb/mypass}}
-```
-
-Now suppose we have a local Postgres database we want to use, then we can turn on _local mode_ and specify the credentials in the same properties file:
+In local mode, Camel gets the values from your properties. The name of the property is what comes after `configmap:` or `secret:`:
 
 ```properties
 camel.kubernetes-config.local-mode = true
-mydb/myhost=localhost
-mydb/myport=1234
-mydb/myuser=scott
-mydb/mypass=tiger
+
+mydb/username = scott
+mydb/password = tiger
 ```
 
-> **Note**
-> Notice how the key is prefixed with the name of the secret and a slash, eg `name/key`. This makes it easy to copy/paste from the actual use of the configmap/secret and into the `application.properties` file.
+Your routes do not change.
 
-## Using custom property placeholder functions
+## Write Your Own Function
 
-The [Properties](../components/4.22.x/properties-component.md) component allow to plugin 3rd party functions which can be used during parsing of the property placeholders. These functions are then able to do custom logic to resolve the placeholders, such as looking up in databases, do custom computations, or whatnot. The name of the function becomes the prefix used in the placeholder.
+A function has a name, and a method that gets the text after the name. This one is used as `{{upper:hello}}`:
 
-This is best illustrated in the example route below, where we use `beer` as the prefix:
-
-**Java**
+_Java-only: a function of your own_
 
 ```java
-from("direct:start")
-  .to("{{beer:FOO}}")
-  .to("{{beer:BAR}}");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="direct:start"/>
-    <to uri="{{beer:FOO}}"/>
-    <to uri="{{beer:BAR}}"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - to:
-            uri: "{{beer:FOO}}"
-        - to:
-            uri: "{{beer:BAR}}"
-```
-
-The implementation of the function is only two methods as shown below:
-
-```java
-@org.apache.camel.spi.annotations.PropertiesFunction("beer")
-public class MyBeerFunction implements PropertiesFunction {
+public class UpperFunction implements PropertiesFunction {
 
     @Override
     public String getName() {
-        return "beer";
+        return "upper";
     }
 
     @Override
     public String apply(String remainder) {
-        return "mock:" + remainder.toLowerCase();
+        return remainder.toUpperCase();
     }
 }
 ```
 
-The function must implement the `org.apache.camel.spi.PropertiesFunction` interface. The method `getName` is the name of the function (beer). And the `apply` method is where we implement the custom logic to do. As the sample code is from a unit test, it just returns a value to refer to a mock endpoint.
+Add it before the routes are loaded:
 
-You also need to have `camel-component-maven-plugin` Maven plugin as part of building the component will then ensure that this custom properties function has necessary source code generated that makes Camel able to automatically discover the function.
+_Java-only: add the function to Camel_
 
-> **Note**
-> If the custom properties function need logic to startup and shutdown, then the function can extend `ServiceSupport` and have this logic in `doStart` and `doStop` methods.
+```java
+public class MyConfiguration implements CamelConfiguration {
 
-> **Tip**
-> For an example see the `base64` function of the [Base64](../components/4.22.x/dataformats/base64-dataformat.md) data format.
+    @Override
+    public void configure(CamelContext context) {
+        context.getPropertiesComponent().addPropertiesFunction(new UpperFunction());
+    }
+}
+```
+
+-   It is not enough to have the function in the registry, such as with `@BindToRegistry`.
+    
+-   When the function has to open and close something, extend `ServiceSupport`, and do it in `doStart` and `doStop`.
+    
+-   In a Camel component, use `@PropertiesFunction("upper")` on the class and the `camel-component-maven-plugin`. Camel then finds the function by itself. See `Base64PropertiesFunction` for an example.

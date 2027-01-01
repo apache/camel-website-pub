@@ -150,6 +150,8 @@ from("direct:start").logMask()
             uri: direct:order
 ```
 
+The values are found in JSON fields, XML elements and `key=value` pairs, anywhere in the text.
+
 It is also for the [log](../log-component.md) component. Passwords in URIs, such as `https://user:password@host`, and private keys are masked too.
 
 For your own rules, put a `MaskingFormatter` with the name `CamelCustomLogMask` into the [Registry](../../../manual/registry.md).

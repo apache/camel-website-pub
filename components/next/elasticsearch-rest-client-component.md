@@ -1,6 +1,9 @@
 # Elasticsearch Low level Rest Client
 
-The ElasticSearch component allows you to interface with [ElasticSearch](https://www.elastic.co/products/elasticsearch) 9.x API or [OpenSearch](https://opensearch.org/) using the ElasticSearch Java Low level Rest Client.
+Save, read and search JSON documents in [Elasticsearch](https://www.elastic.co/elasticsearch). This component works with JSON text only: you send JSON, and you get JSON back.
+
+> **Tip**
+> The [Elasticsearch](elasticsearch-component.md) component can do much more, such as saving many documents at once, changing a part of a document, and reading large results. Use this one when six simple operations are enough. For [OpenSearch](https://opensearch.org/), there is the [OpenSearch](opensearch-component.md) component.
 
 -   **Category**: Search
 -   **Use it as**: Producer only (`to`)
@@ -45,97 +48,39 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## URI format
-
-```
-elasticsearch-rest-client://clusterName[?options]
-```
-
 Jump to: [Endpoint Options](#_generated_endpoint) (15) | [Component Options](#_generated_component) (14) | [Message Headers](#_generated_headers) (5) | [Message Body](#_generated_body)
 
-## Elasticsearch Low level Rest Client Operations
+## Example
 
-Set an endpoint URI option or exchange header with a name of `operation` and a value of one of the following supported options.
-
-  
-| operation | message body | description |
-| --- | --- | --- |
-| `INDEX_OR_UPDATE` | `String`, `byte[]`, `Reader` or `InputStream` content to index or update | Adds or updates content to an index and returns the resulting `id` in the message body. You can set the name of the target index from the `indexName` URI parameter option, or by providing a message header with the key `CamelElasticsearchIndexName`. When updating indexed content, you must provide its id via a message header with the key `CamelElasticsearchId`. |
-| `GET_BY_ID` | `String` id of content to retrieve | Retrieves a JSON String representation of the indexed document, corresponding to the given index id and sets it as the message exchange body. You can set the name of the target index from the `indexName` URI parameter option, or by providing a message header with the key `CamelElasticsearchIndexName`. You must provide the index id of the content to retrieve either via a message header with the key `CamelElasticsearchId`, or in the message body: the header wins over the body. A missing id fails with the error of the server (404). |
-| `DELETE` | `String` id of content to delete | Deletes the document with the given id from the index and returns a `boolean` value as the message exchange body, indicating whether the operation was successful. You can set the name of the target index from the `indexName` URI parameter option, or by providing a message header with the key `CamelElasticsearchIndexName`. You must provide the index id of the content to delete either via a message header with the key `CamelElasticsearchId`, or in the message body: the header wins over the body. |
-| `CREATE_INDEX` |  | Creates the specified `indexName` and returns a `boolean` value as the message exchange body, indicating whether the operation was successful. You can set the name of the target index to create from the `indexName` URI parameter option, or by providing a message header with the key `CamelElasticsearchIndexName`. You may also provide a header with the key `CamelElasticsearchIndexSettings` where the value is a JSON String representation of the index settings. |
-| `DELETE_INDEX` |  | Deletes the specified `indexName` and returns a `boolean` value as the message exchange body, indicating whether the operation was successful. You can set the name of the target index to delete from the `indexName` URI parameter option, or by providing a message header with the key `CamelElasticsearchIndexName`. |
-| `SEARCH` | `Map` or JSON `String` (optional) | Search for content with either a `Map` of `String` keys and values, numbers, or booleans of query criteria in the body, a JSON string representation of the query in the body, or one in the `CamelElasticsearchSearchQuery` header, which wins over the body. With no body and no header, all documents match. Matching documents are returned as a JSON array string of their sources set on the message exchange body. You can set the JSON query String by providing a message header with the key `CamelElasticsearchSearchQuery`, or as the message body. You can set the message exchange body to a `Map` of `String` keys and values, numbers, or booleans for the query criteria. |
-
-The document id and the index name are each sent as one path segment of the request, with reserved characters such as `/`, `?`, `#`, `%` and spaces percent-encoded, so Elasticsearch takes them literally. A document id of `.` or `..` is rejected, as is an index name that contains a character Elasticsearch does not allow in an index name (`\`, `/`, `?`, `"`, `<`, `>`, `|`, `#` or a space). A comma separated list of index names and patterns, such as `logs-*,my_index`, can be used to search several indexes.
-
-## Examples
-
-### Index Content Example
-
-To index some content.
+This route saves an order in the index `orders`, and reads it again:
 
 **Java**
 
 ```java
-from("direct:index")
-    .setBody().constant("{\"content\": \"ElasticSearch With Camel\"}")
-    .to("elasticsearch-rest-client://myCluster?operation=INDEX_OR_UPDATE&indexName=myIndex");
+from("timer:order?repeatCount=1")
+    .setHeader("CamelElasticsearchId", constant("1"))
+    .setBody(constant("{\"item\": \"mug\", \"price\": 9}"))
+    .to("elasticsearch-rest-client:shop?operation=INDEX_OR_UPDATE"
+        + "&indexName=orders")
+    .to("elasticsearch-rest-client:shop?operation=GET_BY_ID"
+        + "&indexName=orders")
+    .log("Saved: ${body}");
 ```
 
 **XML**
 
 ```xml
 <route>
-  <from uri="direct:index"/>
-  <setBody>
-    <constant>{"content": "ElasticSearch With Camel"}</constant>
-  </setBody>
-  <to uri="elasticsearch-rest-client://myCluster?operation=INDEX_OR_UPDATE&amp;indexName=myIndex"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:index
-      steps:
-        - setBody:
-            expression:
-              constant:
-                expression: '{"content": "ElasticSearch With Camel"}'
-        - to:
-            uri: elasticsearch-rest-client://myCluster
-            parameters:
-              operation: INDEX_OR_UPDATE
-              indexName: myIndex
-```
-
-To update existing indexed content, provide the `CamelElasticsearchId` message header and the message body with the updated content.
-
-**Java**
-
-```java
-from("direct:index")
-    .setHeader("CamelElasticsearchId").constant("1")
-    .setBody().constant("{\"content\": \"ElasticSearch REST Client With Camel\"}")
-    .to("elasticsearch-rest-client://myCluster?operation=INDEX_OR_UPDATE&indexName=myIndex");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:index"/>
+  <from uri="timer:order?repeatCount=1"/>
   <setHeader name="CamelElasticsearchId">
     <constant>1</constant>
   </setHeader>
   <setBody>
-    <constant>{"content": "ElasticSearch REST Client With Camel"}</constant>
+    <constant>{"item": "mug", "price": 9}</constant>
   </setBody>
-  <to uri="elasticsearch-rest-client://myCluster?operation=INDEX_OR_UPDATE&amp;indexName=myIndex"/>
+  <to uri="elasticsearch-rest-client:shop?operation=INDEX_OR_UPDATE&amp;indexName=orders"/>
+  <to uri="elasticsearch-rest-client:shop?operation=GET_BY_ID&amp;indexName=orders"/>
+  <log message="Saved: ${body}"/>
 </route>
 ```
 
@@ -144,7 +89,9 @@ from("direct:index")
 ```yaml
 - route:
     from:
-      uri: direct:index
+      uri: timer:order
+      parameters:
+        repeatCount: 1
       steps:
         - setHeader:
             name: CamelElasticsearchId
@@ -154,76 +101,88 @@ from("direct:index")
         - setBody:
             expression:
               constant:
-                expression: '{"content": "ElasticSearch REST Client With Camel"}'
+                expression: '{"item": "mug", "price": 9}'
         - to:
-            uri: elasticsearch-rest-client://myCluster
+            uri: elasticsearch-rest-client:shop
             parameters:
               operation: INDEX_OR_UPDATE
-              indexName: myIndex
-```
-
-### Get By ID Example
-
-**Java**
-
-```java
-from("direct:getById")
-    .setHeader("CamelElasticsearchId").constant("1")
-    .to("elasticsearch-rest-client://myCluster?operation=GET_BY_ID&indexName=myIndex");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:getById"/>
-  <setHeader name="CamelElasticsearchId">
-    <constant>1</constant>
-  </setHeader>
-  <to uri="elasticsearch-rest-client://myCluster?operation=GET_BY_ID&amp;indexName=myIndex"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:getById
-      steps:
-        - setHeader:
-            name: CamelElasticsearchId
-            expression:
-              constant:
-                expression: "1"
+              indexName: orders
         - to:
-            uri: elasticsearch-rest-client://myCluster
+            uri: elasticsearch-rest-client:shop
             parameters:
               operation: GET_BY_ID
-              indexName: myIndex
+              indexName: orders
+        - log:
+            message: "Saved: ${body}"
 ```
 
-### Delete Example
+The id comes from the header `CamelElasticsearchId`. Without it, Elasticsearch makes one, and it is the new body.
 
-To delete indexed content, provide the `CamelElasticsearchId` message header.
+The name after `elasticsearch-rest-client:`, here `shop`, has no meaning for the connection. That is in `application.properties`:
+
+```properties
+camel.component.elasticsearch-rest-client.host-addresses-list = https://localhost:9200
+camel.component.elasticsearch-rest-client.certificate-path = file:/tmp/http_ca197.crt
+camel.component.elasticsearch-rest-client.user = elastic
+camel.component.elasticsearch-rest-client.password = s3cret
+```
+
+To try it, start Elasticsearch with the Camel CLI. It needs Docker or Podman:
+
+```bash
+camel infra run elasticsearch --background
+camel run orders.camel.yaml application.properties
+```
+
+The first command prints the connection details. Copy the name of the certificate file (`certificatePath`) from there.
+
+The second command logs `Saved: {"item":"mug","price":9}`.
+
+## Connect and Log In
+
+Write each address with `https://` **and the port**. Without the port, it is 443, or 80 for `http`, and not the 9200 of Elasticsearch. Several nodes have a comma between them.
+
+For a CA of your own, set its certificate with `certificate-path`. There is no option for an API key. For a key, make an `org.elasticsearch.client.RestClient` yourself. When your application has one bean of this type, the component uses it, and the options of the connection are not needed.
+
+## Operations
+
+Set the operation with the option `operation`, or with the header `CamelElasticsearchOperation`, which wins. Without the option `indexName`, the index comes from the header `CamelElasticsearchIndexName`.
+
+  
+| Operation | The body you send | The new body |
+| --- | --- | --- |
+| `INDEX_OR_UPDATE` | The document as JSON. It **replaces** a document with the same id | The id |
+| `GET_BY_ID` | The id, if there is no header `CamelElasticsearchId` | The document as JSON |
+| `SEARCH` | A query, see [Search](#_search) | A JSON array with the documents |
+| `DELETE` | The id, if there is no header `CamelElasticsearchId` | `true` |
+| `CREATE_INDEX` | Not used | `true` |
+| `DELETE_INDEX` | Not used | `true` |
+
+The header `CamelElasticsearchId` stays in the message. In a route with several steps, remove it before you use the body as the id.
+
+## Search
+
+The body is the JSON of a search request:
 
 **Java**
 
 ```java
-from("direct:getById")
-    .setHeader("CamelElasticsearchId").constant("1")
-    .to("elasticsearch-rest-client://myCluster?operation=DELETE&indexName=myIndex");
+from("direct:find")
+    .setBody(simple("{\"size\": 50, \"query\": {\"match\": {\"item\": \"${escape(json,${header.item})}\"}}}"))
+    .to("elasticsearch-rest-client:shop?operation=SEARCH&indexName=orders")
+    .log("Found: ${body}");
 ```
 
 **XML**
 
 ```xml
 <route>
-  <from uri="direct:getById"/>
-  <setHeader name="CamelElasticsearchId">
-    <constant>1</constant>
-  </setHeader>
-  <to uri="elasticsearch-rest-client://myCluster?operation=DELETE&amp;indexName=myIndex"/>
+  <from uri="direct:find"/>
+  <setBody>
+    <simple>{"size": 50, "query": {"match": {"item": "${escape(json,${header.item})}"}}}</simple>
+  </setBody>
+  <to uri="elasticsearch-rest-client:shop?operation=SEARCH&amp;indexName=orders"/>
+  <log message="Found: ${body}"/>
 </route>
 ```
 
@@ -232,173 +191,174 @@ from("direct:getById")
 ```yaml
 - route:
     from:
-      uri: direct:getById
+      uri: direct:find
       steps:
-        - setHeader:
-            name: CamelElasticsearchId
+        - setBody:
             expression:
-              constant:
-                expression: "1"
+              simple:
+                expression: '{"size": 50, "query": {"match": {"item": "${escape(json,${header.item})}"}}}'
         - to:
-            uri: elasticsearch-rest-client://myCluster
-            parameters:
-              operation: DELETE
-              indexName: myIndex
-```
-
-### Create Index Example
-
-To create a new index.
-
-**Java**
-
-```java
-from("direct:createIndex")
-    .to("elasticsearch-rest-client://myCluster?operation=CREATE_INDEX&indexName=myIndex");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:createIndex"/>
-  <to uri="elasticsearch-rest-client://myCluster?operation=CREATE_INDEX&amp;indexName=myIndex"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:createIndex
-      steps:
-        - to:
-            uri: elasticsearch-rest-client://myCluster
-            parameters:
-              operation: CREATE_INDEX
-              indexName: myIndex
-```
-
-To create a new index with some custom settings.
-
-_Java-only: uses a Java String variable for index settings_
-
-```java
-String indexSettings = "{\"settings\":{\"number_of_replicas\": 1,\"number_of_shards\": 3,\"analysis\": {},\"refresh_interval\": \"1s\"},\"mappings\":{\"dynamic\": false,\"properties\": {\"title\": {\"type\": \"text\", \"analyzer\": \"english\"}}}}";
-```
-
-_Java-only: route using the indexSettings Java variable_
-
-```java
-from("direct:createIndex")
-    .setHeader("CamelElasticsearchIndexSettings").constant(indexSettings)
-    .to("elasticsearch-rest-client://myCluster?operation=CREATE_INDEX&indexName=myIndex");
-```
-
-### Delete Index Example
-
-To delete an index.
-
-**Java**
-
-```java
-from("direct:deleteIndex")
-    .to("elasticsearch-rest-client://myCluster?operation=DELETE_INDEX&indexName=myIndex");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:deleteIndex"/>
-  <to uri="elasticsearch-rest-client://myCluster?operation=DELETE_INDEX&amp;indexName=myIndex"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:deleteIndex
-      steps:
-        - to:
-            uri: elasticsearch-rest-client://myCluster
-            parameters:
-              operation: DELETE_INDEX
-              indexName: myIndex
-```
-
-### Search Example
-
-Search with a JSON query.
-
-**Java**
-
-```java
-from("direct:search")
-    .setHeader("CamelElasticsearchSearchQuery").constant("{\"query\":{\"match\":{\"content\":\"ElasticSearch With Camel\"}}}")
-    .to("elasticsearch-rest-client://myCluster?operation=SEARCH&indexName=myIndex");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:search"/>
-  <setHeader name="CamelElasticsearchSearchQuery">
-    <constant>{"query":{"match":{"content":"ElasticSearch With Camel"}}}</constant>
-  </setHeader>
-  <to uri="elasticsearch-rest-client://myCluster?operation=SEARCH&amp;indexName=myIndex"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:search
-      steps:
-        - setHeader:
-            name: CamelElasticsearchSearchQuery
-            expression:
-              constant:
-                expression: '{"query":{"match":{"content":"ElasticSearch With Camel"}}}'
-        - to:
-            uri: elasticsearch-rest-client://myCluster
+            uri: elasticsearch-rest-client:shop
             parameters:
               operation: SEARCH
-              indexName: myIndex
+              indexName: orders
+        - log:
+            message: "Found: ${body}"
 ```
 
-The JSON query can also be the message body, when the `CamelElasticsearchSearchQuery` header is not set.
+This logs `Found: [{"item":"mug","price":9}]`.
 
-_Java-only: ProducerTemplate with the JSON query as the body_
+-   **You get 10 documents** when the query has no `size`.
+    
+-   **A new document is found after about one second.** `GET_BY_ID` sees it at once.
+    
+-   **Escape a value that comes from a user**, as with `escape(json,...)` above. Otherwise, a quote in the value changes the query.
+    
+-   The result has only the documents, without their ids and without the total number.
+    
+-   The body can also be a `Map` with the names and values of fields. A document must then match all of them. With no body, you get all documents.
+    
+-   `indexName` can have several names, and patterns, such as `logs-*,orders`.
+    
+
+## Create an Index
+
+`INDEX_OR_UPDATE` creates the index when it does not exist. To set the types of the fields yourself, create it first, with the settings in a header:
+
+**Java**
 
 ```java
-String query = "{\"query\":{\"match\":{\"content\":\"ElasticSearch With Camel\"}}}";
-String hits = template.requestBody("elasticsearch-rest-client://myCluster?operation=SEARCH&indexName=myIndex", query,
-        String.class);
+from("timer:setup?repeatCount=1")
+    .setHeader("CamelElasticsearchIndexSettings", constant("{\"mappings\": {\"properties\": {\"price\": {\"type\": \"double\"}}}}"))
+    .to("elasticsearch-rest-client:shop?operation=CREATE_INDEX"
+        + "&indexName=prices")
+    .log("Created: ${body}");
 ```
 
-Search on specific field(s) using `Map`.
+**XML**
 
-_Java-only: creating a search criteria Map_
+```xml
+<route>
+  <from uri="timer:setup?repeatCount=1"/>
+  <setHeader name="CamelElasticsearchIndexSettings">
+    <constant>{"mappings": {"properties": {"price": {"type": "double"}}}}</constant>
+  </setHeader>
+  <to uri="elasticsearch-rest-client:shop?operation=CREATE_INDEX&amp;indexName=prices"/>
+  <log message="Created: ${body}"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: timer:setup
+      parameters:
+        repeatCount: 1
+      steps:
+        - setHeader:
+            name: CamelElasticsearchIndexSettings
+            expression:
+              constant:
+                expression: '{"mappings": {"properties": {"price": {"type": "double"}}}}'
+        - to:
+            uri: elasticsearch-rest-client:shop
+            parameters:
+              operation: CREATE_INDEX
+              indexName: prices
+        - log:
+            message: "Created: ${body}"
+```
+
+This fails with status 400 when the index exists. The name of an index has only small letters.
+
+## When a Document Does Not Exist
+
+Every answer with an error status is an `org.elasticsearch.client.ResponseException`. This is also so for `GET_BY_ID` and `DELETE` when there is no document with the id: the status is 404. This service returns the order, or the status 404 and a short text:
+
+**Java**
 
 ```java
-Map<String, Object> criteria = new HashMap<>();
-criteria.put("content", "Camel");
+from("platform-http:/orders/{id}?httpMethodRestrict=GET")
+    .onException(ResponseException.class)
+        .onWhen(simple("${exception.response.statusLine.statusCode} == 404"))
+        .handled(true)
+        .setHeader(Exchange.HTTP_RESPONSE_CODE, constant(404))
+        .setBody(constant("No such order"))
+    .end()
+    .setBody(header("id"))
+    .to("elasticsearch-rest-client:shop?operation=GET_BY_ID&indexName=orders");
 ```
 
-_Java-only: route using the criteria Java variable_
+**XML**
 
-```java
-from("direct:search")
-    .setBody().constant(criteria)
-    .to("elasticsearch-rest-client://myCluster?operation=SEARCH&indexName=myIndex");
+```xml
+<route>
+  <from uri="platform-http:/orders/{id}?httpMethodRestrict=GET"/>
+  <onException>
+    <exception>org.elasticsearch.client.ResponseException</exception>
+    <onWhen>
+      <simple>${exception.response.statusLine.statusCode} == 404</simple>
+    </onWhen>
+    <handled>
+      <constant>true</constant>
+    </handled>
+    <setHeader name="CamelHttpResponseCode">
+      <constant>404</constant>
+    </setHeader>
+    <setBody>
+      <constant>No such order</constant>
+    </setBody>
+  </onException>
+  <setBody>
+    <header>id</header>
+  </setBody>
+  <to uri="elasticsearch-rest-client:shop?operation=GET_BY_ID&amp;indexName=orders"/>
+</route>
 ```
+
+**YAML**
+
+```yaml
+- onException:
+    exception:
+      - org.elasticsearch.client.ResponseException
+    onWhen:
+      expression:
+        simple:
+          expression: "${exception.response.statusLine.statusCode} == 404"
+    handled:
+      constant:
+        expression: "true"
+    steps:
+      - setHeader:
+          name: CamelHttpResponseCode
+          expression:
+            constant:
+              expression: "404"
+      - setBody:
+          expression:
+            constant:
+              expression: No such order
+- route:
+    from:
+      uri: platform-http:/orders/{id}
+      parameters:
+        httpMethodRestrict: GET
+      steps:
+        - setBody:
+            expression:
+              header:
+                expression: id
+        - to:
+            uri: elasticsearch-rest-client:shop
+            parameters:
+              operation: GET_BY_ID
+              indexName: orders
+```
+
+To run the Java route with the Camel CLI, add `--dep=camel:elasticsearch-rest-client`, as it uses a class of the client.
 
 ## Configuring Options
 

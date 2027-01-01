@@ -125,8 +125,10 @@ from("direct:start")
 
 In Java, the values are `maximumFailoverAttempts`, `inheritErrorHandler` and `roundRobin`. With 5, Camel tries 6 times: the first call, and 5 more.
 
+Without a limit, Camel never gives up. When all the endpoints have failed for a message, it waits one second, and then starts again with the first one. To wait for another time, set `roundRobinDelay`, such as `5s`. With a limit, there is no wait, unless you set this option.
+
 > **Warning**
-> Without a limit, and when all the endpoints are down, Camel calls them again and again without a pause, and the message never ends.
+> Without a limit, a message never ends while all the endpoints are down. New messages can come in at the same time, and all of them wait in memory.
 
 ### Sticky
 
@@ -256,4 +258,5 @@ The Failover Load Balancer eip supports the following options which are listed b
 | **roundRobin** | Whether to use round robin mode. If enabled, the load balancer keeps state and continues with the next endpoint in a round robin fashion. If not, it always starts from the first endpoint for every message. | false | Boolean |
 | **sticky** | Whether to use sticky mode. If enabled, the load balancer keeps state and continues with the last known good endpoint. | false | Boolean |
 | **maximumFailoverAttempts** | A value to indicate after X failover attempts we should exhaust (give up). Use -1 to indicate never give up and continuously try to failover. Use 0 to never failover. Use e.g. 3 to failover at most 3 times before giving up. | \-1 | String |
+| **roundRobinDelay** | Delay before round robin starts again with the first endpoint, when all endpoints have failed for the message. The default is 1 second when the load balancer never gives up, and no delay when maximumFailoverAttempts is set. Use 0 for no delay. |  | String |
 | **inheritErrorHandler** | Whether to inherit the error handler. If turned off, the load balancer will fail over immediately on an error instead of waiting for Camel error handler to exhaust retries. | true | Boolean |

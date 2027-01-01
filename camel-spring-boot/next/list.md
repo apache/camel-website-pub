@@ -1043,7 +1043,7 @@ Number of Camel components: 0 in 0 JAR artifacts (0 deprecated)
 | [Google Sheets Stream](../../components/next/google-sheets-stream-component.md) | camel-google-sheets-starter | Stable | 2.23 | Receive the values of ranges of a Google Sheets spreadsheet, or the whole spreadsheet, on every poll. |
 | [Google Storage](../../components/next/google-storage-component.md) | camel-google-storage-starter | Stable | 3.9 | Store and retrieve objects from Google Cloud Storage Service using the google-cloud-storage library. |
 | [Google Vertex AI](../../components/next/google-vertexai-component.md) | camel-google-vertexai-starter | Stable | 4.17 | Generate text, images and embeddings with Gemini, Imagen and partner models, such as Claude, on Google Cloud Vertex AI. |
-| [GraphQL](../../components/next/graphql-component.md) | camel-graphql-starter | Stable | 3.0 | Send GraphQL queries and mutations to external systems. |
+| [GraphQL](../../components/next/graphql-component.md) | camel-graphql-starter | Stable | 3.0 | Send GraphQL queries and mutations and receive subscription events. |
 | [gRPC](../../components/next/grpc-component.md) | camel-grpc-starter | Stable | 2.19 | Expose gRPC services and call remote gRPC services, with Protocol Buffers messages over HTTP/2. |
 | [HashiCorp Vault](../../components/next/hashicorp-vault-component.md) | camel-hashicorp-vault-starter | Stable | 3.18 | Create, read, delete and list secrets in a KV version 2 secrets engine of HashiCorp Vault. |
 | [Hazelcast Instance](../../components/next/hazelcast-instance-component.md) | camel-hazelcast-starter | Stable | 2.7 | Receive an event when a member joins or leaves a Hazelcast cluster. |
@@ -1436,13 +1436,14 @@ Number of miscellaneous extensions: 0 in 0 JAR artifacts (0 deprecated)
 | [Attachments](../../components/next/others/attachments.md) | camel-attachments-starter | Stable | 3.0 | Attachments (Jakarta Activation DataHandler) on Camel messages, as used by the mail, CXF and HTTP components, and the attachment functions of the simple language |
 | [AWS Bedrock - Examples](../../components/next/others/aws-bedrock-examples.md) | undefined-starter |  |  |  |
 | [AWS Bedrock - Supported Models](../../components/next/others/aws-bedrock-models.md) | undefined-starter |  |  | The models the Camel AWS Bedrock component supports (Amazon Titan, AI21 Jurassic-2 and Anthropic Claude), with the JSON schema of each request. |
-| [AWS S3 - Consumer Examples](../../components/next/others/aws2-s3-consumer-examples.md) | undefined-starter |  |  |  |
 | [AWS S3 - Producer Operations](../../components/next/others/aws2-s3-producer-operations.md) | undefined-starter |  |  |  |
+| [AWS S3 - Reading Objects](../../components/next/others/aws2-s3-consumer-examples.md) | undefined-starter |  |  |  |
 | [AWS S3 - Streaming Upload](../../components/next/others/aws2-s3-streaming.md) | undefined-starter |  |  |  |
 | [Azure Schema Registry](../../components/next/others/azure-schema-registry.md) | camel-azure-schema-registry-starter | Stable-deprecated | 4.2 | TokenCredential with a no-argument constructor that delegates to the DefaultAzureCredential of Azure Identity, so the Azure Schema Registry serializers can be given it by class name |
 | [Azure Storage Blob - Consumer Examples](../../components/next/others/azure-storage-blob-consumer.md) | undefined-starter |  |  |  |
 | [Azure Storage Blob - Producer Operations](../../components/next/others/azure-storage-blob-operations.md) | undefined-starter |  |  |  |
 | [Camel YAML DSL Validator Maven Plugin](../../components/next/others/camel-yaml-dsl-validator-maven-plugin.md) | undefined-starter |  |  |  |
+| [Cassandra CQL - Repositories](../../components/next/others/cql-repositories.md) | undefined-starter |  |  |  |
 | [Chaos](../../components/next/others/chaos.md) | camel-chaos-starter | Preview | 4.24 | Turn on faults in a running Camel application during development, and report how the routes cope |
 | [CLI Connector](../../components/next/others/cli-connector.md) | camel-cli-connector-starter | Stable | 3.19 | Let the Camel CLI see and manage the running application (status, start and stop routes, send messages, trace, debug) through files in ~/.camel or a WebSocket |
 | [CLI Debug](../../components/next/others/cli-debug.md) | camel-cli-debug-starter | Stable | 4.17 | Turn on the Camel debugger at startup and wait for the Camel CLI to attach with camel debug --remote-attach, for development only |
@@ -1461,18 +1462,35 @@ Number of miscellaneous extensions: 0 in 0 JAR artifacts (0 deprecated)
 | [Docling - Using Docling-Serve API](../../components/next/others/docling-serve.md) | undefined-starter |  |  |  |
 | [DSL](../../components/next/others/dsl.md) | undefined-starter |  |  | The Camel components that load routes from files in the supported DSLs, such as Java, XML and YAML. |
 | [DSL Modeline](../../components/next/others/dsl-modeline.md) | camel-dsl-modeline-starter | Stable-deprecated | 3.16 | Read the JBang //DEPS comment lines of route source files, so the Camel CLI adds these dependencies when it runs the routes |
+| [File - Charsets](../../components/next/others/file-charset.md) | undefined-starter |  |  |  |
+| [File - Files from Other Applications](../../components/next/others/file-locks.md) | undefined-starter |  |  |  |
+| [File - Reading Files](../../components/next/others/file-reading.md) | undefined-starter |  |  |  |
+| [File - Writing Files](../../components/next/others/file-writing.md) | undefined-starter |  |  |  |
+| [FTP - Connections](../../components/next/others/ftp-connections.md) | undefined-starter |  |  |  |
+| [FTP - Reading Files](../../components/next/others/ftp-reading.md) | undefined-starter |  |  |  |
+| [HTTP - Authentication and TLS](../../components/next/others/http-security.md) | undefined-starter |  |  |  |
+| [HTTP - Request Bodies](../../components/next/others/http-requests.md) | undefined-starter |  |  |  |
+| [HTTP - Timeouts, Proxy and Connections](../../components/next/others/http-connections.md) | undefined-starter |  |  |  |
 | [IBM watsonx.ai - Examples](../../components/next/others/ibm-watsonx-ai-examples.md) | undefined-starter |  |  |  |
 | [Jandex](../../components/next/others/jandex.md) | camel-jandex-starter | Stable | 4.12 | Classpath scanning that reads the META-INF/jandex.idx index of the JARs to find annotated classes and subclasses, instead of scanning the JARs |
 | [Jasypt](../../components/next/others/jasypt.md) | camel-jasypt-starter | Stable | 2.5 | Decrypt property values encrypted with Jasypt, written as ENC(…​), when Camel resolves property placeholders |
 | [Java DSL (runtime compiled)](../../components/next/others/java-joor-dsl.md) | camel-java-joor-dsl-starter | Stable | 3.9 | Compile Java DSL route files (.java) at runtime with jOOR and load their routes |
 | [Jaxb XML Dsl](../../components/next/others/java-xml-jaxb-dsl.md) | camel-xml-jaxb-dsl-starter | Stable | 3.9 | Load routes, route templates and REST DSL from XML files (.xml, .camel.xml) with JAXB, slower than the parser of camel-xml-io-dsl |
 | [JFR](../../components/next/others/jfr.md) | camel-jfr-starter | Stable | 3.8 | Diagnose Camel applications with Java Flight Recorder |
+| [JMS - Connections](../../components/next/others/jms-connections.md) | undefined-starter |  |  |  |
 | [JMS - Consumers and Transactions](../../components/next/others/jms-consumer.md) | undefined-starter |  |  |  |
 | [JMS - Message Mapping](../../components/next/others/jms-message-mapping.md) | undefined-starter |  |  |  |
 | [JMS - Request-Reply](../../components/next/others/jms-request-reply.md) | undefined-starter |  |  |  |
+| [JMS - Sending](../../components/next/others/jms-sending.md) | undefined-starter |  |  |  |
+| [JPA - Idempotent Repository](../../components/next/others/jpa-idempotent-repository.md) | undefined-starter |  |  |  |
+| [JPA - Reading Entities](../../components/next/others/jpa-consumer.md) | undefined-starter |  |  |  |
+| [JPA - Storing and Queries](../../components/next/others/jpa-producer.md) | undefined-starter |  |  |  |
+| [JPA - Transactions and Databases](../../components/next/others/jpa-transactions.md) | undefined-starter |  |  |  |
 | [Jsoup](../../components/next/others/jsoup.md) | camel-jsoup-starter | Stable | 4.21 | Functions of the simple language to clean, parse and decode HTML with jsoup (htmlClean, htmlParse, htmlDecode) |
 | [JTA](../../components/next/others/jta.md) | camel-jta-starter | Stable | 3.4 | Base JtaTransactionPolicy and JTA transaction error handler for transacted routes that use a JTA TransactionManager |
 | [Kafka - Commits and Idempotency](../../components/next/others/kafka-commits.md) | undefined-starter |  |  |  |
+| [Kafka - Errors](../../components/next/others/kafka-errors.md) | undefined-starter |  |  |  |
+| [Kafka - More Settings](../../components/next/others/kafka-more.md) | undefined-starter |  |  |  |
 | [Kafka - Schema Registry](../../components/next/others/kafka-schema-registry.md) | undefined-starter |  |  |  |
 | [Kafka - Security](../../components/next/others/kafka-security.md) | undefined-starter |  |  |  |
 | [Kafka - Transactions](../../components/next/others/kafka-transactions.md) | undefined-starter |  |  |  |
@@ -1502,6 +1520,9 @@ Number of miscellaneous extensions: 0 in 0 JAR artifacts (0 deprecated)
 | [MINA SFTP Authentication](../../components/next/others/mina-sftp-authentication.md) | undefined-starter |  |  |  |
 | [MINA SFTP Migration from JSch](../../components/next/others/mina-sftp-migration.md) | undefined-starter |  |  |  |
 | [MINA SFTP SSH Security](../../components/next/others/mina-sftp-security.md) | undefined-starter |  |  |  |
+| [MongoDB - Connections](../../components/next/others/mongodb-connections.md) | undefined-starter |  |  |  |
+| [MongoDB - Operations](../../components/next/others/mongodb-operations.md) | undefined-starter |  |  |  |
+| [MongoDB - Read Changes](../../components/next/others/mongodb-changes.md) | undefined-starter |  |  |  |
 | [Oauth](../../components/next/others/oauth.md) | camel-oauth-starter | Preview | 4.12 | Processors that authenticate requests and clients with OAuth 2.0 and OpenID Connect (authorization code, client credentials, bearer token) against an identity provider such as Keycloak |
 | [Observability Services](../../components/next/others/observability-services.md) | camel-observability-services-starter | Stable | 4.9 | Turn on health checks, Prometheus metrics and OpenTelemetry tracing with preset settings, served on the management port (default 9876) at /observe/health and /observe/metrics |
 | [OpenAI - Batch API Operations](../../components/next/others/openai-batch.md) | undefined-starter |  |  |  |
@@ -1535,12 +1556,24 @@ Number of miscellaneous extensions: 0 in 0 JAR artifacts (0 deprecated)
 | [Semantic OpenAI](../../components/next/others/semantic-openai.md) | camel-semantic-openai-starter | Preview | 4.24 | Assess text and images with typed OpenAI Decisions through Semantic experts |
 | [Semantic TypeSafe AI](../../components/next/others/semantic-typesafe-ai.md) | camel-semantic-typesafe-ai-starter | Preview | 4.24 | Semantic expert using the TypeSafe AI decision API |
 | [Semantic Wolf Defender](../../components/next/others/semantic-wolf-defender.md) | camel-semantic-wolf-defender-starter | Preview | 4.23 | Detect prompt injection in text using local Wolf-Defender inference |
+| [SFTP - Connections and Errors](../../components/next/others/sftp-connections.md) | undefined-starter |  |  |  |
+| [SFTP - Login and Encryption](../../components/next/others/sftp-login.md) | undefined-starter |  |  |  |
 | [Shiro](../../components/next/others/shiro.md) | camel-shiro-starter | Stable | 2.5 | Authenticate and authorize the messages of a route with Apache Shiro, with a route policy that reads the username and password from message headers or a security token |
 | [Spring Cloud Config](../../components/next/others/spring-cloud-config.md) | camel-spring-cloud-config-starter | Stable | 4.12 | Resolve property placeholders from a Spring Cloud Config server (spring-config: prefix), and reload the CamelContext when the values change |
 | [Spring Main](../../components/next/others/spring-main.md) | camel-spring-main-starter | Stable | 3.2 | Run Camel from a main class with classic Spring XML files (not Spring Boot) |
+| [Spring RabbitMQ - Connections](../../components/next/others/spring-rabbitmq-connections.md) | undefined-starter |  |  |  |
+| [Spring RabbitMQ - Exchanges and Queues](../../components/next/others/spring-rabbitmq-exchanges.md) | undefined-starter |  |  |  |
+| [Spring RabbitMQ - Receiving Messages](../../components/next/others/spring-rabbitmq-consumer.md) | undefined-starter |  |  |  |
+| [Spring RabbitMQ - Sending Messages](../../components/next/others/spring-rabbitmq-producer.md) | undefined-starter |  |  |  |
+| [Spring Redis - All Commands](../../components/next/others/spring-redis-commands.md) | undefined-starter |  |  |  |
+| [Spring Redis - JSON Documents](../../components/next/others/spring-redis-json.md) | undefined-starter |  |  |  |
 | [Spring Security](../../components/next/others/spring-security.md) | camel-spring-security-starter | Stable | 2.3 | Role-based authorization of routes with Spring Security, with a policy that lets only a principal with the required authority run the route |
 | [Spring XML](../../components/next/others/spring-xml.md) | camel-spring-xml-starter | Stable | 3.9 | XML DSL inside Spring XML files: the camelContext element and the Camel factory beans in a beans file |
 | [Springdoc](../../components/next/others/springdoc.md) | openapi-java-starter |  | 3.14 | Springdoc Swagger UI for openapi-java in spring boot |
+| [SQL - Aggregation Repository](../../components/next/others/sql-aggregation-repository.md) | undefined-starter |  |  |  |
+| [SQL - Connections](../../components/next/others/sql-connections.md) | undefined-starter |  |  |  |
+| [SQL - Idempotent Repository](../../components/next/others/sql-idempotent-repository.md) | undefined-starter |  |  |  |
+| [SQL - More Queries](../../components/next/others/sql-queries.md) | undefined-starter |  |  |  |
 | [Telemetry](../../components/next/others/telemetry.md) | camel-telemetry-starter | Preview | 4.11 | Common tracing API of camel-opentelemetry2, camel-micrometer-observability and camel-telemetry-dev, not used directly |
 | [Telemetry Dev](../../components/next/others/telemetry-dev.md) | camel-telemetry-dev-starter | Preview-deprecated | 4.11 | Write the traces of Camel routes to the application log, in default, tree or JSON format, to check tracing during development |
 | [Test DST](../../components/next/others/test-dst.md) | camel-test-dst-starter | Preview | 4.24 | Deterministic simulation testing for Camel consumers: seeded virtual-time scheduler, fault injection, invariants and seed replay |

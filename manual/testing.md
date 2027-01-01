@@ -1,10 +1,69 @@
 # Testing
 
-A Camel application wires together many technologies: endpoints, EIPs, languages, beans and dependency injection. Plenty can go wrong, and tests are how you make sure that the routes do what you expect.
-
-Camel is a Java library, so you can test it with plain JUnit. On top of that, Camel offers test modules, test endpoints and tools that make testing routes easier. This page gives an overview, and links to the details.
+You test a route like other Java code, with JUnit. Camel starts in the test, and mock endpoints take the place of the other systems.
 
 ![Four ways to test a Camel application, from fast and isolated to realistic and slower: route unit tests with camel-test-junit6, application tests with camel-test-main-junit6 or camel-test-spring-junit6, integration tests with the test-infra services, and end-to-end tests with camel test and Citrus. Resilience testing with camel-chaos, camel-sanitizer and camel-test-dst applies at any level](_images/testing-approaches.svg)
+
+## Your First Test
+
+This route sends urgent orders to one queue, and all others to another:
+
+_Java-only: the route to test_
+
+```java
+public class OrderRoute extends RouteBuilder {
+
+    @Override
+    public void configure() {
+        from("direct:orders").routeId("orders")
+            .filter(body().startsWith("urgent"))
+                .to("jms:queue:urgent")
+                .stop()
+            .end()
+            .to("jms:queue:normal");
+    }
+}
+```
+
+The test replaces JMS with mocks, so it needs no broker:
+
+_Java-only: a complete test_
+
+```java
+public class OrderRouteTest extends CamelTestSupport {
+
+    @Override
+    protected RoutesBuilder createRouteBuilder() {
+        return new OrderRoute();
+    }
+
+    @Override
+    public void configureContext(CamelContextConfiguration configuration) {
+        super.configureContext(configuration);
+        configuration.withStubEndpoints("jms:*").withMockEndpoints("jms:*");
+    }
+
+    @Test
+    void urgentOrder() throws Exception {
+        getMockEndpoint("mock:jms:queue:urgent").expectedBodiesReceived("urgent: 2 pens");
+        getMockEndpoint("mock:jms:queue:normal").expectedMessageCount(0);
+
+        template.sendBody("direct:orders", "urgent: 2 pens");
+
+        MockEndpoint.assertIsSatisfied(context);
+    }
+}
+```
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-test-junit6</artifactId>
+    <scope>test</scope>
+</dependency>
+```
+
+When your route starts with a real endpoint, such as a queue or a folder, replace its start with [AdviceWith](advice-with.md).
 
 ## Which approach to use
 

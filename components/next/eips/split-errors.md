@@ -304,36 +304,38 @@ from("direct:line")
 **XML**
 
 ```xml
-<!-- define error handler as DLC, with use original message enabled -->
-<routeConfiguration>
-  <errorHandler>
-    <deadLetterChannel deadLetterUri="mock:dead" useOriginalMessage="true">
-      <redeliveryPolicy maximumRedeliveries="3" redeliveryDelay="0"/>
-    </deadLetterChannel>
-  </errorHandler>
-</routeConfiguration>
+<camel>
+  <!-- define error handler as DLC, with use original message enabled -->
+  <routeConfiguration>
+    <errorHandler>
+      <deadLetterChannel deadLetterUri="mock:dead" useOriginalMessage="true">
+        <redeliveryPolicy maximumRedeliveries="3" redeliveryDelay="0"/>
+      </deadLetterChannel>
+    </errorHandler>
+  </routeConfiguration>
 
-<route>
-  <from uri="direct:start"/>
-  <to uri="mock:a"/>
-  <!-- share unit of work in the splitter, which tells Camel to propagate failures from
-       processing the split messages back to the result of the splitter, which allows
-       it to act as a combined unit of work -->
-  <split shareUnitOfWork="true" stopOnException="true">
-    <tokenize token=","/>
-    <to uri="mock:b"/>
-    <to uri="direct:line"/>
-  </split>
-  <to uri="mock:result"/>
-</route>
+  <route>
+    <from uri="direct:start"/>
+    <to uri="mock:a"/>
+    <!-- share unit of work in the splitter, which tells Camel to propagate failures from
+         processing the split messages back to the result of the splitter, which allows
+         it to act as a combined unit of work -->
+    <split shareUnitOfWork="true" stopOnException="true">
+      <tokenize token=","/>
+      <to uri="mock:b"/>
+      <to uri="direct:line"/>
+    </split>
+    <to uri="mock:result"/>
+  </route>
 
-<!-- route for processing each split line -->
-<route>
-  <from uri="direct:line"/>
-  <to uri="log:line"/>
-  <process ref="myProcessor"/>
-  <to uri="mock:line"/>
-</route>
+  <!-- route for processing each split line -->
+  <route>
+    <from uri="direct:line"/>
+    <to uri="log:line"/>
+    <process ref="myProcessor"/>
+    <to uri="mock:line"/>
+  </route>
+</camel>
 ```
 
 **YAML**

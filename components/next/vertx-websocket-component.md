@@ -163,14 +163,16 @@ from("direct:send")
 **XML**
 
 ```xml
-<route>
-  <from uri="vertx-websocket:wss://example.com/feed?consumeAsClient=true&amp;reconnectInterval=5000&amp;handshake.Authorization=RAW(Bearer {{api.token}})"/>
-  <log message="Got WebSocket message ${body}"/>
-</route>
-<route>
-  <from uri="direct:send"/>
-  <to uri="vertx-websocket:wss://example.com/chat?handshake.Authorization=RAW(Bearer {{api.token}})"/>
-</route>
+<routes>
+  <route>
+    <from uri="vertx-websocket:wss://example.com/feed?consumeAsClient=true&amp;reconnectInterval=5000&amp;handshake.Authorization=RAW(Bearer {{api.token}})"/>
+    <log message="Got WebSocket message ${body}"/>
+  </route>
+  <route>
+    <from uri="direct:send"/>
+    <to uri="vertx-websocket:wss://example.com/chat?handshake.Authorization=RAW(Bearer {{api.token}})"/>
+  </route>
+</routes>
 ```
 
 **YAML**
@@ -242,15 +244,16 @@ from("vertx-websocket:localhost:8080/chat/{user}")
 **XML**
 
 ```xml
-<route>
-  <from uri="direct:sendChatMessage"/>
-  <to uri="vertx-websocket:localhost:8080/chat/camel?role=admin"/>
-</route>
-
-<route>
-  <from uri="vertx-websocket:localhost:8080/chat/{user}"/>
-  <log message="New message from ${header.user} (${header.role}) >>> ${body}"/>
-</route>
+<routes>
+  <route>
+    <from uri="direct:sendChatMessage"/>
+    <to uri="vertx-websocket:localhost:8080/chat/camel?role=admin"/>
+  </route>
+  <route>
+    <from uri="vertx-websocket:localhost:8080/chat/{user}"/>
+    <log message="New message from ${header.user} (${header.role}) >>> ${body}"/>
+  </route>
+</routes>
 ```
 
 **YAML**
@@ -295,18 +298,19 @@ from("direct:broadcastMessage")
 **XML**
 
 ```xml
-<route>
-  <from uri="vertx-websocket:localhost:8080/chat"/>
-  <log message="Got WebSocket message ${body}"/>
-</route>
-
-<route>
-  <from uri="direct:broadcastMessage"/>
-  <setBody>
-    <constant>This is a broadcast message!</constant>
-  </setBody>
-  <to uri="vertx-websocket:localhost:8080/chat?sendToAll=true"/>
-</route>
+<routes>
+  <route>
+    <from uri="vertx-websocket:localhost:8080/chat"/>
+    <log message="Got WebSocket message ${body}"/>
+  </route>
+  <route>
+    <from uri="direct:broadcastMessage"/>
+    <setBody>
+      <constant>This is a broadcast message!</constant>
+    </setBody>
+    <to uri="vertx-websocket:localhost:8080/chat?sendToAll=true"/>
+  </route>
+</routes>
 ```
 
 **YAML**
@@ -353,21 +357,22 @@ from("direct:broadcastMessage")
 **XML**
 
 ```xml
-<route>
-  <from uri="vertx-websocket:localhost:8080/chat"/>
-  <log message="Got WebSocket message ${body}"/>
-</route>
-
-<route>
-  <from uri="direct:broadcastMessage"/>
-  <setBody>
-    <constant>This is a broadcast message!</constant>
-  </setBody>
-  <setHeader name="CamelVertxWebsocket.connectionKey">
-    <constant>key-1,key-2,key-3</constant>
-  </setHeader>
-  <to uri="vertx-websocket:localhost:8080/chat"/>
-</route>
+<routes>
+  <route>
+    <from uri="vertx-websocket:localhost:8080/chat"/>
+    <log message="Got WebSocket message ${body}"/>
+  </route>
+  <route>
+    <from uri="direct:broadcastMessage"/>
+    <setBody>
+      <constant>This is a broadcast message!</constant>
+    </setBody>
+    <setHeader name="CamelVertxWebsocket.connectionKey">
+      <constant>key-1,key-2,key-3</constant>
+    </setHeader>
+    <to uri="vertx-websocket:localhost:8080/chat"/>
+  </route>
+</routes>
 ```
 
 **YAML**

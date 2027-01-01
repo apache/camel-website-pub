@@ -70,15 +70,16 @@ from("direct:start").startupOrder(2)
 **XML**
 
 ```xml
-<route startupOrder="1">
-    <from uri="seda:foo"/>
-    <to uri="mock:result"/>
-</route>
-
-<route startupOrder="2">
-    <from uri="direct:start"/>
-    <to uri="seda:foo"/>
-</route>
+<routes>
+  <route startupOrder="1">
+      <from uri="seda:foo"/>
+      <to uri="mock:result"/>
+  </route>
+  <route startupOrder="2">
+      <from uri="direct:start"/>
+      <to uri="seda:foo"/>
+  </route>
+</routes>
 ```
 
 **YAML**
@@ -128,25 +129,24 @@ from("seda:bar").to("mock:other");
 **XML**
 
 ```xml
-    <route>
-        <from uri="direct:start"/>
-        <to uri="seda:foo"/>
-    </route>
-
-    <route startupOrder="1">
-        <from uri="seda:foo"/>
-        <to uri="mock:result"/>
-    </route>
-
-    <route startupOrder="12345">
-        <from uri="direct:bar"/>
-        <to uri="seda:bar"/>
-    </route>
-
-    <route>
-        <from uri="seda:bar"/>
-        <to uri="mock:other"/>
-    </route>
+<routes>
+      <route>
+          <from uri="direct:start"/>
+          <to uri="seda:foo"/>
+      </route>
+      <route startupOrder="1">
+          <from uri="seda:foo"/>
+          <to uri="mock:result"/>
+      </route>
+      <route startupOrder="12345">
+          <from uri="direct:bar"/>
+          <to uri="seda:bar"/>
+      </route>
+      <route>
+          <from uri="seda:bar"/>
+          <to uri="mock:other"/>
+      </route>
+</routes>
 ```
 
 **YAML**

@@ -88,7 +88,7 @@ Only one tracer is installed: when both `camel.opentelemetry.enabled` and `camel
 To keep the traces small, choose what gets a span with `camel.opentelemetry2.traceProcessors` (spans for the `process` steps too), `camel.opentelemetry2.excludePatterns` and `camel.opentelemetry2.includePatterns`. The options are listed in [Camel Main](../components/4.22.x/others/main.md).
 
 > **Tip**
-> Distributed tracing is for production. To see the messages pass through the routes while you develop, the [Tracer](tracer.md) and the [Backlog Tracer](backlog-tracer.md) log or keep each message at each step, with its body and headers, and `camel trace` of the Camel CLI shows them.
+> Distributed tracing is for production. To see the messages pass through the routes while you develop, the [Tracer](tracer.md) and the [Backlog Tracer](tracer.md#_keep_messages_for_a_tool) log or keep each message at each step, with its body and headers, and `camel trace` of the Camel CLI shows them.
 
 ## Metrics
 

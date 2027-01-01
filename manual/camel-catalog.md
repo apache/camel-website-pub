@@ -1,6 +1,69 @@
 # Camel Catalog
 
-The Camel catalog describes everything in a Camel release: every component, data format, language, EIP, dev console and transformer, with all their options, as JSON, and their documentation. It ships as the standalone `camel-catalog` JAR, with a Java API. Use it when you write tooling for Camel, such as an editor, a validator, a code generator or an AI agent: it tells you what exists in a given Camel version without starting Camel.
+The Camel catalog knows everything in a Camel release: every component, data format, language and EIP, with all their options and their documentation. Use it to write a tool for Camel, such as an editor, a validator or an AI agent. It does not start Camel.
+
+## Example
+
+This program checks an endpoint URI with a typo, lists the main options of the component, and builds a URI:
+
+_Java-only: validate and build endpoint URIs with the catalog_
+
+```java
+import java.util.Map;
+
+import org.apache.camel.catalog.CamelCatalog;
+import org.apache.camel.catalog.DefaultCamelCatalog;
+import org.apache.camel.catalog.EndpointValidationResult;
+import org.apache.camel.tooling.model.ComponentModel;
+
+public class Check {
+
+    public static void main(String[] args) throws Exception {
+        CamelCatalog catalog = new DefaultCamelCatalog(true);
+
+        EndpointValidationResult result = catalog.validateEndpointProperties("timer:orders?perid=5000");
+        if (!result.isSuccess()) {
+            System.out.println(result.summaryErrorMessage(false));
+        }
+
+        for (ComponentModel.EndpointOptionModel option : catalog.componentModel("timer").getEndpointParameterOptions()) {
+            if ("consumer".equals(option.getGroup())) {
+                System.out.println(option.getName() + " (" + option.getType() + "), default: " + option.getDefaultValue());
+            }
+        }
+
+        System.out.println(catalog.asEndpointUri("timer", Map.of("timerName", "orders", "period", "5s"), false));
+    }
+}
+```
+
+It prints:
+
+```text
+timer:orders?perid=5000
+
+                   perid    Unknown option. Did you mean: [period]
+delay (duration), default: 1000
+fixedRate (boolean), default: false
+includeMetadata (boolean), default: false
+period (duration), default: 1000
+repeatCount (integer), default: null
+timer:orders?period=5s
+```
+
+Add the dependency:
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-catalog</artifactId>
+    <version>${camel.version}</version>
+</dependency>
+```
+
+`new DefaultCamelCatalog(true)` keeps the JSON that it has loaded in memory, which is faster when you call it often.
+
+Without Java, you read the same catalog with the Camel CLI: [`camel catalog component`](jbang-commands/camel-jbang-catalog.md) lists the components, and [`camel doc timer`](jbang-commands/camel-jbang-doc.md) shows the documentation of one.
 
 ## What is in the catalog
 
@@ -19,58 +82,9 @@ The Camel catalog describes everything in a Camel release: every component, data
 -   The OpenAPI specification of the dev console endpoints, the model of the camel-chaos rules, and pattern recipes for AI tools.
     
 
-The Java API also validates endpoint URIs, Simple expressions and configuration properties, and builds endpoint URIs from a map of options.
+## The Java API
 
-## Tooling that uses the catalog
-
--   [Camel tooling for IntelliJ IDEA](https://plugins.jetbrains.com/plugin/9371-apache-camel-idea-plugin)
-    
--   [Camel tooling for Eclipse](https://marketplace.eclipse.org/content/language-support-apache-camel)
-    
--   [Camel tooling for VS Code](https://marketplace.visualstudio.com/items?itemName=redhat.vscode-apache-camel)
-    
--   [Camel Karavan for VS Code](https://marketplace.visualstudio.com/items?itemName=camel-karavan.karavan)
-    
--   [Kaoto for VS Code](https://marketplace.visualstudio.com/items?itemName=redhat.vscode-kaoto)
-    
--   [Hawtio](https://hawt.io/)
-    
--   The `validate` goal of the [Camel Report Maven Plugin](camel-report-maven-plugin.md), which validates the endpoints it finds in the source code.
-    
--   The [Camel CLI](camel-jbang.md), the Camel TUI and the [Camel CLI MCP server](camel-jbang-mcp.md). `camel catalog` lists the components, data formats, languages, dev consoles and more of a Camel version (see [camel catalog](jbang-commands/camel-jbang-catalog.md)), and `camel doc` shows their documentation (see [camel doc](jbang-commands/camel-jbang-doc.md)).
-    
-
-## Using the catalog from Java
-
-Add the dependency:
-
-```xml
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-catalog</artifactId>
-    <version>${camel-version}</version>
-</dependency>
-```
-
-and create a `DefaultCamelCatalog`. `new DefaultCamelCatalog(true)` caches the JSON it has loaded, which helps when you call it often:
-
-```java
-CamelCatalog catalog = new DefaultCamelCatalog(true);
-
-catalog.getCatalogVersion();                    // 4.25.0
-catalog.findComponentNames();                   // [activemq, activemq6, ...]
-catalog.componentJSonSchema("timer");           // the JSON of the timer component
-catalog.componentModel("timer");                // the same, as a ComponentModel
-
-EndpointValidationResult result = catalog.validateEndpointProperties("timer:foo?perid=5000");
-result.isSuccess();                             // false
-result.summaryErrorMessage(false);              // perid    Unknown option. Did you mean: [period]
-
-catalog.asEndpointUri("timer", Map.of("timerName", "foo", "period", "5000"), false);   // timer:foo?period=5000
-catalog.endpointProperties("kafka:orders?brokers=localhost:9092");   // {topic=orders, brokers=localhost:9092}
-```
-
-The main methods of `CamelCatalog`:
+`CamelCatalog` has about 100 methods. These are the main ones:
 
  
 | Methods | What they do |
@@ -90,7 +104,32 @@ The main methods of `CamelCatalog`:
 | `devConsolesOpenApiSpec`, `chaosModelJSon`, `patternRecipesJSon` | The OpenAPI specification of the dev consoles, the model of the camel-chaos rules, and the pattern recipes. |
 | `loadVersion`, `getLoadedVersion`, `loadRuntimeProviderVersion`, `setRuntimeProvider`, `setVersionManager` | Switch to another Camel version or runtime (see below). |
 
-### Other Camel versions
+## Finding components by protocol or product name
+
+People, and AI agents driving Camel through tooling, often refer to a component by the protocol or product it connects to rather than by its Camel scheme: _mqtt_ (the components are `paho-mqtt5` and `vertx-mqtt`), _s3_ (`aws2-s3`), _rabbitmq_ (`spring-rabbitmq`), _pubsub_ (`google-pubsub`). The catalog can look components, data formats and languages up by such a term, ranking the best matches first: the exact scheme or name, then declared aliases, alternative schemes, words of the title, words of the scheme or name, and finally names containing the term. A component that shares one implementation under several schemes (such as `imap`, `pop3` and `smtp`) is returned once.
+
+```java
+CamelCatalog catalog = new DefaultCamelCatalog();
+
+catalog.suggestComponentNames("mqtt", 5);       // [paho-mqtt5, vertx-mqtt]
+catalog.suggestComponentNames("s3", 5);         // [aws2-s3, aws2-s3-vectors]
+catalog.suggestComponentNames("amq", 5);        // [activemq, activemq6, amqp]
+catalog.suggestComponentNames("aws", 5);        // at most five of the many AWS components
+catalog.suggestDataFormatNames("yaml", 5);      // [snakeYaml]
+catalog.suggestLanguageNames("path", 5);        // [jsonpath, xpath]
+```
+
+Component developers can declare the shorthands a title cannot provide with the `aliases` attribute of `@Metadata` on the endpoint class, as the mail component does for _mail_ and _email_:
+
+```java
+@Metadata(aliases = { "mail", "email" })
+@UriEndpoint(firstVersion = "1.0.0", scheme = "imap,imaps,pop3,pop3s,smtp,smtps", ...)
+public class MailEndpoint extends ScheduledPollEndpoint {
+```
+
+Aliases are descriptive names for discovery only; they cannot be used as the scheme in an endpoint URI.
+
+## Another Camel Version
 
 The `camel-catalog` JAR describes its own release. To read the catalog of another Camel version, add `camel-catalog-maven` and use its `MavenVersionManager`, which downloads the `camel-catalog` JAR of that version with Maven (from the local repository, Maven Central and the repositories of your `settings.xml`, plus those you add):
 
@@ -105,7 +144,7 @@ if (catalog.loadVersion("4.18.0")) {
 
 `loadVersion` returns `false` when the version cannot be downloaded. `addMavenRepository(name, url)` adds a repository, such as the Apache snapshot repository for a SNAPSHOT version.
 
-### Camel Spring Boot and Camel Quarkus
+### Spring Boot and Quarkus
 
 By default the catalog lists what exists for Camel Main. A runtime provider narrows it to what a runtime supports, with the artifacts of that runtime: `SpringBootRuntimeProvider` from `org.apache.camel.springboot:camel-catalog-provider-springboot`, and `QuarkusRuntimeProvider` from `org.apache.camel.quarkus:camel-quarkus-catalog`:
 
@@ -114,6 +153,93 @@ catalog.setRuntimeProvider(new SpringBootRuntimeProvider());
 ```
 
 With `MavenVersionManager`, `loadRuntimeProviderVersion(groupId, artifactId, version)` loads the provider of another version.
+
+## Documentation in the Catalog
+
+The catalog includes the AsciiDoc documentation pages from all modules. This makes the full documentation available to tooling such as AI agents (via MCP tools), the Camel CLI/TUI, and IDE plugins — for every Camel version, including SNAPSHOT and non-LTS releases.
+
+The documentation filenames follow the naming convention used in each module’s `src/main/docs/` directory:
+
+-   Components: `<name>-component.adoc` (e.g., `kafka-component.adoc`)
+    
+-   Data formats: `<name>-dataformat.adoc` (e.g., `jackson2-dataformat.adoc`)
+    
+-   Languages: `<name>-language.adoc` (e.g., `simple-language.adoc`)
+    
+-   EIPs: `<name>-eip.adoc` (e.g., `split-eip.adoc`)
+    
+-   Others: `<name>.adoc` (e.g., `yaml-dsl.adoc`)
+    
+
+The Java API provides the following methods for accessing documentation:
+
+```java
+CamelCatalog catalog = new DefaultCamelCatalog();
+
+// list all available documentation names
+List<String> docNames = catalog.findDocNames();
+
+// load documentation by exact name (without .adoc extension)
+String doc = catalog.asciiDoc("kafka-component");
+
+// convenience methods that append the type suffix automatically
+String componentDoc = catalog.componentAsciiDoc("kafka");        // loads kafka-component.adoc
+String dataFormatDoc = catalog.dataFormatAsciiDoc("jackson2");   // loads jackson2-dataformat.adoc
+String languageDoc = catalog.languageAsciiDoc("simple");         // loads simple-language.adoc
+String modelDoc = catalog.modelAsciiDoc("split-eip");            // loads split-eip.adoc
+String otherDoc = catalog.otherAsciiDoc("yaml-dsl");             // loads yaml-dsl.adoc
+```
+
+## Dev Console information in the Catalog
+
+The catalog also includes the query options and response schema for every [Dev Console](camel-console.md), so tooling can discover what a console accepts and what it returns without having to start a running Camel application first.
+
+The Java API provides the following methods for accessing dev console information:
+
+```java
+CamelCatalog catalog = new DefaultCamelCatalog();
+
+// list all available dev console names
+List<String> consoleNames = catalog.findDevConsoleNames();
+
+// look up a single dev console's model, including its query options and response schema
+DevConsoleModel model = catalog.devConsoleModel("circuit-breaker");
+
+// summary of every dev console as JSON
+String summary = catalog.listDevConsolesAsJson();
+
+// the OpenAPI 3.0 specification aggregated across every dev console endpoint
+String openApiSpec = catalog.devConsolesOpenApiSpec();
+
+// the model of the chaos rules of camel-chaos
+String chaosModel = catalog.chaosModelJSon();
+```
+
+## Body types in the Catalog
+
+The options of a component say how to configure it, but not what the message body is after a step. That is the question people, IDEs and AI agents ask most when they write the next step of a route: the file consumer gives the file it read, the `http` producer leaves the response as a byte array or a stream, and after `unmarshal: json` the body is a `Map` or a `List`.
+
+A component, data format, language or EIP that declares its body types has a `bodyTypes` section in the catalog, with an entry per side: what a consumer gives, what a producer needs and leaves, what a data format marshals and unmarshals to, what an expression reads and gives, and what an EIP needs, leaves and starts its own steps with:
+
+```json
+"bodyTypes": {
+  "producerIn": { "carriers": [ "text", "bytes", "stream", "file" ],
+    "description": "What converts to an InputStream: text, bytes, a stream or a file. A Map or a List fails: marshal it first" },
+  "producerOut": { "carriers": [ "unchanged" ] }
+}
+```
+
+The Java API gives them on the model:
+
+```java
+CamelCatalog catalog = new DefaultCamelCatalog();
+
+BodyTypeModel out = catalog.componentModel("xslt").getBodyType(BodyTypeModel.PRODUCER_OUT);
+out.getCarriers();     // [text]
+out.getJavaType();     // java.lang.String
+```
+
+See [Message Body Types](body-types-reference.md) for what the body types are, the tools that use them, how components declare them, and the JSON of each side with the rule to read it for the options of a step.
 
 ## Layout of camel-catalog
 
@@ -224,57 +350,6 @@ AI tooling should use the recipe as a starting point, not as proof that a comple
 
 The recipe snippets are concise examples for AI-assisted development. They are not a substitute for reviewing the version-matched component and EIP documentation, supplying application configuration, or validating the generated integration before deployment.
 
-## Finding components by protocol or product name
-
-People, and AI agents driving Camel through tooling, often refer to a component by the protocol or product it connects to rather than by its Camel scheme: _mqtt_ (the components are `paho-mqtt5` and `vertx-mqtt`), _s3_ (`aws2-s3`), _rabbitmq_ (`spring-rabbitmq`), _pubsub_ (`google-pubsub`). The catalog can look components, data formats and languages up by such a term, ranking the best matches first: the exact scheme or name, then declared aliases, alternative schemes, words of the title, words of the scheme or name, and finally names containing the term. A component that shares one implementation under several schemes (such as `imap`, `pop3` and `smtp`) is returned once.
-
-```java
-CamelCatalog catalog = new DefaultCamelCatalog();
-
-catalog.suggestComponentNames("mqtt", 5);       // [paho-mqtt5, vertx-mqtt]
-catalog.suggestComponentNames("s3", 5);         // [aws2-s3, aws2-s3-vectors]
-catalog.suggestComponentNames("amq", 5);        // [activemq, activemq6, amqp]
-catalog.suggestComponentNames("aws", 5);        // at most five of the many AWS components
-catalog.suggestDataFormatNames("yaml", 5);      // [snakeYaml]
-catalog.suggestLanguageNames("path", 5);        // [jsonpath, xpath]
-```
-
-Component developers can declare the shorthands a title cannot provide with the `aliases` attribute of `@Metadata` on the endpoint class, as the mail component does for _mail_ and _email_:
-
-```java
-@Metadata(aliases = { "mail", "email" })
-@UriEndpoint(firstVersion = "1.0.0", scheme = "imap,imaps,pop3,pop3s,smtp,smtps", ...)
-public class MailEndpoint extends ScheduledPollEndpoint {
-```
-
-Aliases are descriptive names for discovery only; they cannot be used as the scheme in an endpoint URI.
-
-## Body types in the Catalog
-
-The options of a component say how to configure it, but not what the message body is after a step. That is the question people, IDEs and AI agents ask most when they write the next step of a route: the file consumer gives the file it read, the `http` producer leaves the response as a byte array or a stream, and after `unmarshal: json` the body is a `Map` or a `List`.
-
-A component, data format, language or EIP that declares its body types has a `bodyTypes` section in the catalog, with an entry per side: what a consumer gives, what a producer needs and leaves, what a data format marshals and unmarshals to, what an expression reads and gives, and what an EIP needs, leaves and starts its own steps with:
-
-```json
-"bodyTypes": {
-  "producerIn": { "carriers": [ "text", "bytes", "stream", "file" ],
-    "description": "What converts to an InputStream: text, bytes, a stream or a file. A Map or a List fails: marshal it first" },
-  "producerOut": { "carriers": [ "unchanged" ] }
-}
-```
-
-The Java API gives them on the model:
-
-```java
-CamelCatalog catalog = new DefaultCamelCatalog();
-
-BodyTypeModel out = catalog.componentModel("xslt").getBodyType(BodyTypeModel.PRODUCER_OUT);
-out.getCarriers();     // [text]
-out.getJavaType();     // java.lang.String
-```
-
-See [Message Body Types](body-types.md) for what the body types are, the tools that use them, how components declare them, and the JSON of each side with the rule to read it for the options of a step.
-
 ## Simulation test worlds in the Catalog
 
 A component whose consumer has a fake world for the deterministic simulation tests of the `camel-test-dst` module has a `dstWorlds` section in the catalog, with an entry per world class: the fake of the external system, what the world covers, the faults it injects, the invariants it checks, its JIRA issues and the DST tests that run it. The worlds are test classes, so this is how tools (and AI agents asked to test a consumer) find out which components have a world, and which have none yet. The entries come from the `@DstWorld` annotation on each world class; `javaType` is a test class, which is in no JAR:
@@ -299,63 +374,20 @@ List<DstWorldModel> worlds = catalog.componentModel("aws2-sqs").getDstWorlds();
 worlds.get(0).getTests();     // [SqsRedeliveryDstTest, SqsVisibilityDstTest]
 ```
 
-## Documentation in the Catalog
+## Tooling that uses the catalog
 
-The catalog includes the AsciiDoc documentation pages from all modules. This makes the full documentation available to tooling such as AI agents (via MCP tools), the Camel CLI/TUI, and IDE plugins — for every Camel version, including SNAPSHOT and non-LTS releases.
-
-The documentation filenames follow the naming convention used in each module’s `src/main/docs/` directory:
-
--   Components: `<name>-component.adoc` (e.g., `kafka-component.adoc`)
+-   [Camel tooling for IntelliJ IDEA](https://plugins.jetbrains.com/plugin/9371-apache-camel-idea-plugin)
     
--   Data formats: `<name>-dataformat.adoc` (e.g., `jackson2-dataformat.adoc`)
+-   [Camel tooling for Eclipse](https://marketplace.eclipse.org/content/language-support-apache-camel)
     
--   Languages: `<name>-language.adoc` (e.g., `simple-language.adoc`)
+-   [Camel tooling for VS Code](https://marketplace.visualstudio.com/items?itemName=redhat.vscode-apache-camel)
     
--   EIPs: `<name>-eip.adoc` (e.g., `split-eip.adoc`)
+-   [Camel Karavan for VS Code](https://marketplace.visualstudio.com/items?itemName=camel-karavan.karavan)
     
--   Others: `<name>.adoc` (e.g., `yaml-dsl.adoc`)
+-   [Kaoto for VS Code](https://marketplace.visualstudio.com/items?itemName=redhat.vscode-kaoto)
     
-
-The Java API provides the following methods for accessing documentation:
-
-```java
-CamelCatalog catalog = new DefaultCamelCatalog();
-
-// list all available documentation names
-List<String> docNames = catalog.findDocNames();
-
-// load documentation by exact name (without .adoc extension)
-String doc = catalog.asciiDoc("kafka-component");
-
-// convenience methods that append the type suffix automatically
-String componentDoc = catalog.componentAsciiDoc("kafka");        // loads kafka-component.adoc
-String dataFormatDoc = catalog.dataFormatAsciiDoc("jackson2");   // loads jackson2-dataformat.adoc
-String languageDoc = catalog.languageAsciiDoc("simple");         // loads simple-language.adoc
-String modelDoc = catalog.modelAsciiDoc("split-eip");            // loads split-eip.adoc
-String otherDoc = catalog.otherAsciiDoc("yaml-dsl");             // loads yaml-dsl.adoc
-```
-
-## Dev Console information in the Catalog
-
-The catalog also includes the query options and response schema for every [Dev Console](camel-console.md), so tooling can discover what a console accepts and what it returns without having to start a running Camel application first.
-
-The Java API provides the following methods for accessing dev console information:
-
-```java
-CamelCatalog catalog = new DefaultCamelCatalog();
-
-// list all available dev console names
-List<String> consoleNames = catalog.findDevConsoleNames();
-
-// look up a single dev console's model, including its query options and response schema
-DevConsoleModel model = catalog.devConsoleModel("circuit-breaker");
-
-// summary of every dev console as JSON
-String summary = catalog.listDevConsolesAsJson();
-
-// the OpenAPI 3.0 specification aggregated across every dev console endpoint
-String openApiSpec = catalog.devConsolesOpenApiSpec();
-
-// the model of the chaos rules of camel-chaos
-String chaosModel = catalog.chaosModelJSon();
-```
+-   [Hawtio](https://hawt.io/)
+    
+-   The `validate` goal of the [Camel Report Maven Plugin](camel-report-maven-plugin.md), which validates the endpoints it finds in the source code.
+    
+-   The [Camel CLI](camel-jbang.md), the Camel TUI and the [Camel CLI MCP server](camel-jbang-mcp.md). `camel catalog` lists the components, data formats, languages, dev consoles and more of a Camel version (see [camel catalog](jbang-commands/camel-jbang-catalog.md)), and `camel doc` shows their documentation (see [camel doc](jbang-commands/camel-jbang-doc.md)).

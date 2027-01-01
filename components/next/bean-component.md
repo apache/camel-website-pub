@@ -1,6 +1,8 @@
 # Bean
 
-The Bean component binds beans to Camel message exchanges.
+Call a method of a Java object. The method gets the message body, and what it returns is the new body.
+
+In most routes, the [Bean EIP](eips/bean-eip.md) is the shorter way to do the same. Use this component where you need an endpoint address, such as in [To D](eips/toD-eip.md), or in an option like `deadLetterUri`.
 
 -   **Category**: Core, Script
 -   **Use it as**: Producer only (`to`)
@@ -42,50 +44,45 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## URI format
-
-```
-bean:beanName[?options]
-```
-
 Jump to: [Endpoint Options](#_generated_endpoint) (5) | [Component Options](#_generated_component) (4) | [Message Body](#_generated_body)
 
-Where `beanName` can be any string used to look up the bean in the Registry
+## Example
 
-## Examples
-
-A **bean:** endpoint cannot be defined as the input to the route; i.e., you cannot consume from it, you can only route from some inbound message Endpoint to the bean endpoint as output, such as the **direct** endpoint as input.
-
-Suppose you have the following POJO class to be used by Camel
-
-_Java-only: POJO bean class used by the route_
+_Java-only: the class with your code_
 
 ```java
-package com.foo;
+import org.apache.camel.BindToRegistry;
 
-public class MyBean {
+@BindToRegistry("priceService")
+public class PriceService {
 
-    public String saySomething(String input) {
-        return "Hello " + input;
+    public String quote(String item) {
+        return item + " costs 9.95";
+    }
+
+    public String withVat(String item, int percent) {
+        return item + " costs 9.95 and " + percent + "% VAT";
     }
 }
 ```
 
-Then the bean can be called in a Camel route by the fully qualified class name:
+The route calls the method `quote` of the bean `priceService`:
 
 **Java**
 
 ```java
-from("direct:hello")
-   .to("bean:com.foo.MyBean");
+from("direct:quote")
+    .to("bean:priceService?method=quote")
+    .log("${body}");
 ```
 
 **XML**
 
 ```xml
 <route>
-   <from uri="direct:hello"/>
-   <to uri="bean:com.foo.MyBean"/>
+  <from uri="direct:quote"/>
+  <to uri="bean:priceService?method=quote"/>
+  <log message="${body}"/>
 </route>
 ```
 
@@ -94,62 +91,134 @@ from("direct:hello")
 ```yaml
 - route:
     from:
-      uri: direct:hello
+      uri: direct:quote
       steps:
         - to:
-            uri: bean:com.foo.MyBean
+            uri: bean:priceService
+            parameters:
+              method: quote
+        - log:
+            message: "${body}"
 ```
 
-What happens is that when the exchange is routed to the MyBean, then Camel will use the Bean Binding to invoke the bean, in this case the _saySomething_ method, by converting the `Exchange` in body to the `String` type and storing the output of the method back to the Exchange again.
+For the body `Mug`, the log has `Mug costs 9.95`.
 
-When no bean has that name in the registry, Camel creates an instance of the class with the injector of the `CamelContext`, which needs a public no-argument constructor (with Spring, the constructor can be autowired). For a class that needs constructor arguments, declare it as a bean with its arguments (such as the `constructors` of a bean in the YAML DSL, or a Spring `<bean>` with `<constructor-arg>`), and call it by its id, such as `bean:myBean?method=doSomething`.
+When a method returns nothing (`void`), the message stays as it is. This component only calls methods, so it cannot be the `from` of a route.
 
-> **Tip**
-> The bean component can also call a bean by _bean id_ by looking up the bean in the [Registry](../../manual/registry.md) instead of using the class name.
+## Method and Parameters
 
-### Java DSL specific bean syntax
+Say in the route what the parameters are, with values or with [Simple](languages/simple-language.md):
 
-Java DSL comes with syntactic sugar for the [Bean](#) component. Instead of specifying the bean explicitly as the endpoint (i.e., `to("bean:beanName")`) you can use the following syntax:
-
-_Java-only: `.bean()` DSL shorthand for bean invocation_
+**Java**
 
 ```java
-from("direct:start").bean("beanName");
-
-from("direct:start").bean("beanName", "methodName");
+from("direct:vat")
+    .to("bean:priceService?method=withVat(${body}, 25)")
+    .log("${body}");
 ```
 
-Instead of passing the name of the reference to the bean (so that Camel will look up for it in the [Registry](../../manual/registry.md)), you can specify the bean itself:
+**XML**
 
-_Java-only: `.bean()` DSL with inline bean instances and class references_
+```xml
+<route>
+  <from uri="direct:vat"/>
+  <to uri="bean:priceService?method=withVat(${body}, 25)"/>
+  <log message="${body}"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:vat
+      steps:
+        - to:
+            uri: bean:priceService
+            parameters:
+              method: "withVat(${body}, 25)"
+        - log:
+            message: "${body}"
+```
+
+Without them, the first parameter gets the body, and the others need an annotation, such as `@Header`.
+
+Without `method`, Camel looks for the one that fits. When several fit, the call fails with an `AmbiguousMethodCallException`. So name the method when the class has more than one.
+
+See [Bean Binding](../../manual/bean-binding.md) for what a parameter can get, and how Camel picks the method.
+
+## Where the Bean Comes From
+
+The address is `bean:name`, and the name is one of these:
+
+ 
+| Name | The bean |
+| --- | --- |
+| `bean:priceService` | The bean with this name in the [Registry](../../manual/registry.md): from `@BindToRegistry`, from the `beans` in a YAML or XML file, from `camel.beans`, or from Spring or Quarkus |
+| `bean:com.foo.PriceService` | No bean has this name, so Camel takes it as a class and creates an object. The class needs a public constructor without parameters. In Spring, the constructor can get other beans |
+
+For a constructor with arguments, declare the bean, such as with `constructors` in the YAML DSL, and use its name.
+
+### One Object or Many
+
+By default, all messages use the same object, at the same time. So it must be thread safe: do not keep data of a message in its fields. The option `scope` changes this:
+
+ 
+| `scope` | Camel uses |
+| --- | --- |
+| `Singleton` | One object for all messages. This is the default |
+| `Request` | One object for each message. It is the same one when the message calls the bean several times |
+| `Prototype` | A new object for each call, when Camel creates it from the class. A bean from a registry is new only when the registry creates a new one |
+
+### Set Properties of the Bean
+
+An option with the prefix `bean.` is set on the object, here with `setCurrency("DKK")`:
+
+```text
+bean:com.foo.PriceService?method=quote&bean.currency=DKK
+```
+
+A bean from the registry is changed for everybody who uses it.
+
+## In the Java DSL
+
+The method `bean` takes more than a name:
+
+_Java-only: the forms of \`.bean()\`_
 
 ```java
-from("direct:start").bean(new ExampleBean());
+from("direct:start").bean("priceService", "quote");            // a bean of the registry
 
-from("direct:start").bean(new ExampleBean(), "methodName");
+from("direct:start").bean(new PriceService(), "quote");        // an object
 
-from("direct:start").bean(ExampleBean.class);
+from("direct:start").bean(PriceService.class, "quote");        // a class, Camel creates the object
 ```
 
-This bean could be a lambda if you cast the lambda to a `@FunctionalInterface`
+A lambda works when it is cast to an interface that has `@Handler` on its method:
 
-_Java-only: lambda-based bean with \`@FunctionalInterface\`_
+_Java-only: a lambda as the bean_
 
 ```java
 @FunctionalInterface
-public interface ExampleInterface {
-    @Handler String methodName();
+public interface Greeter {
+    @Handler String greet(String name);
 }
 
 from("direct:start")
-    .bean((ExampleInterface) () -> "");
+    .bean((Greeter) name -> "Hello " + name);
 ```
 
-## Bean Binding
+## See Also
 
-The [Bean Binding](../../manual/bean-binding.md) mechanism defines how methods to be invoked are chosen (if they are not specified explicitly through the **method** parameter) and how parameter values are constructed from the Message. These are used throughout all the various [Bean Integration](../../manual/bean-integration.md) mechanisms in Camel.
-
-See also related [Bean Language](languages/bean-language.md).
+-   [Bean EIP](eips/bean-eip.md)
+    
+-   [Bean Method language](languages/bean-language.md), to use a method as an expression or a predicate
+    
+-   [Class](class-component.md), which takes only class names
+    
+-   [Annotations for Java Classes](../../manual/bean-integration.md)
+    
 
 ## Configuring Options
 

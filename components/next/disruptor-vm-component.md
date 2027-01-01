@@ -1,27 +1,9 @@
 # Disruptor VM
 
-The Disruptor component provides asynchronous [SEDA](https://en.wikipedia.org/wiki/Staged_event-driven_architecture) behavior similarly to the standard SEDA component. However, it uses a [Disruptor](https://github.com/LMAX-Exchange/disruptor) instead of a [BlockingQueue](http://docs.oracle.com/javase/1.5.0/docs/api/java/util/concurrent/BlockingQueue.html) used by the standard [SEDA](seda-component.md).
+The same as the [Disruptor](disruptor-component.md) component, for routes in different `CamelContext` of the same JVM. The messages wait in a ring buffer in memory.
 
-As with the SEDA component, buffers of the Disruptor endpoints are only visible within a **single** CamelContext and no support is provided for persistence or recovery. The buffers of the **disruptor-vm:** endpoints also provide support for communication across CamelContexts instances, so you can use this mechanism to communicate across web applications (as long as **camel-disruptor.jar** is on the **system/boot** classpath).
-
-The main advantage of choosing to use the Disruptor component over the SEDA is performance in use cases where there is high contention between producer(s) and/or multicasted or concurrent consumers. In those cases, significant increases of throughput and reduction of latency has been observed. Performance in scenarios without contention is comparable to the SEDA component.
-
-The Disruptor is implemented with the intention of mimicking the behavior and options of the SEDA component as much as possible. The main differences between them are the following:
-
--   The buffer used is always bounded in size (default 1024 exchanges).
-    
--   As the buffer is always bounded, the default behaviour for the Disruptor is to block while the buffer is full instead of throwing an exception. This default behavior may be configured on the component (see options).
-    
--   The Disruptor endpoints don’t implement the `BrowsableEndpoint` interface. As such, the exchanges currently in the Disruptor can’t be retrieved, only the number of exchanges.
-    
--   The Disruptor requires its consumers (multicasted or otherwise) to be statically configured. Adding or removing consumers on the fly requires complete flushing of all pending exchanges in the Disruptor.
-    
--   As a result of the reconfiguration: Data sent over a Disruptor is directly processed and 'gone' if there is at least one consumer, late joiners only get new exchanges published after they’ve joined.
-    
--   The `pollTimeout` option is not supported by the Disruptor component.
-    
--   When a producer blocks on a full Disruptor, it does not respond to thread interrupts.
-    
+> **Tip**
+> Most applications have one `CamelContext`. Then use [SEDA](seda-component.md) or [Disruptor](disruptor-component.md).
 
 -   **Category**: Messaging
 -   **Use it as**: Consumer (`from`) and producer (`to`)
@@ -63,21 +45,42 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## URI format
-
-```
- disruptor-vm:someId[?options]
-```
-
 Jump to: [Endpoint Options](#_generated_endpoint) (13) | [Component Options](#_generated_component) (9) | [Message Body](#_generated_body)
-
-Where _someId_ can be any string that uniquely identifies the endpoint within the current CamelContext.
-
-## Options
 
 ## Example
 
-The first route below sends a message to a `disruptor-vm` endpoint every second. The second route reads the messages with four concurrent consumers. Unlike a `disruptor` endpoint, a `disruptor-vm` endpoint can also be read by a route in another CamelContext of the same JVM.
+The first route sends a message every second. The second one takes the messages with four threads, and can be in another `CamelContext`:
+
+**Java**
+
+```java
+from("timer:orders?period=1000&includeMetadata=true")
+    .setBody(simple("Order ${exchangeProperty.CamelTimerCounter}"))
+    .to("disruptor-vm:orders");
+
+from("disruptor-vm:orders?concurrentConsumers=4")
+    .log("Processing ${body}");
+```
+
+**XML**
+
+```xml
+<routes>
+  <route>
+    <from uri="timer:orders?period=1000&amp;includeMetadata=true"/>
+    <setBody>
+      <simple>Order ${exchangeProperty.CamelTimerCounter}</simple>
+    </setBody>
+    <to uri="disruptor-vm:orders"/>
+  </route>
+  <route>
+    <from uri="disruptor-vm:orders?concurrentConsumers=4"/>
+    <log message="Processing ${body}"/>
+  </route>
+</routes>
+```
+
+**YAML**
 
 ```yaml
 - route:
@@ -103,9 +106,11 @@ The first route below sends a message to a `disruptor-vm` endpoint every second.
             message: "Processing ${body}"
 ```
 
+All endpoints with the same name use the same buffer. Both contexts must share the classes of `camel-disruptor`. So with two web applications in one server, put the JAR on the class path of the server, and not into each application.
+
 ## More Documentation
 
-See the [Disruptor](disruptor-component.md) component for more information.
+Everything else is the same as on the page of the [Disruptor](disruptor-component.md) component: what happens when the buffer is full, how several threads share the messages, and how each route gets a copy.
 
 ## Configuring Options
 

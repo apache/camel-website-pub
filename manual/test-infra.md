@@ -1,46 +1,103 @@
 # Test Infrastructure
 
-Camel Test Infra is a set of modules (`camel-test-infra-*`) that start the external systems a test needs: message brokers, databases, cloud services and more. Most services run in containers with [Testcontainers](https://testcontainers.com/); some run embedded or can point to a remote instance.
+Test a route with the real system: a broker, a database or a cloud service. The `camel-test-infra-*` modules start it for your test, most of them in a container with [Testcontainers](https://testcontainers.com/), and stop it afterwards. There are modules for more than 70 systems. You need Docker or Podman.
 
-Each service comes in two layers:
+## Example
 
- 
-| Layer | What it is |
-| --- | --- |
-| Infrastructure service (`MyInfraService`) | Starts and stops the service, and gives its connection details. It does not depend on a test framework, so any code can use it. The Camel CLI runs these services with `camel infra run`. |
-| Test service (`MyService`) | Extends the infrastructure service with the JUnit Jupiter lifecycle, so a test registers it as an extension, and JUnit starts and stops it. A factory (`MyServiceFactory`) creates it. |
+This test sends an order to a Kafka topic, and receives it. JUnit starts Kafka before the test:
 
-## Using the test infrastructure in tests
+_Java-only: a JUnit test with a Kafka broker in a container_
 
-Using a service in a test is like using any other library. First declare the dependency of the service:
+```java
+package com.example;
+
+import org.apache.camel.builder.RouteBuilder;
+import org.apache.camel.component.mock.MockEndpoint;
+import org.apache.camel.test.infra.kafka.services.KafkaService;
+import org.apache.camel.test.infra.kafka.services.KafkaServiceFactory;
+import org.apache.camel.test.junit6.CamelTestSupport;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
+
+class OrderKafkaTest extends CamelTestSupport {
+
+    @RegisterExtension
+    static KafkaService kafka = KafkaServiceFactory.createSingletonService();
+
+    @Override
+    protected RouteBuilder createRouteBuilder() {
+        return new RouteBuilder() {
+            @Override
+            public void configure() {
+                from("direct:orders")
+                    .to("kafka:orders?brokers={{kafka.bootstrap.servers}}");
+
+                from("kafka:orders?brokers={{kafka.bootstrap.servers}}&groupId=test&autoOffsetReset=earliest")
+                    .to("mock:received");
+            }
+        };
+    }
+
+    @Test
+    void orderIsReceived() throws Exception {
+        MockEndpoint mock = getMockEndpoint("mock:received");
+        mock.expectedBodiesReceived("ORD-1001");
+
+        template.sendBody("direct:orders", "ORD-1001");
+
+        mock.assertIsSatisfied();
+    }
+}
+```
+
+It needs the module of the service, and the [test module of Camel](../components/4.22.x/others/test-junit6.md):
 
 ```xml
-<!-- test infra -->
 <dependency>
     <groupId>org.apache.camel</groupId>
-    <artifactId>camel-test-infra-myservice</artifactId>
-    <version>${project.version}</version>
+    <artifactId>camel-test-infra-kafka</artifactId>
+    <version>${camel.version}</version>
+    <scope>test</scope>
+</dependency>
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-test-junit6</artifactId>
+    <version>${camel.version}</version>
     <scope>test</scope>
 </dependency>
 ```
 
-> **Note**
-> The version is `${project.version}` inside the Camel project. Outside of it, use your Camel version.
+For another system, take its module. The names are always the same: `camel-test-infra-postgres` has a `PostgresServiceFactory`, which gives a `PostgresService`. See the [list of the modules](https://github.com/apache/camel/tree/main/test-infra).
 
-In the test class, add a static field for the service, and annotate it with `@RegisterExtension` so that JUnit manages its lifecycle:
+## Connect the Route to the Service
 
-_Java-only: registering a test infrastructure service as a JUnit extension_
+The service has another port for each run. You get it in two ways:
+
+  
+|  | How | Use it for |
+| --- | --- | --- |
+| A property | The service sets system properties when it starts, such as `kafka.bootstrap.servers`. Camel finds them as [property placeholders](using-propertyplaceholder.md), as in the example. | Endpoint options in the route |
+| A method | The service has methods, such as `kafka.getBootstrapServers()`. | Java code, such as the setup of a component or a `DataSource` |
+
+The names of the properties are in the `…​Properties` class of the module, such as `KafkaProperties`.
+
+To keep the endpoints of your real routes as they are, set the option on the component instead:
+
+_Java-only: set the brokers of the Kafka component for the test_
 
 ```java
-@RegisterExtension
-static MyService service = MyServiceFactory.createSingletonService();
+@Override
+protected CamelContext createCamelContext() throws Exception {
+    CamelContext context = super.createCamelContext();
+    context.getComponent("kafka", KafkaComponent.class)
+            .getConfiguration().setBrokers(kafka.getBootstrapServers());
+    return context;
+}
 ```
 
-### Singleton services
+## One Service for All Tests
 
 Most service factories have a `createSingletonService()` method that returns one instance for the whole JVM. This is the **recommended** approach for integration tests: the container (or embedded service) starts once per JVM, and all test classes reuse it, instead of starting a new container for each test class.
-
-Benefits of singleton services:
 
 -   **Faster test execution**: containers start once and are reused, which avoids repeated startup overhead.
     
@@ -56,51 +113,7 @@ The singleton is created lazily, and a JVM shutdown hook stops the container whe
 
 Use `createService()` only when a test needs its own service instance, for example when it reconfigures the container in a way that would break other tests.
 
-### Choosing the type and location of a service
-
-A service can have several implementations: a local container, a remote instance, an alternative product. A system property selects one: `-D<name>.instance.type=<type>`, where `local-<name>-container` is the default and `remote` uses a remote instance. A test can map its own implementations with the builder of the factory:
-
-_Java-only: creating a test service with the builder of the factory_
-
-```java
-@RegisterExtension
-static MyService service = MyServiceFactory
-    .builder()
-        // handles -Dmyservice.instance.type=local-myservice-container (the default)
-        .addLocalMapping(MyTestClass::staticMethodReturningAService)
-        // handles -Dmyservice.instance.type=remote (rarely needed)
-        .addRemoteMapping(MyTestClass::myCustomRemoteService)
-        // handles -Dmyservice.instance.type=local-alternative-service
-        .addMapping("local-alternative-service", MyTestClass::anotherMethodReturningAService)
-    .build();
-```
-
-### Using the connection details
-
-A test gets the connection details from the methods of the service, or from the system properties that the service registers when it starts, such as `my.service.host` and `my.service.port`. Camel resolves these properties as [property placeholders](using-propertyplaceholder.md), so a route in the test can use them:
-
-_Java-only: using test infrastructure properties in a Camel route_
-
-```java
-@Override
-protected RouteBuilder createRouteBuilder() {
-    return new RouteBuilder() {
-        @Override
-        public void configure() {
-            from("direct:put")
-                .to("mycomponent:someoption?host={{my.service.host}}&port={{my.service.port}}");
-        }
-    };
-}
-```
-
-Spring XML files can use them too:
-
-```xml
-<someSpringXmlElement httpHost="{{my.service.host}}" port="{{my.service.port}}" />
-```
-
-### Execution ordering
+### Start Order
 
 When you combine several test infra modules, they may have to start in a given order, for example the broker before the `CamelContext`. Use JUnit’s `@Order` annotation:
 
@@ -114,6 +127,41 @@ protected static KafkaService service = KafkaServiceFactory.createSingletonServi
 @Order(2)
 @RegisterExtension
 protected static CamelContextExtension contextExtension = new DefaultCamelContextExtension();
+```
+
+## Use Another Instance
+
+The system property `<name>.instance.type` selects what the test uses, without a change of the code:
+
+ 
+| Value, for Kafka | The test uses |
+| --- | --- |
+| `local-kafka-container` | A container with Apache Kafka. This is the default. |
+| `local-redpanda-container`, `local-strimzi-container`, `local-confluent-container` | A container with this product |
+| `remote` | A broker that runs already, at the address in `kafka.bootstrap.servers` |
+
+With `remote`, the tests start faster, as the container keeps running between them. For example, start the broker with the Camel CLI:
+
+```bash
+camel infra run kafka --background
+mvn test -Dkafka.instance.type=remote -Dkafka.bootstrap.servers=localhost:9092
+```
+
+The topics and the data of the last run are still there then, so use new names in each test, or delete the data.
+
+A test can also have its own implementations, with the builder of the factory:
+
+_Java-only: creating a test service with the builder of the factory_
+
+```java
+@RegisterExtension
+static KafkaService kafka = KafkaServiceFactory
+    .builder()
+        // -Dkafka.instance.type=local-kafka-container (the default)
+        .addLocalMapping(MyTest::createKafka)
+        // -Dkafka.instance.type=local-mykafka
+        .addMapping("local-mykafka", MyTest::createMyKafka)
+    .build();
 ```
 
 ## Running services from the Camel CLI

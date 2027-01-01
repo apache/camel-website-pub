@@ -638,7 +638,7 @@ The bodies are the ones with the default options. A side that is not listed is n
 
 ## Developer consoles
 
-Use `camel semantic` to inspect definitions and `camel semantic eval` to evaluate them from the [Camel CLI](../../../manual/camel-jbang-managing.md#_semantic_definitions_and_evaluation).
+Use `camel semantic` to inspect definitions and `camel semantic eval` to evaluate them from the [Camel CLI](../../../manual/camel-jbang-semantic.md#_semantic_definitions_and_evaluation).
 
 `semantic-metadata` exposes definitions and expert contracts without performing inference. With `overview=true`, it lists registered experts and published evaluations, including any contract-resolution errors alongside their expert or evaluation. Operation inspection requires an explicit expert reference.
 

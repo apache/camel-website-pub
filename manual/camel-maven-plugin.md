@@ -98,7 +98,7 @@ It logs to the console with colors, in a format like Spring Boot logging. The pl
 
 ## camel:dev
 
-`camel:dev` is `camel:run` in developer mode. It runs the application with the `dev` [profile](profiles.md) (unless you set `profile`), which turns on developer features such as the [developer console](camel-console.md), message history and the backlog tracer in standby. It also reloads the routes when a route file changes: XML, YAML and Java DSL files (`**.xml**`**,** `.yaml` and `*.java`) in `src/main/resources` and its subdirectories.
+`camel:dev` is `camel:run` in developer mode. It runs the application with the `dev` [profile](profiles.md) (unless you set `profile`), which turns on developer features such as the [developer console](camel-console.md), message history and the backlog tracer in standby. It also reloads the routes when a route file changes: XML, YAML and Java DSL files (`*.xml`, `*.yaml` and `*.java`) in `src/main/resources` and its subdirectories.
 
 ```bash
 mvn camel:dev
@@ -116,7 +116,7 @@ mvn camel:dev
 ```
 
 > **Note**
-> Only route files in the watched directory are reloaded. A `RouteBuilder` class in `src/main/java` is compiled code, and is not reloaded.
+> Only route files in the watched directory are reloaded. A `RouteBuilder` class in `src/main/java` is compiled code, and is not reloaded. Its routes are even gone after the first reload, unless you set `camel.main.routes-reload-remove-all-routes = false`. See [Route Reload](route-reload.md#_must_use_route_ids).
 
 `camel:dev` has the options of `camel:run`, and:
 
@@ -144,34 +144,18 @@ mvn camel:debug
 
 ## camel:prepare-fatjar
 
-The `camel:prepare-fatjar` goal of the Camel Maven Plugin is used to prepare your Camel application for being packaged as a _fat jar_. The goal scans the Maven dependencies for Camel JARs with type converters, and merges their type converter loaders into a single _uber_ file in `target/classes/META-INF/services/org/apache/camel/UberTypeConverterLoader`.
+A fat jar is one file with your application and everything it needs, which you run with `java -jar`. There are two ways to build one:
 
-This _uber_ loader file lists the type converter loaders of all the Camel JARs the application uses.
+  
+| Plugin | The jar | Use it |
+| --- | --- | --- |
+| [camel-repackager-maven-plugin](#_alternative_camel_repackager_maven_plugin) | Has each dependency as a jar of its own | For a new project. `camel export` uses it too. |
+| `maven-assembly-plugin` | Has the classes of all dependencies, unpacked | When your project has it already, **together with** `camel:prepare-fatjar` |
+| `maven-shade-plugin` | The same | When your project has it already, with its `ServicesResourceTransformer` |
 
-It is needed because the _fat jar_ Maven plugins (such as maven-assembly-plugin) overwrite the `TypeConverterLoader` files of the JARs with each other in the assembled JAR, so Camel would not load all type converters. The `UberTypeConverterLoader` file keeps them all.
+The goal `camel:prepare-fatjar` is only for the `maven-assembly-plugin`. Each Camel JAR has a file `TypeConverterLoader` with its type converters. In one jar, there is place for only one file of this name, so the others are lost, and with them their converters. The goal writes them all in the file `UberTypeConverterLoader` instead.
 
-To use this goal, add it to the `pom.xml` file of your Camel application:
-
-```xml
-  <build>
-    <plugins>
-      <plugin>
-        <groupId>org.apache.camel</groupId>
-        <artifactId>camel-maven-plugin</artifactId>
-        <version>${camel.version}</version>
-        <executions>
-          <execution>
-            <goals>
-              <goal>prepare-fatjar</goal>
-            </goals>
-          </execution>
-        </executions>
-      </plugin>
-    </plugins>
-  </build>
-```
-
-For example, with the `maven-assembly-plugin` (replace `com.foo.NameOfMainClass` with **your** main class): The `jar-with-dependencies` descriptor and the execution of the `single` goal in the `package` phase are both needed: without them, `mvn package` builds no fat jar.
+Replace `com.foo.NameOfMainClass` with **your** main class:
 
 ```xml
   <build>
@@ -215,11 +199,9 @@ For example, with the `maven-assembly-plugin` (replace `com.foo.NameOfMainClass`
   </build>
 ```
 
-`mvn package` then builds the fat jar `target/<artifactId>-<version>-jar-with-dependencies.jar`, which you run with `java -jar`.
+`mvn package` then builds the fat jar `target/<artifactId>-<version>-jar-with-dependencies.jar`. Both the descriptor `jar-with-dependencies` and the `<execution>` are needed: without them, there is no fat jar.
 
-The `maven-shade-plugin` with the `ServicesResourceTransformer` merges the files below `META-INF/services`, the `TypeConverterLoader` files of Camel included, so it does not lose type converters.
-
-### Alternative: camel-repackager-maven-plugin
+### The camel-repackager-maven-plugin
 
 The `camel-repackager-maven-plugin` builds an executable jar that keeps each dependency as a separate jar inside it (in `BOOT-INF/lib`, with the loader of Spring Boot). Nothing is merged or overwritten, so the `camel:prepare-fatjar` goal is not needed:
 

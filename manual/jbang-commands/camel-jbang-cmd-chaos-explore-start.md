@@ -2,7 +2,7 @@
 
 Start a chaos exploration in a running integration: a time to try chaos rules in, that camel-chaos enforces
 
-Guide: [Camel CLI - Managing Integrations](../camel-jbang-managing.md)
+Guide: [Camel CLI - Chaos Commands](../camel-jbang-chaos.md)
 
 ## Usage
 

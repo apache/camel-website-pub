@@ -234,6 +234,6 @@ openssl s_client -connect partner.example.com:443 -showcerts
 
 -   The [JSSE Utility](camel-configuration-utilities.md) has all options, such as protocols and cipher suites. The defaults are safe: TLS 1.2 and 1.3, without weak cipher suites.
     
--   [Post-quantum key exchange](camel-configuration-utilities.md#_post_quantum_cryptography_pqc_tls_configuration)
+-   [Post-quantum key exchange](tls-post-quantum.md)
     
 -   All `camel.ssl` options are listed in [Camel Main](../components/4.22.x/others/main.md).

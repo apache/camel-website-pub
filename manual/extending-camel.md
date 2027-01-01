@@ -25,6 +25,8 @@ This page is for advanced users: library and platform authors, and authors of te
 | `UuidGenerator` | Choose how the ids of exchanges and messages are made | `camel.main.uuidGenerator` for the ones of Camel, or `camelContext.setUuidGenerator(…​)` |
 | `Injector` | Choose how Camel creates objects from a class | `camelContext.setInjector(…​)` |
 | `ClassResolver` and other resolvers | Load classes and resources in another way | See [Class and resource resolvers](#_class_and_resource_resolvers) |
+> **Note**
+> With Camel Main and Camel CLI, `@BindToRegistry` on the class is not enough for an `InterceptStrategy`, a `LifecycleStrategy` or a `RoutePolicyFactory`. Camel does not use it, and there is no message. Add it in a `CamelConfiguration` class with the method of the table.
 
 ## ContextServicePlugin
 
@@ -291,7 +293,7 @@ The `Injector` creates the objects that Camel needs from a class, such as beans,
 | `DefaultInjector` (core) | With the public no-arg constructor (or a static factory method), and then the Camel bean post processing, which handles annotations such as `@EndpointInject` and `@BindToRegistry`. It does not autowire constructor parameters. |
 | `SpringInjector` (`camel-spring`) | With the Spring bean factory, so Spring autowires the dependencies. |
 
-A custom injector is set with `CamelContext.setInjector(injector)`. Most applications never need one: the runtime (Camel Main, Spring Boot, Quarkus) sets up the right injector.
+A custom injector is set with `CamelContext.setInjector(injector)`. The runtime (Camel Main, Spring Boot, Quarkus) sets up the right injector.
 
 Most applications never need one of their own. See [Bean Integration](bean-integration.md) for the annotations that the bean post processing handles.
 

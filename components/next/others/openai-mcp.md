@@ -284,17 +284,18 @@ from("ai-tool:stock?tags=shop&description=Get the number of items in stock for a
 **XML**
 
 ```xml
-<route>
-  <from uri="direct:ask"/>
-  <to uri="openai:chat-completion?model=gpt-4o-mini&amp;tags=shop"/>
-</route>
-
-<route>
-  <from uri="ai-tool:stock?tags=shop&amp;description=Get the number of items in stock for a product&amp;parameter.sku=string&amp;parameter.sku.description=The product SKU&amp;parameter.sku.required=true"/>
-  <setBody>
-    <simple>12 items of ${header.sku} in stock</simple>
-  </setBody>
-</route>
+<routes>
+  <route>
+    <from uri="direct:ask"/>
+    <to uri="openai:chat-completion?model=gpt-4o-mini&amp;tags=shop"/>
+  </route>
+  <route>
+    <from uri="ai-tool:stock?tags=shop&amp;description=Get the number of items in stock for a product&amp;parameter.sku=string&amp;parameter.sku.description=The product SKU&amp;parameter.sku.required=true"/>
+    <setBody>
+      <simple>12 items of ${header.sku} in stock</simple>
+    </setBody>
+  </route>
+</routes>
 ```
 
 **YAML**

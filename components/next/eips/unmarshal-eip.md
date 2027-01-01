@@ -103,7 +103,7 @@ Without a body, Unmarshal fails. When `null` is a normal value, set `allowNullBo
 
 ```java
 from("file:inbox/xml")
-  .unmarshal().allowNullBody().jaxb()
+  .unmarshal().allowNullBody().jaxb("com.acme.model")
   .to("bean:validateOrder");
 ```
 

@@ -63,7 +63,7 @@ The `toD` is used for sending messages to a dynamic [endpoint](message-endpoint.
 
 ## Using To
 
-The following example route demonstrates the use of a [File](../file-component.md) consumer endpoint and a [JMS](../jms-component.md) producer endpoint, by their [URIs](../../../manual/uris.md):
+The following example route demonstrates the use of a [File](../file-component.md) consumer endpoint and a [JMS](../jms-component.md) producer endpoint, by their [URIs](../../../manual/endpoint.md):
 
 **Java**
 

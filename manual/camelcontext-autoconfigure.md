@@ -1,84 +1,137 @@
 # CamelContext Auto Configuration
 
-The [CamelContext](camelcontext.md) is autoconfigured when running Camel with either [Camel Main](../components/4.22.x/others/main.md), Camel Spring Boot, Camel Quarkus.
+You can change the [CamelContext](camelcontext.md) without code that creates it. Camel Main, the Camel CLI, Spring Boot and Quarkus do two things when they start:
 
-## Camel Autoconfiguration
-
-Under these runtimes then the autoconfiguration is performed by shared code from the `camel-main` JAR to ensure the configuration is similar on these runtimes.
-
-The autoconfiguration is executed in several steps:
-
-1.  Configure `CamelContext` (and more such as components) from [properties](../components/4.22.x/properties-component.md) from external sources like `application.properties|yaml`
+1.  They set the options from `application.properties`, such as `camel.main.name`.
     
-2.  Configure optional services that have been registered in the [Registry](registry.md)
+2.  They look in the [Registry](registry.md) for beans of certain types, and use them as a service of the CamelContext.
     
 
-### Autoconfiguration of Properties
+## Options in Properties
 
-This is used for configuring the standard set of more than 100 options which are listed in the _Camel Main Options_ table at [Camel Main](../components/4.22.x/others/main.md).
+```properties
+camel.main.name = orders
+camel.main.shutdownTimeout = 20
+camel.main.streamCachingSpoolEnabled = true
+```
 
-> **Note**
-> The same `camel.main.` **options are used on Spring Boot; only a few Spring Boot specific options are named `camel.springboot.`**.
+There are more than 100, see the [options of Camel Main](../components/4.22.x/others/main.md). They have the same names on Spring Boot. Only a few options of Spring Boot itself start with `camel.springboot.`. For the sources of the properties, and which one wins, see [Configuration](configuration.md).
 
-### Autoconfiguration of Optional Services
+## A Service as a Bean
 
-After configuring the standard options, then Camel will look in the [Registry](registry.md) for custom services to be used. For example, to plug in a custom `UnitOfWorkFactory`.
+This class makes short ids for the exchanges, such as `shop-1`:
 
-The services can be anything that can be plugged into Camel (typically services that implement an SPI interface `org.apache.camel.spi`).
+_Java-only: a custom UuidGenerator_
 
-The following SPI services can only a single instance (singleton) be in the [Registry](registry.md).
+```java
+import java.util.concurrent.atomic.AtomicLong;
+
+import org.apache.camel.spi.UuidGenerator;
+
+public class OrderIds implements UuidGenerator {
+
+    private final AtomicLong counter = new AtomicLong();
+
+    @Override
+    public String generateUuid() {
+        return "shop-" + counter.incrementAndGet();
+    }
+}
+```
+
+Camel uses it when there is a bean of this type. The name of the bean does not matter:
+
+**YAML**
+
+```yaml
+- beans:
+    - name: orderIds
+      type: com.example.OrderIds
+```
+
+**Spring Boot**
+
+```java
+@Bean
+public UuidGenerator orderIds() {
+    return new OrderIds();
+}
+```
+
+**Camel Main**
+
+```java
+Main main = new Main(MyApplication.class);
+main.bind("orderIds", new OrderIds());
+main.run(args);
+```
+
+On Quarkus, use a CDI bean, see [Camel Quarkus](/camel-quarkus/latest/).
+
+### When the Bean Is Not Used
+
+Camel does not log anything in these cases:
+
+-   **`@BindToRegistry` and `camel.beans` with Camel Main and the Camel CLI.** Camel looks for the services before it creates these beans. Only the types `RoutePolicyFactory`, `EventNotifier`, `InterceptStrategy`, `LifecycleStrategy` and `ModelLifecycleStrategy` are found later too, and [type converters](type-converter.md#_writing_your_own_type_converters) with the annotation `@Converter` on the class. For the others, use one of the ways above, or set the service in a [`CamelConfiguration`](camelcontext.md#_how_to_configure_it) class.
+    
+-   **Two beans of a type that allows only one**, such as two `UuidGenerator` beans. Camel then uses none of them, and keeps the default.
+    
+
+## Services with One Bean
 
  
-| SPI | Description |
+| Type of the bean | What it does |
 | --- | --- |
-| `AsyncProcessorAwaitManager` | To use a custom async processor await manager |
-| `BacklogDebugger` | To use a custom [backlog debugger](backlog-debugger.md) |
-| `BacklogTracer` | To use a custom backlog tracer |
-| `CliConnectorFactory` | To use a custom connector for the [Camel CLI](camel-jbang.md) |
-| `ClassResolver` | To use a custom class resolver. This is only necessary if you run Camel on a special application server to deal with classloading. |
-| `Debugger` | To use a custom [debugger](debugger.md) |
-| `DevConsoleRegistry` | To use a custom registry of [dev consoles](camel-console.md) |
-| `EndpointServiceRegistry` | To use a custom registry of the services (such as hosts and ports) that endpoints use |
-| `EventFactory` | To use a custom event notifier factory |
-| `ExchangeFactory` | To use a custom [exchange factory](exchange-pooling.md) |
-| `ExecutorServiceManager` | To use a custom [thread pool manager](threading-model.md) |
-| `GlobalSSLContextParametersSupplier` | To use a custom supplier for [JSSE (Java Security)](camel-configuration-utilities.md) |
-| `FactoryFinderResolver` | To use a custom factory finder resolver. This is only necessary if you run Camel on a special application server to deal with classloading. |
-| `HealthCheckRegistry` | To use a custom [health check registry](health-check.md) |
-| `InflightRepository` | To use a custom in flight repository |
-| `ManagementObjectNameStrategy` | To use a custom JMX MBean object naming |
-| `ManagementStrategy` | To use a custom JMX management strategy |
-| `MessageHistoryFactory` | To use a custom factory for [message history](../components/4.22.x/eips/message-history.md) |
-| `ModelJAXBContextFactory` | To use a custom `JAXBContext` factory (only needed if you run Camel on a special application server to deal with JAXB classloading) |
-| `NodeIdFactory` | To use a custom factory for creating auto generated node ids |
-| `ProcessorFactory` | To use a custom factory for creating [EIP](../components/4.22.x/eips/enterprise-integration-patterns.md) processors |
-| `PropertiesComponent` | To use a custom properties component |
-| `ReactiveExecutor` | To use a custom reactive engine in the Camel routing engine |
-| `RouteController` | To use a custom [route controller](route-controller.md) |
-| `RuntimeEndpointRegistry` | To use a custom runtime [endpoint](endpoint.md) registry |
-| `ShutdownStrategy` | To use a custom [shutdown strategy](graceful-shutdown.md) |
-| `StartupStepRecorder` | To use a custom startup recorder |
-| `ThreadPoolFactory` | To use a custom [thread pool factory](threading-model.md) |
-| `UnitOfWorkFactory` | To use a custom unit of work factory |
-| `UuidGenerator` | To use a custom [uuid generator](extending-camel.md#_uuid_generator) |
-| `VariableRepositoryFactory` | To use a custom factory of [variable](variables.md) repositories |
-| `AwsVaultConfiguration, AzureVaultConfiguration, CyberArkVaultConfiguration, GcpVaultConfiguration, HashicorpVaultConfiguration, KubernetesVaultConfiguration, SqlVaultConfiguration` | To configure the access to a [vault](security.md#_configuration_security_using_vaults) |
+| `AsyncProcessorAwaitManager` | A custom async processor await manager |
+| `BacklogDebugger` | A custom [backlog debugger](backlog-debugger.md) |
+| `BacklogTracer` | A custom backlog tracer |
+| `CliConnectorFactory` | A custom connector for the [Camel CLI](camel-jbang.md) |
+| `ClassResolver` | A custom class resolver. This is only necessary if you run Camel on a special application server to deal with classloading. |
+| `Debugger` | A custom [debugger](debugger.md) |
+| `DevConsoleRegistry` | A custom registry of [dev consoles](camel-console.md) |
+| `EndpointServiceRegistry` | A custom registry of the services (such as hosts and ports) that endpoints use |
+| `EventFactory` | A custom factory for the events of an [event notifier](event-notifier.md) |
+| `ExchangeFactory` | A custom [exchange factory](exchange-pooling.md) |
+| `ExecutorServiceManager` | A custom [thread pool manager](threading-model.md) |
+| `GlobalSSLContextParametersSupplier` | A custom supplier for [JSSE (Java Security)](camel-configuration-utilities.md) |
+| `FactoryFinderResolver` | A custom factory finder resolver. This is only necessary if you run Camel on a special application server to deal with classloading. |
+| `HealthCheckRegistry` | A custom [health check registry](health-check.md) |
+| `InflightRepository` | A custom in flight repository |
+| `ManagementObjectNameStrategy` | A custom JMX MBean object naming |
+| `ManagementStrategy` | A custom JMX management strategy |
+| `MessageHistoryFactory` | A custom factory for [message history](../components/4.22.x/eips/message-history.md) |
+| `ModelJAXBContextFactory` | A custom `JAXBContext` factory (only needed if you run Camel on a special application server to deal with JAXB classloading) |
+| `NodeIdFactory` | A custom factory for creating auto generated node ids |
+| `ProcessorFactory` | A custom factory for creating [EIP](../components/4.22.x/eips/enterprise-integration-patterns.md) processors |
+| `PropertiesComponent` | A custom properties component |
+| `ReactiveExecutor` | A custom reactive engine in the Camel routing engine |
+| `RouteController` | A custom [route controller](route-controller.md) |
+| `RuntimeEndpointRegistry` | A custom runtime [endpoint](endpoint.md) registry |
+| `ShutdownStrategy` | A custom [shutdown strategy](graceful-shutdown.md) |
+| `StartupStepRecorder` | A custom startup recorder |
+| `ThreadPoolFactory` | A custom [thread pool factory](threading-model.md) |
+| `UnitOfWorkFactory` | A custom unit of work factory |
+| `UuidGenerator` | The [ids](extending-camel.md#_uuid_generator) of the exchanges and messages |
+| `VariableRepositoryFactory` | A custom factory of [variable](variables.md) repositories |
+| `AwsVaultConfiguration, AzureVaultConfiguration, CyberArkVaultConfiguration, GcpVaultConfiguration, HashicorpVaultConfiguration, IBMSecretsManagerVaultConfiguration, KubernetesConfigMapVaultConfiguration, KubernetesVaultConfiguration, SpringCloudConfigConfiguration, SqlVaultConfiguration` | The access to a [vault](security.md#_configuration_security_using_vaults) |
 
-For the following SPI services, there can be multiple (one or more) implementations in the [Registry](registry.md).
+## Services with Several Beans
 
  
-| SPIs | Description |
+| Type of the bean | What it does |
 | --- | --- |
-| `CamelClusterService` | Adds all the custom [camel-cluster services](clustering.md) |
-| `EndpointStrategy` | Adds all the custom [endpoint strategies](endpoint.md) |
-| `EventNotifier` | Adds all the custom event notifiers |
-| `CamelContextCustomizer` | Adds all the customizers, which are called to customize the `CamelContext` |
-| `DevConsole` | Adds all the custom [dev consoles](camel-console.md) |
-| `HealthCheckRepository` | Adds all the custom [health check repositories](health-check.md) |
-| `InterceptStrategy` | Adds all the custom intercept strategies |
-| `LifecycleStrategy` | Adds all the custom lifecycle strategies |
-| `LogListener` | Adds all the log listeners |
-| `ModelLifecycleStrategy` | Adds all the custom model lifecycle strategies |
-| `RoutePolicyFactory` | Adds all the custom [route policy factories](route-policy.md) |
-| `ThreadPoolProfile` | Adds all the [thread pool profiles](threading-model.md) |
-| `TypeConverters` | Adds all the custom [type converters](type-converter.md) |
+| `CamelClusterService` | Your [camel-cluster services](clustering.md) |
+| `EndpointStrategy` | Your [endpoint strategies](endpoint.md) |
+| `EventNotifier` | Your [event notifiers](event-notifier.md) |
+| `CamelContextCustomizer` | The customizers, which change the `CamelContext`, in the order of `getOrder()` |
+| `DevConsole` | Your [dev consoles](camel-console.md) |
+| `HealthCheckRepository` | Your [health check repositories](health-check.md) |
+| `InterceptStrategy` | Your intercept strategies |
+| `LifecycleStrategy` | Your lifecycle strategies |
+| `LogListener` | The log listeners |
+| `ModelLifecycleStrategy` | Your model lifecycle strategies |
+| `RoutePolicyFactory` | Your [route policy factories](route-policy.md) |
+| `ThreadPoolProfile` | The [thread pool profiles](threading-model.md), with at most one default profile |
+| `TypeConverters` | Your [type converters](type-converter.md) |
+
+To write such a class, see [Extending Camel](extending-camel.md).

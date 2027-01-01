@@ -36,7 +36,7 @@ camel update run <version>
 
 `camel update check` lists what the version changes for the components your project uses, and changes nothing. `camel update list` shows the versions you can upgrade to, and `--dry-run` shows the changes without making them. Without a version, `camel update run` upgrades a Camel Main or Spring Boot project to the Camel version of the Camel CLI. Use `--runtime=spring-boot` for a Spring Boot project, and `--runtime=quarkus` for a Camel Quarkus project (which runs the Quarkus update tooling).
 
-See [Checking an update](camel-jbang-projects.md#_checking_an_update), and [Automated updates (OpenRewrite)](camel-jbang-projects.md#_automated_updates_openrewrite) for the versions you can use (including the patch releases of an LTS line) and all the options.
+See [Checking an update](camel-jbang-upgrade.md#_checking_an_update), and [Automated updates (OpenRewrite)](camel-jbang-upgrade.md#_automated_updates_openrewrite) for the versions you can use (including the patch releases of an LTS line) and all the options.
 
 ## Running the recipes with Maven
 

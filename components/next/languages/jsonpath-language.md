@@ -166,7 +166,14 @@ And you can omit the path if you just want to look at nodes with a price key:
 price < 20
 ```
 
-To support this there is a `EasyPredicateParser` which kicks-in if you have defined the predicate using a basic style. That means the predicate must not start with the `$` sign, and only include one operator.
+To support this there is an `EasyPredicateParser` which kicks in if you have defined the predicate using a basic style with a single operator. You can also write it with a root or a deep scan, for example:
+
+```text
+$.status == 'paid'
+$..price < 10
+```
+
+Regular JSONPath expressions that already contain a filter (`[?(`) or have no operator are passed through unchanged.
 
 The easy syntax is:
 

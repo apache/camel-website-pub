@@ -2,7 +2,7 @@
 
 Retrieve retained expert evaluations and related lifecycle records
 
-Guide: [Camel CLI - Managing Integrations](../camel-jbang-managing.md)
+Guide: [Camel CLI - Semantic Commands](../camel-jbang-semantic.md)
 
 ## Usage
 

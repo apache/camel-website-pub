@@ -135,15 +135,16 @@ from("flatpack:foo")
 **XML**
 
 ```xml
-<route>
-    <from uri="file://someDirectory"/>
-    <to uri="flatpack:foo"/>
-</route>
-
-<route>
-    <from uri="flatpack:foo"/>
-    ...
-</route>
+<routes>
+  <route>
+      <from uri="file://someDirectory"/>
+      <to uri="flatpack:foo"/>
+  </route>
+  <route>
+      <from uri="flatpack:foo"/>
+      ...
+  </route>
+</routes>
 ```
 
 **YAML**

@@ -11,7 +11,7 @@ camel plugin add test
  
 | Command | What it does |
 | --- | --- |
-| `camel test init` | Create a test, empty or from an example ([Initialize tests](#_initialize_tests)) |
+| `camel test init` | Create a test, empty, from an example or from recorded messages ([Initialize tests](#_initialize_tests)) |
 | `camel test validate` | Check YAML tests against the test schema and catalog of Citrus ([Check tests and look up the test DSL](#_check_tests_and_look_up_the_test_dsl)) |
 | `camel test doc` | Show the Citrus YAML test DSL: actions, endpoints, functions, matchers, examples |
 | `camel test inspect` | Show the Citrus modules and actions a test uses ([Inspect a test](#_inspect_a_test)) |
@@ -50,6 +50,59 @@ camel test init orders.citrus.it.yaml --example=kafka
 | `sql` | Starts PostgreSQL with `camel: infra: run:` on its default port, where `application.properties` points the integration, and waits for the log of the order that the route reads. |
 
 The route and its `application.properties` go in the project folder, and the test goes in `test`. Files that exist are kept unless `--force` is given. The `kafka` and `sql` examples need Docker. Each example is checked by the build and was run with `camel test run`. Copy the start of the integration, the port and the address of a container from the example of the kind of your route: that is where a new test most often goes wrong.
+
+### Make a test of recorded messages
+
+A test can be made of the messages that a route really got. Record them with their answers, and make the test:
+
+```bash
+camel trace shop --save=recordings/orders --route=orders --with-reply --mask
+camel test init orders.citrus.it.yaml --recording=recordings/orders --ignore=/createdAt
+camel test run test/orders.citrus.it.yaml
+```
+
+The test starts the integration on a port of its own, sends each recorded HTTP request, and checks the status code, the content type and the body of the answer. It needs no database, broker or other service: these are stubs that give the [recorded answers](camel-jbang-replay.md#_replaying_recorded_messages_and_comparing_the_answers).
+
+```yaml
+  # 001
+  - http:
+      client: "http://localhost:${port}"
+      sendRequest:
+        GET:
+          path: "/orders?item=MUG&qty=2"
+  - http:
+      client: "http://localhost:${port}"
+      receiveResponse:
+        response:
+          status: 200
+          headers:
+            - name: "Content-Type"
+              value: "@startsWith('application/json')@"
+          body:
+            data: '{"item":"MUG","qty":2,"createdAt":"@ignore@"}'
+```
+
+-   `--ignore` takes the values that are different each time, such as `/createdAt` or `/items/*/id`. The test has `@ignore@` in their place. Run the test once to see which values it needs.
+    
+-   The test is yours: change it, or remove the messages that tell nothing new. A test that exists is only replaced with `--force`.
+    
+-   The recorded answers of the other systems are in `test/orders/`, next to the test. You can edit them too, for example to test what the route does when a system fails.
+    
+-   These files have real data. Check them before you commit them. `--mask` hides sensitive headers when you record, and the command then tells which header to set in the test.
+    
+
+It has these limits:
+
+-   It sends HTTP requests only, to a route that starts from `platform-http` or is one of the Rest DSL. Use [camel cmd replay](camel-jbang-replay.md#_replaying_recorded_messages_and_comparing_the_answers) for a route that starts from a queue, a database or a file.
+    
+-   It checks what the route answers, and not what it sends to other systems. `camel cmd replay` compares both.
+    
+-   Citrus does not look at the order of a list in JSON.
+    
+-   Run it with `camel test run`. An exported project does not have the recorded answers.
+    
+-   The test needs Camel 4.25 or newer.
+    
 
 ## Check tests and look up the test DSL
 

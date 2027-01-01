@@ -301,7 +301,7 @@ The constraint above is defined so that
 
 The roles of an inclusion are a comma-separated list of role names. A user is in role when one of the user roles is equal to one of the listed names. The comparison is case-sensitive, whitespace around each name and blank entries are ignored, and a value of `*` accepts any role.
 
-The patterns match the path of the request relative to the path of the endpoint. For the endpoint `/foo` below, `/admin/` **restricts `/foo/admin/x`, and a request to `/foo` itself has the empty path, which `/`** matches. When there are inclusions and none of them matches the path, the path is not restricted.
+The patterns match the path of the request relative to the path of the endpoint. For the endpoint `/foo` below, `/admin/*` restricts `/foo/admin/x`, and a request to `/foo` itself has the empty path, which `/*` matches. When there are inclusions and none of them matches the path, the path is not restricted.
 
 An inclusion matches the path with or without one trailing slash, and the empty path the same as `/`: `/admin` restricts both `/foo/admin` and `/foo/admin/`, and so does `/admin/`. This also applies to an inclusion that is a regular expression, such as `/(admin|reports)`. An exclusion matches the path only as it is: `/public` does not exclude `/public/`. When both `/admin` and `/admin/` are inclusions, with different roles, the longer one (`/admin/`) decides the roles for both paths, as the longest matching inclusion is used.
 
@@ -342,7 +342,7 @@ from("netty-http:http://0.0.0.0:{{port}}/foo?matchOnUriPrefix=true&securityConfi
 
 #### Using HTTP Basic Authentication with the Rest DSL
 
-Each operation of the Rest DSL is a consumer of its own, at the full path of the operation. So a security constraint sees the empty path for every request: path patterns such as `/admin/` **or `/public/`** do not match it, and an inclusion of `/*` applies its roles to all the operations.
+Each operation of the Rest DSL is a consumer of its own, at the full path of the operation. So a security constraint sees the empty path for every request: path patterns such as `/admin/*` or `/public/*` do not match it, and an inclusion of `/*` applies its roles to all the operations.
 
 To require a login for all the REST operations, set the realm as an endpoint property of the REST configuration:
 
@@ -553,20 +553,22 @@ from("netty-http:http://0.0.0.0:{{port}}/bar")
 **XML**
 
 ```xml
-<route>
-  <from uri="netty-http:http://0.0.0.0:{{port}}/foo"/>
-  <to uri="mock:foo"/>
-  <transform>
-    <constant>Bye World</constant>
-  </transform>
-</route>
-<route>
-  <from uri="netty-http:http://0.0.0.0:{{port}}/bar"/>
-  <to uri="mock:bar"/>
-  <transform>
-    <constant>Bye Camel</constant>
-  </transform>
-</route>
+<routes>
+  <route>
+    <from uri="netty-http:http://0.0.0.0:{{port}}/foo"/>
+    <to uri="mock:foo"/>
+    <transform>
+      <constant>Bye World</constant>
+    </transform>
+  </route>
+  <route>
+    <from uri="netty-http:http://0.0.0.0:{{port}}/bar"/>
+    <to uri="mock:bar"/>
+    <transform>
+      <constant>Bye Camel</constant>
+    </transform>
+  </route>
+</routes>
 ```
 
 **YAML**
@@ -643,20 +645,20 @@ from("netty-http:http://0.0.0.0:{{port}}/beer?bootstrapConfiguration=#nettyHttpB
 **XML**
 
 ```xml
-<route>
-  <from uri="netty-http:http://0.0.0.0:{{port}}/foo?bootstrapConfiguration=#nettyHttpBootstrapOptions"/>
-  <to uri="direct:foo"/>
-</route>
-
-<route>
-  <from uri="netty-http:http://0.0.0.0:{{port}}/bar?bootstrapConfiguration=#nettyHttpBootstrapOptions"/>
-  <to uri="direct:bar"/>
-</route>
-
-<route>
-  <from uri="netty-http:http://0.0.0.0:{{port}}/beer?bootstrapConfiguration=#nettyHttpBootstrapOptions"/>
-  <to uri="direct:beer"/>
-</route>
+<routes>
+  <route>
+    <from uri="netty-http:http://0.0.0.0:{{port}}/foo?bootstrapConfiguration=#nettyHttpBootstrapOptions"/>
+    <to uri="direct:foo"/>
+  </route>
+  <route>
+    <from uri="netty-http:http://0.0.0.0:{{port}}/bar?bootstrapConfiguration=#nettyHttpBootstrapOptions"/>
+    <to uri="direct:bar"/>
+  </route>
+  <route>
+    <from uri="netty-http:http://0.0.0.0:{{port}}/beer?bootstrapConfiguration=#nettyHttpBootstrapOptions"/>
+    <to uri="direct:beer"/>
+  </route>
+</routes>
 ```
 
 **YAML**
@@ -863,7 +865,7 @@ Enum values:
 
  |  | ExchangePattern |
 | **httpMethodRestrict** (consumer (advanced)) | The HTTP methods that the consumer accepts, separated by comma, such as GET,POST. Each method is trimmed and compared ignoring case. Other methods are answered with HTTP status code 405 (Method Not Allowed), and OPTIONS with the methods that are allowed. Use all, or leave the option unset, to accept all methods. A blank value fails the consumer at startup. |  | String |
-| **logWarnOnBadRequest** (consumer (advanced)) | Whether Netty HTTP server should log a WARN if decoding the HTTP request failed and a HTTP Status 400 (bad request) is returned. | true | boolean |
+| **logWarnOnBadRequest** (consumer (advanced)) | Whether Netty HTTP server should log a WARN if the HTTP request cannot be decoded, or cannot be turned into a message, and a HTTP Status 400 (bad request) is returned. | true | boolean |
 | **nettyServerBootstrapFactory** (consumer (advanced)) | A custom NettyServerBootstrapFactory that the consumer starts instead of creating its own server bootstrap. The consumer does not initialize it, and serverInitializerFactory is then not used. Not used by netty-http. |  | NettyServerBootstrapFactory |
 | **nettySharedHttpServer** (consumer (advanced)) | **Deprecated** To use a shared Netty HTTP server, so that several applications in one JVM can use the same port. Deprecation note: The shared Netty HTTP server was added for OSGi/Karaf, so that several applications in one JVM could use the same port. Use a netty-http consumer per port, where several routes can use the same port, or the platform-http component. |  | NettySharedHttpServer |
 | **serverClosedChannelExceptionCaughtLogLevel** (consumer (advanced)) | 

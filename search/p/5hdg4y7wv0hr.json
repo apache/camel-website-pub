@@ -1,0 +1,1 @@
+{"u":"/components/next/others/spring-rabbitmq-connections.html","t":"Spring RabbitMQ - Connections","d":"How to use several brokers and TLS, and how your route notices that the broker is gone.","c":"Camel Components · Next (Pre-release)","h":[["Several Brokers","_several_brokers"],["TLS","_tls"],["When the Broker Is Gone","_when_the_broker_is_gone"]]}

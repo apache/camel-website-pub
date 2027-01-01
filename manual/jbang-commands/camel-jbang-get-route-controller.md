@@ -2,7 +2,7 @@
 
 List status of route controller
 
-Guide: [Camel CLI - Managing Integrations](../camel-jbang-managing.md)
+Guide: [Camel CLI - Diagnostics](../camel-jbang-diagnostics.md)
 
 ## Usage
 

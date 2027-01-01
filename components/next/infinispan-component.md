@@ -557,7 +557,7 @@ The repository takes the connection options of the component, such as `hosts`, `
 
 <table><tbody><tr><td><i class="conum" data-value="1"></i><b>1</b></td><td>A Hot Rod client property, without its <code>infinispan.client.hotrod.</code> prefix. With <code>BASIC</code>, the client only uses the servers listed in <code>hosts</code>. Set it when the client cannot reach the addresses that the servers announce, such as a server in a container or in Kubernetes that the client reaches through a mapped port or a service.</td></tr></tbody></table>
 
-The cache must exist on the server: when it does not, the route starts, but every message fails. Create the cache on the server, or let the client create it when it first uses it, with the Hot Rod client property `cache.<name>.configuration`. A property name that contains dots goes in brackets, so that Camel does not read it as nested properties: `"configuration.configurationProperties[cache.idempotent.configuration]": "<distributed-cache/>"`.
+The cache must exist on the server: when it does not, a consumer route fails to start, and a producer or a repository fails on first use, with an error that names the cache, such as `The cache products does not exist on the Infinispan server`. Create the cache on the server, or let the client create it when it first uses it, with the Hot Rod client property `cache.<name>.configuration`. A property name that contains dots goes in brackets, so that Camel does not read it as nested properties: `"configuration.configurationProperties[cache.idempotent.configuration]": "<distributed-cache/>"`.
 
 ### Using the Infinispan based aggregation repository
 

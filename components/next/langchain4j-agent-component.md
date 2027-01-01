@@ -788,26 +788,26 @@ from("direct:chat")
 **XML**
 
 ```xml
-<!-- Define tool routes -->
-<route>
-  <from uri="ai-tool:userDb?tags=users&amp;description=Query user database&amp;parameter.userId=string"/>
-  <setBody>
-    <constant>{"name": "John Doe", "id": "123"}</constant>
-  </setBody>
-</route>
-
-<route>
-  <from uri="ai-tool:weather?tags=weather&amp;description=Get weather information&amp;parameter.city=string"/>
-  <setBody>
-    <constant>{"weather": "sunny", "temperature": "22°C"}</constant>
-  </setBody>
-</route>
-
-<!-- Agent with tools -->
-<route>
-  <from uri="direct:chat"/>
-  <to uri="langchain4j-agent:tools?agent=#simpleAgent&amp;tags=users,weather"/>
-</route>
+<routes>
+  <!-- Define tool routes -->
+  <route>
+    <from uri="ai-tool:userDb?tags=users&amp;description=Query user database&amp;parameter.userId=string"/>
+    <setBody>
+      <constant>{"name": "John Doe", "id": "123"}</constant>
+    </setBody>
+  </route>
+  <route>
+    <from uri="ai-tool:weather?tags=weather&amp;description=Get weather information&amp;parameter.city=string"/>
+    <setBody>
+      <constant>{"weather": "sunny", "temperature": "22°C"}</constant>
+    </setBody>
+  </route>
+  <!-- Agent with tools -->
+  <route>
+    <from uri="direct:chat"/>
+    <to uri="langchain4j-agent:tools?agent=#simpleAgent&amp;tags=users,weather"/>
+  </route>
+</routes>
 ```
 
 **YAML**

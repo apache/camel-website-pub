@@ -17,7 +17,17 @@ An [expression](../../../manual/expression.md) says what to order by, such as a 
 ## Waiting Messages Are Only in Memory
 
 > **Warning**
-> The messages that wait in the Resequencer are lost when the application stops, also when it shuts down in an orderly way.
+> The messages that wait in the Resequencer are lost when the application crashes or is killed.
+
+What happens to the waiting messages when something stops:
+
+ 
+| What stops | The waiting messages |
+| --- | --- |
+| Only the route | Stay in memory. The Resequencer goes on with them when the route starts again. |
+| The application, in an orderly way | The Resequencer sends them in order, without waiting for more messages. Before Camel 4.25, they were lost. |
+| The application, and the [shutdown timeout](../../../manual/graceful-shutdown.md) passes | The ones that are not sent yet are lost. The log has a WARN with their number. |
+| The application crashes or is killed | Are lost. |
 
 As soon as the Resequencer has a message, the first part of the route is done with it. So:
 

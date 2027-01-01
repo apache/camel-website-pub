@@ -1,18 +1,135 @@
 # Mapped Diagnostic Context (MDC)
 
-The Mapped Diagnostic Context (MDC) adds values, such as the id of the exchange or of the route, to every log line that a thread writes. The major logging frameworks implement it, through the SLF4J API. Use it to find all the log lines of one message, or to correlate the logs with the traces of a tracer.
+With many messages at the same time, the log lines of one message are mixed with those of the others. The _Mapped Diagnostic Context_ (MDC) of the logging framework puts values, such as the id of the order, on every log line, so you can search for them.
 
-The MDC stores its values per thread. Camel routes a message on several threads, for example with asynchronous components or the [Wire Tap](../components/4.22.x/eips/wireTap-eip.md) EIP, so a value set with the low level MDC API on one thread is not seen on the next one. The `camel-mdc` component solves this by taking the values from the exchange on every thread.
+## Example
 
-## Enabling MDC
+This route takes an order, sends a copy to another route with a [Wire Tap](../components/4.22.x/eips/wireTap-eip.md), and ships the order:
 
-Use the [camel-mdc](../components/4.22.x/others/mdc.md) component: add the `camel-mdc` dependency, and enable it in `application.properties`:
+**Java**
+
+```java
+from("timer:orders?repeatCount=1")
+    .routeId("orders")
+    .setHeader("orderId", constant("ORD-1001"))
+    .log("Received order")
+    .wireTap("direct:audit")
+    .to("direct:ship");
+
+from("direct:ship")
+    .routeId("ship")
+    .log("Shipping order");
+
+from("direct:audit")
+    .routeId("audit")
+    .log("Audit order");
+```
+
+**XML**
+
+```xml
+<routes>
+  <route id="orders">
+    <from uri="timer:orders?repeatCount=1"/>
+    <setHeader name="orderId">
+      <constant>ORD-1001</constant>
+    </setHeader>
+    <log message="Received order"/>
+    <wireTap uri="direct:audit"/>
+    <to uri="direct:ship"/>
+  </route>
+  <route id="ship">
+    <from uri="direct:ship"/>
+    <log message="Shipping order"/>
+  </route>
+  <route id="audit">
+    <from uri="direct:audit"/>
+    <log message="Audit order"/>
+  </route>
+</routes>
+```
+
+**YAML**
+
+```yaml
+- route:
+    id: orders
+    from:
+      uri: timer:orders
+      parameters:
+        repeatCount: 1
+      steps:
+        - setHeader:
+            name: orderId
+            expression:
+              constant:
+                expression: ORD-1001
+        - log:
+            message: Received order
+        - wireTap:
+            uri: direct:audit
+        - to:
+            uri: direct:ship
+- route:
+    id: ship
+    from:
+      uri: direct:ship
+      steps:
+        - log:
+            message: Shipping order
+- route:
+    id: audit
+    from:
+      uri: direct:audit
+      steps:
+        - log:
+            message: Audit order
+```
+
+Turn on MDC in `application.properties`, and name the header:
 
 ```properties
 camel.mdc.enabled = true
+camel.mdc.customExchangeHeaders = orderId
 ```
 
-When enabled, the following Camel values are put in the MDC (when they exist on the exchange):
+Use the values in the pattern of your logging framework. This is a `log4j2.properties` for Log4j:
+
+```properties
+appender.console.type = Console
+appender.console.name = console
+appender.console.layout.type = PatternLayout
+appender.console.layout.pattern = %d{HH:mm:ss.SSS} %-5p [%X{camel.routeId}] [%X{camel.exchangeId}] [%X{orderId}] %m%n
+rootLogger.level = INFO
+rootLogger.appenderRef.console.ref = console
+```
+
+The order id is on every line, also in the other routes, and on the thread of the Wire Tap:
+
+```text
+04:46:06.124 INFO  [orders] [F25D7F2D991B15C-0000000000000000] [ORD-1001] Received order
+04:46:06.128 INFO  [ship] [F25D7F2D991B15C-0000000000000000] [ORD-1001] Shipping order
+04:46:06.128 INFO  [audit] [F25D7F2D991B15C-0000000000000001] [ORD-1001] Audit order
+```
+
+The Camel CLI finds the dependency by itself: `camel run orders.camel.yaml application.properties --logging-config-path=log4j2.properties`. In a Maven project, add `camel-mdc`, and with Spring Boot `camel-mdc-starter`.
+
+## Which Log Lines Have the Values
+
+ 
+| Log line | Values |
+| --- | --- |
+| The [Log](../components/4.22.x/eips/log-eip.md) EIP and the `log` component | Yes |
+| A logger in your Java code, such as a bean or a [Processor](processor.md) that the route calls | Yes |
+| The error of a failed message, _Failed delivery for …​_, with its message history | Yes |
+| What Camel or a component logs outside the steps of a route, such as _Error processing exchange_ of a consumer | No |
+| The start and the stop of the application | No |
+
+Camel takes the values from the exchange, and puts them in the MDC again for each step. So they are also right after a change of the thread, such as with `seda`, a Wire Tap, or a component that answers on another thread. A value that you set with `org.slf4j.MDC.put(…​)` in your own code belongs to the thread, and is not there on the next one.
+
+## The Values That Camel Sets
+
+With `camel.mdc.enabled = true`, the [camel-mdc](../components/4.22.x/others/mdc.md) component sets these values, when the exchange has them:
 
  
 | MDC key | Value |
@@ -27,15 +144,17 @@ When enabled, the following Camel values are put in the MDC (when they exist on 
 
 Use these keys in the log pattern of your logging framework. For example, with Log4j 2, the exchange id is `%X{camel.exchangeId}`. Other logging frameworks have a similar syntax, see their documentation.
 
-## User values
+## Your Own Values
 
-Set the value as an exchange header or exchange property, in any DSL, and list it in `camel.mdc.customExchangeHeaders` or `camel.mdc.customExchangeProperties`:
+Set the value as a header or as an exchange property, and name it in one of the two options:
 
-```properties
-camel.mdc.customExchangeHeaders = myKey
-```
-
-The values travel with the exchange, so no context propagation is needed for asynchronous components such as `wireTap`.
+ 
+| Option | Use it for |
+| --- | --- |
+| `camel.mdc.customExchangeHeaders` | Headers that the message has already, such as a JMS or Kafka header, or the `orderId` of the example. Camel sends a header that you add to the next system too, for example as an HTTP header. |
+| `camel.mdc.customExchangeProperties` | Values for the log only. An [exchange property](exchange.md) stays in Camel. Set it with the [Set Property](../components/4.22.x/eips/setProperty-eip.md) EIP. |
+> **Warning**
+> A value in the MDC can be on every log line of the message. Do not use a header with a password or personal data, and name the headers instead of using `*`, which also takes headers such as `Authorization`.
 
 Both options take a comma-separated list of names. A name can have `*` as a wildcard, which stands for any characters (also none). A name matches the whole header or property name, not a part of it:
 

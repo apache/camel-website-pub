@@ -57,7 +57,7 @@ from("direct:start")
 | --- | --- |
 | Camel CLI, Camel Main | `@BindToRegistry` on a class, or on a method or a field of a `RouteBuilder` or a configuration class |
 | YAML and XML files | `beans`, see below |
-| `application.properties` | `camel.beans.greeter = #class:com.acme.Greeter` |
+| `application.properties` with Camel CLI, Camel Main or Quarkus | `camel.beans.greeter = #class:com.acme.Greeter`. Spring Boot does not have `camel.beans` |
 | Spring Boot | `@Component("greeter")` on the class, or a method with `@Bean` |
 | Quarkus | `@Named("greeter")` and `@ApplicationScoped` on the class, or a method with `@Produces` and `@Named`. |
 | Java code | `camelContext.getRegistry().bind("greeter", new Greeter())` |
@@ -88,6 +88,28 @@ In a YAML or an XML file, with a value for a setter and an init method:
       properties:
         size: 10
 ```
+
+A bean can use another bean with `"#bean:name"`, wherever that one comes from: the same file, another file, `application.properties` or a Java class. For example, with the connection in `application.properties`, so that it can be different in each environment:
+
+```properties
+camel.beans.orderDb = #class:org.postgresql.ds.PGSimpleDataSource
+camel.beans.orderDb.url = jdbc:postgresql://localhost:5432/orders
+camel.beans.orderDb.user = camel
+camel.beans.orderDb.password = {{env:ORDER_DB_PASSWORD}}
+```
+
+and the bean that uses it in the YAML file:
+
+```yaml
+- beans:
+    - name: seenOrders
+      type: org.apache.camel.processor.idempotent.jdbc.JdbcMessageIdRepository
+      constructors:
+        0: "#bean:orderDb"
+        1: orders
+```
+
+This does not work in both directions at once. Camel creates `seenOrders` when it loads the routes, as it has to wait for `orderDb`. That is after the components are configured, so an option in `application.properties` cannot refer to `seenOrders`.
 
 > **Important**
 > `bind` adds the bean to the registry of Camel only. `@Autowired` of Spring Boot and `@Inject` of Quarkus do not find it.

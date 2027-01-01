@@ -10,9 +10,16 @@
 		
 		
 		
-			<lastBuildDate>Wed, 30 Dec 2026 00:00:00 +0000</lastBuildDate>
+			<lastBuildDate>Fri, 01 Jan 2027 00:00:00 +0000</lastBuildDate>
 		
 			<atom:link href="https://camel.apache.org/blog/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>Camel 2026 in Numbers</title>
+				<link>https://camel.apache.org/blog/2027/01/2026-numbers/</link>
+				<pubDate>Fri, 01 Jan 2027 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2027/01/2026-numbers/</guid>
+				<description>&lt;p&gt;It&amp;rsquo;s the time of the year when we take a look back at 2026, and compile a brief summary (by numbers) of the Apache Camel project(s).&lt;/p&gt;&#xA;&lt;p&gt;You can find previous year &lt;a href=&#34;../blog/2026/01/2025-numbers/&#34;&gt;2025 numbers here&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;p&gt;This year the numbers look different. For years the commit count slowly went down, and in 2026 it went up more than 2.5 times.&#xA;The reason is AI coding assistants, and we have a section about that below.&lt;/p&gt;</description>
+			</item>
 			<item>
 				<title>Taming Camel Agents: See What Your AI Agent Really Did</title>
 				<link>https://camel.apache.org/blog/2026/12/taming-camel-agents/</link>

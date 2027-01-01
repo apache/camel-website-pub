@@ -1,222 +1,138 @@
 # Java DSL
 
-Apache Camel offers a Java-based DSL.
+With the Java DSL, you write routes as Java code. Your IDE completes the steps and shows mistakes while you type, and you can call your own Java classes and lambdas from a route.
 
-In the Java DSL you create a route by extending the `RouteBuilder` class, and implementing the `configure` method.
+## Example
 
-## Java DSL example
+A class that extends `RouteBuilder` has the routes in its method `configure`. This one reads XML files from the folder `inbox`, and sorts them by city:
 
-This is best illustrated by an example. In the code below we create a new class called `MyRouteBuilder` that extends the `org.apache.camel.builder.RouteBuilder` from Camel.
-
-In the `configure` method the Java DSL is at our disposal.
-
-_Java-only: defining a route with content-based routing using Java DSL_
+_Java-only: a RouteBuilder with one route_
 
 ```java
 import org.apache.camel.builder.RouteBuilder;
 
-/**
- * A Camel Java DSL Router
- */
 public class MyRouteBuilder extends RouteBuilder {
 
-    /**
-     * Let's configure the Camel routing rules using Java code...
-     */
     @Override
     public void configure() {
-
-        // here is a sample which processes the input files
-        // (leaving them in place - see the 'noop' flag)
-        // then performs content based routing on the message using XPath
-        from("file:src/data?noop=true")
-            .choice()
-                .when(xpath("/person/city = 'London'"))
-                    .to("file:target/messages/uk")
+        from("file:inbox?noop=true") (1)
+            .choice() (2)
+                .when(xpath("/person/city = 'London'")) (3)
+                    .to("file:outbox/uk")
                 .otherwise()
-                    .to("file:target/messages/others");
+                    .to("file:outbox/others");
     }
-
 }
 ```
 
-In the `configure` method we can define Camel [Routes](routes.md).
+<table><tbody><tr><td><i class="conum" data-value="1"></i><b>1</b></td><td>Each route starts with <code>from</code> and the <a href="endpoint.html" class="xref page">URI</a> of an endpoint. With <code>noop=true</code>, the files stay in the folder.</td></tr><tr><td><i class="conum" data-value="2"></i><b>2</b></td><td>Then the steps follow, such as a <a href="../components/4.22.x/eips/choice-eip.html" class="xref page">Choice</a>.</td></tr><tr><td><i class="conum" data-value="3"></i><b>3</b></td><td><code>xpath</code> makes a condition. There is such a method for each <a href="languages.html" class="xref page">language</a>, and <code>header("city")</code> and <code>body()</code> for the parts of the message.</td></tr></tbody></table>
 
-In the example above we have a single route, which pickup files (the `from`).
+Save it as `MyRouteBuilder.java`, and run it with the [Camel CLI](camel-jbang.md):
 
-_Java-only: the from endpoint that consumes files_
-
-```java
-from("file:src/data?noop=true")
+```bash
+camel run MyRouteBuilder.java
 ```
 
-Then we use the [Content-Based Router](../components/4.22.x/eips/choice-eip.md) EIP (the `choice`) to route the message whether the person is from London or not.
+A class can have many routes. Write one `from` after the other.
 
-_Java-only: content-based router using choice and xpath_
-
-```java
-.choice()
-    .when(xpath("/person/city = 'London'"))
-        .to("file:target/messages/uk")
-    .otherwise()
-        .to("file:target/messages/others");
-```
-
-### How Camel finds your routes
+## How Camel Finds Your Routes
 
  
 | Runtime | `RouteBuilder` classes that are used |
 | --- | --- |
-| Camel CLI | The ones in the Java files that you give to `camel run`. |
-| Camel Main | The ones in the packages of `camel.main.basePackageScan`, or the ones listed in `camel.main.routesBuilderClasses`. |
-| Spring Boot | The ones that are beans, so annotate the class with `@Component`. |
-| Quarkus | All of the application. No annotation is needed. |
-| Plain `CamelContext` | The ones that you add with `context.addRoutes(new MyRouteBuilder())`. |
+| Camel CLI | The ones in the Java files that you give to `camel run` |
+| Camel Main | The ones in the packages of `camel.main.basePackageScan`, or the ones listed in `camel.main.routesBuilderClasses` |
+| Spring Boot | The ones that are beans, so annotate the class with `@Component` |
+| Quarkus | All of the application, without an annotation |
+| Plain `CamelContext` | The ones that you add with `context.addRoutes(new MyRouteBuilder())` |
 
-### Using Text Blocks for long URIs
+## Values That Are the Same for Every Message
 
-If you have very long endpoint [uris](uris.md), then you can declare those in Java text blocks, instead of breaking a String into multiple added elements:
+This is a common mistake. `configure` runs **once**, when the application starts. It does not run for each message, it only describes the route. So all Java code in the arguments runs once, too:
 
-_Java-only: using text blocks for long endpoint URIs_
-
-```java
-    from("""
-            debezium-postgres:customerEvents
-            ?databasePassword={{myPassword}}
-            &databaseDbname=myDB
-            &databaseHostname=myHost
-            &pollIntervalMs=2000
-            &queryFetchSize=100
-        """)
-        .to("kafka:cheese");
-```
-
-### Routes using Java lambda style
-
-Camel supports defining routes in Java DSL using Lambda style. This can be beneficial for microservices or serverless where you may want to quickly define a few routes.
-
-For example, using lambda style you can define a Camel route that takes messages from Kafka and send to JMS in a single line of code:
-
-_Java-only: defining a route using lambda style_
+_Java-only: wrong, every message gets the same time and the same object_
 
 ```java
-rb -> rb.from("kafka:cheese").to("jms:queue:foo");
+from("direct:a")
+    .setHeader("time", constant(System.currentTimeMillis()))
+    .setBody(constant(new Order()));
 ```
 
-The lambda is returned by a method, as a `LambdaRouteBuilder`. Each one defines a single route. Camel finds the method by its annotation: `@BindToRegistry` with Camel Main, `@Bean` with Spring Boot, and `@Produces` with Quarkus. The Camel CLI does not find these methods, so use a `RouteBuilder` there.
+For a new value per message, use a [Simple](../components/4.22.x/languages/simple-language.md) function or a lambda:
 
-_Java-only: registering a LambdaRouteBuilder with @BindToRegistry_
+_Java-only: right, each message gets its own time and its own object_
+
+```java
+from("direct:a")
+    .setHeader("time", simple("${date:millis}"))
+    .setBody(e -> new Order());
+```
+
+For the same reason, a Java `if` in `configure` decides which steps the route has, and not where a message goes. For that, use `choice`.
+
+## Long URIs
+
+Write a URI with many options as a text block. Camel removes the line breaks and the spaces around them:
+
+_Java-only: a text block for a long URI_
+
+```java
+from("""
+        debezium-postgres:customerEvents
+        ?databasePassword={{myPassword}}
+        &databaseDbname=myDB
+        &databaseHostname=myHost
+        &pollIntervalMs=2000
+        &queryFetchSize=100
+    """)
+    .to("kafka:customers");
+```
+
+Or use the [Endpoint DSL](Endpoint-dsl.md), which has a method for each option.
+
+## A Route as a Lambda
+
+For a short route, you do not need a class of its own. A method returns it as a `LambdaRouteBuilder`, with one route each:
+
+_Java-only: a route as a lambda_
 
 ```java
 @BindToRegistry
 public class MyConfiguration {
 
     @BindToRegistry
-    public LambdaRouteBuilder myRoute() {
-        return rb -> rb.from("kafka:cheese?clientId=myClient&batching=true")
-                            .to("jms:queue:foo");
+    public LambdaRouteBuilder orders() {
+        return rb -> rb.from("kafka:orders").to("jms:queue:orders");
     }
 }
 ```
 
-#### Lambda style with the Endpoint DSL
+Camel finds the method by its annotation: `@BindToRegistry` with Camel Main, `@Bean` with Spring Boot, and `@Produces` with Quarkus. The Camel CLI does not find these methods, so use a `RouteBuilder` there.
 
-The [Endpoint DSL](Endpoint-dsl.md) can also be used as a lambda route builder with the `org.apache.camel.builder.endpoint.LambdaEndpointRouteBuilder` class from the `camel-endpointdsl` JAR. Camel does not discover it in the registry, as it does a `LambdaRouteBuilder`. Add it to the `CamelContext` with `EndpointRouteBuilder.addEndpointRoutes`:
+### With the Endpoint DSL
 
-_Java-only: using LambdaEndpointRouteBuilder with type-safe endpoint DSL_
+With the [Endpoint DSL](Endpoint-dsl.md), the lambda is a `LambdaEndpointRouteBuilder`. Camel does not find it in the [Registry](registry.md), so add it yourself:
+
+_Java-only: a lambda with the Endpoint DSL_
 
 ```java
 EndpointRouteBuilder.addEndpointRoutes(context,
-    rb -> rb.from(rb.kafka("cheese").clientId("myClient").batching(true))
-                .to(rb.jms("queue:foo")));
+    rb -> rb.from(rb.kafka("orders").clientId("myClient").batching(true))
+            .to(rb.jms("queue:orders")));
 ```
 
-The `LambdaEndpointRouteBuilder` has _type safe_ endpoints, but the endpoint name must have the prefix of the instance name (`rb`). Notice above how to select the kafka endpoint:
+## How It Works
 
-_Java-only: using type-safe endpoint builder with prefix_
+The methods of the DSL do not process anything. They build a description of the route, which is called the _model_: `from` returns a `RouteDefinition`, and `filter` adds a `FilterDefinition` to it. When a route starts, Camel makes the endpoints and the processors from the model.
 
-```java
-rb.from(rb.kafka("cheese"))
-```
+The [YAML DSL](../components/4.22.x/others/yaml-dsl.md) and the [XML DSL](../components/4.22.x/others/java-xml-io-dsl.md) build the same model. So all DSLs have the same steps, and run equally fast.
 
-With the regular `LambdaRouteBuilder` it’s just a `String` type, so the `rb` prefix is not needed anymore:
+## See Also
 
-_Java-only: using string-based endpoint URI without prefix_
-
-```java
-rb.from("kafka:cheese")
-```
-
-On the other hand then the _type safe_ endpoint DSL allows your Java IDE to show available options which can be configured. In this example we have configured the clientId and batching options. This is of great help, as the Kafka component has 100+ options.
-
-### The Java DSL under the hood
-
-You can use Camel’s Java DSL in a way that almost looks like a DSL. For instance:
-
-_Java-only: example of Camel’s Java DSL_
-
-```java
-RouteBuilder builder = new RouteBuilder() {
-    public void configure() {
-        from("queue:a")
-            .filter(header("foo").isEqualTo("bar")).to("queue:b");
-
-        from("queue:c")
-            .choice()
-                .when(header("foo").isEqualTo("bar")).to("queue:d")
-                .when(header("foo").isEqualTo("cheese")).to("queue:e")
-                .otherwise().to("queue:f");
-    }
-};
-
-CamelContext myCamelContext = new DefaultCamelContext();
-myCamelContext.addRoutes(builder);
-```
-
-The first line in the above example creates an object which is an instance of an anonymous subclass of `RouteBuilder` with the specified `configure()` method.
-
-The `CamelContext.addRoutes(RoutesBuilder builder)` method calls `builder.addRoutesToCamelContext(this)`, so the `RouteBuilder` knows which `CamelContext` it is associated with, and then invokes `configure()`. The body of `configure()` invokes methods such as `from()`, `filter()`, `choice()`, `when()`, `isEqualTo()`, `otherwise()` and `to()`.
-
-These methods do not create the endpoints and processors. They build the route _model_: `from(String uri)` returns a `RouteDefinition`, and `filter(Predicate predicate)` adds a `FilterDefinition` with the predicate built from the `header("foo").isEqualTo("bar")` expression. When Camel starts the routes, it creates the endpoints and the processors, such as a `FilterProcessor`, from this model.
-
-### When values in configure() are computed
-
-The `configure()` method runs once, when the routes are added to the `CamelContext`. Java code in the arguments of a DSL method also runs then, and its result is fixed. Every message gets the same value.
-
-For example, these routes compute the value once:
-
-_Java-only: values computed once, when the route is built_
-
-```java
-from("direct:a")
-    .setHeader("time", simple(String.valueOf(System.currentTimeMillis())))
-    .setBody(constant(new Foo()))
-    .log(body().toString());
-```
-
-The `time` header has the same timestamp for every message, and every message gets the same `Foo` instance. The log message is the text `body`, as `body().toString()` is the name of the expression, not the message body.
-
-To compute a value for each message, use a Simple function or a lambda that Camel calls for each message:
-
-_Java-only: values computed for each message_
-
-```java
-from("direct:a")
-    .setHeader("time", simple("${date:millis}"))
-    .setBody(e -> new Foo())
-    .log("${body}");
-```
-
-`setHeader(String, Supplier)` and `setBody(Function<Exchange, R>)` also take a lambda, such as `setHeader("time", () → System.currentTimeMillis())`.
-
-## More Information
-
-For more details see:
-
--   [DSL](dsl.md)
-    
--   [Routes](routes.md),
-    
--   [Processor](processor.md)
-    
 -   [Type-Safe Builders](java-dsl-builders.md) for endpoints, components, data formats and languages
+    
+-   [Processor](processor.md), for your own Java code in a route
+    
+-   [Routes](routes.md)
+    
+-   [All DSLs](dsl.md)

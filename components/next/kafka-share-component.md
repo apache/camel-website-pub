@@ -54,7 +54,7 @@ The version comes from the BOM of your runtime, see [Adding Camel to an existing
 kafka-share:topic[?options]
 ```
 
-Jump to: [Endpoint Options](#_generated_endpoint) (83) | [Component Options](#_generated_component) (88) | [Message Headers](#_generated_headers) (8) | [Message Body](#_generated_body)
+Jump to: [Endpoint Options](#_generated_endpoint) (85) | [Component Options](#_generated_component) (90) | [Message Headers](#_generated_headers) (8) | [Message Body](#_generated_body)
 
 The topic can be a comma-separated list of topics. The `groupId` option, the name of the share group, is required.
 
@@ -432,6 +432,8 @@ Enum values:
 | **kerberosBeforeReloginMinTime** (security) | Login thread sleep time between refresh attempts. | 60000 | Integer |
 | **kerberosConfigLocation** (security) | Location of the kerberos config file. |  | String |
 | **kerberosInitCmd** (security) | Kerberos kinit command path. Default is /usr/bin/kinit. | /usr/bin/kinit | String |
+| **kerberosKeytab** (security) | Path to the Kerberos keytab file used when saslAuthType is set to KERBEROS. |  | String |
+| **kerberosPrincipal** (security) | Kerberos principal used when saslAuthType is set to KERBEROS. Optional when using an external JAAS configuration. |  | String |
 | **kerberosPrincipalToLocalRules** (security) | A list of rules for mapping from principal names to short names (typically operating system usernames). The rules are evaluated in order, and the first rule that matches a principal name is used to map it to a short name. Any later rules in the list are ignored. By default, principal names made of a username, a hostname and a Kerberos realm are mapped to the username. For more details on the format, please see the Security Authorization and ACLs documentation (at the Apache Kafka project website). Multiple values can be separated by comma. | DEFAULT | String |
 | **kerberosRenewJitter** (security) | Percentage of random jitter added to the renewal time. | 0.05 | Double |
 | **kerberosRenewWindowFactor** (security) | Login thread will sleep until the specified window factor of time from last refresh to ticket’s expiry has been reached, at which time it will try to renew the ticket. | 0.8 | Double |
@@ -499,7 +501,7 @@ Enum values:
 
 These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.kafka-share.`
 
-All 88 component options
+All 90 component options
 
    
 | Name | Description | Default | Type |
@@ -659,6 +661,8 @@ Enum values:
 | **kerberosBeforeReloginMinTime** (security) | Login thread sleep time between refresh attempts. | 60000 | Integer |
 | **kerberosConfigLocation** (security) | Location of the kerberos config file. |  | String |
 | **kerberosInitCmd** (security) | Kerberos kinit command path. Default is /usr/bin/kinit. | /usr/bin/kinit | String |
+| **kerberosKeytab** (security) | Path to the Kerberos keytab file used when saslAuthType is set to KERBEROS. |  | String |
+| **kerberosPrincipal** (security) | Kerberos principal used when saslAuthType is set to KERBEROS. Optional when using an external JAAS configuration. |  | String |
 | **kerberosPrincipalToLocalRules** (security) | A list of rules for mapping from principal names to short names (typically operating system usernames). The rules are evaluated in order, and the first rule that matches a principal name is used to map it to a short name. Any later rules in the list are ignored. By default, principal names made of a username, a hostname and a Kerberos realm are mapped to the username. For more details on the format, please see the Security Authorization and ACLs documentation (at the Apache Kafka project website). Multiple values can be separated by comma. | DEFAULT | String |
 | **kerberosRenewJitter** (security) | Percentage of random jitter added to the renewal time. | 0.05 | Double |
 | **kerberosRenewWindowFactor** (security) | Login thread will sleep until the specified window factor of time from last refresh to ticket’s expiry has been reached, at which time it will try to renew the ticket. | 0.8 | Double |

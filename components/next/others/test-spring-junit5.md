@@ -75,7 +75,7 @@ A `@CamelSpringBootTest` class must not extend `CamelTestSupport` or `CamelSprin
 
 ### When the CamelContext is started
 
-`@CamelSpringBootTest` starts the `CamelContext` before each test method, after the `@BeforeAll` methods and before the `@BeforeEach` methods, unless it is already running. This is the same with `@TestInstance(Lifecycle.PER_CLASS)`. To change the routes before they are started, add `@UseAdviceWith` and start the `CamelContext` in the test.
+`@CamelSpringBootTest` starts the `CamelContext` before each test method, after the `@BeforeAll` methods and before the `@BeforeEach` methods, unless it is already running. This is the same with `@TestInstance(Lifecycle.PER_CLASS)`, and when the `CamelContext` or other beans are injected as constructor parameters. To change the routes before they are started, add `@UseAdviceWith` and start the `CamelContext` in the test.
 
 ### Camel annotations need a CamelContext
 

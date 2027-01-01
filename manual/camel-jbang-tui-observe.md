@@ -180,7 +180,7 @@ Press `r` on the Inspect tab to record the messages of a route, for a [replay](c
 
 ![The Inspect tab while it records: the traced exchanges of the orders route, and at the bottom of the list Recording orders: 3 of 20](_images/jbang/camel-tui-record.png)
 
--   Each message is saved with the answer of the route, and the calls the route made to external systems, as `camel trace --save --with-reply` does it (see [Replaying recorded messages and comparing the answers](camel-jbang-managing.md#_replaying_recorded_messages_and_comparing_the_answers)).
+-   Each message is saved with the answer of the route, and the calls the route made to external systems, as `camel trace --save --with-reply` does it (see [Replaying recorded messages and comparing the answers](camel-jbang-replay.md#_replaying_recorded_messages_and_comparing_the_answers)).
     
 -   You do not need to turn tracing on: when it is off, the recording turns it on, and off again at the end. When it is on already, the messages traced so far are recorded too.
     

@@ -1,62 +1,78 @@
 # Camel Lifecycle
 
-Camel uses a simple _lifecycle_ interface called [Service](https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/Service.html) which has `start()` and `stop()` methods.
+When an application starts, it starts the [CamelContext](camelcontext.md), and this starts the routes. When it ends, Camel stops the routes, and lets the messages in them finish.
 
-Many of Camel’s classes implement `Service` such as `CamelContext` along with all `Component` and `Endpoint` classes.
+## What Happens at the Start
 
-When you use Camel you typically have to start the `CamelContext` which will start all the various components and endpoints and activate the routing rules until the context is stopped again.
-
-`CamelContext.start()` returns as soon as Camel is started: it does not wait for messages. The thread pools that Camel creates, such as the ones of the consumers that poll, use daemon threads, which do not keep the JVM running. A `main` method that creates a `CamelContext`, calls `start()` and returns ends the JVM, often before the first poll, and without an error. Use `Main.run()` of [Camel Main](camel-main.md), which blocks until Camel is stopped, or run Camel in Spring Boot or Quarkus.
-
-To run Camel until a batch of work is done and then stop, see "Running until the work is done" in [Camel Main](camel-main.md).
-
-## CamelContext Lifecycle
-
-The `CamelContext` provides methods to control its lifecycle:
-
--   `build`
+1.  Camel gets its settings and beans.
     
--   `init`
+2.  It loads the routes, and creates their components and endpoints. When a URI is wrong, the application ends here.
     
--   `start`
+3.  It prepares all routes, without taking messages.
     
--   `stop`
-    
--   `suspend`
-    
--   `resume`
-    
--   `shutdown`
+4.  It starts the consumers, one route after the other. Only now do messages come in, so a message never meets a route that is not ready.
     
 
-The operations are paired: start/stop and suspend/resume.
+For the order of the routes, see [Startup Order](configuring-route-startup-ordering-and-autostartup.md). To wait for something first, such as a database, see [Startup Condition](startup-condition.md).
 
-Stop is performing a [Graceful Shutdown](graceful-shutdown.md) which means all its internal state, cache, etc is cleared; and the routes is being stopped in a graceful manner to ensure messages are given time to complete.
+## Keep the Application Running
 
-Shutdown is the last phase when Camel is shutting down. Starting Camel again after shutdown is not supported. The shutdown happens automatic when a JVM is terminating, such as Spring Boot applications that has been signalled to terminate.
+`CamelContext.start()` returns when Camel has started. It does not wait. When your `main` method then ends, the JVM ends, too, without an error and often before the first message.
 
-> **Important**
-> If you start a `CamelContext` after a stop, then its performing a _cold_ start, recreating all the state, cache etc. again; which is not guaranteed to startup correctly again. Instead, you can use the suspend/resume operations. They will keep the `CamelContext` _warm_ and only suspend/stop routes using the same [Graceful Shutdown](graceful-shutdown.md) feature. This ensures messages are given time to complete.
+So use `Main.run()` of [Camel Main](camel-main.md), which waits until Camel is stopped, or run Camel in Spring Boot or Quarkus. To stop when the work is done, see [Camel Main](camel-main.md), too.
 
-End users is encouraged to use suspend/resume if you are temporary stopping a Camel application.
+## Stop, or Make a Break
 
-All these operations are available in JMX as well, so you can control Camel from JMX management.
+ 
+| Method | What it does |
+| --- | --- |
+| `stop()` | The routes stop taking messages, finish the ones that they have, and are removed. See [Graceful Shutdown](graceful-shutdown.md). |
+| `suspend()` | The routes finish their messages and stop taking new ones, but all stays in memory |
+| `resume()` | Go on after `suspend()` |
 
-## Service lifecycle
+You need `stop()` only when you have created the `CamelContext` yourself. Camel Main, Spring Boot and Quarkus call it when the JVM ends, for example when Kubernetes stops the pod.
 
-A service (`org.apache.camel.Service`) in Camel adheres to the following lifecycle states as illustrated in the diagram below:
+For a break, use `suspend()` and `resume()`, also with JMX. Do not start a `CamelContext` again after `stop()`: this builds everything new, and not all components and beans can do that.
+
+> **Note**
+> While Camel is suspended, a `direct` route takes no messages either. Who calls it waits for up to 30 seconds, and then gets an error.
+
+## Your Own Code at the Start and the End
+
+ 
+| To run code | Use |
+| --- | --- |
+| When a bean is created and when Camel stops | `initMethod` and `destroyMethod` of `@BindToRegistry`, see [Registry](registry.md) |
+| When Camel or a route has started or stopped | An [Event Notifier](event-notifier.md) |
+| When a route starts or stops | A [Route Policy](route-policy.md) |
+| Before and after each phase of Camel Main | A `MainListener`, see [Camel Main](camel-main.md) |
+| When components, endpoints, routes or services are added | A `LifecycleStrategy`, added with `context.addLifecycleStrategy(…​)` |
+
+## Write a Service
+
+Something that starts and stops, such as a connection, is a `Service` in Camel. Components, endpoints and consumers are services. To write one, extend `ServiceSupport`, and add it with `context.addService(…​)`. Camel then starts and stops it:
+
+_Java-only: a service that has a connection_
+
+```java
+public class PriceFeed extends ServiceSupport {
+
+    private Connection connection;
+
+    @Override
+    protected void doStart() throws Exception {
+        connection = Connection.open("prices.example.com");
+    }
+
+    @Override
+    protected void doStop() throws Exception {
+        connection.close();
+    }
+}
+```
+
+There are also `doInit`, `doSuspend`, `doResume` and `doShutdown`. A service has these states:
 
 ![The states of a Camel service: build, init and start lead from New to Started, suspend and resume move between Started and Suspended, stop leads to Stopped, from where start initializes the service again or shutdown ends it. A failing method leaves the service Failed.](_images/service-lifecycle-states.svg)
 
-`getStatus()` returns the state as a `ServiceStatus`: `Initializing`, `Initialized`, `Starting`, `Started`, `Suspending`, `Suspended`, `Stopping` or `Stopped`. The internal states New, Built, Shutdown and Failed are reported as `Stopped`. `shutdown()` stops the service first when it is not stopped yet.
-
-The `org.apache.camel.support.service.ServiceSupport` is a good base class to extend for custom services as it offers the basic functionality to keep track of state. You implement your custom logic in the `doInit`, `doStart`, `doStop`, `doSuspend`, `doResume` and `doShutdown` methods.
-
-> **Tip**
-> A service can optionally support suspend/resume by the `org.apache.camel.SuspendableService`. This means not all services in Camel supports suspension. It’s encouraged that consumers support suspension which allows suspending/resuming routes.
-
-## Startup Lifecycle
-
-When Camel startup there are various listeners that can be used to plugin custom code, that can listen and react during startup such as `LifecycleStrategy`, or `MainListener`.
-
-If you need Camel to check for _something_ before it can start up, then look at [Startup Condition](startup-condition.md)
+`getStatus()` says `Stopped` for a service that was never started, that is shut down, or that has failed, too.

@@ -35,13 +35,13 @@ The `KeyValueRepository` interface extends `Service` and defines the following o
 
 TTL is specified as `java.time.Duration`. A `null`, zero, or negative duration means no expiration.
 
-The `putIfAbsent`, `replace`, and `delete(key, expected)` methods have default implementations that are **not atomic**. Backends that support native atomic operations override these for better concurrency guarantees. See [Atomicity Guarantees](../components/next/eips/keyValueRepository.md#_atomicity_guarantees).
+The `putIfAbsent`, `replace`, and `delete(key, expected)` methods have default implementations that are **not atomic**. Backends that support native atomic operations override these for better concurrency guarantees. The table in [Choose a Store](../components/next/eips/keyValueRepository.md#_available_backends) says for which stores this is so.
 
 ## Available Backends
 
 Without a bean of your own, Camel keeps the entries in memory.
 
-There are 11 other stores: Caffeine, Ehcache, JCache, Hazelcast, Redis, Infinispan, JDBC, JPA, Cassandra, MongoDB and Kafka. The page [KeyValueRepository Backends](../components/next/eips/keyValueRepository.md) compares them, and has the options and an example in Java, XML and YAML for each one. It also says which ones are safe with more than one node.
+There are 11 other stores: Caffeine, Ehcache, JCache, Hazelcast, Redis, Infinispan, JDBC, JPA, Cassandra, MongoDB and Kafka. The page [Key-Value Stores](../components/next/eips/keyValueRepository.md) compares them, and has the options and an example for each one. It also says which ones are safe with more than one node.
 
 ## Value types
 
@@ -136,7 +136,7 @@ The same in XML, here with Redis as the store:
 </bean>
 ```
 
-For routes that use them, in Java, XML and YAML, see [Using Adapters](../components/next/eips/keyValueRepository.md#_using_adapters_idempotent_consumer_and_aggregator).
+For routes that use them, in Java, XML and YAML, see [More Than One Use of a Store](../components/next/eips/keyValueRepository.md#_using_adapters_idempotent_consumer_and_aggregator).
 
 ## Writing a Custom Backend
 

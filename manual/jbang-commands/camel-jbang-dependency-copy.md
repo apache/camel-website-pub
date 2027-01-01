@@ -2,7 +2,7 @@
 
 Copies all Camel dependencies required to run to a specific directory
 
-Guide: [Camel CLI - Export to Maven](../camel-jbang-projects.md)
+Guide: [Camel CLI - Dependencies and Vulnerabilities](../camel-jbang-dependencies.md)
 
 ## Usage
 

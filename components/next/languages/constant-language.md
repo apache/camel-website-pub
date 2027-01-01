@@ -14,6 +14,12 @@ The language is part of `camel-core`: there is nothing to add to your project.
 
 Jump to: [Options](#_language_options) (3) | [Message Body](#_generated_body)
 
+The text is used as written: a [Simple](simple-language.md) function in it, such as `${header.foo}`, is not evaluated. Camel logs a WARN for such a constant when it creates the route, and the WARN says to use `simple`. A constant in an `onException`, `onCompletion` or `intercept` that applies to several routes is logged once for each of these routes.
+
+There is no WARN for the endpoint uris of [Enrich](../eips/enrich-eip.md), [Poll Enrich](../eips/pollEnrich-eip.md), [Recipient List](../eips/recipientList-eip.md), [Routing Slip](../eips/routingSlip-eip.md) and [Dynamic Router](../eips/dynamicRouter-eip.md), as the component may evaluate the function. There is also none for a header, property or variable with `template` in its name, such as `CamelVelocityTemplate`, as the text belongs to the template engine.
+
+If another constant is meant to have the function, ignore the WARN, or turn it off by setting the level of the logger `org.apache.camel.reifier.AbstractReifier` to `ERROR`.
+
 ## Constant Options
 
 The Constant language supports the following options which are listed below.

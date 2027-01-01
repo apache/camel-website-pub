@@ -1,85 +1,115 @@
 # Context Reload
 
-The context reload functionality in Camel is capable of reloading all existing routes and property placeholders upon an external triggered event.
+A password in a vault changes, and your application still has the old one. With a context reload, Camel reads its properties and secrets again, gives the new values to the components, and starts the routes again. The application keeps running.
 
-For example, if you are using [AWS Secrets](../components/4.22.x/aws-secrets-manager-component.md), then enabling context-reload would then reload Camel routes upon a secret is updated in AWS. See [When a secret changes](vaults.md#_when_a_secret_changes) for how to turn this on for each vault, and for what happens to a database password.
+Most often, you do not call it yourself: Camel does it when a secret changes in AWS, Azure, Google or another vault. See [When a secret changes](vaults.md#_when_a_secret_changes) for how to turn this on.
 
-The context reload refreshes the following on reload:
+## Example
 
--   [property placeholders](using-propertyplaceholder.md)
-    
--   component options whose configured value is a property placeholder (requires Camel Main, Camel Spring Boot or Camel Quarkus)
-    
--   all beans implementing `SecretRotationAware`, so they can re-authenticate in place (see below)
-    
--   all existing [routes](routes.md) (no changes to structure of routes; see [Route Reload](route-reload.md))
-    
-
-Other general services in [CamelContext](camelcontext.md) and java beans or Camel [Processor](processor.md) are not updated.
-
-Re-applying the component options is what allows a rotated secret to reach a component, as an option such as the following has its placeholder resolved once, when the component is configured:
+Here, the Kafka component gets its login from AWS Secrets Manager:
 
 ```properties
+camel.main.context-reload-enabled = true
 camel.component.kafka.saslJaasConfig = {{aws:broker-credentials}}
 ```
 
-Only options whose value is a placeholder are re-applied, as they are the only ones whose resolved value can change while the configuration itself stays the same.
+When a reload is triggered, the log shows what has started it:
 
-## Using context reloading
+```text
+Reloading CamelContext (shop) triggered by: Camel CLI
+```
 
-The context reloading can be configured in Java or with Spring Boot, Quarkus in the following way:
+Without Camel Main, Spring Boot or Quarkus, add the service to your `CamelContext`:
+
+_Java-only: context reload in your own CamelContext_
 
 ```java
-CamelContext context = ...
-
-ContextReloadStrategy reload = new DefaultContextReloadStrategy();
-context.addService(reload);
+context.addService(new DefaultContextReloadStrategy());
 ```
 
-And with Camel Quarkus / Camel Main / Camel Spring Boot you can configure this in `application.properties:`
+## What Gets the New Value
 
-```properties
-# turn on context reloading
-camel.main.context-reload-enabled = true
-```
+Camel does this, in this order:
 
-## Triggering context reloading
+1.  It reads the [properties](using-propertyplaceholder.md) again, from the files and the vaults.
+    
+2.  It sets the options of the components again that have a placeholder in `application.properties`, such as the Kafka login above. This needs Camel Main, Spring Boot or Quarkus.
+    
+3.  It tells the components and beans that want to know about it. See [below](#_re_authenticating_on_rotated_secrets).
+    
+4.  It starts all [routes](routes.md) again, so each `{{key}}` in them gets its new value.
+    
 
-Any custom code can trigger context reloading. This is done by ensuring the context reload is enabled (see the note above), and then from Java you can get hold of `ContextReloadStrategy` as follows:
+These do **not** change:
+
+-   **The steps of a route.** To run another version of a route file, use [Route Reload](route-reload.md).
+    
+-   **Your other beans**, such as a connection pool with a password. They keep the old password, unless they implement `SecretRotationAware`.
+    
+
+## Starting a Reload Yourself
+
+ 
+| From | How |
+| --- | --- |
+| Camel CLI | `camel cmd reload shop`, where `shop` is the name or the process id of the integration |
+| HTTP | `curl "http://localhost:8080/q/dev/reload?reload=true&wait=true"`, when the [Developer Console](camel-console.md) is on. Without the parameters, you see how many reloads worked and failed |
+| JMX | The operation `onReload` of the MBean `DefaultContextReloadStrategy`, in the group `services` |
+| Java | The code below |
+
+_Java-only: start a context reload_
 
 ```java
 ContextReloadStrategy reload = context.hasService(ContextReloadStrategy.class);
 if (reload != null) {
-    // trigger reload
-    reload.onReload(this);
+    reload.onReload("the new password is there");
 }
 ```
 
-The method `onReload` will then reload all the [property placeholders](using-propertyplaceholder.md), re-apply the component options that were configured with a placeholder, notify all `SecretRotationAware` beans, and then afterward reload all existing [routes](routes.md).
+Two reloads never run at the same time: the second one waits. The messages that are in the routes are finished first, as in a [graceful shutdown](graceful-shutdown.md).
 
-## Re-authenticating on rotated secrets
+## A Connection That Needs a New Login
 
-Reloading the routes rebuilds the routes and their endpoints, but it does not rebuild the components themselves, nor any bean in the [Registry](registry.md). A component that holds a live authenticated resource, such as a pooled JMS connection factory, a JDBC connection pool or a shared HTTP client, therefore keeps using the credentials it captured when it was created, even though the secret has been rotated.
+A component or a bean that has logged in once, such as a connection pool, goes on with its old password. To log in again, implement `SecretRotationAware`:
 
-Such a component or bean can implement `org.apache.camel.spi.SecretRotationAware` to be told when this happens:
+_Java-only: a bean that logs in again when a secret has changed_
 
 ```java
-public class MyComponent extends DefaultComponent implements SecretRotationAware {
+public class ShopClient implements SecretRotationAware, CamelContextAware {
+
+    private CamelContext camelContext;
 
     @Override
     public void onSecretRotation(Object source) throws Exception {
-        // re-read the configured credentials and re-authenticate the connection
-        // that was created with the secret that has just been rotated
+        String password = camelContext.resolvePropertyPlaceholders("{{shop.password}}");
+        // connect with the new password
+    }
+
+    @Override
+    public CamelContext getCamelContext() {
+        return camelContext;
+    }
+
+    @Override
+    public void setCamelContext(CamelContext camelContext) {
+        this.camelContext = camelContext;
     }
 }
 ```
 
-The callback is invoked after the property placeholders have been reloaded and the component options re-applied, but before the routes are restarted, so that by the time the routes come back up the underlying resource is already authenticated with the new secret.
+Camel finds the bean by its type in the [Registry](registry.md), and calls it before the routes start again. Note:
 
-The callback is advisory: it says that a reload was triggered, not which secrets changed. Implementations should be quick, as the callback runs inline on the reload. A callback that throws is logged and ignored, so that one component cannot prevent the others from being refreshed, nor fail the reload as a whole.
+-   Ask Camel for the value, as above. A field with `@PropertyInject` keeps the old one.
+    
+-   You are not told which secret has changed.
+    
+-   Be quick, because the reload waits.
+    
+-   An exception is logged, and the reload goes on. When the application must not go on with the old login, throw a `SecretRotationException`. Then the routes still start again, but the reload counts as failed.
+    
 
 ## See Also
 
--   [Route Reload](route-reload.md)
-    
 -   [Secrets and Vaults](vaults.md)
+    
+-   [Route Reload](route-reload.md), which runs the new version of a route file while you develop

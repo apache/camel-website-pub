@@ -1,49 +1,37 @@
 # Scatter-Gather
 
-Camel supports the [Scatter-Gather](https://www.enterpriseintegrationpatterns.com/patterns/messaging/BroadcastAggregate.html) from the [EIP patterns](enterprise-integration-patterns.md) book.
-
-The Scatter-Gather from the EIP patterns allows you to route messages to a number of dynamically specified recipients and re-aggregate the responses back into a single message.
+Asks many services the same question at the same time, and makes one answer of all their answers. For example, ask three suppliers for a price, and take the lowest one.
 
 ![A quote request is broadcast to vendors A, B and C, and an aggregator picks the best quote of their answers](_images/eip/BroadcastAggregate.gif)
 
-In Camel, the Scatter-Gather EIP is supported in two different synchronous modes.
+It is the [Scatter-Gather](https://www.enterpriseintegrationpatterns.com/patterns/messaging/BroadcastAggregate.html) from the [EIP patterns](enterprise-integration-patterns.md). Camel has no step with this name. You build it with a [Multicast](multicast-eip.md) or a [Recipient List](recipientList-eip.md).
 
--   request/reply mode, where the re-aggregated response message continues being routed synchronously after the Scatter-Gather is complete.
-    
--   one-way mode, where the response message is being routed asynchronous separately from the incoming message thread.
-    
+## Example
 
-## Request/Reply vs. One-Way messaging modes
-
-In Camel, the request/reply mode is done by using only the [Recipient List](recipientList-eip.md) which comes with aggregation built-in (which is often the simplest solution).
-
-The request/reply mode refers to the fact that the response message is tied synchronously to the incoming message (that would wait) until the response message is ready, and then continue being routed. This allows for [Request Reply](requestReply-eip.md) messaging style.
-
-The one-way mode refers to the fact that the response message is not tied to the incoming message (which will continue). And the response message (when its ready) will continue being routed independently of the incoming message. This only allows for [Event Message](requestReply-eip.md#_event_message) messaging style.
-
-In the one-way mode, then you combine the [Recipient List](recipientList-eip.md) and [Aggregate](aggregate-eip.md) EIPs together as the Scatter-Gather EIP solution.
-
-## Using Recipient List only
-
-In the following example, we want to call two HTTP services and gather their responses into a single message, as the response:
+The body is the name of a product. Each of the routes `direct:supplier-a`, `direct:supplier-b` and `direct:supplier-c` calls one supplier, and returns the price in the body, and its name in the header `supplier`:
 
 **Java**
 
 ```java
-from("servlet:cheese")
-    .recipientList(constant("http:server1,http:server2")).aggregationStrategy("cheeseAggregator")
-    .to("log:response");
+from("direct:quote")
+    .multicast(new LowestPrice()).parallelProcessing().timeout(1000)
+        .to("direct:supplier-a", "direct:supplier-b", "direct:supplier-c")
+    .end()
+    .log("Best price is ${body} from ${header.supplier}");
 ```
 
 **XML**
 
 ```xml
 <route>
-    <from uri="servlet:cheese"/>
-        <recipientList aggregationStrategy="cheeseAggregator">
-            <constant>http:server1,http:server2</constant>
-        </recipientList>
-    <to uri="log:response"/>
+  <from uri="direct:quote"/>
+  <multicast aggregationStrategy="#class:com.acme.LowestPrice"
+             parallelProcessing="true" timeout="1000">
+    <to uri="direct:supplier-a"/>
+    <to uri="direct:supplier-b"/>
+    <to uri="direct:supplier-c"/>
+  </multicast>
+  <log message="Best price is ${body} from ${header.supplier}"/>
 </route>
 ```
 
@@ -52,60 +40,153 @@ from("servlet:cheese")
 ```yaml
 - route:
     from:
-      uri: servlet:cheese
+      uri: direct:quote
       steps:
-        - recipientList:
-            aggregationStrategy: cheeseAggregator
-            expression:
-              constant:
-                expression: "http:server1,http:server2"
-        - to:
-            uri: log:response
+        - multicast:
+            aggregationStrategy: "#class:com.acme.LowestPrice"
+            parallelProcessing: true
+            timeout: "1000"
+            steps:
+              - to:
+                  uri: direct:supplier-a
+              - to:
+                  uri: direct:supplier-b
+              - to:
+                  uri: direct:supplier-c
+        - log:
+            message: "Best price is ${body} from ${header.supplier}"
 ```
 
-This is a basic example that only uses basic functionality of the [Recipient List](recipientList-eip.md). For more details on how the aggregation works, see the [Recipient List](recipientList-eip.md) documentation.
+The route, drawn by Camel:
 
-## Using Recipient List and Aggregate EIP
+![Diagram: from direct:quote to a multicast with the three suppliers, and then a log](_images/eip/route-scatter-gather.png)
 
-In this example, we want to get the best quote for beer from several vendors.
+The [aggregation strategy](aggregate-eip.md) gets one answer after the other, and keeps the best one:
 
-We use [Recipient List](recipientList-eip.md) to get the request for a quote to all vendors and an [Aggregate](aggregate-eip.md) to pick the best quote out of all the responses.
+_Java-only: take the lowest price_
 
-The routes for this are defined as:
+```java
+public class LowestPrice implements AggregationStrategy {
+
+    @Override
+    public Exchange aggregate(Exchange best, Exchange answer) {
+        if (answer.isFailed()) {
+            return best;
+        }
+        if (best == null || price(answer) < price(best)) {
+            return answer;
+        }
+        return best;
+    }
+
+    private double price(Exchange exchange) {
+        return exchange.getMessage().getBody(Double.class);
+    }
+}
+```
+
+-   With `parallelProcessing`, all suppliers are asked at the same time. The answer takes as long as the slowest supplier, and not as long as all of them together.
+    
+-   With `timeout`, nobody waits for more than one second. When it is over, the route goes on with the answers that it has.
+    
+
+When the suppliers are not always the same, use a [Recipient List](recipientList-eip.md), which has the same options, and gets the endpoints from the message or from a bean.
+
+## When a Supplier Does Not Answer
+
+In the example, prices are 79.90 from A, 69.90 from B and 59.90 from C:
+
+ 
+| What happens | The result |
+| --- | --- |
+| All answer | 59.90 from C |
+| C takes 3 seconds | 69.90 from B, after one second. The answer of C is lost. |
+| C fails | 69.90 from B, because `LowestPrice` leaves out an answer that failed |
+| All fail | **The question**. The body is still the name of the product, and there is no error. |
+
+For the last one, the route must check if there is a price, right after the Multicast:
 
 **Java**
 
 ```java
-from("direct:start")
-    .recipientList(header("listOfVendors"));
-
-from("seda:quoteAggregator")
-     .aggregate(header("quoteRequestId"))
-        .aggregationStrategy("beerAggregator")
-        .completionTimeout(1000)
-        .to("direct:bestBeer")
-    .end();
+.choice()
+    .when(simple("${header.supplier} == null"))
+        .throwException(new IllegalStateException("No supplier has answered"))
+.end()
 ```
 
 **XML**
 
 ```xml
-  <route>
-    <from uri="direct:start"/>
-    <recipientList>
-      <header>listOfVendors</header>
-    </recipientList>
-  </route>
+<choice>
+  <when>
+    <simple>${header.supplier} == null</simple>
+    <throwException exceptionType="java.lang.IllegalStateException"
+                    message="No supplier has answered"/>
+  </when>
+</choice>
+```
 
+**YAML**
+
+```yaml
+- choice:
+    when:
+      - expression:
+          simple:
+            expression: "${header.supplier} == null"
+        steps:
+          - throwException:
+              exceptionType: java.lang.IllegalStateException
+              message: No supplier has answered
+```
+
+> **Tip**
+> Give each supplier its own timeout too, such as `responseTimeout` of the HTTP component. The timeout of the Multicast does not stop a call that is running.
+
+## When the Answers Come Later
+
+Some answers take minutes or days, such as when each supplier sends a message back. Then nobody waits. One route sends the questions, and another one collects the answers with an [Aggregate](aggregate-eip.md):
+
+**Java**
+
+```java
+from("direct:quote")
+    .setHeader("quoteId", simple("${exchangeId}"))
+    .to(ExchangePattern.InOnly, "jms:queue:supplier-a")
+    .to(ExchangePattern.InOnly, "jms:queue:supplier-b")
+    .to(ExchangePattern.InOnly, "jms:queue:supplier-c");
+
+from("jms:queue:prices")
+    .aggregate(header("quoteId"), new LowestPrice())
+        .completionSize(3).completionTimeout(60000)
+        .to("direct:best-price");
+```
+
+**XML**
+
+```xml
+<routes>
   <route>
-    <from uri="seda:quoteAggregator"/>
-    <aggregate aggregationStrategy="beerAggregator" completionTimeout="1000">
+    <from uri="direct:quote"/>
+    <setHeader name="quoteId">
+      <simple>${exchangeId}</simple>
+    </setHeader>
+    <to uri="jms:queue:supplier-a" pattern="InOnly"/>
+    <to uri="jms:queue:supplier-b" pattern="InOnly"/>
+    <to uri="jms:queue:supplier-c" pattern="InOnly"/>
+  </route>
+  <route>
+    <from uri="jms:queue:prices"/>
+    <aggregate aggregationStrategy="#class:com.acme.LowestPrice"
+               completionSize="3" completionTimeout="60000">
       <correlationExpression>
-        <header>quoteRequestId</header>
+        <header>quoteId</header>
       </correlationExpression>
-      <to uri="direct:bestBeer"/>
+      <to uri="direct:best-price"/>
     </aggregate>
   </route>
+</routes>
 ```
 
 **YAML**
@@ -113,125 +194,51 @@ from("seda:quoteAggregator")
 ```yaml
 - route:
     from:
-      uri: direct:start
+      uri: direct:quote
       steps:
-        - recipientList:
+        - setHeader:
+            name: quoteId
             expression:
-              header:
-                expression: listOfVendors
+              simple:
+                expression: "${exchangeId}"
+        - to:
+            uri: jms:queue:supplier-a
+            pattern: InOnly
+        - to:
+            uri: jms:queue:supplier-b
+            pattern: InOnly
+        - to:
+            uri: jms:queue:supplier-c
+            pattern: InOnly
 - route:
     from:
-      uri: seda:quoteAggregator
+      uri: jms:queue:prices
       steps:
         - aggregate:
-            aggregationStrategy: beerAggregator
-            completionTimeout: "1000"
+            aggregationStrategy: "#class:com.acme.LowestPrice"
+            completionSize: 3
+            completionTimeout: "60000"
             correlationExpression:
               header:
-                expression: quoteRequestId
+                expression: quoteId
             steps:
               - to:
-                  uri: direct:bestBeer
+                  uri: direct:best-price
 ```
 
-The routes above, drawn by Camel:
+Each supplier must send the header `quoteId` back, as it says which question the answer is for.
 
-![Diagram: two routes: from direct:start to a recipient list of the vendors, and from seda:quoteAggregator to an aggregate with direct:bestBeer in it](_images/eip/route-scatter-gather.png)
+The best price goes on when all three have answered, or when there was no new answer for one minute.
 
-So in the first route, you see that the [Recipient List](recipientList-eip.md) is looking at the listOfVendors header for the list of recipients. So, we need to send a message like:
+> **Warning**
+> An answer that comes after that starts a new group. So a second "best price" follows, from this answer alone. To stop this, set `closeCorrelationKeyOnCompletion` to the number of questions to remember, such as `10000`. A late answer then fails with a `ClosedCorrelationKeyException`, which you can handle with [onException](../../../manual/exception-clause.md).
 
-```java
-Map<String, Object> headers = new HashMap<>();
-headers.put("listOfVendors", "bean:vendor1,bean:vendor2,bean:vendor3");
-headers.put("quoteRequestId", "quoteRequest-1");
-
-template.sendBodyAndHeaders("direct:start", "<quote_request item=\"beer\"/>", headers);
-```
-
-This message will be distributed to the following Endpoints: bean:vendor1, bean:vendor2, and bean:vendor3. These are all Java beans (called via the Camel [Bean](../../4.22.x/bean-component.md) endpoint), which look like:
-
-```java
-public class MyVendor {
-    private int beerPrice;
-
-    @Produce("seda:quoteAggregator")
-    private ProducerTemplate quoteAggregator;
-
-    public MyVendor(int beerPrice) {
-        this.beerPrice = beerPrice;
-    }
-
-    public void quote(@XPath("/quote_request/@item") String item, Exchange exchange) {
-        if ("beer".equals(item)) {
-            exchange.getMessage().setBody(beerPrice);
-            quoteAggregator.send(exchange);
-        } else {
-            // ignore no quote
-        }
-    }
-}
-```
-
-The beans are defined in XML like this:
-
-_XML-only: bean definitions for vendor and aggregation strategy_
-
-```xml
-<camel>
-  <bean name="aggregatorStrategy" type="org.apache.camel.spring.processor.scattergather.LowestQuoteAggregationStrategy"/>
-
-  <bean name="vendor1" type="org.apache.camel.spring.processor.scattergather.MyVendor">
-    <constructors>
-      <constructor index="0" value="1"/>
-    </constructors>
-  </bean>
-
-  <bean name="vendor2" type="org.apache.camel.spring.processor.scattergather.MyVendor">
-    <constructors>
-      <constructor index="0" value="2"/>
-    </constructors>
-  </bean>
-
-  <bean name="vendor3" type="org.apache.camel.spring.processor.scattergather.MyVendor">
-    <constructors>
-      <constructor index="0" value="3"/>
-    </constructors>
-  </bean>
-</camel>
-```
-
-Each bean is loaded with a different price for beer. When the message is sent to each bean endpoint, it will arrive at the `MyVendor.quote` method. This method does a simple check whether this quote request is for beer and then sets the price of beer on the exchange for retrieval at a later step. The message is forwarded on to the next step using [POJO Producing](../../../manual/pojo-producing.md) (see the `@Produce` annotation).
-
-At the next step, we want to take the beer quotes from all vendors and find out which one was the best (i.e., the lowest!). To do this, we use the [Aggregate](aggregate-eip.md) EIP with a custom `AggregationStrategy`.
-
-The [Aggregate](aggregate-eip.md) needs to be able to compare only the messages from this particular quote; this is easily done by specifying a correlation expression equal to the value of the quoteRequestId header. As shown above in the message sending snippet, we set this header to quoteRequest-1. This correlation value must be unique, or you may include responses that are not part of this quote. To pick the lowest quote out of the set, we use a custom `AggregationStrategy` like:
-
-```java
-public class LowestQuoteAggregationStrategy implements AggregationStrategy {
-
-    public Exchange aggregate(Exchange oldExchange, Exchange newExchange) {
-        // the first time we only have the new exchange
-        if (oldExchange == null) {
-            return newExchange;
-        }
-
-        if (oldExchange.getMessage().getBody(int.class) < newExchange.getMessage().getBody(int.class)) {
-            return oldExchange;
-        } else {
-            return newExchange;
-        }
-    }
-}
-```
-
-And finally, the aggregator will assemble the response message with the best beer price (the lowest). Notice how the aggregator has timeout built-in, meaning that if one or more of the beer vendors does not respond, then the aggregator will discard those _late_ responses, and send out a message with the _best price so far_.
-
-The message is then continued to another route via the `direct:bestBeer` endpoint.
+The answers are kept in memory while Camel waits. To keep them when the application stops, see [Aggregate](aggregate-eip.md).
 
 ## See Also
 
-The Scatter-Gather EIP is a composite pattern built by exiting EIPs:
-
--   [Recipient List](recipientList-eip.md)
+-   [Multicast](multicast-eip.md) and [Recipient List](recipientList-eip.md), with all their options
     
--   [Aggregate](aggregate-eip.md)
+-   [Enrich](enrich-eip.md), when you ask only one service
+    
+-   [Composed Message Processor](composed-message-processor.md), when each part of a message goes to another service

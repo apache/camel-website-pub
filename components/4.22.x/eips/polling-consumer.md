@@ -68,7 +68,7 @@ The `EventDrivenPollingConsumer` supports the following options:
 | `pollingConsumerBlockWhenFull` | `true` | Whether to block any producer if the internal queue is full. |
 | `pollingConsumerBlockTimeout` | 0 | To use a timeout (in milliseconds) when the producer is blocked if the internal queue is full. If the value is `0` or negative then no timeout is in use. If a timeout is triggered then a `ExchangeTimedOutException` is thrown. |
 
-You can configure these options in endpoints [URIs](../../../manual/uris.md), such as shown below:
+You can configure these options in endpoints [URIs](../../../manual/endpoint.md), such as shown below:
 
 ```java
 Endpoint endpoint =

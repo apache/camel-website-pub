@@ -202,7 +202,7 @@ Number of Non-Core Components: 385 in 324 JAR artifacts (14 deprecated)
 | [Google Sheets Stream](google-sheets-stream-component.md) `camel-google-sheets` | Receive the values of ranges of a Google Sheets spreadsheet, or the whole spreadsheet, on every poll. (Cloud, Document) | Stable, since 2.23 |
 | [Google Storage](google-storage-component.md) `camel-google-storage` | Store and retrieve objects from Google Cloud Storage Service using the google-cloud-storage library. (Cloud) | Stable, since 3.9 |
 | [Google Vertex AI](google-vertexai-component.md) `camel-google-vertexai` | Generate text, images and embeddings with Gemini, Imagen and partner models, such as Claude, on Google Cloud Vertex AI. (AI, Cloud) | Stable, since 4.17 |
-| [GraphQL](graphql-component.md) `camel-graphql` | Send GraphQL queries and mutations to external systems. (API) | Stable, since 3.0 |
+| [GraphQL](graphql-component.md) `camel-graphql` | Send GraphQL queries and mutations and receive subscription events. (API) | Stable, since 3.0 |
 | [gRPC](grpc-component.md) `camel-grpc` | Expose gRPC services and call remote gRPC services, with Protocol Buffers messages over HTTP/2. (RPC) | Stable, since 2.19 |
 | [HashiCorp Vault](hashicorp-vault-component.md) `camel-hashicorp-vault` | Create, read, delete and list secrets in a KV version 2 secrets engine of HashiCorp Vault. (Cloud, Cloud) | Stable, since 3.18 |
 | [Hazelcast Instance](hazelcast-instance-component.md) `camel-hazelcast` | Receive an event when a member joins or leaves a Hazelcast cluster. (Cache, Clustering) | Stable, since 2.7 |

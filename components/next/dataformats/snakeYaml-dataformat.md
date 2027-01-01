@@ -210,20 +210,22 @@ from("direct:unmarshal-safe")
 **XML**
 
 ```xml
-<route>
-  <from uri="direct:unmarshal"/>
-  <unmarshal>
-    <custom ref="snake"/>
-  </unmarshal>
-  <to uri="mock:unmarshal"/>
-</route>
-<route>
-  <from uri="direct:unmarshal-safe"/>
-  <unmarshal>
-    <custom ref="snake-safe"/>
-  </unmarshal>
-  <to uri="mock:unmarshal-safe"/>
-</route>
+<routes>
+  <route>
+    <from uri="direct:unmarshal"/>
+    <unmarshal>
+      <custom ref="snake"/>
+    </unmarshal>
+    <to uri="mock:unmarshal"/>
+  </route>
+  <route>
+    <from uri="direct:unmarshal-safe"/>
+    <unmarshal>
+      <custom ref="snake-safe"/>
+    </unmarshal>
+    <to uri="mock:unmarshal-safe"/>
+  </route>
+</routes>
 ```
 
 **YAML DSL**

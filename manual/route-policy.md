@@ -1,106 +1,10 @@
-# RoutePolicy
+# Route Policy
 
-A route policy `org.apache.camel.spi.RoutePolicy` is used to control route(s) at runtime. For example, you can use it to determine whether a route should be running or not. However, the policies can support any kind of use cases.
+A route policy watches a route, and can start, stop or suspend it. For example, it stops taking orders from a queue while the order service is down, so that the orders wait in the queue instead of failing.
 
-## How it works
+## Example
 
-You associate a route with a given `RoutePolicy` and then during runtime Camel will invoke callbacks on this policy where you can implement your custom logic. Camel provides a support class that can be used to extend `org.apache.camel.support.RoutePolicySupport` and implement your logic.
-
-There are these callbacks invoked:
-
--   `onInit`
-    
--   `onRemove`
-    
--   `onStart`
-    
--   `onStop`
-    
--   `onSuspend`
-    
--   `onResume`
-    
--   `onExchangeBegin`
-    
--   `onExchangeDone`
-    
-
-See the Javadoc of the `org.apache.camel.spi.RoutePolicy` for more details; and also the implementation of the `org.apache.camel.throttling.ThrottlingInflightRoutePolicy` for a concrete example.
-
-## Which route policy to choose
-
-Camel provides these policies out of the box:
-
-  
-| Route policy | What it does | Choose it when |
-| --- | --- | --- |
-| [ThrottlingInflightRoutePolicy](#_throttlinginflightroutepolicy) (`org.apache.camel.throttling`) | Suspends the consumer when more than `maxInflightExchanges` exchanges are inflight, and resumes it when they drop below `resumePercentOfMax`. | The consumer takes messages faster than the route can process them, and the messages can wait at the source, such as in a [JMS](../components/4.22.x/jms-component.md) queue. |
-| [ThrottlingExceptionRoutePolicy](#_throttlingexceptionroutepolicy) (`org.apache.camel.throttling`) | A circuit breaker on the consumer: suspends it when `failureThreshold` exchanges fail within `failureWindow`, and tries again after `halfOpenAfter`. | A system the route depends on is down, and the route should stop taking messages until it is back. |
-| [ScheduledRoutePolicy](#_scheduledroutepolicy) (`camel-quartz`) | Starts, stops, suspends or resumes the route at given times, with a simple trigger or a cron trigger. | The route should run only at certain times, such as in a batch window at night. |
-| `org.apache.camel.impl.engine.DurationRoutePolicy` | Performs an `action` (by default it stops the route) once the route has completed `maxMessages` exchanges, or `maxSeconds` after the route was initialized. | The route should run only for a number of messages or seconds. For the whole application, use the `camel.main.duration*` options of [Camel Main](../components/4.22.x/others/main.md) instead. |
-| `org.apache.camel.impl.cluster.ClusteredRoutePolicy` (`camel-cluster`) | Starts the route only on the node that has the leadership of the cluster view. | Only one node of a cluster should run the route. See [Clustering](clustering.md). |
-| A class that extends `org.apache.camel.support.RoutePolicySupport` | Your own logic in the callbacks above. | None of the policies above fits. |
-
-Route policies are also used as an implementation detail of some of the Camel observability components, such as the route metrics of `camel-micrometer`.
-
-## SuspendableService
-
-If you want to dynamic suspend/resume routes, then it is advised to use `SuspendableService` as it allows for fine-grained suspend and resume operations.
-
-## `ThrottlingInflightRoutePolicy`
-
-The **`ThrottlingInflightRoutePolicy`** is triggered when an [Exchange](exchange.md) is complete, which means that it requires at least one [Exchange](exchange.md) to be complete before it _works_.
-
-The throttling in flight route policy has the following options:
-
-  
-| Option | Default | Description |
-| --- | --- | --- |
-| `scope` | `Route` | A scope for either `Route` or `Context` which defines if the current number of in flight exchanges is context based or for that particular route. |
-| `maxInflightExchanges` | `1000` | The maximum threshold when the throttling will start to suspend the route if the current number of in flight exchanges is higher than this value. |
-| `resumePercentOfMax` | `70` | A percentage `0..100` which defines when the throttling should resume again in case it has been suspended. |
-| `loggingLevel` | `INFO` | The logging level used for logging the throttling activity. |
-| `logger` | `ThrottlingInflightRoutePolicy` | The logger category. |
-
-### ThrottlingInflightRoutePolicy compared to the Throttler EIP
-
-The `ThrottlingInflightRoutePolicy` compared to [Throttler](../components/4.22.x/eips/throttle-eip.md) EIP is that it does **not** block during throttling. Its throttling is approximate-based, meaning that its coarser grained and not explicitly precise as the [Throttler](../components/4.22.x/eips/throttle-eip.md) EIP.
-
-The [Throttler](../components/4.22.x/eips/throttle-eip.md) EIP can be much more accurate and only allow a specific number of messages being passed per a given time unit. Also, the `ThrottlingInflightRoutePolicy` is based its metrics on number of in flight exchanges whereas [Throttler](../components/4.22.x/eips/throttle-eip.md) EIP is based on number o messages per time unit.
-
-## `ThrottlingExceptionRoutePolicy`
-
-The **`ThrottlingExceptionRoutePolicy`** works like a circuit breaker on the route consumer:
-
--   When `failureThreshold` exchanges fail within `failureWindow`, the circuit opens: the policy suspends the consumer (or stops it, if it cannot be suspended). The consumer takes no new messages; with a queue, such as JMS, they wait in the queue.
-    
--   After `halfOpenAfter`, the circuit is half open: the policy resumes the consumer, and the next exchange decides. A success closes the circuit, a failure opens it again.
-    
--   With a `halfOpenHandler`, the policy calls the handler instead of resuming the consumer, and closes the circuit when the handler returns `true`.
-    
-
-The circuit closes by itself, so you do not need to resume the route.
-
-An exchange counts as failed when it is done with an exception. An exception that the error handler handles, such as with the [Dead Letter Channel](../components/4.22.x/eips/dead-letter-channel.md) or `onException(…​).handled(true)`, is removed from the exchange, so it does not count and the circuit stays closed. To count it and still send the message to an error queue, use `onException(…​).handled(false).to("seda:errorQueue")`.
-
-The exception an exchange fails with and its causes are matched against the `exceptions` to throttle on (the same as `onException` and `doCatch`). Suppressed exceptions, such as an exception thrown in a `doFinally` block, are not matched.
-
-A route can have both a `ThrottlingInflightRoutePolicy` and a `ThrottlingExceptionRoutePolicy`. Then each of them resumes the consumer only when the other one no longer keeps it suspended: the inflight policy does not resume the consumer while the circuit is open, and when the circuit is half open, a consumer that the inflight policy has suspended stays suspended until the inflight policy resumes it. The exception policy keeps suspended only the consumer of the route it opened the circuit for: when it is shared by several routes, the inflight policy of another route resumes its consumer as before, and so it does for a consumer that is started again (such as when the CamelContext is restarted) while the circuit is still open.
-
-The throttling exception route policy has the following options:
-
-  
-| Option | Default | Description |
-| --- | --- | --- |
-| `failureThreshold` | `50` | How many failed exchanges within the `failureWindow` open the circuit. |
-| `failureWindow` | `60000` | The sliding window (in millis) in which the failures are counted. |
-| `halfOpenAfter` | `30000` | How long (in millis) the circuit stays open before it is half open. Must be greater than 0. |
-| `exceptions` |  | Only the exceptions of these types count as a failure (FQN class names separated by comma). By default, any exception counts. |
-| `keepOpen` | `false` | Whether to always keep the circuit open (it never closes). This is only intended for development and testing. |
-| `halfOpenHandler` |  | A custom `org.apache.camel.throttling.ThrottlingExceptionHalfOpenHandler` that checks whether the circuit can be closed, instead of resuming the consumer. |
-| `stateLoggingLevel` | `DEBUG` | The logging level used for logging the state changes. |
-
-For example, to stop consuming from a JMS queue when 5 exchanges fail with a `java.net.ConnectException` within a minute, and to try again after 10 seconds:
+When 5 orders fail within a minute because there is no connection, this route takes no more orders. After 10 seconds, it tries again:
 
 **Java**
 
@@ -111,209 +15,182 @@ policy.setFailureWindow(60000);
 policy.setHalfOpenAfter(10000);
 policy.setExceptions("java.net.ConnectException");
 
-from("jms:queue:orders")
+from("jms:queue:orders").routeId("orders")
     .routePolicy(policy)
-    .to("http://orders-service/orders");
+    .to("http:orders.example.com/orders");
 ```
 
 **XML**
 
 ```xml
-<bean name="ordersPolicy" type="org.apache.camel.throttling.ThrottlingExceptionRoutePolicy">
-    <properties>
-        <property key="failureThreshold" value="5"/>
-        <property key="failureWindow" value="60000"/>
-        <property key="halfOpenAfter" value="10000"/>
-        <property key="exceptions" value="java.net.ConnectException"/>
-    </properties>
-</bean>
-
-<route routePolicyRef="ordersPolicy">
-    <from uri="jms:queue:orders"/>
-    <to uri="http://orders-service/orders"/>
-</route>
+<camel>
+  <bean name="ordersPolicy"
+        type="org.apache.camel.throttling.ThrottlingExceptionRoutePolicy">
+      <properties>
+          <property key="failureThreshold" value="5"/>
+          <property key="failureWindow" value="60000"/>
+          <property key="halfOpenAfter" value="10000"/>
+          <property key="exceptions" value="java.net.ConnectException"/>
+      </properties>
+  </bean>
+  <route id="orders" routePolicyRef="ordersPolicy">
+      <from uri="jms:queue:orders"/>
+      <to uri="http:orders.example.com/orders"/>
+  </route>
+</camel>
 ```
 
 **YAML**
 
 ```yaml
 - beans:
-  - name: ordersPolicy
-    type: org.apache.camel.throttling.ThrottlingExceptionRoutePolicy
-    properties:
-      failureThreshold: 5
-      failureWindow: 60000
-      halfOpenAfter: 10000
-      exceptions: java.net.ConnectException
+    - name: ordersPolicy
+      type: org.apache.camel.throttling.ThrottlingExceptionRoutePolicy
+      properties:
+        failureThreshold: 5
+        failureWindow: 60000
+        halfOpenAfter: 10000
+        exceptions: java.net.ConnectException
 - route:
+    id: orders
     routePolicyRef: ordersPolicy
     from:
       uri: jms:queue:orders
       steps:
         - to:
-            uri: http://orders-service/orders
+            uri: http:orders.example.com/orders
 ```
 
-## ScheduledRoutePolicy
+In XML and YAML, the policy is a bean, and the route names it. A route can have more than one, such as `routePolicyRef="ordersPolicy,nightPolicy"`, or `.routePolicy(ordersPolicy, nightPolicy)` in Java.
 
-The `org.apache.camel.routepolicy.quartz.ScheduledRoutePolicy` of the [Quartz](../components/4.22.x/quartz-component.md) component is an abstract route policy that schedules routes at runtime:
+## Which Policy to Use
 
--   _Route activation_: starts a stopped route at a given time.
+ 
+| The route should run | Use |
+| --- | --- |
+| Only while the system behind it works | [ThrottlingExceptionRoutePolicy](#_throttlingexceptionroutepolicy) |
+| Only while it does not have too many messages at once | [ThrottlingInflightRoutePolicy](#_throttlinginflightroutepolicy) |
+| At certain hours, such as from 8:00 to 18:00 | [ScheduledRoutePolicy](#_scheduledroutepolicy) |
+| For a number of messages or seconds | [DurationRoutePolicy](#_stop_after_a_number_of_messages) |
+| On one node of a cluster only | A `ClusteredRoutePolicy`, see [Clustering](clustering.md) |
+| When your own code says so | [Your own policy](#_write_your_own) |
+
+To limit how many messages a route handles in a second, use the [Throttle](../components/4.22.x/eips/throttle-eip.md) EIP. To protect one call in a route, use the [Circuit Breaker](../components/4.22.x/eips/circuitBreaker-eip.md) EIP.
+
+## Stop While a System Is Down
+
+The `ThrottlingExceptionRoutePolicy` is a circuit breaker for the start of the route:
+
+1.  **Closed**: the route runs. The policy counts the messages that fail.
     
--   _Route deactivation_: stops a started route at a given time.
+2.  **Open**: when `failureThreshold` messages have failed within `failureWindow`, the route is suspended. The messages wait where they are, such as in the queue.
     
--   _Route suspension_: suspends the consumer of the route (the `from` endpoint), so it no longer takes new messages. The route is still started.
-    
--   _Route resumption_: resumes the consumer of a suspended route, so it takes messages again.
+3.  **Half open**: after `halfOpenAfter`, the route takes messages again. When the next one is fine, the circuit is closed. When it fails, the circuit is open again.
     
 
-Camel provides two such policies: `CronScheduledRoutePolicy` for cron expressions, and `SimpleScheduledRoutePolicy` for a date. See [Scheduled Route Policy](scheduled-route-policy.md) for examples and all the options.
+  
+| Option | Default | What it does |
+| --- | --- | --- |
+| `failureThreshold` | `50` | How many failed messages open the circuit |
+| `failureWindow` | `60000` | In which time they must fail, in milliseconds |
+| `halfOpenAfter` | `30000` | How long the circuit stays open, in milliseconds |
+| `exceptions` |  | Count only these exceptions, as class names with a comma between them. Camel looks at the causes of the exception, too. |
+| `halfOpenHandler` |  | Your own `ThrottlingExceptionHalfOpenHandler`, which checks whether the system is back. The policy then does not try with a message. |
+| `stateLoggingLevel` | `DEBUG` | Set it to `INFO` to see in the log when the circuit opens and closes |
+| `keepOpen` | `false` | The circuit never closes. For tests only. |
+> **Warning**
+> A message whose error is handled does not count. With a [Dead Letter Channel](../components/4.22.x/eips/dead-letter-channel.md) or with `onException(…​).handled(true)`, the circuit never opens. Use `onException(…​).handled(false).to("jms:queue:failed")` to send the message to a queue for errors and still count it.
 
-## Using RoutePolicy in Camel routes
+## Stop While There Are Too Many Messages
 
-On the route(s) that should use one or more route policies, you configure this as shown below:
+The `ThrottlingInflightRoutePolicy` suspends the route when too many messages are in it, and resumes it when most of them are done. This helps when a route takes messages faster than it can handle them, such as with [SEDA](../components/4.22.x/seda-component.md) in the middle:
 
-**Java**
-
-You configure the route policy as follows from Java DSL, using the `routePolicy` method:
+_Java-only: suspend the route at more than 100 messages in Camel_
 
 ```java
-RoutePolicy myPolicy = new MyRoutePolicy();
+ThrottlingInflightRoutePolicy policy = new ThrottlingInflightRoutePolicy();
+policy.setScope(ThrottlingInflightRoutePolicy.ThrottlingScope.Context);
+policy.setMaxInflightExchanges(100);
+policy.setResumePercentOfMax(50);
 
-from("seda:foo")
-    .routePolicy(myPolicy)
-    .to("mock:result");
+from("jms:queue:orders").routePolicy(policy)
+    .to("seda:work");
 ```
 
-**XML**
+  
+| Option | Default | What it does |
+| --- | --- | --- |
+| `maxInflightExchanges` | `1000` | Suspend the route at more messages than this |
+| `resumePercentOfMax` | `70` | Resume it at this percentage of the maximum |
+| `scope` | `Route` | `Route` counts the messages of this route, `Context` those of all routes |
+| `loggingLevel` | `INFO` | The level of the log lines |
 
-In XML you configure using the `routePolicyRef` attribute on `<route>` as shown:
+The policy counts each time a message is done, and no message ever waits for it. So it can be a few messages more than the maximum. The Throttle EIP is exact, and lets messages wait.
 
-```xml
-<bean name="myPolicy" type="com.mycompany.MyRoutePolicy"/>
+A route can have this policy and the one for exceptions. The route then runs when both allow it.
 
-<route routePolicyRef="myPolicy">
-    <from uri="seda:foo"/>
-    <to uri="mock:result"/>
-</route>
-```
+## Run at Certain Hours
 
-**YAML**
+The policies `CronScheduledRoutePolicy` and `SimpleScheduledRoutePolicy` of `camel-quartz` start and stop, or suspend and resume, a route at given times. See [Scheduled Route Policy](scheduled-route-policy.md).
 
-In YAML you configure using the `routePolicyRef` attribute on `route` node as shown:
+## Stop After a Number of Messages
 
-```yaml
-- route:
-    routePolicyRef: myPolicy
-    from:
-      uri: seda:foo
-      steps:
-        - to:
-            uri: mock:result
-```
+The `org.apache.camel.impl.engine.DurationRoutePolicy` stops the route after `maxMessages` messages, or `maxSeconds` seconds. Set at least one of them. For something else than stopping the route, set `action` to `SUSPEND_ROUTE`, `SUSPEND_ALL_ROUTES` or `STOP_CAMEL_CONTEXT`.
 
-You can configure one or more route policies (separated by comma), such as:
+To stop the whole application when its work is done, use the [options of Camel Main](camel-main.md) instead.
 
-**Java**
+## Write Your Own
+
+Extend `RoutePolicySupport`, and override the methods that you need. This policy writes how long each message took:
+
+_Java-only: a policy with your own code_
 
 ```java
-from("seda:foo")
-    .routePolicy(myPolicy, myOtherPolicy)
-    .to("mock:result");
-```
-
-**XML**
-
-```xml
-<bean name="myPolicy" type="com.mycompany.MyRoutePolicy"/>
-<bean name="myOtherPolicy" type="com.mycompany.MyOtherRoutePolicy"/>
-
-<route routePolicyRef="myPolicy,myOtherPolicy">
-    <from uri="seda:foo"/>
-    <to uri="mock:result"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    routePolicyRef: myPolicy,myOtherPolicy
-    from:
-      uri: seda:foo
-      steps:
-        - to:
-            uri: mock:result
-```
-
-## Using RoutePolicyFactory
-
-If you want to use a route policy for every route, you can use a `org.apache.camel.spi.RoutePolicyFactory` as a factory for creating new `RoutePolicy` instance(s) for each route. This can be used when you want to use the same kind of route policy for all.
-
-With the factory, you only need to configure this once, and every route created will have the policy assigned.
-
-Camel calls `createRoutePolicy` of the factory once for each route, with the id and the definition of the route. Return the policy for that route, or `null` to give the route no policy. For example, a factory that only adds a policy to the routes of the group `audit`, such as `from("jms:queue:orders").group("audit")…​`:
-
-```java
-public class MyRoutePolicyFactory implements RoutePolicyFactory {
+@BindToRegistry("timePolicy")
+public class TimePolicy extends RoutePolicySupport {
 
     @Override
-    public RoutePolicy createRoutePolicy(CamelContext camelContext, String routeId, NamedNode route) {
-        RouteDefinition definition = (RouteDefinition) route;
-        if (!"audit".equals(definition.getGroup())) {
-            return null; // no policy for this route
-        }
-        return new MyAuditPolicy(routeId);
+    public void onExchangeDone(Route route, Exchange exchange) {
+        long millis = exchange.getClock().elapsed();
+        System.out.println(route.getId() + " took " + millis + " ms");
     }
 }
 ```
 
-The route definition also has the properties of the route (`getRouteProperties()`), which a factory can use to configure the policy of each route.
+ 
+| Method | Camel calls it |
+| --- | --- |
+| `onInit`, `onRemove` | Once, when the route is created and removed |
+| `onStart`, `onStop` | When the route starts and stops |
+| `onSuspend`, `onResume` | When the route is suspended and resumed |
+| `onExchangeBegin`, `onExchangeDone` | For each message, before the first step and when it is done, also with an error |
 
-There is API on `CamelContext` to add a factory, as shown below
+To control the route, call `suspendOrStopConsumer(route.getConsumer())` and `resumeOrStartConsumer(route.getConsumer())`.
 
-**Java**
+## A Policy for All Routes
+
+With a `RoutePolicyFactory`, you do not have to set the policy on each route. Camel asks the factory for a policy once for each route. This one gives a policy to the routes of the [group](route-group.md) `audit` only:
+
+_Java-only: a policy for all routes of a group_
 
 ```java
-CamelContext context = ...
-context.addRoutePolicyFactory(new MyRoutePolicyFactory());
-```
+public class AuditPolicyFactory implements RoutePolicyFactory {
 
-**Spring Boot**
+    @Override
+    public RoutePolicy createRoutePolicy(
+            CamelContext camelContext, String routeId, NamedNode route) {
 
-You can also mark your class with Spring Boot `@Component` for automatic dependency injection
-
-```java
-@Component
-public class MyRoutePolicyFactory implements RoutePolicyFactory {
-    ...
+        String group = ((RouteDefinition) route).getGroup();
+        return "audit".equals(group) ? new TimePolicy() : null;
+    }
 }
 ```
 
-**Quarkus**
+ 
+| Runtime | How to add the factory |
+| --- | --- |
+| Camel Main, Camel CLI | In Java, `context.addRoutePolicyFactory(new AuditPolicyFactory())` in a class that implements [CamelConfiguration](camelcontext.md). In XML and YAML, as a bean. `@BindToRegistry` on the class is not enough. |
+| Spring Boot | `@Component` on the class |
+| Quarkus | `@ApplicationScoped` on the class |
 
-You can also mark your class with Quarkus `@ApplicationScoped` for automatic dependency injection
-
-```java
-@ApplicationScoped
-public class MyRoutePolicyFactory implements RoutePolicyFactory {
-    ...
-}
-```
-
-**XML**
-
-```xml
-<bean name="myRoutePolicyFactory" type="com.foo.MyRoutePolicyFactory"/>
-```
-
-**YAML**
-
-```yaml
-- beans:
-    - name: myRoutePolicyFactory
-      type: com.foo.MyRoutePolicyFactory
-```
-
-> **Tip**
-> You can have as many route policy factories as you want, so if you have two factories, you can just add both of them.
+You can have more than one factory.

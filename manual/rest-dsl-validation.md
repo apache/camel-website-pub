@@ -2,119 +2,20 @@
 
 [Back to Rest DSL](rest-dsl.md)
 
-## Defining a custom error message as-is
+This page is about requests that go wrong: what the client gets, and how to change it.
 
-If you want to define custom error messages to be sent back to the client with an HTTP error code (e.g., such as 400, 404 etc.) then you set a header with the key `Exchange.HTTP_RESPONSE_CODE` to the error code (must be 300+) such as 404. And then the message body with any reply message, and optionally set the content-type header as well. There is a little example shown below:
+## When the Route Fails
 
-**Java**
-
-```java
-restConfiguration().component("netty-http").host("localhost").port(9091).bindingMode(RestBindingMode.json);
-// use the rest DSL to define the rest services
-rest("/users/")
-    .post("lives").type(UserPojo.class).outType(CountryPojo.class)
-    .to("direct:users-lives");
-
-from("direct:users-lives")
-    .choice()
-        .when().simple("${body.id} < 100")
-            .bean("userErrorService", "idToLowError")
-        .otherwise()
-            .bean("userService", "livesWhere");
-```
-
-**XML**
-
-```xml
-<restConfiguration component="netty-http" host="localhost" port="9091" bindingMode="json"/>
-
-<rest path="/users/">
-    <post path="lives" type="com.foo.UserPojo" outType="com.foo.CountryPojo">
-        <to uri="direct:users-lives"/>
-    </post>
-</rest>
-
-<route>
-    <from uri="direct:users-lives"/>
-    <choice>
-        <when>
-            <simple>${body.id} &lt; 100</simple>
-            <bean ref="userErrorService" method="idToLowError"/>
-        </when>
-        <otherwise>
-            <bean ref="userService" method="livesWhere"/>
-        </otherwise>
-    </choice>
-</route>
-```
-
-**YAML**
-
-```yaml
-- restConfiguration:
-    component: "netty-http"
-    host: "localhost"
-    port: "9091"
-    bindingMode: "json"
-- rest:
-    path: "/users"
-    post:
-      - path: "/lives"
-        to:
-          uri: "direct:users-lives"
-        type: "com.foo.UserPojo"
-        outType: "com.foo.CountryPojo"
-- route:
-    from:
-      uri: direct:users-lives
-      steps:
-        - choice:
-            when:
-              - expression:
-                  simple:
-                    expression: "${body.id} < 100"
-                steps:
-                  - bean:
-                      ref: userErrorService
-                      method: idToLowError
-            otherwise:
-              steps:
-                - bean:
-                    ref: userService
-                    method: livesWhere
-```
-
-In this example, if the input id is a number that is below 100, we want to send back a custom error message, using the `UserErrorService` bean, which is implemented as shown:
-
-```java
-public class UserErrorService {
-    public void idToLowError(Exchange exchange) {
-        exchange.getIn().setBody("id value is too low");
-        exchange.getIn().setHeader(Exchange.CONTENT_TYPE, "text/plain");
-        exchange.getIn().setHeader(Exchange.HTTP_RESPONSE_CODE, 400);
-    }
-}
-```
-
-In the `_UserErrorService_` bean, we build our custom error message, and set the HTTP error code to 400. This is important, as that tells rest-dsl that this is a custom error message, and the message should not use the output pojo binding (e.g., would otherwise bind to `_CountryPojo_`).
-
-### Catching JsonParseException and returning a custom error message
-
-You can return a custom message as-is (see previous section). So we can leverage this with Camel error handler to catch `JsonParseException`, handle that exception and build our custom response message.
-
-> **Note**
-> The examples below use the `com.fasterxml.jackson.core.JsonParseException` of `camel-jackson` (Jackson 2). With `camel-jackson3` (Jackson 3), catch `tools.jackson.core.exc.StreamReadException` instead.
-
-For example, to return an HTTP error code 400 with a hardcoded message, we can do as shown below:
+When a route fails with an exception, the client gets the status `500` and no text, so it does not see what is inside your application. To say more, handle the exception, and set the status and the body:
 
 **Java**
 
 ```java
-onException(JsonParseException.class)
+onException(OutOfStockException.class)
     .handled(true)
-    .setHeader(Exchange.HTTP_RESPONSE_CODE, constant(400))
-    .setHeader(Exchange.CONTENT_TYPE, constant("text/plain"))
-    .setBody().constant("Invalid json data");
+    .setHeader(Exchange.HTTP_RESPONSE_CODE, constant(409))
+    .setHeader(Exchange.CONTENT_TYPE, constant("application/json"))
+    .setBody(simple("{\"error\": \"${escape(json,${exception.message})}\"}"));
 ```
 
 **XML**
@@ -122,18 +23,18 @@ onException(JsonParseException.class)
 ```xml
 <routeConfiguration>
     <onException>
-        <exception>com.fasterxml.jackson.core.JsonParseException</exception>
+        <exception>com.acme.OutOfStockException</exception>
         <handled>
             <constant>true</constant>
         </handled>
         <setHeader name="CamelHttpResponseCode">
-            <constant>400</constant>
+            <constant>409</constant>
         </setHeader>
         <setHeader name="Content-Type">
-            <constant>text/plain</constant>
+            <constant>application/json</constant>
         </setHeader>
         <setBody>
-            <constant>Invalid json data</constant>
+            <simple>{"error": "${escape(json,${exception.message})}"}</simple>
         </setBody>
     </onException>
 </routeConfiguration>
@@ -144,7 +45,7 @@ onException(JsonParseException.class)
 ```yaml
 - onException:
     exception:
-      - com.fasterxml.jackson.core.JsonParseException
+      - com.acme.OutOfStockException
     handled:
       constant:
         expression: "true"
@@ -153,188 +54,96 @@ onException(JsonParseException.class)
           name: CamelHttpResponseCode
           expression:
             constant:
-              expression: "400"
+              expression: "409"
       - setHeader:
           name: Content-Type
           expression:
             constant:
-              expression: text/plain
+              expression: application/json
       - setBody:
           expression:
-            constant:
-              expression: Invalid json data
+            simple:
+              expression: '{"error": "${escape(json,${exception.message})}"}'
 ```
 
-## Query/Header Parameter default Values
+`escape(json,…​)` takes care of quotes in the message. Only send messages that are made for the client, as the message of any other exception can have internal details in it.
 
-You can specify default values for parameters in the rest-dsl, such as the verbose parameter below:
+You can set the header in a [Choice](../components/4.22.x/eips/choice-eip.md) too, such as `404` when there is no such order. See [Status Codes](rest-dsl.md#_returning_an_http_status_code).
+
+## Errors as JSON
+
+With [binding](rest-dsl-binding.md), an object becomes JSON only when all went well. From status `300` up, Camel sends the body as it is. This is fine for a text, as above. For a `Map` or an object of your own, there is nothing that can write it, and the client gets a `500`.
+
+To send objects for errors too, set:
+
+```properties
+camel.rest.skip-binding-on-error-code = false
+```
+
+A route can then end with an object such as `Map.of("error", "The order is too late")`. For a text, set the `Content-Type` to `text/plain`, so it is not converted.
+
+## Checking the Request
+
+Camel can check each request before it calls the route. It is off by default:
+
+```properties
+camel.rest.client-request-validation = true
+```
+
+In Java, this is `restConfiguration().clientRequestValidation(true)`. You can also set it for a single verb.
+
+ 
+| What is wrong | Status |
+| --- | --- |
+| The `Content-Type` is not one that the service takes (`consumes`) | `415` |
+| The client does not `Accept` what the service answers (`produces`) | `406` |
+| A parameter or header that is `required` is missing | `400` |
+| A parameter or header has a value that is not one of the `allowableValues` | `400` |
+| The body is `required`, and there is none | `400` |
+| The body is not valid JSON | `400` |
+
+-   The `dataType` of a parameter is only for the documentation. `page=x` goes to your route, also when the type is `integer`.
+    
+-   [Platform HTTP](../components/4.22.x/platform-http-component.md) checks the `Content-Type` and `Accept` itself, also without this option. It answers `415` for a `post` without a `Content-Type`.
+    
+-   With [contract first](rest-dsl-openapi.md), add `camel-openapi-validator` to check the whole request against the specification, see [OpenAPI Validator](../components/4.22.x/others/openapi-validator.md). Do not add it when you write the services in code, as nothing is checked then.
+    
+
+## Parameters and Default Values
+
+Say with `param` what a service takes. Here `page` must be there, `lang` can be one of two values, and the body of the `post` must not be empty:
 
 **Java**
 
 ```java
-rest("/customers/")
-    .get("/{id}").to("direct:customerDetail")
-    .get("/{id}/orders")
-      .param().name("verbose").type(RestParamType.query).defaultValue("false").description("Verbose order details").endParam()
-        .to("direct:customerOrders")
-    .post("/neworder").to("direct:customerNewOrder");
-```
-
-**XML**
-
-```xml
-<rest path="/customers/">
-    <get path="/{id}">
-        <to uri="direct:customerDetail"/>
-    </get>
-    <get path="/{id}/orders">
-        <param description="Verbose order details" name="verbose" type="query" defaultValue="false"/>
-        <to uri="direct:customerOrders"/>
-    </get>
-    <post path="/neworder">
-        <to uri="direct:customerNewOrder"/>
-    </post>
-</rest>
-```
-
-**YAML**
-
-```yaml
-- rest:
-    path: "/customers/"
-    get:
-      - path: "/{id}"
-        to:
-          uri: "direct:customerDetail"
-      - path: "/{id}/orders"
-        to:
-          uri: "direct:customerOrders"
-        param:
-          - name: "verbose"
-            type: "query"
-            defaultValue: "false"
-            description: "Verbose order details"
-    post:
-      - path: "/neworder"
-        to:
-          uri: "direct:customerNewOrder"
-```
-
-The default value is automatic set as header on the incoming Camel `Message`. So if the call to `/customers/id/orders` do not include a query parameter with key `verbose` then Camel will now include a header with key `verbose` and the value `false` because it was declared as the default value. This applies to query and header parameters.
-
-**Java**
-
-```java
-rest("/customers/")
-    .get("/{id}").to("direct:customerDetail")
-    .get("/{id}/orders")
-      .param().name("indicator").type(RestParamType.header).defaultValue("disabled").description("Feature Enabled Indicator").endParam()
-        .to("direct:customerOrders")
-    .post("/neworder").to("direct:customerNewOrder");
-```
-
-**XML**
-
-```xml
-<rest path="/customers/">
-    <get path="/{id}">
-        <param name="id" type="path"/>
-        <to uri="direct:customerDetail"/>
-    </get>
-    <get path="/{id}/orders">
-        <param description="Feature Enabled Indicator" name="indicator" type="header" defaultValue="disabled"/>
-        <to uri="direct:customerOrders"/>
-    </get>
-    <post path="/neworder">
-        <to uri="direct:customerNewOrder"/>
-    </post>
-</rest>
-```
-
-**YAML**
-
-```yaml
-- rest:
-    path: "/customers/"
-    get:
-      - path: "/{id}"
-        to:
-          uri: "direct:customerDetail"
-      - path: "/{id}/orders"
-        to:
-          uri: "direct:customerOrders"
-        param:
-          - name: "indicator"
-            type: "header"
-            defaultValue: "disabled"
-            description: "Feature Enabled Indicator"
-    post:
-      - path: "/neworder"
-        to:
-          uri: "direct:customerNewOrder"
-```
-
-## Client Request and Response Validation
-
-It is possible to enable validation of the incoming client request. The validation checks for the following:
-
--   Content-Type header matches what the Rest DSL consumes. (Returns HTTP Status 415)
-    
--   Accept header matches what the Rest DSL produces. (Returns HTTP Status 406)
-    
--   Missing required data (query parameters, HTTP headers, body). (Returns HTTP Status 400)
-    
--   Checking if query parameters or HTTP headers has not-allowed values. (Returns HTTP Status 400)
-    
--   Parsing error of the message body, when the Content-Type is JSON. (Returns HTTP Status 400)
-    
-
-If the validation fails, then Rest DSL will return a response with an HTTP error code, and the reason as plain text (see [Customizing the answer to a refused request](#_customizing_the_answer_to_a_refused_request)).
-
-The validation is by default turned off (to be backwards compatible). It can be turned on via `clientRequestValidation` as shown below:
-
-**Java**
-
-```java
-restConfiguration().component("jetty").host("localhost")
-    .clientRequestValidation(true);
-```
-
-**XML**
-
-```xml
-<restConfiguration component="jetty" host="localhost" clientRequestValidation="true"/>
-```
-
-**YAML**
-
-```yaml
-- restConfiguration:
-    component: "jetty"
-    host: "localhost"
-    clientRequestValidation: true
-```
-
-The client request validation does not reject a request without a `Content-Type` header with 415: only a `Content-Type` that does not match `consumes` is rejected. In the same way, a request without an `Accept` header is not rejected with 406. The HTTP server of [Platform HTTP](../components/4.22.x/platform-http-component.md) checks `consumes` and `produces` itself before the route is called (the `serverRequestValidation` option, which is on by default), and it does reject a request without a `Content-Type` header with 415.
-
-To require a message body, add a parameter of type `body` with `required` set to `true`. A request without a body, or with an empty body, then gets HTTP status 400 with the text `The request body is missing.`:
-
-**Java**
-
-```java
-rest("/users/")
-    .post("{id}/update").consumes("application/json").produces("application/json")
+rest("/orders")
+    .get()
+        .param().name("page").type(RestParamType.query).required(true).endParam()
+        .param().name("lang").type(RestParamType.query)
+            .defaultValue("en").allowableValues("en", "da").endParam()
+        .to("direct:listOrders")
+    .post()
         .param().name("body").type(RestParamType.body).required(true).endParam()
-        .to("direct:update");
+        .to("direct:newOrder");
 ```
 
 **XML**
 
 ```xml
-<rest path="/users/">
-    <post path="{id}/update" consumes="application/json" produces="application/json">
+<rest path="/orders">
+    <get>
+        <param name="page" type="query" required="true"/>
+        <param name="lang" type="query" required="false" defaultValue="en">
+            <allowableValues>
+                <value>en</value>
+                <value>da</value>
+            </allowableValues>
+        </param>
+        <to uri="direct:listOrders"/>
+    </get>
+    <post>
         <param name="body" type="body" required="true"/>
-        <to uri="direct:update"/>
+        <to uri="direct:newOrder"/>
     </post>
 </rest>
 ```
@@ -343,39 +152,40 @@ rest("/users/")
 
 ```yaml
 - rest:
-    path: "/users/"
+    path: /orders
+    get:
+      - param:
+          - name: page
+            type: query
+            required: true
+          - name: lang
+            type: query
+            required: false
+            defaultValue: en
+            allowableValues:
+              - value: en
+              - value: da
+        to:
+          uri: direct:listOrders
     post:
-      - path: "{id}/update"
-        consumes: "application/json"
-        produces: "application/json"
-        param:
-          - name: "body"
-            type: "body"
+      - param:
+          - name: body
+            type: body
             required: true
         to:
-          uri: "direct:update"
+          uri: direct:newOrder
 ```
 
-The validator is pluggable and Camel provides a default implementation out of the box.
-
-For the [contract-first](rest-dsl-openapi.md) Rest DSL, the [OpenAPI Validator](../components/4.22.x/others/openapi-validator.md) (`camel-openapi-validator`) uses the third party [Atlassian Swagger Request Validator](https://bitbucket.org/atlassian/swagger-request-validator/src/master/) library instead for client request validator. This library is a more extensive validator than the default validator from `camel-core`, such as being able to validate the payload is structured according to the OpenAPI specification. It only validates contract-first Rest DSL: as it replaces the default validator, adding it turns off the validation of code-first Rest DSL.
-
-Camel has a _response validator_ as well, which you turn on with `clientResponseValidation`. It is intended more as development assistance that you can enable while building your Camel integrations, and help ensure what Camel is sending back to the HTTP client is valid. The response validator checks for the following:
-
--   Status-code and Content-Type matches Rest DSL response messages.
+-   The default value works without validation too. When the client does not send `lang`, the route gets the header `lang` with the value `en`.
     
--   Check whether expected headers are included according to the Rest DSL response message headers.
+-   Use the type `header` for an HTTP header.
     
--   If the response body is JSON then check whether it is valid JSON.
+-   The parameters are also in the [OpenAPI document](rest-dsl.md#_documenting_the_responses).
     
 
-If any error is detected the HTTP Status 500 is returned.
+## One Error Format for the API
 
-Also, the `camel-openapi-validator` can be added to the classpath to have a more powerful response validator, that can be used to validate the response payload is structured according to the OpenAPI specification.
-
-### Customizing the answer to a refused request
-
-A request that Rest DSL refuses itself is answered before a route runs, so `onException` in a route does not see it. To answer in the error format of your API, set `clientError` on the rest configuration: the body of the answer for a HTTP status code, as a template in the [Simple](../components/4.22.x/languages/simple-language.md) language. A template for `default` is used for every status code without a template of its own, and without a template Camel gives its default answer.
+A request that is refused by the validation never comes to a route, so `onException` does not see it. Say with `clientError` what the client gets instead of the plain text. It is a template in the [Simple](../components/4.22.x/languages/simple-language.md) language, for a status or for all of them (`default`):
 
 **Java**
 
@@ -384,8 +194,7 @@ restConfiguration()
     .clientRequestValidation(true)
     .clientError(400, """
         {
-          "code": "INVALID_REQUEST",
-          "correlationId": "${escape(json,${header.X-Correlation-ID})}",
+          "error": "The request is not valid",
           "details": ${toJson(${variable.CamelRestErrorReasons})}
         }
         """)
@@ -398,8 +207,7 @@ restConfiguration()
 <restConfiguration clientRequestValidation="true">
     <clientError status="400"><![CDATA[
         {
-          "code": "INVALID_REQUEST",
-          "correlationId": "${escape(json,${header.X-Correlation-ID})}",
+          "error": "The request is not valid",
           "details": ${toJson(${variable.CamelRestErrorReasons})}
         }
     ]]></clientError>
@@ -416,8 +224,7 @@ restConfiguration()
       - status: "400"
         body: |-
           {
-            "code": "INVALID_REQUEST",
-            "correlationId": "${escape(json,${header.X-Correlation-ID})}",
+            "error": "The request is not valid",
             "details": ${toJson(${variable.CamelRestErrorReasons})}
           }
       - status: "default"
@@ -428,46 +235,54 @@ restConfiguration()
 
 ```properties
 camel.rest.client-request-validation = true
-camel.rest.client-error[400] = {"code": "INVALID_REQUEST", "details": ${toJson(${variable.CamelRestErrorReasons})}}
+camel.rest.client-error[400] = {"error": "The request is not valid", "details": ${toJson(${variable.CamelRestErrorReasons})}}
 camel.rest.client-error[default] = resource:classpath:errors/default.json
 ```
 
-Camel sets the HTTP status and the `Content-Type`, which is `application/json`, `application/xml` or `text/plain`, depending on what the answer looks like. Set `clientErrorContentType` for another one, such as `application/problem+json`.
+A client that sends JSON that is cut off gets:
 
-The template can use the request, and these variables:
+```json
+{
+  "error": "The request is not valid",
+  "details": ["Invalid JSon payload."]
+}
+```
 
--   `CamelRestErrorStatus`: the HTTP status code of the answer.
+-   The variable `CamelRestErrorStatus` has the status, and `CamelRestErrorReasons` the list of reasons.
     
--   `CamelRestErrorReasons`: the list of reasons why the request is refused, which is empty when there is only a status code.
+-   The `Content-Type` is JSON, XML or text, as the template looks like. For another one, such as `application/problem+json`, set `clientErrorContentType`.
     
-
-> **Important**
-> The values in the request come from the client. Write a text of the request inside quotes with `escape(json,…​)`, as for the header in the example, so that it cannot add fields to the answer. `toJson` does not escape a text, but it does escape the texts in a list such as `CamelRestErrorReasons`.
-
-A template that is not valid, or a file that does not exist, fails the start of Camel. When a template fails for a request, Camel logs a WARN and gives the default answer.
-
-Which requests Camel refuses itself depends on the status code:
-
--   400: with `clientRequestValidation`.
+-   You can use the request in the template, such as a header. Write it with `${escape(json,${header.X-Correlation-ID})}`, or a client could add fields to your answer.
     
--   415 and 406: with `clientRequestValidation`. On [Platform HTTP](../components/4.22.x/platform-http-component.md), the HTTP server answers them before that. Set `serverRequestValidation=false` on the component to leave it to Camel.
+-   When the template has an error, Camel does not start.
     
--   404 and 405: only for contract-first Rest DSL. Set `unmatchedRequestHandling` to `camel`, so that the HTTP server leaves these requests to Camel, and also those with a 415 or 406. See [Unmatched requests](../components/next/rest-openapi-component.md#_unmatched_requests). For code-first Rest DSL, the HTTP server answers these requests.
+-   Without the validation, JSON that cannot be read fails in the binding. The client then gets a `400` without a text, and `onException` can change this. The exception is `tools.jackson.core.exc.StreamReadException`, or `com.fasterxml.jackson.core.JsonParseException` with Jackson 2.
     
 
-### Answering a refused request with a Java bean
+Not all requests are refused by Camel:
 
-When a template is not enough, add a bean to the [Registry](registry.md) that implements `org.apache.camel.spi.RestClientRequestValidator`. It is used instead of the validator of Camel, so let it call that validator, and change the error that it returns: `OpenApiRestClientRequestValidator` from `camel-openapi-validator`, or `DefaultRestClientRequestValidator` from `camel-support`. There must be only one such bean, and `clientError` is not used for what it refuses.
+ 
+| Status | Who answers |
+| --- | --- |
+| `400` | Camel, when the validation is on |
+| `415`, `406` | The HTTP server, with Platform HTTP. To leave it to Camel, set `serverRequestValidation=false` on the component. |
+| `404`, `405` | The HTTP server. With contract first, set `unmatchedRequestHandling` to `camel`, see [Unmatched requests](../components/next/rest-openapi-component.md#_unmatched_requests). |
 
-The `Content-Type` of the answer is `application/json` or `application/xml` when the body of the error looks like it, else `text/plain`. Set the header in the validator for another one.
+### With Java Code
 
-With contract-first Rest DSL, the requests that match no operation of the specification can be answered by a bean of the type `RestUnmatchedRequestHandler`. One bean can do both, so all the refused requests get the same format:
+When a template is not enough, add a bean that implements `RestClientRequestValidator`. Camel uses it instead of its own, so let it call the one of Camel, and change the answer: `DefaultRestClientRequestValidator`, or `OpenApiRestClientRequestValidator` of `camel-openapi-validator`.
+
+With contract first, the bean can be a `RestUnmatchedRequestHandler` too, for `404` and `405`. This one answers with `application/problem+json` for all of them:
+
+_Java-only: one format for all refused requests_
 
 ```java
-public class ApiErrors implements RestClientRequestValidator, RestUnmatchedRequestHandler {
+public class ApiErrors
+        implements RestClientRequestValidator, RestUnmatchedRequestHandler {
 
     // the validator that finds the errors
-    private final RestClientRequestValidator validator = new OpenApiRestClientRequestValidator();
+    private final RestClientRequestValidator validator
+            = new OpenApiRestClientRequestValidator();
 
     @Override
     public ValidationError validate(Exchange exchange, ValidationContext context) {
@@ -477,7 +292,8 @@ public class ApiErrors implements RestClientRequestValidator, RestUnmatchedReque
         }
         exchange.getMessage().setHeader(Exchange.CONTENT_TYPE, "application/problem+json");
         return new ValidationError(
-                error.statusCode(), problem(error.statusCode(), "The request is not valid", error.body()));
+                error.statusCode(),
+                problem(error.statusCode(), "The request is not valid", error.body()));
     }
 
     @Override
@@ -507,9 +323,14 @@ public class ApiErrors implements RestClientRequestValidator, RestUnmatchedReque
 }
 ```
 
-This bean is used by a service such as:
+There can be only one such bean. `clientError` is not used for what the bean refuses.
 
-```java
-rest().clientRequestValidation(true)
-    .openApi().specification("petstore-v3.json").unmatchedRequestHandling("camel");
+## Checking the Answers
+
+Camel can also check what _your service_ answers. This is for development, as the client gets a `500` when something is wrong:
+
+```properties
+camel.rest.client-response-validation = true
 ```
+
+It compares the status, the `Content-Type` and the headers with the `responseMessage` of the verb, and checks that the JSON is valid.

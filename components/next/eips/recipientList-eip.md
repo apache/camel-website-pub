@@ -1,12 +1,304 @@
 # Recipient List
 
-Camel supports the [Recipient List](https://www.enterpriseintegrationpatterns.com/RecipientList.html) from the [EIP patterns](enterprise-integration-patterns.md).
-
-How do we route a message to a list of dynamically specified recipients?
+Sends a copy of the message to each endpoint of a list. The list comes from an expression, so it can be another one for each message.
 
 ![A recipient list sends a copy of the message to A, B and D, and not to C](_images/eip/RecipientList.gif)
 
-Define a channel for each recipient. Then use a Recipient List to inspect an incoming message, determine the list of desired recipients, and forward the message to all channels associated with the recipients in the list.
+It is the [Recipient List](https://www.enterpriseintegrationpatterns.com/patterns/messaging/RecipientList.html) from the [EIP patterns](enterprise-integration-patterns.md). When the places are always the same, use [Multicast](multicast-eip.md). For a single endpoint with a value of the message in it, use [To D](toD-eip.md). For more, see [Which Router?](choice-eip.md#_which_router)
+
+## Example
+
+A method of a bean decides who gets an order:
+
+_Java-only: a bean that returns the endpoints_
+
+```java
+@BindToRegistry("whoGetsIt")
+public class WhoGetsIt {
+
+    public List<String> endpoints(String order) {
+        if (order.contains("urgent")) {
+            return List.of("jms:queue:urgent", "direct:callDriver");
+        }
+        return List.of("jms:queue:normal");
+    }
+}
+```
+
+The route sends the order to each of them, one after the other:
+
+**Java**
+
+```java
+from("direct:order")
+    .recipientList().method("whoGetsIt", "endpoints")
+    .log("The order is sent");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="direct:order"/>
+  <recipientList>
+    <method ref="whoGetsIt" method="endpoints"/>
+  </recipientList>
+  <log message="The order is sent"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:order
+      steps:
+        - recipientList:
+            expression:
+              method:
+                ref: whoGetsIt
+                method: endpoints
+        - log:
+            message: "The order is sent"
+```
+
+-   Each endpoint gets the message as it was before. It does not see what the others have done to it.
+    
+-   When the list is empty or `null`, nothing is sent, and the route goes on with the same message.
+    
+
+> **Warning**
+> Do not take the endpoints from a message that comes from outside, such as a header of an HTTP request. The sender could then choose any endpoint, also a file or another system. Decide in your own code, as above.
+
+## The List
+
+The expression returns a collection, an array, an iterator, or a `String` with commas between the endpoints. Spaces around them do no harm. This one uses a property, with a semicolon as the `delimiter`:
+
+```properties
+order.receivers = jms:queue:orders; file:archive?fileExist=Append
+```
+
+**Java**
+
+```java
+from("direct:order")
+    .recipientList(constant("{{order.receivers}}"), ";");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="direct:order"/>
+  <recipientList delimiter=";">
+    <constant>{{order.receivers}}</constant>
+  </recipientList>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:order
+      steps:
+        - recipientList:
+            delimiter: ";"
+            expression:
+              constant:
+                expression: "{{order.receivers}}"
+```
+
+Use another delimiter when an endpoint URI has a comma in it.
+
+Camel keeps up to 1,000 endpoints in a cache. When your URIs are always different, set `cacheSize` to `-1` to turn it off.
+
+## The Replies
+
+The route goes on with the reply of the _last_ endpoint. To join all the replies, set an [aggregation strategy](aggregation-strategy.md):
+
+**Java**
+
+```java
+from("direct:order")
+    .recipientList(method("whoGetsIt", "endpoints"))
+        .aggregationStrategy(new GroupedBodyAggregationStrategy())
+    .end()
+    .log("Replies: ${body}");
+```
+
+**XML**
+
+```xml
+<camel>
+
+  <bean name="toList"
+        type="org.apache.camel.processor.aggregate.GroupedBodyAggregationStrategy"/>
+
+  <route>
+    <from uri="direct:order"/>
+    <recipientList aggregationStrategy="toList">
+      <method ref="whoGetsIt" method="endpoints"/>
+    </recipientList>
+    <log message="Replies: ${body}"/>
+  </route>
+
+</camel>
+```
+
+**YAML**
+
+```yaml
+- beans:
+    - name: toList
+      type: org.apache.camel.processor.aggregate.GroupedBodyAggregationStrategy
+- route:
+    from:
+      uri: direct:order
+      steps:
+        - recipientList:
+            aggregationStrategy: toList
+            expression:
+              method:
+                ref: whoGetsIt
+                method: endpoints
+        - log:
+            message: "Replies: ${body}"
+```
+
+To go on with the original message, use `UseOriginalAggregationStrategy`.
+
+### Waiting for a JMS Reply
+
+In a route that starts with a file or a timer, nobody waits for an answer, so JMS sends the message and does not wait either. To wait for a reply from one of the endpoints, add `exchangePattern=InOut` to its URI, such as `jms:queue:orders?exchangePattern=InOut`. This only changes this call, and not the rest of the route. See [Request Reply](requestReply-eip.md).
+
+## When an Endpoint Fails
+
+ 
+| Setting | What happens |
+| --- | --- |
+| The default | The other endpoints still get the message. At the end, the message fails with the last error. |
+| `stopOnException` | The endpoints after the one that failed do not get the message. |
+| `aggregationStrategy` | The strategy gets the errors and decides, see [As a Java Class](aggregation-strategy.md#_as_a_java_class) |
+| `shareUnitOfWork` | An error of one endpoint makes the whole message fail, also when it went to a dead letter channel |
+
+A URI that is not valid, such as one with a component that does not exist, is different. The message fails, and _none_ of the endpoints gets it. With `ignoreInvalidEndpoints`, Camel skips it, and the log says so only on the `DEBUG` level.
+
+## At the Same Time
+
+With `parallelProcessing`, up to 10 endpoints are called at the same time. With `timeout`, the route waits only this long for all of them together:
+
+**Java**
+
+```java
+from("direct:quote")
+    .recipientList(method("whoGetsIt", "endpoints"))
+        .parallelProcessing().timeout(2000)
+        .aggregationStrategy(new GroupedBodyAggregationStrategy())
+    .end()
+    .to("direct:bestQuote");
+```
+
+**XML**
+
+```xml
+<camel>
+
+  <bean name="toList"
+        type="org.apache.camel.processor.aggregate.GroupedBodyAggregationStrategy"/>
+
+  <route>
+    <from uri="direct:quote"/>
+    <recipientList parallelProcessing="true" timeout="2s"
+                   aggregationStrategy="toList">
+      <method ref="whoGetsIt" method="endpoints"/>
+    </recipientList>
+    <to uri="direct:bestQuote"/>
+  </route>
+
+</camel>
+```
+
+**YAML**
+
+```yaml
+- beans:
+    - name: toList
+      type: org.apache.camel.processor.aggregate.GroupedBodyAggregationStrategy
+- route:
+    from:
+      uri: direct:quote
+      steps:
+        - recipientList:
+            parallelProcessing: true
+            timeout: 2s
+            aggregationStrategy: toList
+            expression:
+              method:
+                ref: whoGetsIt
+                method: endpoints
+        - to:
+            uri: direct:bestQuote
+```
+
+-   After the timeout, the route goes on with the replies that are there. The calls that are too late can still go on in the background, so the other system may have done its work.
+    
+-   Without an aggregation strategy, the reply of the last endpoint _in the list_ goes on. With `streaming`, it is the one that came last.
+    
+-   For another number of threads, set `executorService` to a [thread pool or thread pool profile](../../../manual/threading-model.md).
+    
+-   The steps after the Recipient List run on a thread of the pool. To go on with the first thread, set `synchronous`.
+    
+
+## The Annotation
+
+You can also put `@RecipientList` on the method. The bean then sends the message itself, and the route only calls the bean. The annotation has the same options:
+
+_Java-only: a bean that is a recipient list_
+
+```java
+@BindToRegistry("sendOrder")
+public class SendOrder {
+
+    @RecipientList(parallelProcessing = true)
+    public List<String> endpoints(String order) {
+        return List.of("jms:queue:orders", "direct:audit");
+    }
+}
+```
+
+**Java**
+
+```java
+from("direct:order")
+    .bean("sendOrder", "endpoints");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="direct:order"/>
+  <bean ref="sendOrder" method="endpoints"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:order
+      steps:
+        - bean:
+            ref: sendOrder
+            method: endpoints
+```
+
+> **Warning**
+> Call such a method only with [Bean](bean-eip.md). From a Recipient List, the message is sent twice: first by the method, and then to what the reply says.
 
 ## Options
 
@@ -47,9 +339,6 @@ The message body at each side of the Recipient List EIP: _EIP input_ is the body
 
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../../manual/body-types.md).
 
-> **Tip**
-> See the `cacheSize` option for more details on _how much cache_ to use depending on how many or few unique endpoints are used.
-
 ## Exchange properties
 
 The Recipient List eip supports the following exchange properties which are listed below.
@@ -61,590 +350,3 @@ The exchange properties are set on the `Exchange` by the EIP, unless otherwise s
 | --- | --- | --- | --- |
 | **CamelRecipientListEndpoint** | The endpoint uri of this recipient list. |  | String |
 | **CamelToEndpoint** | Endpoint URI where this Exchange is being sent to. |  | String |
-
-## Using Recipient List
-
-The Recipient List EIP allows routing **the same** message to a number of [endpoints](../../../manual/endpoint.md) and process them in a different way.
-
-There can be one or more destinations, and Camel will execute them sequentially (by default). However, a parallel mode exists which allows processing messages concurrently.
-
-The Recipient List EIP has many features and is based on the [Multicast](multicast-eip.md) EIP. For example, the Recipient List EIP is capable of aggregating each message into a single _response_ message as the result after the Recipient List EIP.
-
-Without an `aggregationStrategy`, the message after the Recipient List is the reply of the last recipient (with `streaming=true`, the reply that completed last). Each recipient gets its own copy of the message, so the headers and the body that the other recipients set are lost, and a recipient does not see what an earlier one set. To pass a header from one endpoint to the next, use the [Routing Slip](routingSlip-eip.md), which sends one message through the endpoints in sequence.
-
-### Using Static Recipient List
-
-The following example shows how to route a request from an input `queue:a` endpoint to a static list of destinations, using `constant`:
-
-**Java**
-
-```java
-from("jms:queue:a")
-    .recipientList(constant("seda:x,seda:y,seda:z"));
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="jms:queue:a"/>
-    <recipientList>
-        <constant>seda:x,seda:y,seda:z</constant>
-    </recipientList>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: jms:queue:a
-      steps:
-        - recipientList:
-            expression:
-              constant:
-                expression: "seda:x,seda:y,seda:z"
-```
-
-### Using Dynamic Recipient List
-
-Usually one of the main reasons for using the Recipient List pattern is that the list of recipients is dynamic and calculated at runtime.
-
-The following example demonstrates how to create a dynamic recipient list using an [Expression](../../../manual/expression.md) (which in this case extracts a named header value dynamically) to calculate the list of endpoints; which are either of type `Endpoint` or are converted to a `String` and then resolved using the endpoint URIs (separated by comma).
-
-**Java**
-
-```java
-from("jms:queue:a")
-    .recipientList(header("foo"));
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="jms:queue:a"/>
-    <recipientList>
-        <header>foo</header>
-    </recipientList>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: jms:queue:a
-      steps:
-        - recipientList:
-            expression:
-              header:
-                expression: foo
-```
-
-#### Computing the recipients with a bean method
-
-The recipients can also come from a method of a Java bean, with the [Bean](../languages/bean-language.md) language. The method returns the endpoint URIs, for example as a `List<String>`:
-
-```java
-public class MyRouter {
-
-    public List<String> route(String body) {
-        if (body.contains("urgent")) {
-            return List.of("jms:queue:urgent", "direct:audit");
-        }
-        return List.of("jms:queue:normal");
-    }
-}
-```
-
-Then call the method from the Recipient List, here with the bean bound in the registry as `myRouter`:
-
-**Java**
-
-```java
-from("jms:queue:a")
-    .recipientList().method("myRouter", "route");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="jms:queue:a"/>
-    <recipientList>
-        <method ref="myRouter" method="route"/>
-    </recipientList>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: jms:queue:a
-      steps:
-        - recipientList:
-            expression:
-              method:
-                ref: myRouter
-                method: route
-```
-
-#### How is dynamic destinations evaluated
-
-The dynamic list of recipients that are defined in the header must be iterable such as:
-
--   `java.util.Collection`
-    
--   `java.util.Iterator`
-    
--   arrays
-    
--   `org.w3c.dom.NodeList`
-    
--   a single `String` with values separated by comma (the delimiter configured)
-    
--   any other type will be regarded as a single value
-    
-
-### Configuring delimiter for dynamic destinations
-
-You can set the `delimiter` option for setting a delimiter to be used if the header value is a single `String` with multiple separated endpoints. By default, Camel uses comma as delimiter, but this option lets you specify a custom delimiter to use instead.
-
-**Java**
-
-In Java DSL, you specify the delimiter as second parameter:
-
-```java
-from("direct:a")
-    .recipientList(header("myHeader"), ";");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:a"/>
-  <!-- use semicolon as a delimiter for String-based values -->
-  <recipientList delimiter=";">
-    <header>myHeader</header>
-  </recipientList>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:a
-      steps:
-        - recipientList:
-            delimiter: ";"
-            expression:
-              header:
-                expression: myHeader
-```
-
-So if **myHeader** contains a `String` with the value `"activemq:queue:foo;activemq:topic:hello ; log:bar"` then Camel will split the `String` using the delimiter, which is a semicolon, resulting into three endpoints to send to. You can use spaces between the endpoints as Camel will trim the value when it looks up the endpoint to send to.
-
-### Using parallel processing
-
-The Recipient List supports `parallelProcessing` similar to what [Multicast](multicast-eip.md) and [Split](split-eip.md) EIPs have as well. When using parallel processing, then a thread pool is used to have concurrent tasks sending the `Exchange` to multiple recipients concurrently.
-
-You can enable parallel mode using `parallelProcessing` as shown:
-
-**Java**
-
-```java
-from("direct:a")
-    .recipientList(header("myHeader")).parallelProcessing();
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="direct:a"/>
-    <recipientList parallelProcessing="true">
-        <header>myHeader</header>
-    </recipientList>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:a
-      steps:
-        - recipientList:
-            parallelProcessing: true
-            expression:
-              header:
-                expression: myHeader
-```
-
-> **Important**
-> When parallel processing is enabled, then the Camel routing engin will continue processing using last used thread from the parallel thread pool. However, if you want to use the original thread that called the recipient list, then make sure to enable the synchronous option as well.
-
-#### Using custom thread pool
-
-A thread pool is only used for `parallelProcessing`. You supply your own custom thread pool via the `executorService` option (see Camel’s Threading Model), the same way you would do it for the `aggregationStrategy`. By default, Camel uses a thread pool with 10 threads (subject to change in future versions).
-
-The Recipient List EIP will by default continue to process the entire exchange even in case one of the sub messages will throw an exception during routing.
-
-For example, if you want to route to three destinations and the second destination fails by an exception. What Camel does by default is to process the remainder destinations. You have the chance to deal with the exception when aggregating using an `AggregationStrategy`.
-
-But sometimes you want the Camel to stop and let the exception be propagated back, and let the Camel [Error Handler](../../../manual/error-handler.md) handle it. You can do this by specifying that it should stop in case of an exception occurred. This is done by the `stopOnException` option as shown below:
-
-**Java**
-
-```java
-from("direct:start")
-    .recipientList(header("whereTo")).stopOnException()
-    .to("mock:result");
-
-    from("direct:foo").to("mock:foo");
-
-    from("direct:bar").process(new MyProcessor()).to("mock:bar");
-
-    from("direct:baz").to("mock:baz");
-```
-
-**XML**
-
-```xml
-<routes>
-    <route>
-        <from uri="direct:start"/>
-        <recipientList stopOnException="true">
-            <header>whereTo</header>
-        </recipientList>
-        <to uri="mock:result"/>
-    </route>
-
-    <route>
-        <from uri="direct:foo"/>
-        <to uri="mock:foo"/>
-    </route>
-
-    <route>
-        <from uri="direct:bar"/>
-        <process ref="myProcessor"/>
-        <to uri="mock:bar"/>
-    </route>
-
-    <route>
-        <from uri="direct:baz"/>
-        <to uri="mock:baz"/>
-    </route>
-</routes>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - recipientList:
-            stopOnException: true
-            expression:
-              header:
-                expression: whereTo
-        - to:
-            uri: mock:result
-- route:
-    from:
-      uri: direct:foo
-      steps:
-        - to:
-            uri: mock:foo
-- route:
-    from:
-      uri: direct:bar
-      steps:
-        - process:
-            ref: myProcessor
-        - to:
-            uri: mock:bar
-- route:
-    from:
-      uri: direct:baz
-      steps:
-        - to:
-            uri: mock:baz
-```
-
-In this example suppose a message is sent with the header `whereTo=direct:foo,direct:bar,direct:baz` that means the recipient list sends messages to those three endpoints.
-
-Now suppose that the `MyProcessor` is causing a failure and throws an exception. This means the Recipient List EIP will stop after this, and not the last route (`direct:baz`).
-
-### Ignore invalid endpoints
-
-The Recipient List supports `ignoreInvalidEndpoints` (like [Routing Slip](routingSlip-eip.md) EIP). You can use it to skip endpoints which are invalid.
-
-**Java**
-
-```java
-from("direct:a")
-    .recipientList(header("myHeader")).ignoreInvalidEndpoints();
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="direct:a"/>
-    <recipientList ignoreInvalidEndpoints="true">
-        <header>myHeader</header>
-    </recipientList>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:a
-      steps:
-        - recipientList:
-            ignoreInvalidEndpoints: true
-            expression:
-              header:
-                expression: myHeader
-```
-
-Then let us say the `myHeader` contains the following two endpoints `direct:foo,xxx:bar`. The first endpoint is valid and works. However, the second one is invalid and will just be ignored. Camel logs at DEBUG level about it, so you can see why the endpoint was invalid.
-
-### Using timeout
-
-If you use `parallelProcessing` then you can configure a total `timeout` value in millis.
-
-Camel will then process the messages in parallel until the timeout is hit. This allows you to continue processing if one message consumer is slow. For example, you can set a timeout value of 20 sec.
-
-> **Warning**
-> Tasks may keep running
->
-> If the timeout is reached with running tasks still remaining, certain tasks for which it is challenging for Camel to shut down in a graceful manner may continue to run. So use this option with a bit of care.
-
-For example, in the unit test below, you can see that we multicast the message to three destinations. We have a timeout of 250 milliseconds, which means only the last two messages can be completed within the timeframe. This means we will only aggregate the last two which yields a result aggregation which outputs "BC".
-
-**Java**
-
-```java
-from("direct:start")
-    .multicast(new AggregationStrategy() {
-            public Exchange aggregate(Exchange oldExchange, Exchange newExchange) {
-                if (oldExchange == null) {
-                    return newExchange;
-                }
-
-                String body = oldExchange.getIn().getBody(String.class);
-                oldExchange.getIn().setBody(body + newExchange.getIn().getBody(String.class));
-                return oldExchange;
-            }
-        })
-        .parallelProcessing().timeout(250).to("direct:a", "direct:b", "direct:c")
-    // use end to indicate end of multicast route
-    .end()
-    .to("mock:result");
-
-from("direct:a").delay(1000).to("mock:A").setBody(constant("A"));
-
-from("direct:b").to("mock:B").setBody(constant("B"));
-
-from("direct:c").to("mock:C").setBody(constant("C"));
-```
-
-**XML**
-
-```xml
-<routes>
-    <route>
-        <from uri="direct:start"/>
-        <multicast aggregationStrategy="myStrategy" parallelProcessing="true" timeout="250">
-            <to uri="direct:a"/>
-            <to uri="direct:b"/>
-            <to uri="direct:c"/>
-        </multicast>
-        <to uri="mock:result"/>
-    </route>
-
-    <route>
-        <from uri="direct:a"/>
-        <delay>
-            <constant>1000</constant>
-        </delay>
-        <to uri="mock:A"/>
-        <setBody>
-            <constant>A</constant>
-        </setBody>
-    </route>
-
-    <route>
-        <from uri="direct:b"/>
-        <to uri="mock:B"/>
-        <setBody>
-            <constant>B</constant>
-        </setBody>
-    </route>
-
-    <route>
-        <from uri="direct:c"/>
-        <to uri="mock:C"/>
-        <setBody>
-            <constant>C</constant>
-        </setBody>
-    </route>
-</routes>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - multicast:
-            aggregationStrategy: myStrategy
-            parallelProcessing: true
-            timeout: "250"
-            steps:
-              - to:
-                  uri: direct:a
-              - to:
-                  uri: direct:b
-              - to:
-                  uri: direct:c
-        - to:
-            uri: mock:result
-- route:
-    from:
-      uri: direct:a
-      steps:
-        - delay:
-            expression:
-              constant:
-                expression: "1000"
-        - to:
-            uri: mock:A
-        - setBody:
-            expression:
-              constant:
-                expression: A
-- route:
-    from:
-      uri: direct:b
-      steps:
-        - to:
-            uri: mock:B
-        - setBody:
-            expression:
-              constant:
-                expression: B
-- route:
-    from:
-      uri: direct:c
-      steps:
-        - to:
-            uri: mock:C
-        - setBody:
-            expression:
-              constant:
-                expression: C
-- beans:
-    - name: myStrategy
-      type: com.foo.MyAggregationStrategy
-```
-
-By default, if a timeout occurs the `AggregationStrategy` is not invoked. However, you can implement the `timeout` method: This allows you to deal with the timeout in the `AggregationStrategy` if you really need to.
-
-> **Note**
-> Timeout is total
->
-> The timeout is total, which means that after X time, Camel will aggregate the messages which have completed within the timeframe. The remainder will be canceled. Camel will also only invoke the `timeout` method in the `AggregationStrategy` once, for the first index which caused the timeout.
-
-### Using ExchangePattern in recipients
-
-The recipient list will by default use the current Exchange Pattern. Though one can imagine use-cases where one wants to send a message to a recipient using a different exchange pattern. For example, you may have a route that initiates as an `InOnly` route, but want to use `InOut` exchange pattern with a recipient list. You can configure the exchange pattern directly in the recipient endpoints.
-
-For example, in the route below we pick up new files (which will be started as `InOnly`) and then route to a recipient list. As we want to use `InOut` with the ActiveMQ (JMS) endpoint we can now specify this using the `exchangePattern=InOut` option. Then the response from the JMS request/reply will then be continued routed, and thus the response is what will be stored in as a file in the outbox directory.
-
-**Java**
-
-```java
-from("file:inbox")
-    // the exchange pattern is InOnly initially when using a file route
-    .recipientList().constant("activemq:queue:inbox?exchangePattern=InOut")
-    .to("file:outbox");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="file:inbox"/>
-    <recipientList>
-        <constant>activemq:queue:inbox?exchangePattern=InOut</constant>
-    </recipientList>
-    <to uri="file:outbox"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: file:inbox
-      steps:
-        - recipientList:
-            expression:
-              constant:
-                expression: activemq:queue:inbox?exchangePattern=InOut
-        - to:
-            uri: file:outbox
-```
-
-> **Warning**
-> The recipient list will not alter the original exchange pattern. So in the example above the exchange pattern will still be `InOnly` when the message is routed to the `file:outbox endpoint`. If you want to alter the exchange pattern permanently then use `.setExchangePattern` in the route.
->
-> See more details at [Event Message](requestReply-eip.md#_event_message) and [Request Reply](requestReply-eip.md) EIPs.
-
-## @RecipientList annotation
-
-You can also use [Bean Integration](../../../manual/bean-integration.md) with the `@RecipientList` annotation on a Java bean method. When Camel invokes the method, it sends the message to the endpoints that the method returns. The annotation has the options of the Recipient List, such as `delimiter`, `parallelProcessing` and `stopOnException`.
-
-```java
-public class MyRouter {
-
-    @RecipientList
-    public String[] route(String body) {
-        return new String[] { "jms:queue:urgent", "direct:audit" };
-    }
-}
-```
-
-Call the method with the [Bean](bean-eip.md) EIP:
-
-```java
-from("jms:queue:a")
-    .bean("myRouter", "route");
-```
-
-> **Warning**
-> Do not call a method annotated with `@RecipientList` from the Recipient List EIP, such as `.recipientList().method("myRouter", "route")`. The method sends the message to the recipients on its own, and then the Recipient List EIP uses the reply as the list of recipients. Use either the annotation with the Bean EIP, or a plain method with the Recipient List EIP.
-
-## See Also
-
-Because Recipient List EIP is based on the [Multicast](multicast-eip.md), then you can find more information in [Multicast](multicast-eip.md) EIP about features that are also available with Recipient List EIP.

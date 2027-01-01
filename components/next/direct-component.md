@@ -62,6 +62,8 @@ Where _someId_ can be any string to uniquely identify the endpoint.
 
 ## Usage
 
+![Direct and SEDA: with Direct, one thread runs your route, the other route and your next step. With SEDA and InOnly, your next step runs at once, and another thread takes the message from the queue. With SEDA and InOut, your route waits for the answer of the other route](_images/direct-seda-threads.svg)
+
 The route that consumes from a direct endpoint runs in the thread of the producer, and the producer continues with the message as that route leaves it. A direct endpoint is therefore called like a method: from Java code, call a route with `requestBody` of a [ProducerTemplate](../../manual/producertemplate.md) to get its reply:
 
 ```java
@@ -117,17 +119,18 @@ from("direct:processOrder")
 **XML**
 
 ```xml
-<route>
- <from uri="activemq:queue:order.in"/>
- <to uri="bean:orderService?method=validate"/>
- <to uri="direct:processOrder"/>
-</route>
-
-<route>
- <from uri="direct:processOrder"/>
- <to uri="bean:orderService?method=process"/>
- <to uri="activemq:queue:order.out"/>
-</route>
+<routes>
+  <route>
+   <from uri="activemq:queue:order.in"/>
+   <to uri="bean:orderService?method=validate"/>
+   <to uri="direct:processOrder"/>
+  </route>
+  <route>
+   <from uri="direct:processOrder"/>
+   <to uri="bean:orderService?method=process"/>
+   <to uri="activemq:queue:order.out"/>
+  </route>
+</routes>
 ```
 
 **YAML**

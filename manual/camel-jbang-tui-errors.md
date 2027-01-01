@@ -31,7 +31,7 @@ The Log tab has the same key. `Shift+F8` asks the AI about the ERROR on the scre
 
 ![Shift+F8 in the Log tab with two different ERRORs on the screen](_images/jbang/camel-tui-log-fix-with-ai-pick.png)
 
-The Routes, SQL Trace, Health, Circuit Breaker, Kafka, CVE Audit and Upgrade tabs have the key too:
+The Routes, SQL Trace, Health, Circuit Breaker, Kafka, CVE Audit, Upgrade and [Replay](camel-jbang-tui-testing.md#_replay) tabs have the key too:
 
 -   **Routes**: `Shift+F8` on a route whose exchanges fail asks the AI to fix it, with the steps they fail at, their source lines and the last error of the route. On a route without failures, it asks the AI to explain where the time goes, with its slowest steps.
     

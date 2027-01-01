@@ -164,7 +164,7 @@ The BOM also sets the version of the Camel JARs that other dependencies bring in
 
 Add the artifact of each feature you use. For example, the `org.apache.camel.main.Main` class is in `camel-main`, and the [Component DSL](java-dsl-builders.md#_component_dsl) is in `camel-componentdsl`.
 
-Camel JARs of different versions on the classpath fail at runtime, with errors such as `NoSuchMethodError`, `AbstractMethodError` or `NoClassDefFoundError` between Camel classes. The `camel dependency outdated` command reports such a JAR with the status `mixed` (see [Checking for outdated dependencies](camel-jbang-projects.md#_checking_for_outdated_dependencies)).
+Camel JARs of different versions on the classpath fail at runtime, with errors such as `NoSuchMethodError`, `AbstractMethodError` or `NoClassDefFoundError` between Camel classes. The `camel dependency outdated` command reports such a JAR with the status `mixed` (see [Checking for outdated dependencies](camel-jbang-dependencies.md#_checking_for_outdated_dependencies)).
 
 With Spring Boot, import `org.apache.camel.springboot:camel-spring-boot-bom` instead, and use the Camel starters without a `<version>`. The [camel export](camel-jbang-projects.md) command and the [Camel Maven Archetypes](camel-maven-archetypes.md) create projects that already import the BOM.
 

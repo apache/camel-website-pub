@@ -818,7 +818,7 @@ The `MetricsRoutePolicyFactory` and `MetricsRoutePolicy` supports the following 
 | metricsRegistry |  | Allow using a shared `com.codahale.metrics.MetricRegistry`. If none is provided, then the `metricRegistry` bean is used, or else a new registry that the route policies share (not the registry of the `metrics:` endpoints). |
 | rateUnit | TimeUnit.SECONDS | The unit to use for rate in the metrics reporter or when dumping the statistics as json. |
 | durationUnit | TimeUnit.MILLISECONDS | The unit to use for duration in the metrics reporter or when dumping the statistics as json. |
-| namePattern | `name.routeId.type` | The name pattern to use. Use dot as separators, but you can change that. The values `name`, `routeId`, and `type` will be replaced with actual value. Where `name` is the name of the CamelContext. `routeId` is the name of the route. And `type` is the value of responses. |
+| namePattern | `##name##.##routeId##.##type##` | The name pattern to use. Use dot as separators, but you can change that. The values `##name##`, `##routeId##`, and `##type##` will be replaced with actual value. Where `###name###` is the name of the CamelContext. `###routeId###` is the name of the route. And `###type###` is the value of responses. |
 
 From Java code you can get hold of the `com.codahale.metrics.MetricRegistry` from the `org.apache.camel.component.metrics.routepolicy.MetricsRegistryService` as shown below:
 
@@ -862,7 +862,7 @@ The following options are supported on the factory:
 | metricsRegistry |  | Allow using a shared `com.codahale.metrics.MetricRegistry`. If none is provided, then the `metricRegistry` bean is used, or else a new registry for the message history (not the registry of the `metrics:` endpoints or of the route policies). |
 | rateUnit | TimeUnit.SECONDS | The unit to use for rate in the metrics reporter or when dumping the statistics as json. |
 | durationUnit | TimeUnit.MILLISECONDS | The unit to use for duration in the metrics reporter or when dumping the statistics as json. |
-| namePattern | `name.routeId.id.type` | The name pattern to use. Use dot as separators, but you can change that. The values `name`, `routeId`, `type`, and `id` will be replaced with actual value. Where `name` is the name of the CamelContext. `routeId` is the name of the route. The `id` pattern represents the node id. And `type` is the value of history. |
+| namePattern | `##name##.##routeId##.###id###.##type##` | The name pattern to use. Use dot as separators, but you can change that. The values `##name##`, `##routeId##`, `##type##`, and `###id###` will be replaced with actual value. Where `###name###` is the name of the CamelContext. `###routeId###` is the name of the route. The `###id###` pattern represents the node id. And `###type###` is the value of history. |
 
 At runtime the metrics can be accessed from Java API or JMX, which allows to gather the data as json output.
 

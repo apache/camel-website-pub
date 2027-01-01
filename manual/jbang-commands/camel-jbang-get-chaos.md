@@ -2,7 +2,7 @@
 
 Get the chaos rules of running integrations, or their report (camel-chaos)
 
-Guide: [Camel CLI - Managing Integrations](../camel-jbang-managing.md)
+Guide: [Camel CLI - Chaos Commands](../camel-jbang-chaos.md)
 
 ## Usage
 

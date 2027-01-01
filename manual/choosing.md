@@ -167,7 +167,7 @@ The same CSV file with two orders, read in three ways:
 | Use | When |
 | --- | --- |
 | [onException](exception-clause.md) | The default: the same reaction to an exception wherever it happens, with redelivery. |
-| [doTry](try-catch-finally.md) | Only some steps of a route need another reaction. The error handler, and with it redelivery and `onException`, is not used for these steps. |
+| [doTry](../components/4.22.x/eips/doTry-eip.md) | Only some steps of a route need another reaction. The error handler, and with it redelivery and `onException`, is not used for these steps. |
 | [Dead Letter Channel](../components/4.22.x/eips/dead-letter-channel.md) | A message that fails in the end must be kept somewhere. |
 | [Circuit Breaker](../components/4.22.x/eips/circuitBreaker-eip.md) | Another system is down, and you do not want to call it all the time. |
 

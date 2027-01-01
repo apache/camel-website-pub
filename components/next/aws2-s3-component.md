@@ -1,10 +1,8 @@
 # AWS S3 Storage Service
 
-The AWS2 S3 component supports storing and retrieving objects from/to [Amazon’s S3](https://aws.amazon.com/s3) service.
+Read files from [Amazon S3](https://aws.amazon.com/s3), and store files there. It also works with other stores that have the same API, such as MinIO and Dell ECS.
 
-Prerequisites
-
-You must have a valid Amazon Web Services developer account, and be signed up to use Amazon S3. More information is available at [Amazon S3](https://aws.amazon.com/s3).
+In S3, a file is called an _object_. It is in a _bucket_, and its name is its _key_, such as `invoices/2027/1001.pdf`. There are no real folders: they are only a part of the key.
 
 -   **Category**: Cloud, File
 -   **Use it as**: Consumer (`from`) and producer (`to`)
@@ -51,153 +49,42 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## URI Format
-
-```
-aws2-s3://bucketNameOrArn[?options]
-```
-
 Jump to: [Endpoint Options](#_generated_endpoint) (83) | [Component Options](#_generated_component) (64) | [Message Headers](#_generated_headers) (58) | [Message Body](#_generated_body)
 
-The bucket will be created if it doesn’t already exist.
+## Example
 
-Required S3 component options
-
-You have to provide the amazonS3Client in the Registry or your accessKey and secretKey to access the [Amazon’s S3](https://aws.amazon.com/s3).
-
-## Usage
-
-### Batch Consumer
-
-This component implements the Batch Consumer.
-
-This allows you, for instance, to know how many messages exist in this batch and for instance, let the Aggregator aggregate this number of messages (see the note below when objects of the poll can be skipped).
-
-The consumer lists the objects of a poll, and gets each of them right before its exchange is routed, so that only the objects of the exchanges in flight are in memory, or hold a connection of the HTTP client (with `includeBody=false`). With `ignoreBody=true` it sends a HEAD request instead, which returns the metadata of the object without its content.
-
-> **Note**
-> The batch properties count the listed objects. If an object is skipped when it is got (it was deleted after the listing, for example by another consumer; it cannot be got; or it is a folder and `includeFolders` is `false`), `CamelBatchSize` is higher than the number of exchanges routed for the batch, and possibly no exchange has `CamelBatchComplete` set to `true`. An aggregator with `completionFromBatchConsumer` then does not complete the group of the poll: the group waits for the exchanges of the next poll, and is completed with some of them. When objects can be skipped, for example with `includeFolders=false` and folders in the bucket, or with several consumers of the same bucket (such as several pods of the same application), use `completionTimeout` instead of `completionFromBatchConsumer` (not both): a timeout longer than the time between two exchanges of a poll, and shorter than the `delay` of the consumer minus the `completionTimeoutCheckerInterval` (1 second by default), completes one group per poll.
-
-### S3 Producer operations
-
-Camel-AWS2-S3 component provides the following operation on the producer side:
-
--   copyObject
-    
--   deleteObject
-    
--   deleteObjects
-    
--   listBuckets
-    
--   deleteBucket
-    
--   listObjects
-    
--   getObject (this will return the content of the object as a stream)
-    
--   getObjectRange (this will return the range of the content as a stream)
-    
--   createDownloadLink
-    
--   createUploadLink
-    
--   headBucket
-    
--   headObject
-    
--   restoreObject
-    
--   getObjectTagging
-    
--   putObjectTagging
-    
--   deleteObjectTagging
-    
--   getObjectAcl
-    
--   putObjectAcl
-    
--   createBucket
-    
--   getBucketTagging
-    
--   putBucketTagging
-    
--   deleteBucketTagging
-    
--   getBucketVersioning
-    
--   putBucketVersioning
-    
--   getBucketPolicy
-    
--   putBucketPolicy
-    
--   deleteBucketPolicy
-    
-
-If you don’t specify an operation, explicitly the producer will do:
-
--   a single file upload
-    
--   a multipart upload if multiPartUpload option is enabled
-    
-
-With `multiPartUpload=true`, a body smaller than `partSize` is uploaded with a single PutObject, and a larger body with a multipart upload in parts of `partSize` bytes. A stream whose length is not known (not a file or a stream cache, and no `CamelAwsS3ContentLength` header) is uploaded part by part as it is read, instead of being copied first to find its length: the producer holds one part (`partSize` bytes) in memory. As S3 accepts at most 10,000 parts, such a stream can be at most 10,000 times `partSize` (about 244 GiB with the default `partSize` of 25 MiB): a larger stream fails, and its multipart upload is aborted. A `partSize` of 2 GiB or more does not fit in memory as one part: the stream is then copied first to find its length, as without `multiPartUpload`. See [Large payloads](../../manual/large-payloads.md).
-
-### JSON data type transformer
-
-The `aws2-s3:application-json` data type transformer converts AWS S3 response payloads to JSON strings. It accepts:
-
--   An AWS SDK v2 response or model object, such as `ListObjectsResponse`, `CopyObjectResponse`, `PutObjectResponse`, `DeleteObjectResponse` or an `S3Object` — serializes it to JSON with the AWS member names of its fields.
-    
--   A `List` of AWS SDK v2 model objects, such as the `List<S3Object>` body of `listObjects` — serializes it to a JSON array.
-    
--   A `String`, `byte[]` or `InputStream` body — passes through unchanged. This includes the `ResponseInputStream<GetObjectResponse>` body of `getObject` and `getObjectRange`.
-    
--   Other body types, such as the `Boolean` body of `deleteObject`, pass through unchanged without setting a `Content-Type` header.
-    
-
-The transformer sets the `Content-Type` header to `application/json` when it converts a body. It does not set or remove the header when the body passes through.
-
-The JSON keys are the AWS member names of the SDK model fields (`Contents`, `IsTruncated`, `Key`, `Size`, …​), the names of the AWS API and CLI output, not the Java field names. Fields without a value are omitted, including the lists and maps that the SDK leaves unset; a list or map that is set to an empty value is written as `[]` or `{}`. `Instant` fields are written as epoch milliseconds, `SdkBytes` fields as Base64 strings and enum members as their AWS string value (for example `running` or `STANDARD_IA`). The SDK transport metadata (`sdkHttpResponse`, `responseMetadata`) is not a modeled field and is left out.
-
-Note that `putObject` sets the response fields as headers and leaves the body unchanged, `deleteObject` sets the body to `true`, and `copyObject` sets the body to `CopyObjectResponse` only when `pojoRequest=true`; `listObjects` sets the body to a `List<S3Object>`.
-
-```yaml
-- route:
-    from:
-      uri: direct:listObjects
-      steps:
-        - to:
-            uri: aws2-s3://myBucket
-            parameters:
-              operation: listObjects
-        - transformDataType:
-            toType: aws2-s3:application-json
-        - log:
-            message: "JSON result: ${body}"
-```
-
-## Examples
-
-For example, to read file `hello.txt` from bucket `helloBucket`, use the following snippet:
+The first route stores each file of the folder `invoices` in a bucket. The second route reads them from there, and moves each one to another bucket when it is done:
 
 **Java**
 
 ```java
-from("aws2-s3://helloBucket?accessKey=yourAccessKey&secretKey=yourSecretKey&prefix=hello.txt")
-    .to("file:/var/downloaded");
+from("file:invoices")
+    .setHeader("CamelAwsS3Key", simple("invoices/${file:name}"))
+    .to("aws2-s3:my-bucket");
+
+from("aws2-s3:my-bucket?prefix=invoices/&moveAfterRead=true"
+        + "&destinationBucket=my-archive")
+    .log("Got ${header.CamelAwsS3Key}")
+    .to("bean:invoices?method=pay");
 ```
 
 **XML**
 
 ```xml
-<route>
-  <from uri="aws2-s3://helloBucket?accessKey=yourAccessKey&amp;secretKey=yourSecretKey&amp;prefix=hello.txt"/>
-  <to uri="file:/var/downloaded"/>
-</route>
+<routes>
+  <route>
+    <from uri="file:invoices"/>
+    <setHeader name="CamelAwsS3Key">
+      <simple>invoices/${file:name}</simple>
+    </setHeader>
+    <to uri="aws2-s3:my-bucket"/>
+  </route>
+  <route>
+    <from uri="aws2-s3:my-bucket?prefix=invoices/&amp;moveAfterRead=true&amp;destinationBucket=my-archive"/>
+    <log message="Got ${header.CamelAwsS3Key}"/>
+    <to uri="bean:invoices?method=pay"/>
+  </route>
+</routes>
 ```
 
 **YAML**
@@ -205,242 +92,126 @@ from("aws2-s3://helloBucket?accessKey=yourAccessKey&secretKey=yourSecretKey&pref
 ```yaml
 - route:
     from:
-      uri: aws2-s3://helloBucket
-      parameters:
-        accessKey: yourAccessKey
-        secretKey: yourSecretKey
-        prefix: hello.txt
-      steps:
-        - to:
-            uri: file:/var/downloaded
-```
-
-### Advanced AmazonS3 configuration
-
-If your Camel Application is running behind a firewall or if you need to have more control over the `S3Client` instance configuration, you can create your own instance and refer to it in your Camel aws2-s3 component configuration:
-
-**Java**
-
-```java
-from("aws2-s3://MyBucket?amazonS3Client=#client&delay=5000&maxMessagesPerPoll=5")
-    .to("mock:result");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="aws2-s3://MyBucket?amazonS3Client=#client&amp;delay=5000&amp;maxMessagesPerPoll=5"/>
-  <to uri="mock:result"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: aws2-s3://MyBucket
-      parameters:
-        amazonS3Client: "#client"
-        delay: 5000
-        maxMessagesPerPoll: 5
-      steps:
-        - to:
-            uri: mock:result
-```
-
-### Use KMS with the S3 component
-
-To use AWS KMS to encrypt/decrypt data by using AWS infrastructure, you can use the options introduced in 2.21.x like in the following example
-
-**Java**
-
-```java
-from("file:tmp/test?fileName=test.txt")
-    .setHeader("CamelAwsS3Key", constant("testFile"))
-    .to("aws2-s3://mybucket?amazonS3Client=#client&useAwsKMS=true&awsKMSKeyId=3f0637ad-296a-3dfe-a796-e60654fb128c");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="file:tmp/test?fileName=test.txt"/>
-  <setHeader name="CamelAwsS3Key">
-    <constant>testFile</constant>
-  </setHeader>
-  <to uri="aws2-s3://mybucket?amazonS3Client=#client&amp;useAwsKMS=true&amp;awsKMSKeyId=3f0637ad-296a-3dfe-a796-e60654fb128c"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: file:tmp/test
-      parameters:
-        fileName: test.txt
+      uri: file:invoices
       steps:
         - setHeader:
             name: CamelAwsS3Key
             expression:
-              constant:
-                expression: testFile
+              simple:
+                expression: "invoices/${file:name}"
         - to:
-            uri: aws2-s3://mybucket
+            uri: aws2-s3:my-bucket
+- route:
+    from:
+      uri: aws2-s3:my-bucket
+      parameters:
+        prefix: invoices/
+        moveAfterRead: true
+        destinationBucket: my-archive
+      steps:
+        - log:
+            message: "Got ${header.CamelAwsS3Key}"
+        - to:
+            uri: bean:invoices
             parameters:
-              amazonS3Client: "#client"
-              useAwsKMS: true
-              awsKMSKeyId: "3f0637ad-296a-3dfe-a796-e60654fb128c"
+              method: pay
 ```
 
-> **Tip**
-> The Java example uses the string value `"CamelAwsS3Key"` directly. You can also use the Java constant `AWS2S3Constants.KEY`.
+When you store an object, you must give its key, in the header `CamelAwsS3Key` or the option `keyName`. An object with the same key is replaced.
 
-In this way, you’ll ask S3 to use the KMS key 3f0637ad-296a-3dfe-a796-e60654fb128c, to encrypt the file test.txt. When you ask to download this file, the decryption will be done directly before the download.
+The buckets must exist. For a test, let Camel create them with `autoCreateBucket=true`.
 
-### Static credentials, Default Credential Provider and Profile Credentials Provider
+To try it on your machine, start a local S3 with `camel infra run aws s3`, and use the settings for [other stores](#_other_stores).
 
-You have the possibility of avoiding the usage of explicit static credentials by specifying the useDefaultCredentialsProvider option and set it to true.
+## What Happens to an Object
 
-The order of evaluation for Default Credentials Provider is the following:
+> **Warning**
+> Camel **deletes each object from the bucket** after your route has read it. To keep it, use `moveAfterRead=true` or `deleteAfterRead=false`.
 
--   Java system properties - `aws.accessKeyId` and `aws.secretAccessKey`.
+![How the S3 consumer works. Each poll lists up to 10 objects of the bucket, and gets one after the other for your route. When the route is done, the object is deleted, which is the default, or moved with moveAfterRead=true, or kept with deleteAfterRead=false, and then the next poll reads it again. When the route fails, the object stays in the bucket, and a later poll tries it again](_images/s3-object-life.svg)
+
+With `deleteAfterRead=false`, each poll reads the same objects again. See [Keep the Objects](others/aws2-s3-consumer-examples.md#_keep_the_objects) for what to do about it.
+
+## Connect to S3
+
+Put the settings in `application.properties`, so that they are not in your routes.
+
+### On AWS
+
+On EC2, ECS, EKS or Lambda, your application has a role. Then you need no password:
+
+```properties
+camel.component.aws2-s3.use-default-credentials-provider = true
+camel.component.aws2-s3.region = eu-west-1
+```
+
+It also works on your own machine, when you have logged in with the AWS command line. The AWS library looks in these places, and takes the first one that it finds:
+
+1.  The Java system properties `aws.accessKeyId` and `aws.secretAccessKey`
     
--   Environment variables - `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`.
+2.  The environment variables `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`
     
--   Web Identity Token from AWS STS.
+3.  A web identity token, as EKS gives it to your application
     
--   The shared credentials and config files.
+4.  The files of the AWS command line, in the folder `.aws`
     
--   Amazon ECS container credentials - loaded from the Amazon ECS if the environment variable `AWS_CONTAINER_CREDENTIALS_RELATIVE_URI` is set.
+5.  The role of the ECS container
     
--   Amazon EC2 Instance profile credentials.
+6.  The role of the EC2 machine
     
 
-You have also the possibility of using Profile Credentials Provider, by specifying the useProfileCredentialsProvider option to true and profileCredentialsName to the profile name.
+Without the option `region`, it takes the region from `AWS_REGION` or from these files. The region must be the one of the bucket. With another one, S3 answers `301 Moved Permanently`.
 
-Only one of static, default and profile credentials could be used at the same time.
+### Other Ways to Log In
 
-For more information about this you can look at [AWS credentials documentation](https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html)
+ 
+| You have | Use |
+| --- | --- |
+| An access key | `access-key` and `secret-key`, such as `camel.component.aws2-s3.secret-key = {{env:S3_SECRET}}` |
+| A profile of the AWS command line | `use-profile-credentials-provider = true`, and `profile-credentials-name` for another one than the default |
+| A temporary access key | `use-session-credentials = true`, with `access-key`, `secret-key` and `session-token` |
 
-### Bucket Auto-creation
+Use only one of these ways. See also the [AWS documentation](https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html), and [which permissions you need](others/aws2-s3-producer-operations.md#_minimum_iam_permissions).
 
-With the option `autoCreateBucket` users are able to avoid the auto-creation of an S3 Bucket in case it doesn’t exist. The default for this option is `false`. If set to false, any operation on a not-existent bucket in AWS won’t be successful and an error will be returned.
+### Other Stores
 
-### Moving stuff between a bucket and another bucket
+For MinIO, Dell ECS, or the local S3 of `camel infra run aws s3`, give the address too. These are the settings for the local one:
 
-Some users like to consume stuff from a bucket and move the content in a different one without using the copyObject feature of this component. The producer does not read the `CamelAwsS3BucketName` header that the consumer sets: it writes to the bucket of its own endpoint (or to the bucket of the `CamelAwsS3OverrideBucketName` header). It takes the key from the `CamelAwsS3Key` header, so the object keeps its key in the other bucket.
+```properties
+camel.component.aws2-s3.access-key = accesskey
+camel.component.aws2-s3.secret-key = secretkey
+camel.component.aws2-s3.region = us-east-1
+camel.component.aws2-s3.override-endpoint = true
+camel.component.aws2-s3.uri-endpoint-override = http://localhost:4566
+camel.component.aws2-s3.force-path-style = true
+```
 
-To move objects without such a route, use the `moveAfterRead` and `destinationBucket` options of the consumer (see [Consumer Examples](others/aws2-s3-consumer-examples.md)), or the `copyObject` operation of the producer (see [Producer Operations](others/aws2-s3-producer-operations.md#copyObject)).
+With `force-path-style`, the name of the bucket is in the path of the address, as most of these stores want it. A region is always needed, also when the store has none.
 
-### Using the customer key as encryption
+### Your Own S3 Client
 
-We introduced also the customer key support (an alternative of using KMS). The following code shows an example.
-
-> **Note**
-> Amazon S3 blocks SSE-C by default on the general purpose buckets created since April 2026. An upload with a customer key to such a bucket, also one created by `autoCreateBucket=true`, is rejected with a `403 AccessDenied`. Allow SSE-C on the bucket before you use `useCustomerKey=true`, with `PutBucketEncryption` and `BlockedEncryptionTypes` set to `NONE`. Reading an object already stored with SSE-C is not affected.
-
-_Java-only: programmatic customer key encryption setup_
+For settings that Camel does not have, such as timeouts, make an `S3Client` yourself:
 
 ```java
-String key = UUID.randomUUID().toString();
-byte[] secretKey = generateSecretKey();
-String b64Key = Base64.getEncoder().encodeToString(secretKey);
-String b64KeyMd5 = Md5Utils.md5AsBase64(secretKey);
-
-String awsEndpoint = "aws2-s3://mycamel?autoCreateBucket=false&useCustomerKey=true&customerKeyId=RAW(" + b64Key + ")&customerKeyMD5=RAW(" + b64KeyMd5 + ")&customerAlgorithm=" + AES256.name();
-
-from("direct:putObject")
-    .setHeader("CamelAwsS3Key", constant("test.txt"))
-    .setBody(constant("Test"))
-    .to(awsEndpoint);
+@BindToRegistry("myS3Client")
+public S3Client myS3Client() {
+    return S3Client.builder()
+        .region(Region.EU_WEST_1)
+        .overrideConfiguration(c -> c.apiCallTimeout(Duration.ofSeconds(30)))
+        .build();
+}
 ```
 
-### Using a POJO as body
+When there is only one, Camel uses it for all your S3 endpoints. Otherwise, name it in the endpoint, with `amazonS3Client=#myS3Client`. The options for the region, the credentials and the address have no effect then.
 
-Sometimes building an AWS Request can be complex because of multiple options. We introduce the possibility to use a POJO as the body. In AWS S3 there are multiple operations you can submit, as an example for List objects request, you can do something like:
+## More About S3
 
-_Java-only: POJO request requires building AWS SDK request objects_
-
-```java
-from("direct:aws2-s3")
-    .setBody(ListObjectsV2Request.builder().bucket(bucketName).build())
-    .to("aws2-s3://test?amazonS3Client=#amazonS3Client&operation=listObjects&pojoRequest=true");
-```
-
-In this way, you’ll pass the request directly without the need of passing headers and options specifically related to this operation.
-
-### Create S3 client and add component to registry
-
-Sometimes you would want to perform some advanced configuration using AWS2S3Configuration, which also allows to set the S3 client. You can create and set the S3 client in the component configuration as shown in the following example
-
-_Java-only: programmatic S3 client creation_
-
-```java
-String awsBucketAccessKey = "your_access_key";
-String awsBucketSecretKey = "your_secret_key";
-
-S3Client s3Client = S3Client.builder()
-        .credentialsProvider(StaticCredentialsProvider.create(
-                AwsBasicCredentials.create(awsBucketAccessKey, awsBucketSecretKey)))
-        .region(Region.US_EAST_1).build();
-
-AWS2S3Configuration configuration = new AWS2S3Configuration();
-configuration.setAmazonS3Client(s3Client);
-configuration.setAutoDiscoverClient(true);
-configuration.setBucketName("s3bucket2020");
-configuration.setRegion("us-east-1");
-```
-
-Now you can configure the S3 component (using the configuration object created above) and add it to the registry in the configure method before initialization of routes.
-
-_Java-only: programmatic component registration_
-
-```java
-AWS2S3Component s3Component = new AWS2S3Component(getContext());
-s3Component.setConfiguration(configuration);
-s3Component.setLazyStartProducer(true);
-camelContext.addComponent("aws2-s3", s3Component);
-```
-
-Now your component will be used for all the operations implemented in camel routes.
-
-### Note about using this component for storing and retrieving objects from/to Dell ECS (Elastic Cloud Solutions)
-
-For storing and retrieving objects from/to Dell ECS, both of the `forcePathStyle` and `overrideEndpoint` options need to be set to `true` and using the `uriEndpointOverride` you need to provide your own ECS endpoint.
-
-_Java-only: programmatic Dell ECS configuration_
-
-```java
-String awsBucketAccessKey = "your_access_key";
-String awsBucketSecretKey = "your_secret_key";
-
-S3Client s3Client = S3Client.builder()
-        .credentialsProvider(StaticCredentialsProvider.create(
-                AwsBasicCredentials.create(awsBucketAccessKey, awsBucketSecretKey)))
-        .region(Region.US_EAST_1).build();
-
-AWS2S3Configuration configuration = new AWS2S3Configuration();
-configuration.setForcePathStyle(true);
-configuration.setOverrideEndpoint(true);
-configuration.setUriEndpointOverride("http://ecs1.emc.com:9020");
-```
-
-For more details see [their documentation](https://www.dell.com/support/manuals/en-us/ecs-appliance-/ecs_pub_data_access_guide_3_3_to_3_6/using-the-java-amazon-sdk?guid=guid-149be134-6938-4cd7-9503-cf3ca9d23261&lang=en-us).
-
-## Sub-Pages
-
-For more details on specific features, see:
-
--   [Producer Operations](others/aws2-s3-producer-operations.md) - All producer operation examples with minimum IAM permissions
-    
--   [Streaming Upload](others/aws2-s3-streaming.md) - Streaming upload mode, naming strategies, and timestamp grouping
-    
--   [Consumer Examples](others/aws2-s3-consumer-examples.md) - Consumer patterns including prefix filtering, polling strategies, and done files
-    
+ 
+| You want to | See |
+| --- | --- |
+| Choose which objects to read, move them, read large ones, or read with several applications | [Reading Objects](others/aws2-s3-consumer-examples.md) |
+| Store large files, get one object, list, copy or delete objects, make a download link, or encrypt | [Producer Operations](others/aws2-s3-producer-operations.md) |
+| Write many small messages, such as from Kafka, to one file | [Streaming Upload](others/aws2-s3-streaming.md) |
 
 ## Configuring Options
 
@@ -719,7 +490,7 @@ Enum values:
 
 
  | override | AWSS3RestartingPolicyEnum |
-| **storageClass** (producer) | The storage class of the uploaded objects, a value of the S3 StorageClass such as STANDARD\_IA, INTELLIGENT\_TIERING or GLACIER. The CamelAwsS3StorageClass header replaces it. It applies to PutObject and multipart uploads, also in streaming upload mode, not to copyObject. |  | String |
+| **storageClass** (producer) | The storage class of the uploaded or copied objects, a value of the S3 StorageClass such as STANDARD\_IA, INTELLIGENT\_TIERING or GLACIER. The CamelAwsS3StorageClass header replaces it. It applies to PutObject, multipart uploads (including streaming upload mode), and copyObject. |  | String |
 | **streamingUploadMode** (producer) | Whether the producer uploads the messages in streaming upload mode: it buffers the data of the messages and writes it to objects with multipart uploads, one object for each batch. A batch is complete at batchMessageNumber messages or batchSize bytes, when streamingUploadTimeout runs, or when the producer stops. The objects are named from keyName by the namingStrategy. In this mode the operation option and the headers that name the key or the bucket are not used. | false | boolean |
 | **streamingUploadTimeout** (producer) | The interval in milliseconds at which the producer completes the open uploads in streaming upload mode, whatever their number of messages or size, so that buffered data does not wait for batchMessageNumber or batchSize. It is a fixed interval, not counted from the last message. 0 turns it off. |  | long |
 | **timestampGroupingEnabled** (producer) | Whether in streaming upload mode the producer writes the messages to one object for each time window of timestampWindowSizeMillis, by the timestamp in the timestampHeaderName header, instead of naming the objects by the namingStrategy. The objects are named from keyName and the window in UTC, for example name\_20240101\_0800\_0800-0805.txt. Only used in streaming upload mode. | false | boolean |
@@ -1060,7 +831,7 @@ Enum values:
 
 
  | override | AWSS3RestartingPolicyEnum |
-| **storageClass** (producer) | The storage class of the uploaded objects, a value of the S3 StorageClass such as STANDARD\_IA, INTELLIGENT\_TIERING or GLACIER. The CamelAwsS3StorageClass header replaces it. It applies to PutObject and multipart uploads, also in streaming upload mode, not to copyObject. |  | String |
+| **storageClass** (producer) | The storage class of the uploaded or copied objects, a value of the S3 StorageClass such as STANDARD\_IA, INTELLIGENT\_TIERING or GLACIER. The CamelAwsS3StorageClass header replaces it. It applies to PutObject, multipart uploads (including streaming upload mode), and copyObject. |  | String |
 | **streamingUploadMode** (producer) | Whether the producer uploads the messages in streaming upload mode: it buffers the data of the messages and writes it to objects with multipart uploads, one object for each batch. A batch is complete at batchMessageNumber messages or batchSize bytes, when streamingUploadTimeout runs, or when the producer stops. The objects are named from keyName by the namingStrategy. In this mode the operation option and the headers that name the key or the bucket are not used. | false | boolean |
 | **streamingUploadTimeout** (producer) | The interval in milliseconds at which the producer completes the open uploads in streaming upload mode, whatever their number of messages or size, so that buffered data does not wait for batchMessageNumber or batchSize. It is a fixed interval, not counted from the last message. 0 turns it off. |  | long |
 | **timestampGroupingEnabled** (producer) | Whether in streaming upload mode the producer writes the messages to one object for each time window of timestampWindowSizeMillis, by the timestamp in the timestampHeaderName header, instead of naming the objects by the namingStrategy. The objects are named from keyName and the window in UTC, for example name\_20240101\_0800\_0800-0805.txt. Only used in streaming upload mode. | false | boolean |
@@ -1124,9 +895,9 @@ The AWS S3 Storage Service component supports the following message header(s), w
 | **CamelAwsS3ProducedKey** (producer) Constant: [`PRODUCED_KEY`](https://javadoc.io/doc/org.apache.camel/camel-aws2-s3/latest/org/apache/camel/component/aws2/s3/AWS2S3Constants.html#PRODUCED_KEY) | The key that the producer used for the operation (from the CamelAwsS3Key header or the keyName option), set after the operation. |  | String |
 | **CamelAwsS3DestinationKey** (producer) Constant: [`DESTINATION_KEY`](https://javadoc.io/doc/org.apache.camel/camel-aws2-s3/latest/org/apache/camel/component/aws2/s3/AWS2S3Constants.html#DESTINATION_KEY) | The key of the copy that the copyObject operation creates in the destination bucket. Required by copyObject. |  | String |
 | **CamelAwsS3LastModified** (common) Constant: [`LAST_MODIFIED`](https://javadoc.io/doc/org.apache.camel/camel-aws2-s3/latest/org/apache/camel/component/aws2/s3/AWS2S3Constants.html#LAST_MODIFIED) | The value of the Last-Modified header, indicating the date and time at which Amazon S3 last recorded a modification to the associated object. |  | Date |
-| **CamelAwsS3StorageClass** (common) Constant: [`STORAGE_CLASS`](https://javadoc.io/doc/org.apache.camel/camel-aws2-s3/latest/org/apache/camel/component/aws2/s3/AWS2S3Constants.html#STORAGE_CLASS) | The storage class of the object, set by the consumer and the getObject operation. An upload uses it instead of the storageClass option. |  | String |
+| **CamelAwsS3StorageClass** (common) Constant: [`STORAGE_CLASS`](https://javadoc.io/doc/org.apache.camel/camel-aws2-s3/latest/org/apache/camel/component/aws2/s3/AWS2S3Constants.html#STORAGE_CLASS) | The storage class of the object, set by the consumer and the getObject operation. An upload or copyObject operation uses it instead of the storageClass option. |  | String |
 | **CamelAwsS3VersionId** (common) Constant: [`VERSION_ID`](https://javadoc.io/doc/org.apache.camel/camel-aws2-s3/latest/org/apache/camel/component/aws2/s3/AWS2S3Constants.html#VERSION_ID) | (producer) The **optional** version ID of the newly uploaded object. (consumer) The version ID of the associated Amazon S3 object if available. Version IDs are only assigned to objects when an object is uploaded to an Amazon S3 bucket that has object versioning enabled. |  | String |
-| **CamelAwsS3CannedAcl** (producer) Constant: [`CANNED_ACL`](https://javadoc.io/doc/org.apache.camel/camel-aws2-s3/latest/org/apache/camel/component/aws2/s3/AWS2S3Constants.html#CANNED_ACL) | The canned ACL to apply to the uploaded object, and the one that the putObjectAcl operation sets (required there). The value is the name of a constant of `software.amazon.awssdk.services.s3.model.ObjectCannedACL`, such as PRIVATE or BUCKET\_OWNER\_FULL\_CONTROL. |  | String |
+| **CamelAwsS3CannedAcl** (producer) Constant: [`CANNED_ACL`](https://javadoc.io/doc/org.apache.camel/camel-aws2-s3/latest/org/apache/camel/component/aws2/s3/AWS2S3Constants.html#CANNED_ACL) | The canned ACL to apply to the uploaded or copied object, and the one that the putObjectAcl operation sets (required there). Accepts either an S3 canned ACL value (such as private, public-read or bucket-owner-full-control) or the name of a constant of `software.amazon.awssdk.services.s3.model.ObjectCannedACL` (such as PRIVATE or BUCKET\_OWNER\_FULL\_CONTROL). |  | String |
 | **CamelAwsS3Acl** (producer) Constant: [`ACL`](https://javadoc.io/doc/org.apache.camel/camel-aws2-s3/latest/org/apache/camel/component/aws2/s3/AWS2S3Constants.html#ACL) | 
 A canned ACL, as a BucketCannedACL, whose value (such as private or public-read) is applied to the uploaded object. It replaces CamelAwsS3CannedAcl when both are set.
 
@@ -1250,7 +1021,7 @@ Enum values:
 | **CamelAwsS3DownloadLinkBrowserCompatible** (producer) Constant: [`DOWNLOAD_LINK_BROWSER_COMPATIBLE`](https://javadoc.io/doc/org.apache.camel/camel-aws2-s3/latest/org/apache/camel/component/aws2/s3/AWS2S3Constants.html#DOWNLOAD_LINK_BROWSER_COMPATIBLE) | Whether the link of the createDownloadLink operation works from a browser, without other headers or payload than the URL. Set by createDownloadLink. |  | boolean |
 | **CamelAwsS3DownloadLinkHttpRequestHeaders** (producer) Constant: [`DOWNLOAD_LINK_HTTP_REQUEST_HEADERS`](https://javadoc.io/doc/org.apache.camel/camel-aws2-s3/latest/org/apache/camel/component/aws2/s3/AWS2S3Constants.html#DOWNLOAD_LINK_HTTP_REQUEST_HEADERS) | The HTTP headers that a request to the link of createDownloadLink must send, set when the link is not browser compatible. |  | Map |
 | **CamelAwsS3DownloadLinkSignedPayload** (producer) Constant: [`DOWNLOAD_LINK_SIGNED_PAYLOAD`](https://javadoc.io/doc/org.apache.camel/camel-aws2-s3/latest/org/apache/camel/component/aws2/s3/AWS2S3Constants.html#DOWNLOAD_LINK_SIGNED_PAYLOAD) | The payload that a request to the link of createDownloadLink must send, set when the link is not browser compatible and has a signed payload. |  | String |
-| **CamelAwsS3Metadata** (common) Constant: [`METADATA`](https://javadoc.io/doc/org.apache.camel/camel-aws2-s3/latest/org/apache/camel/component/aws2/s3/AWS2S3Constants.html#METADATA) | The user-defined metadata of the object (the x-amz-meta-\* headers), as a map. An upload stores it with the object (not in streaming upload mode), and the consumer and the getObject operation set it. More details about metadata [here](https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingMetadata.html). |  | Map |
+| **CamelAwsS3Metadata** (common) Constant: [`METADATA`](https://javadoc.io/doc/org.apache.camel/camel-aws2-s3/latest/org/apache/camel/component/aws2/s3/AWS2S3Constants.html#METADATA) | The user-defined metadata of the object (the x-amz-meta-\* headers), as a map. An upload stores it with the object (not in streaming upload mode), copyObject applies it with MetadataDirective.REPLACE when non-empty (which replaces system metadata too, forwarding CamelAwsS3ContentType, CamelAwsS3ContentControl, CamelAwsS3ContentDisposition and CamelAwsS3ContentEncoding when set), and the consumer and the getObject operation set it. More details about metadata [here](https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingMetadata.html). |  | Map |
 | **CamelMessageTimestamp** (common) Constant: [`MESSAGE_TIMESTAMP`](https://javadoc.io/doc/org.apache.camel/camel-aws2-s3/latest/org/apache/camel/component/aws2/s3/AWS2S3Constants.html#MESSAGE_TIMESTAMP) | The timestamp of the message: the last modified time of the object. |  | long |
 | **CamelHttpResponseCode** (producer) Constant: [`HTTP_RESPONSE_CODE`](https://javadoc.io/doc/org.apache.camel/camel-aws2-s3/latest/org/apache/camel/component/aws2/s3/AWS2S3Constants.html#HTTP_RESPONSE_CODE) | Set by the producer after most operations, and after a streaming upload: the HTTP status code of the response of S3, as an Integer. |  | Integer |
 | **CamelAwsS3Prefix** (common) Constant: [`PREFIX`](https://javadoc.io/doc/org.apache.camel/camel-aws2-s3/latest/org/apache/camel/component/aws2/s3/AWS2S3Constants.html#PREFIX) | The prefix of the listObjects operation: only the objects whose key begins with it are listed. It replaces the prefix option. |  |  |

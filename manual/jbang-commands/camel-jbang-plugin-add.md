@@ -2,7 +2,7 @@
 
 Add a plugin, such as kubernetes or tui, which adds its own commands to this CLI
 
-Guide: [Camel CLI - Export to Maven](../camel-jbang-projects.md)
+Guide: [Camel CLI - Plugins](../camel-jbang-plugins.md)
 
 ## Usage
 

@@ -1,36 +1,23 @@
 # Do Try
 
-Do Try handles errors in one place of a route, as `try`, `catch` and `finally` do in Java. To handle errors for a whole route or for all routes, use `onException` and the [error handler](../../../manual/error-handler.md).
+Catch an exception in the middle of a route, as `try`, `catch` and `finally` do in Java. Use it when only some steps need it. To handle errors for a whole route or for all routes, use [onException](../../../manual/exception-clause.md).
 
-The names begin with `do`, as Java does not allow the others:
+## Example
 
--   `doTry`
-    
--   `doCatch`
-    
--   `doFinally`
-    
--   `end` to end the block in Java DSL
-    
-
-> **Important**
-> For the steps in the block, the [error handler](../../../manual/error-handler.md) is not in use: no `onException`, no redelivery, and no dead letter queue.
-
-## Using doTry …​ doCatch …​ doFinally
-
-This route has all of them. For an `IOException` or `IllegalStateException`, the message goes to `mock:catch`. In every case, it goes to `mock:finally`:
+The route asks a shop for a price. When that fails, it takes a default price, and goes on:
 
 **Java**
 
 ```java
-from("direct:start")
+from("direct:price")
     .doTry()
-        .process(new ProcessorFail())
-        .to("mock:result")
-    .doCatch(IOException.class, IllegalStateException.class)
-        .to("mock:catch")
+        .to("http:localhost:8085/price")
+        .log("Price from the shop: ${body}")
+    .doCatch(HttpOperationFailedException.class, IOException.class)
+        .log("No price: ${exception.message}")
+        .setBody(constant("9.95"))
     .doFinally()
-        .to("mock:finally")
+        .log("Done with ${body}")
     .end();
 ```
 
@@ -38,17 +25,20 @@ from("direct:start")
 
 ```xml
 <route>
-  <from uri="direct:start"/>
+  <from uri="direct:price"/>
   <doTry>
-    <process ref="processorFail"/>
-    <to uri="mock:result"/>
+    <to uri="http:localhost:8085/price"/>
+    <log message="Price from the shop: ${body}"/>
     <doCatch>
+      <exception>org.apache.camel.http.base.HttpOperationFailedException</exception>
       <exception>java.io.IOException</exception>
-      <exception>java.lang.IllegalStateException</exception>
-      <to uri="mock:catch"/>
+      <log message="No price: ${exception.message}"/>
+      <setBody>
+        <constant>9.95</constant>
+      </setBody>
     </doCatch>
     <doFinally>
-       <to uri="mock:finally"/>
+      <log message="Done with ${body}"/>
     </doFinally>
   </doTry>
 </route>
@@ -59,49 +49,83 @@ from("direct:start")
 ```yaml
 - route:
     from:
-      uri: direct:start
+      uri: direct:price
       steps:
         - doTry:
             steps:
-              - process:
-                  ref: processorFail
               - to:
-                  uri: mock:result
+                  uri: http:localhost:8085/price
+              - log:
+                  message: "Price from the shop: ${body}"
               - doCatch:
                   exception:
+                    - org.apache.camel.http.base.HttpOperationFailedException
                     - java.io.IOException
-                    - java.lang.IllegalStateException
                   steps:
-                    - to:
-                        uri: mock:catch
+                    - log:
+                        message: "No price: ${exception.message}"
+                    - setBody:
+                        expression:
+                          constant:
+                            expression: "9.95"
               - doFinally:
                   steps:
-                    - to:
-                        uri: mock:finally
+                    - log:
+                        message: "Done with ${body}"
 ```
 
-The route above, drawn by Camel:
+When the shop is down, the log has these lines, and the body is `9.95` after the block:
 
-![Diagram: from direct:start to a doTry with three columns: the process step and mock:result below each other, doCatch with mock:catch, and doFinally with mock:finally](_images/eip/route-doTry.png)
+```text
+No price: Connect to http://localhost:8085 failed: Connection refused (connect failed)
+Done with 9.95
+```
 
-### Using onWhen with doCatch
+The route, drawn by Camel:
 
-A `doCatch` can have a [predicate](../../../manual/predicate.md), and is then only used when it is `true`. In this example, the first `doCatch` is only for an exception with the word **Damn** in its message.
+![Diagram: from direct:price to a doTry with three columns: the HTTP call and a log below each other, doCatch with a log and setBody, and doFinally with a log](_images/eip/route-doTry.png)
+
+-   `doCatch` runs when a step in `doTry` fails with one of its exceptions. The steps of `doTry` after the one that failed do not run.
+    
+-   `doFinally` runs in both cases.
+    
+-   There must be a `doCatch` or a `doFinally`. Otherwise, the route does not start.
+    
+
+> **Warning**
+> `onException`+, redelivery and the dead letter queue are **not** used for the steps in the block, also when no +`doCatch` catches the exception.
+
+## Which doCatch Runs
+
+Camel looks at each `doCatch` in the order of the route, and takes the first one that matches the exception **or one of its causes**. So put the special ones first, and `java.lang.Exception` last.
+
+For example, a `RuntimeCamelException` that was caused by an `IOException` runs a `doCatch` for `IOException`, when this one comes before the `doCatch` for `RuntimeCamelException`. This is not as in `onException`, which takes the closest one of all.
+
+In the `doCatch`, you have:
+
+ 
+| To get | Use |
+| --- | --- |
+| The message of the exception | `${exception.message}` |
+| The exception itself | `${exception}`, or the exchange property `CamelExceptionCaught` (`Exchange.EXCEPTION_CAUGHT`) |
+| The body as it was when the step failed | `${body}` |
+| The body from before the block | Keep it first: see [below](#_the_message_in_docatch_and_dofinally) |
+
+### With a Condition
+
+With `onWhen`, a `doCatch` runs only when the [predicate](../../../manual/predicate.md) is true. Here, the first one is for a product that the shop does not know, and the second one is for all other errors:
 
 **Java**
 
 ```java
-from("direct:start")
+from("direct:price")
     .doTry()
-        .process(new ProcessorFail())
-        .to("mock:result")
-    .doCatch(IOException.class, IllegalStateException.class)
-        .onWhen(exceptionMessage().contains("Damn"))
-        .to("mock:catch")
-    .doCatch(CamelExchangeException.class)
-        .to("mock:catchCamel")
-    .doFinally()
-        .to("mock:finally")
+        .to("http:localhost:8085/price")
+    .doCatch(HttpOperationFailedException.class)
+        .onWhen(simple("${exception.statusCode} == 404"))
+        .setBody(constant("unknown product"))
+    .doCatch(Exception.class)
+        .setBody(constant("9.95"))
     .end();
 ```
 
@@ -109,25 +133,24 @@ from("direct:start")
 
 ```xml
 <route>
-  <from uri="direct:start"/>
+  <from uri="direct:price"/>
   <doTry>
-    <process ref="processorFail"/>
-    <to uri="mock:result"/>
+    <to uri="http:localhost:8085/price"/>
     <doCatch>
-      <exception>java.io.IOException</exception>
-      <exception>java.lang.IllegalStateException</exception>
+      <exception>org.apache.camel.http.base.HttpOperationFailedException</exception>
       <onWhen>
-        <simple>${exception.message} contains 'Damn'</simple>
+        <simple>${exception.statusCode} == 404</simple>
       </onWhen>
-      <to uri="mock:catch"/>
+      <setBody>
+        <constant>unknown product</constant>
+      </setBody>
     </doCatch>
     <doCatch>
-      <exception>org.apache.camel.CamelExchangeException</exception>
-      <to uri="mock:catchCamel"/>
+      <exception>java.lang.Exception</exception>
+      <setBody>
+        <constant>9.95</constant>
+      </setBody>
     </doCatch>
-    <doFinally>
-       <to uri="mock:finally"/>
-    </doFinally>
   </doTry>
 </route>
 ```
@@ -137,105 +160,149 @@ from("direct:start")
 ```yaml
 - route:
     from:
-      uri: direct:start
+      uri: direct:price
       steps:
         - doTry:
             steps:
-              - process:
-                  ref: processorFail
               - to:
-                  uri: mock:result
+                  uri: http:localhost:8085/price
               - doCatch:
                   exception:
-                    - java.io.IOException
-                    - java.lang.IllegalStateException
+                    - org.apache.camel.http.base.HttpOperationFailedException
                   onWhen:
                     expression:
                       simple:
-                        expression: "${exception.message} contains 'Damn'"
+                        expression: "${exception.statusCode} == 404"
                   steps:
-                    - to:
-                        uri: mock:catch
+                    - setBody:
+                        expression:
+                          constant:
+                            expression: unknown product
               - doCatch:
                   exception:
-                    - org.apache.camel.CamelExchangeException
+                    - java.lang.Exception
                   steps:
-                    - to:
-                        uri: mock:catchCamel
-              - doFinally:
-                  steps:
-                    - to:
-                        uri: mock:finally
+                    - setBody:
+                        expression:
+                          constant:
+                            expression: "9.95"
 ```
 
-### Use end() to end the block
+## Get the Original Message Back
 
-When using Java DSL you must use `end()` to indicate where the try …​ catch …​ finally block ends. If the route has a `doFinally`, then the `end()` should be at the end of the finally block. If there is no `doFinally`, then the `end()` should be at the end of the last `doCatch`.
+`doCatch` and `doFinally` get the message as the steps before the error left it. When a step after an `unmarshal` fails, the body is the object, and not the JSON text that came in. To have the text again, keep it in a variable:
 
-> **Tip**
-> Instead of `end()` you can use `endDoTry()` to end and _return back_ to the try …​ catch scope.
-
-A `doTry` must have one or more `doCatch` or `doFinally` blocks, otherwise the route fails to start.
-
-### How doCatch matches an exception
-
-The `doCatch` blocks are tried in the order they are defined, and the first `doCatch` that matches is used (the same as in Java). For each `doCatch`, the exception and its causes are matched (starting from the root cause and going upwards to the thrown exception), and the `onWhen` predicate (if any) must also be true.
-
-This is different from `onException` (which selects the closest matching exception type across all its clauses). For example, if a `doCatch(IOException.class)` is defined before a `doCatch(RuntimeCamelException.class)`, then a `RuntimeCamelException` caused by an `IOException` is caught by the `doCatch(IOException.class)` block.
-
-The `Exchange.EXCEPTION_CAUGHT` exchange property contains the thrown exception (and not the cause that matched).
-
-### The message in doCatch and doFinally
-
-The `doCatch` and `doFinally` blocks continue with the same exchange, and the message is as the steps of the `doTry` left it when the exception was thrown. For example, when a step after an `unmarshal` fails, the body is the unmarshalled object, not the original data. To use the original data in the `doCatch`, keep it in a variable before, such as with `setVariable("original", body())`, and set it back with `setBody(variable("original"))`. With a file consumer, you can also leave the exception unhandled (not caught by a `doCatch`), and let the `moveFailed` option of the consumer move the original file.
-
-### Exceptions that are not caught
-
-An exception that is not caught by any `doCatch` (or an exception that is thrown in a `doCatch` or `doFinally` block) is not handled by the route error handler: `onException`, redelivery and the dead letter channel are not in use for the steps of a `doTry …​ doCatch …​ doFinally` block. The exception is thrown from the `doTry`, and the exchange fails. When the route was called from another route, such as with `direct`, the error handler of the calling route deals with the exception, as if it failed in the calling route; see [Error handling across routes](../../../manual/error-handler.md#_error_handling_across_routes).
-
-If an exception is thrown in the `doFinally` block while an exception from the `doTry` (or `doCatch`) block is still not handled, then the original exception is kept and the exception from the `doFinally` block is added as a suppressed exception.
-
-### Stopping inside doTry
-
-Using `stop()` inside the `doTry` or `doCatch` block stops routing the message, and the `doFinally` block is not executed.
-
-A `doCatch` for the `RollbackExchangeException` of a [Rollback](rollback-eip.md) runs its steps, but the rollback stays: after the block, the exchange fails with this exception.
-
-### Nested doTry …​ doCatch
-
-When nesting `doTry …​ doCatch` from an outer `doTry …​ doCatch` EIP, pay extra attention when using Java DSL as the Java programming language is not _indent aware_ so you may write code that is indented in a way where you think a catch block is associated with the other doTry, but it is not.
-
-Given the following Java DSL:
+**Java**
 
 ```java
-from("direct:test")
-    .doTry().
-        doTry().
-            throwException(new IllegalArgumentException("Forced by me"))
-        .doCatch(Exception.class)
-            .log("docatch 1")
-            .throwException(new IllegalArgumentException("Second forced by me"))
+from("direct:orders")
+    .setVariable("original", body())
+    .doTry()
+        .unmarshal().json()
+        .to("bean:orderService")
     .doCatch(Exception.class)
-        .log("docatch 2")
+        .setBody(variable("original"))
+        .to("file:failed")
     .end();
 ```
 
-Both `docatch 1` and `docatch 2` are in the inner `doTry`, and the outer `doTry` has no catch blocks (and the route fails to start, as a `doTry` must have one or more `doCatch` or `doFinally` blocks). Use `endDoTry()` to end the blocks correctly:
+**XML**
+
+```xml
+<route>
+  <from uri="direct:orders"/>
+  <setVariable name="original">
+    <simple>${body}</simple>
+  </setVariable>
+  <doTry>
+    <unmarshal>
+      <json/>
+    </unmarshal>
+    <to uri="bean:orderService"/>
+    <doCatch>
+      <exception>java.lang.Exception</exception>
+      <setBody>
+        <variable>original</variable>
+      </setBody>
+      <to uri="file:failed"/>
+    </doCatch>
+  </doTry>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:orders
+      steps:
+        - setVariable:
+            name: original
+            expression:
+              simple:
+                expression: "${body}"
+        - doTry:
+            steps:
+              - unmarshal:
+                  json: {}
+              - to:
+                  uri: bean:orderService
+              - doCatch:
+                  exception:
+                    - java.lang.Exception
+                  steps:
+                    - setBody:
+                        expression:
+                          variable:
+                            expression: original
+                    - to:
+                        uri: file:failed
+```
+
+For files, there is an easier way: do not catch the exception, and let the option `moveFailed` of the [File](../file-component.md) component move the original file.
+
+## When Nobody Catches It
+
+ 
+| What happens | The result |
+| --- | --- |
+| No `doCatch` matches, or a `doCatch` throws an exception | `doFinally` runs, and then the exchange fails. The error handler of the route does not see it. When another route called this one, the error handler of the **calling** route handles it. |
+| `doFinally` throws an exception too | The first exception stays. The second one is added to it as a suppressed exception. |
+| A route that the block calls fails, such as with `direct` | This route uses its own error handler first, with its redelivery. `doCatch` gets the exception after that. |
+
+So to try a step again before `doCatch` runs, put it in a route of its own. See [Catch the Error of a Called Route](../../../manual/error-handler.md#_catch_the_error_of_a_called_route).
+
+### Stop and Rollback
+
+-   [Stop](stop-eip.md) in a `doTry` or `doCatch` ends the message at once. `doFinally` does **not** run.
+    
+-   A [Rollback](rollback-eip.md) in the block can be caught, and the `doCatch` runs. But the exchange still fails after the block.
+    
+
+## The End of the Block in Java
+
+In Java, the block ends with `end()`, after the last `doCatch` or the `doFinally`. All steps after it run in both cases, unless the exchange failed.
+
+A `doTry` in another `doTry` needs more care, as Java does not look at the indentation. Use `endDoTry()` two times: the first one ends the `doCatch`, and the second one the inner `doTry`:
+
+_Java-only: a doTry in another doTry_
 
 ```java
-from("direct:test")
-    .doTry().
-        doTry().
-            throwException(new IllegalArgumentException("Forced by me"))
+from("direct:start")
+    .doTry()
+        .doTry()
+            .to("direct:a")
         .doCatch(Exception.class)
-            .log("docatch 1")
-            .throwException(new IllegalArgumentException("Second forced by me"))
-         .endDoTry() // end this doCatch block
-     .endDoTry() // end the inner doTry
+            .to("direct:b")
+        .endDoTry()
+    .endDoTry()
     .doCatch(Exception.class)
-        .log("docatch 2")
+        .log("outer catch")
     .end();
 ```
+
+Without them, both `doCatch` are for the inner `doTry`. The outer one then has none, and the route does not start. It is often easier to read when the inner block is in a route of its own, called with `direct`. XML and YAML do not have this problem.
 
 ## Options
 
@@ -263,3 +330,13 @@ The message body at each side of the Do Try EIP: _EIP input_ is the body it need
  |
 
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../../manual/body-types.md).
+
+## See Also
+
+-   [Exception Clause](../../../manual/exception-clause.md), to handle errors of a whole route or of all routes
+    
+-   [Error Handler](../../../manual/error-handler.md), with redelivery
+    
+-   [Dead Letter Channel](dead-letter-channel.md), to keep the messages that fail
+    
+-   [Circuit Breaker](circuitBreaker-eip.md), for a service that is down for a longer time

@@ -2,7 +2,7 @@
 
 Let there be chaos: an AI explores by itself how a running integration copes with faults, for a time budget, and reports what held and what broke
 
-Guide: [Camel CLI - Managing Integrations](../camel-jbang-managing.md)
+Guide: [Camel CLI - Chaos Commands](../camel-jbang-chaos.md)
 
 ## Usage
 

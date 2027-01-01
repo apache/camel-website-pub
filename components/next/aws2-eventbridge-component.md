@@ -758,21 +758,22 @@ from("aws2-eventbridge://default?ruleName=my-rule&delay=2000")
 **XML**
 
 ```xml
-<!-- First create the rule -->
-<route>
-  <from uri="direct:setup"/>
-  <setHeader name="CamelAwsEventbridgeRuleName">
-    <constant>my-rule</constant>
-  </setHeader>
-  <to uri="aws2-eventbridge://default?operation=putRule&amp;eventPatternFile=file:eventpattern.json"/>
-</route>
-
-<!-- Consume events matching the rule -->
-<route>
-  <from uri="aws2-eventbridge://default?ruleName=my-rule&amp;delay=2000"/>
-  <log message="Event: ${body}"/>
-  <to uri="mock:events"/>
-</route>
+<routes>
+  <!-- First create the rule -->
+  <route>
+    <from uri="direct:setup"/>
+    <setHeader name="CamelAwsEventbridgeRuleName">
+      <constant>my-rule</constant>
+    </setHeader>
+    <to uri="aws2-eventbridge://default?operation=putRule&amp;eventPatternFile=file:eventpattern.json"/>
+  </route>
+  <!-- Consume events matching the rule -->
+  <route>
+    <from uri="aws2-eventbridge://default?ruleName=my-rule&amp;delay=2000"/>
+    <log message="Event: ${body}"/>
+    <to uri="mock:events"/>
+  </route>
+</routes>
 ```
 
 **YAML**

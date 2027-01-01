@@ -1,175 +1,135 @@
 # Spring XML
 
-Using Camel with Spring XML files, is a classic way, of using XML DSL with Camel.
+In a Spring XML file, a `<camelContext>` element with your routes is next to your Spring beans. Many older applications work like this, and it is still supported.
 
-Camel has historically been using Spring XML for a long time. The Spring framework started with XML files as a popular and common configuration for building Spring applications.
+> **Tip**
+> For a new application, use the [XML DSL, YAML DSL or Java DSL](dsl.md). They need no Spring, and they work with Camel CLI. See [Move to the XML DSL](#_move_to_the_xml_dsl).
 
-The following is an example of what it looks like:
+## Example
 
-Spring XML Classic
+This route asks a Spring bean for the price of an order:
+
+camel-context.xml
 
 ```xml
 <beans xmlns="http://www.springframework.org/schema/beans"
        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
        xsi:schemaLocation="
-       http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
-       http://camel.apache.org/schema/spring http://camel.apache.org/schema/spring/camel-spring.xsd
-    ">
+         http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
+         http://camel.apache.org/schema/spring http://camel.apache.org/schema/spring/camel-spring.xsd">
 
-    <camelContext xmlns="http://camel.apache.org/schema/spring">
-        <route>
-            <from uri="direct:a"/>
-            <choice>
-                <when>
-                    <xpath>$foo = 'bar'</xpath>
-                    <to uri="direct:b"/>
-                </when>
-                <when>
-                    <xpath>$foo = 'cheese'</xpath>
-                    <to uri="direct:c"/>
-                </when>
-                <otherwise>
-                    <to uri="direct:d"/>
-                </otherwise>
-            </choice>
-        </route>
-    </camelContext>
+  <bean id="prices" class="com.acme.PriceService"/>
+
+  <camelContext id="shop" xmlns="http://camel.apache.org/schema/spring">
+    <route id="orders">
+      <from uri="direct:orders"/>
+      <bean ref="prices" method="priceOf"/>
+      <log message="The price is ${body}"/>
+    </route>
+  </camelContext>
 
 </beans>
 ```
 
-## Using Spring XML
+You need this dependency:
 
-The following dependency needs to be added to your pom.xml so that Spring XML files can be scanned by Camel:
-
-**Standalone**
+**Spring**
 
 ```xml
- <dependency>
-     <groupId>org.apache.camel</groupId>
-     <artifactId>camel-spring-xml</artifactId>
- </dependency>
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-spring-xml</artifactId>
+</dependency>
 ```
 
 **Spring Boot**
 
 ```xml
- <dependency>
-     <groupId>org.apache.camel.springboot</groupId>
-     <artifactId>camel-spring-boot-xml-starter</artifactId>
- </dependency>
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-spring-boot-xml-starter</artifactId>
+</dependency>
 ```
 
-You can use Spring XML files to specify Camel routes using XML DSL as shown:
+Camel starts and stops together with the Spring application context. To start it from a `main` method, use [Spring Main](../components/4.22.x/others/spring-main.md). On Spring Boot, load the file with `@ImportResource("classpath:camel-context.xml")`.
+
+## Move to the XML DSL
+
+The routes are almost the same in the XML DSL. This is the example from above:
+
+shop.camel.xml
 
 ```xml
-<camelContext id="camel-A" xmlns="http://camel.apache.org/schema/spring">
-  <route>
-    <from uri="seda:start"/>
-    <to uri="mock:result"/>
+<camel>
+
+  <bean name="prices" type="com.acme.PriceService"/>
+
+  <route id="orders">
+    <from uri="direct:orders"/>
+    <bean ref="prices" method="priceOf"/>
+    <log message="The price is ${body}"/>
   </route>
-</camelContext>
+
+</camel>
 ```
 
-### Configuring Components and Endpoints
+ 
+| Spring XML | XML DSL |
+| --- | --- |
+| `<beans>` with `<camelContext>` | `<camel>`, without namespaces |
+| `<bean id="…​" class="…​">` | `<bean name="…​" type="…​">` |
+| `<property name="…​" value="…​"/>` in a bean | `<property key="…​" value="…​"/>`, inside `<properties>` |
+| Settings on `<camelContext>`, such as `streamCache` | [Properties](../components/4.22.x/others/main.md) in `application.properties`, such as `camel.main.streamCachingEnabled` |
+| `<onException>` and `<errorHandler>` in `<camelContext>` | [`<routeConfiguration>`](route-configuration.md) |
+| `${key}` of Spring | `{{key}}`, see [Property Placeholders](using-propertyplaceholder.md) |
 
-You can configure your Component or [Endpoint](endpoint.md) instances in your Spring XML as follows in this example.
+Camel CLI and the XML DSL do not load a file that starts with `<beans>`.
+
+## Configuring Components and Endpoints
+
+A Spring bean with the name of a component replaces this component. Here, all `activemq:` endpoints use the connection factory of the bean:
 
 ```xml
 <bean id="activemq" class="org.apache.camel.component.activemq.ActiveMQComponent">
   <property name="connectionFactory">
     <bean class="org.apache.activemq.ActiveMQConnectionFactory">
-      <property name="brokerURL" value="tcp:someserver:61616"/>
+      <property name="brokerURL" value="tcp://someserver:61616"/>
     </bean>
   </property>
 </bean>
-
-<camelContext id="camel" xmlns="http://camel.apache.org/schema/spring">
-  <route>
-    <from uri="activemq:cheese"/>
-    <to uri="log:cheese"/>
-  </route>
-</camelContext>
 ```
 
-Which allows you to configure a component using any name, but it’s common to use the same name eg (`activemq`). Then you can refer to the component using `activemq:destinationName`.
+## Routes in Java
 
-This works by the Camel lazily fetching components from the Spring context for the scheme name you use for Endpoint [URI](uris.md)s.
+A `<camelContext>` can use your [`RouteBuilder`](java-dsl.md) classes. There are three ways to say which ones:
 
-## Using Java DSL with Spring XML files
-
-You can use Java Code to define your [RouteBuilder](java-dsl.md) implementations. These can be defined as beans in spring and then referenced in your camel context e.g.
+ 
+| Element | Which routes |
+| --- | --- |
+| `<routeBuilder ref="myRoutes"/>` | The bean with this id |
+| `<packageScan>` | All `RouteBuilder` classes of a package, and of the packages below it. Camel makes the objects. |
+| `<contextScan/>` | All `RouteBuilder` beans of Spring, such as classes with `@Component` |
 
 ```xml
-<bean id="myBuilder" class="com.foo.MyRouteBuilder"/>
-
 <camelContext xmlns="http://camel.apache.org/schema/spring">
-  <routeBuilder ref="myBuilder"/>
-</camelContext>
-```
-
-### Using package scanning
-
-Camel also provides a powerful feature that allows for the automatic discovery and initialization of routes in given packages. This is configured by adding tags to the camel context in your spring context definition, specifying the packages to be recursively searched for RouteBuilder implementations. The `<packageScan>` element has a `<package>` element per package to scan, for example:
-
-```xml
-<camelContext>
   <packageScan>
-    <package>com.foo</package>
-  </packageScan>
-</camelContext>
-```
-
-This will scan for `RouteBuilder` classes in the _com.foo_ and sub-packages.
-
-You can also filter the classes with includes or excludes such as:
-
-```xml
-<camelContext>
-  <packageScan>
-    <package>com.foo</package>
+    <package>com.acme.routes</package>
     <excludes>**.*Special*</excludes>
   </packageScan>
 </camelContext>
 ```
 
-Which will skip classes that has _Special_ in the name.
+`<packageScan>` and `<contextScan>` can have `<includes>` and `<excludes>`, and the excludes win. In a pattern, `?` is one character, `*` is any number of characters, and `**` is any number of packages.
 
-Exclude patterns are applied before the include patterns. If no include or exclude patterns are defined then all the Route classes discovered in the packages will be returned.
-
-`?` matches one character `*` matches zero or more characters `**` matches zero or more segments of a fully qualified name
-
-### Using context scanning
-
-You can allow Camel to scan the container context, e.g. the Spring ApplicationContext for route builder instances. This allow you to use the Spring **<component-scan>** feature and have Camel pickup any **`RouteBuilder`** instances which was created by Spring in its scan process.
+For `<contextScan>`, Spring must find the classes first:
 
 ```xml
-<!-- enable Spring @Component scan -->
-<context:component-scan base-package="org.apache.camel.spring.issues.contextscan"/>
+<context:component-scan base-package="com.acme.routes"/>
 
 <camelContext xmlns="http://camel.apache.org/schema/spring">
-    <!-- and then let Camel use those @Component scanned route builders -->
-    <contextScan/>
+  <contextScan/>
 </camelContext>
 ```
-
-This allows you to just annotate your routes using the Spring **`@Component`** and have those routes included by Camel:
-
-_Java-only: Spring @Component annotated RouteBuilder_
-
-```java
-@Component
-public class MyRoute extends RouteBuilder {
-
-    @Override
-    public void configure() throws Exception {
-        from("direct:start")
-            .to("mock:result");
-    }
-}
-```
-
-You can also use the ANT style for inclusion and exclusion, as mentioned above in the package scan section.
 
 ## Configuring Camel in Spring XML
 
@@ -190,14 +150,14 @@ The other pages of this manual configure Camel with Java, the `camel.main.*` opt
 | `autoStartup` | Set to `false` to not start the routes when Camel starts. See [Route Startup Ordering and Autostartup](configuring-route-startup-ordering-and-autostartup.md). |
 | `trace` | Set to `true` to enable the [Tracer](tracer.md), or `standby` to make it available to turn on later. |
 | `traceLoggingFormat` | The format of the lines that the [Tracer](tracer.md) logs. |
-| `backlogTrace` | Set to `true` to enable the [Backlog Tracer](backlog-tracer.md). |
+| `backlogTrace` | Set to `true` to enable the [Backlog Tracer](tracer.md). |
 | `streamCache` | Set to `false` to turn off [Stream Caching](stream-caching.md). |
 | `delayer` | The delay in milliseconds of the [delayer](tracer.md#_using_delayer). |
 | `typeConverterStatisticsEnabled` | Set to `true` to collect the statistics of the [Type Converter](type-converter.md). |
 | `useMDCLogging` | Set to `true` to use the [MDC](mdc.md) logging. |
 | `loadHealthChecks` | Set to `true` to load the custom [Health Checks](health-check.md) from the classpath. |
 | `threadNamePattern` | The pattern of the thread names. See [Threading Model](threading-model.md). |
-| `managementNamePattern` | The pattern of the name in the [JMX](jmx.md) names, for example `name`. |
+| `managementNamePattern` | The pattern of the name in the [JMX](jmx.md) names, for example `#name#`. |
 | `errorHandlerRef` | The error handler that all routes use. See [Error handler](#_error_handler). |
 
 ### JMX
@@ -444,7 +404,7 @@ Define one bean at most of these types. When there are more, Camel uses none of 
 | Type | Description |
 | --- | --- |
 | `AsyncProcessorAwaitManager` | A custom async process await manager. |
-| `BacklogTracer` | A custom [BacklogTracer](backlog-tracer.md). |
+| `BacklogTracer` | A custom [BacklogTracer](tracer.md). |
 | `ClassResolver` | A custom class resolver. More details at [Class and resource resolvers](extending-camel.md#_class_and_resource_resolvers). |
 | `Debugger` | To use a [Debugger](debugger.md) usually for tooling. |
 | `DevConsoleRegistry` | A custom [Developer Console](camel-console.md) registry. |
@@ -502,7 +462,7 @@ For Camel on Spring Boot, see [CamelContext Auto Configuration](camelcontext-aut
 
 Spring finds the Camel XML namespace through the `META-INF/spring.handlers` and `META-INF/spring.schemas` files in the `camel-spring-xml` JAR.
 
-The error `Unable to locate Spring NamespaceHandler for XML schema namespace [[http://camel.apache.org/schema/spring](http://camel.apache.org/schema/spring)]`, or an error that Spring cannot find the Camel XSD, such as `SAXParseException: cvc-complex-type.2.4.c: The matching wildcard is strict, but no declaration can be found for element 'camelContext'`, means that this JAR is not on the classpath. Add the `camel-spring-xml` dependency, or `camel-spring-boot-xml-starter` on Spring Boot, as shown in the "Using Spring XML" section above.
+The error `Unable to locate Spring NamespaceHandler for XML schema namespace [[http://camel.apache.org/schema/spring](http://camel.apache.org/schema/spring)]`, or an error that Spring cannot find the Camel XSD, such as `SAXParseException: cvc-complex-type.2.4.c: The matching wildcard is strict, but no declaration can be found for element 'camelContext'`, means that this JAR is not on the classpath. Add the `camel-spring-xml` dependency, or `camel-spring-boot-xml-starter` on Spring Boot, as shown in [the example](#_example).
 
 ### Uber JAR
 

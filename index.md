@@ -162,9 +162,9 @@ More Camel projects: [Camel K](https://camel.apache.org/camel-k/latest/), [Camel
 ## Latest from Camel
 
 
+- 1 January 2027: [Camel 2026 in Numbers](https://camel.apache.org/blog/2027/01/2026-numbers/index.md)
 - 30 December 2026: [Taming Camel Agents: See What Your AI Agent Really Did](https://camel.apache.org/blog/2026/12/taming-camel-agents/index.md)
 - 28 December 2026: [Finding your way in the Camel upgrade guides](https://camel.apache.org/blog/2026/12/upgrade-guides-impact/index.md)
-- 25 December 2026: [What 4,300 Stack Overflow questions taught us about Camel](https://camel.apache.org/blog/2026/12/stackoverflow-review/index.md)
 
 [Read the blog](https://camel.apache.org/blog/)
 

@@ -370,6 +370,21 @@ The properties of the bean can be defined using either a map or properties style
       nested.field2: 'nf2_p'
 ```
 
+For `Map` or `Properties` values (including keys with dashes or dots), write the key inside `[…​]`. The key inside brackets is kept as written, while the property name outside brackets is still converted from dash-case to camelCase. To populate a list, use indexed keys such as `name[0]: value` (YAML list syntax `- value` is not supported under `properties`):
+
+```yaml
+- beans:
+  - name: myJndiEnv
+    type: java.util.Properties
+    properties:
+      env[java.naming.factory.initial]: com.acme.InitialContextFactory
+      env[java.naming.provider.url]: tcp://localhost:61616
+  - name: myQueueArgs
+    type: com.acme.MyBean
+    properties:
+      args[x-message-ttl]: 60000
+```
+
 > **Note**
 > The `beans` elements can only be used as the root element
 

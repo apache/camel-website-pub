@@ -193,25 +193,24 @@ from("event:Route*,ExchangeFailed")
 **XML**
 
 ```xml
-<route>
-  <from uri="event:Route*"/>
-  <log message="Route event: ${header.CamelEventType}"/>
-</route>
-
-<route>
-  <from uri="event:Exchange*"/>
-  <log message="Exchange event: ${header.CamelEventType}"/>
-</route>
-
-<route>
-  <from uri="event:*"/>
-  <log message="Event: ${header.CamelEventType}"/>
-</route>
-
-<route>
-  <from uri="event:Route*,ExchangeFailed"/>
-  <log message="Event: ${header.CamelEventType}"/>
-</route>
+<routes>
+  <route>
+    <from uri="event:Route*"/>
+    <log message="Route event: ${header.CamelEventType}"/>
+  </route>
+  <route>
+    <from uri="event:Exchange*"/>
+    <log message="Exchange event: ${header.CamelEventType}"/>
+  </route>
+  <route>
+    <from uri="event:*"/>
+    <log message="Event: ${header.CamelEventType}"/>
+  </route>
+  <route>
+    <from uri="event:Route*,ExchangeFailed"/>
+    <log message="Event: ${header.CamelEventType}"/>
+  </route>
+</routes>
 ```
 
 **YAML**
@@ -581,15 +580,16 @@ from("event:Exchange*?async=true&asyncPoolSize=5")
 **XML**
 
 ```xml
-<route>
-  <from uri="event:ExchangeCompleted?async=true"/>
-  <log message="Exchange completed: ${header.CamelEventExchangeId}"/>
-</route>
-
-<route>
-  <from uri="event:Exchange*?async=true&amp;asyncPoolSize=5"/>
-  <log message="Exchange event: ${header.CamelEventType}"/>
-</route>
+<routes>
+  <route>
+    <from uri="event:ExchangeCompleted?async=true"/>
+    <log message="Exchange completed: ${header.CamelEventExchangeId}"/>
+  </route>
+  <route>
+    <from uri="event:Exchange*?async=true&amp;asyncPoolSize=5"/>
+    <log message="Exchange event: ${header.CamelEventType}"/>
+  </route>
+</routes>
 ```
 
 **YAML**
@@ -641,15 +641,16 @@ from("event:Exchange*?async=true&asyncQueueSize=500&backpressurePolicy=Fail")
 **XML**
 
 ```xml
-<route>
-  <from uri="event:ExchangeCompleted?async=true&amp;asyncQueueSize=100&amp;backpressurePolicy=Drop"/>
-  <log message="Exchange completed: ${header.CamelEventExchangeId}"/>
-</route>
-
-<route>
-  <from uri="event:Exchange*?async=true&amp;asyncQueueSize=500&amp;backpressurePolicy=Fail"/>
-  <log message="Exchange event: ${header.CamelEventType}"/>
-</route>
+<routes>
+  <route>
+    <from uri="event:ExchangeCompleted?async=true&amp;asyncQueueSize=100&amp;backpressurePolicy=Drop"/>
+    <log message="Exchange completed: ${header.CamelEventExchangeId}"/>
+  </route>
+  <route>
+    <from uri="event:Exchange*?async=true&amp;asyncQueueSize=500&amp;backpressurePolicy=Fail"/>
+    <log message="Exchange event: ${header.CamelEventType}"/>
+  </route>
+</routes>
 ```
 
 **YAML**
@@ -701,15 +702,16 @@ from("event:Exchange*?async=true&batchSize=100&batchTimeout=5000")
 **XML**
 
 ```xml
-<route>
-  <from uri="event:ExchangeCompleted?batchSize=50&amp;batchTimeout=2000"/>
-  <log message="Received batch of ${header.CamelEventBatchSize} events"/>
-</route>
-
-<route>
-  <from uri="event:Exchange*?async=true&amp;batchSize=100&amp;batchTimeout=5000"/>
-  <log message="Batch of ${header.CamelEventBatchSize} exchange events"/>
-</route>
+<routes>
+  <route>
+    <from uri="event:ExchangeCompleted?batchSize=50&amp;batchTimeout=2000"/>
+    <log message="Received batch of ${header.CamelEventBatchSize} events"/>
+  </route>
+  <route>
+    <from uri="event:Exchange*?async=true&amp;batchSize=100&amp;batchTimeout=5000"/>
+    <log message="Batch of ${header.CamelEventBatchSize} exchange events"/>
+  </route>
+</routes>
 ```
 
 **YAML**
@@ -799,18 +801,19 @@ from("kafka:camel-events")
 **XML**
 
 ```xml
-<route>
-  <from uri="event:RouteStarted,RouteStopped,ExchangeFailed"/>
-  <setBody>
-    <simple>${header.CamelEventType}: ${header.CamelEventRouteId} at ${header.CamelEventTimestamp}</simple>
-  </setBody>
-  <to uri="kafka:camel-events"/>
-</route>
-
-<route>
-  <from uri="kafka:camel-events"/>
-  <to uri="log:distributed-events"/>
-</route>
+<routes>
+  <route>
+    <from uri="event:RouteStarted,RouteStopped,ExchangeFailed"/>
+    <setBody>
+      <simple>${header.CamelEventType}: ${header.CamelEventRouteId} at ${header.CamelEventTimestamp}</simple>
+    </setBody>
+    <to uri="kafka:camel-events"/>
+  </route>
+  <route>
+    <from uri="kafka:camel-events"/>
+    <to uri="log:distributed-events"/>
+  </route>
+</routes>
 ```
 
 **YAML**

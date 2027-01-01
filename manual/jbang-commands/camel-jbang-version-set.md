@@ -2,7 +2,7 @@
 
 Set/change current Camel version
 
-Guide: [Camel CLI - Export to Maven](../camel-jbang-projects.md)
+Guide: [Camel CLI - Versions and Upgrades](../camel-jbang-upgrade.md)
 
 ## Usage
 

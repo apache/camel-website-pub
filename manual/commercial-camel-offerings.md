@@ -71,6 +71,10 @@ To add or update your company, edit this page directly, or [send a mail](/commun
 
 The [Talisman Platform](https://talismancloud.io) is an enterprise integration lifecycle platform built on top of [Apache Camel Karavan](https://github.com/apache/camel-karavan). It provides visual design, AI-assisted development, a deployment control plane, and enterprise features including authentication, monitoring, observability, and API gateway capabilities.
 
+## [Ulissy](https://ulissy.app)
+
+[Ulissy](https://ulissy.app) is a company based in Rome, Italy. It designs and builds integrations with Apache Camel and Quarkus for water utilities and other regulated sectors, in English and Italian. It also develops [Portolano](https://ulissy.app/portolano/), a control plane for APIs, MCP servers, AI agents and integrations, where Camel routes register themselves with their OpenAPI document, owner and metrics. Ulissy offers support, integration and hosting for Portolano.
+
 ## [Xagrose](https://www.xagrose.com/apache-camel/)
 
 [Xagrose](https://www.xagrose.com) is an integration consultancy based in London, UK. It migrates integrations from MuleSoft, Boomi and legacy platforms such as BizTalk, webMethods and TIBCO to Apache Camel, and provides managed support, architecture work and team training for Apache Camel.

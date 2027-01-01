@@ -209,9 +209,9 @@ The `String` → `java.io.File` converter has been removed.
 
 ## Tracing
 
-The [Tracer](tracer.md) and [Backlog Tracer](backlog-tracer.md) no longer include internal tracing events from routes that were created by Rest DSL, route templates or Kamelets. You can turn this on by setting `traceTemplates=true` in the tracer.
+The [Tracer](tracer.md) and [Backlog Tracer](tracer.md) no longer include internal tracing events from routes that were created by Rest DSL, route templates or Kamelets. You can turn this on by setting `traceTemplates=true` in the tracer.
 
-The [Backlog Tracer](backlog-tracer.md) has been enhanced and _fixed_ to trace message headers (also streaming types). This means that headers of type `InputStream`, which were not traced before, are now included. This could mean that the header stream is positioned at the end, and logging the header afterward may show an empty value.
+The [Backlog Tracer](tracer.md) has been enhanced and _fixed_ to trace message headers (also streaming types). This means that headers of type `InputStream`, which were not traced before, are now included. This could mean that the header stream is positioned at the end, and logging the header afterward may show an empty value.
 
 ## UseOriginalMessage / UseOriginalBody
 

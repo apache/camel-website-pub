@@ -62,16 +62,18 @@ from("direct:verify")
 **XML**
 
 ```xml
-<route>
-  <from uri="direct:sign"/>
-  <to uri="pqc:hybrid?operation=hybridSign&amp;signatureAlgorithm=MLDSA&amp;classicalSignatureAlgorithm=ECDSA_P256"/>
-  <to uri="mock:signed"/>
-</route>
-<route>
-  <from uri="direct:verify"/>
-  <to uri="pqc:hybrid?operation=hybridVerify&amp;signatureAlgorithm=MLDSA&amp;classicalSignatureAlgorithm=ECDSA_P256"/>
-  <to uri="mock:verified"/>
-</route>
+<routes>
+  <route>
+    <from uri="direct:sign"/>
+    <to uri="pqc:hybrid?operation=hybridSign&amp;signatureAlgorithm=MLDSA&amp;classicalSignatureAlgorithm=ECDSA_P256"/>
+    <to uri="mock:signed"/>
+  </route>
+  <route>
+    <from uri="direct:verify"/>
+    <to uri="pqc:hybrid?operation=hybridVerify&amp;signatureAlgorithm=MLDSA&amp;classicalSignatureAlgorithm=ECDSA_P256"/>
+    <to uri="mock:verified"/>
+  </route>
+</routes>
 ```
 
 **YAML**
@@ -180,16 +182,18 @@ from("direct:extract")
 **XML**
 
 ```xml
-<route>
-  <from uri="direct:encapsulate"/>
-  <to uri="pqc:hybridkem?operation=hybridGenerateSecretKeyEncapsulation&amp;keyEncapsulationAlgorithm=MLKEM&amp;classicalKEMAlgorithm=X25519&amp;symmetricKeyAlgorithm=AES&amp;symmetricKeyLength=256"/>
-  <to uri="mock:encapsulated"/>
-</route>
-<route>
-  <from uri="direct:extract"/>
-  <to uri="pqc:hybridkem?operation=hybridExtractSecretKeyEncapsulation&amp;keyEncapsulationAlgorithm=MLKEM&amp;classicalKEMAlgorithm=X25519&amp;symmetricKeyAlgorithm=AES&amp;symmetricKeyLength=256"/>
-  <to uri="mock:extracted"/>
-</route>
+<routes>
+  <route>
+    <from uri="direct:encapsulate"/>
+    <to uri="pqc:hybridkem?operation=hybridGenerateSecretKeyEncapsulation&amp;keyEncapsulationAlgorithm=MLKEM&amp;classicalKEMAlgorithm=X25519&amp;symmetricKeyAlgorithm=AES&amp;symmetricKeyLength=256"/>
+    <to uri="mock:encapsulated"/>
+  </route>
+  <route>
+    <from uri="direct:extract"/>
+    <to uri="pqc:hybridkem?operation=hybridExtractSecretKeyEncapsulation&amp;keyEncapsulationAlgorithm=MLKEM&amp;classicalKEMAlgorithm=X25519&amp;symmetricKeyAlgorithm=AES&amp;symmetricKeyLength=256"/>
+    <to uri="mock:extracted"/>
+  </route>
+</routes>
 ```
 
 **YAML**

@@ -233,6 +233,8 @@ IdempotentRepository repo = new KeyValueIdempotentRepository();
 IdempotentRepository repo = new KeyValueIdempotentRepository(new MemoryKeyValueRepository());
 ```
 
+`MemoryIdempotentRepository` keeps the last 1000 ids. The new class keeps all ids in memory until the application stops. From Camel 4.25 on, you can set a limit, see [A limit for the ids](../components/next/eips/idempotentConsumer-eip.md#_a_limit_for_the_ids). Before, use a `CaffeineKeyValueRepository` with its `maximumSize`.
+
 To migrate from `MemoryAggregationRepository`:
 
 ```java

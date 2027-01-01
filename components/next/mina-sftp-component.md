@@ -130,17 +130,18 @@ from("mina-sftp://host/path?password=secret")
 **XML**
 
 ```xml
-<!-- Recommended: explicit username -->
-<route>
-  <from uri="mina-sftp://deployuser@host/path?password=secret"/>
-  <to uri="file:local"/>
-</route>
-
-<!-- Not recommended: relies on SSH config or OS username -->
-<route>
-  <from uri="mina-sftp://host/path?password=secret"/>
-  <to uri="file:local"/>
-</route>
+<routes>
+  <!-- Recommended: explicit username -->
+  <route>
+    <from uri="mina-sftp://deployuser@host/path?password=secret"/>
+    <to uri="file:local"/>
+  </route>
+  <!-- Not recommended: relies on SSH config or OS username -->
+  <route>
+    <from uri="mina-sftp://host/path?password=secret"/>
+    <to uri="file:local"/>
+  </route>
+</routes>
 ```
 
 **YAML**
@@ -348,11 +349,12 @@ from("mina-sftp://user@sftp.example.com/download?password=secret&localWorkDirect
 The `java.io.File` handle of the local work file is the message body. The first file producer of the route uses a `java.io.File.rename` to move the local work file to its target, instead of a file copy, as the work file is meant to be deleted anyway.
 
 > **Important**
-> After that rename, the message body still names the local work file, which is gone. A later step that reads the file again fails, such as a second file producer or a `convertBodyTo`. Another exchange that keeps the `java.io.File` body, for example from a `wireTap` or an `aggregate`, finds the file deleted once the original exchange is done. Convert the body before such a step, for example with `convertBodyTo(byte[].class)`, which reads the file into memory.
+> After that rename, the first file producer updates the message body’s `java.io.File` handle to the renamed target file and clears `CamelFileLocalWorkPath`, so a later step or second file producer in the same route pipeline can read the written file. However, an exchange copy made before that rename (for example by a `multicast`, `wireTap`, or `aggregate`) still has the `CamelFileLocalWorkPath` header, so a file producer in that copy fails with a `GenericFileOperationFailedException` saying that the local work file does not exist (with `parallelProcessing`, the branches race and the losing branch may instead fail after falling back to streaming). For such copies, write the file once before branching or convert the body first, for example with `convertBodyTo(byte[].class)`:
 
 ```java
 from("mina-sftp://user@sftp.example.com/download?password=secret&localWorkDirectory=/tmp")
     .convertBodyTo(byte[].class)
+    .multicast()
     .to("file:inbox")
     .to("file:archive");
 ```

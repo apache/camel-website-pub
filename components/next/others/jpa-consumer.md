@@ -1,0 +1,266 @@
+# JPA - Reading Entities
+
+[Back to JPA Component](../jpa-component.md)
+
+How to choose what your route reads from the database, and how to share the work.
+
+## Choose What Is Read
+
+Without a query, Camel reads all rows of the table. Use one of these options to read fewer:
+
+ 
+| Option | What it is |
+| --- | --- |
+| `query` | A query of JPA, with the names of the class and its fields: `select t from Ticket t where t.status = 'NEW'` |
+| `namedQuery` | The name of a `@NamedQuery` on the entity. JPA checks it when your application starts, so this is the best one for long queries |
+| `nativeQuery` | The SQL of your database. Add `resultClass` with the entity. Without it, the body is an array with the columns |
+| `maximumResults` | How many rows one poll reads at most. Always set it for a big table. Otherwise Camel loads all rows into the memory |
+
+For example, the 10 oldest tickets that are new:
+
+**Java**
+
+```java
+from("jpa:com.example.Ticket?maximumResults=10"
+        + "&query=select t from Ticket t"
+        + " where t.status = 'NEW' order by t.id")
+    .to("bean:helpDesk?method=assign");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="jpa:com.example.Ticket?maximumResults=10&amp;query=select t from Ticket t where t.status = 'NEW' order by t.id"/>
+  <to uri="bean:helpDesk?method=assign"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: jpa:com.example.Ticket
+      parameters:
+        maximumResults: 10
+        query: "select t from Ticket t where t.status = 'NEW' order by t.id"
+      steps:
+        - to:
+            uri: bean:helpDesk
+            parameters:
+              method: assign
+```
+
+Camel cannot lock, delete or mark a row when the query gives only columns, such as `select t.title from Ticket t`. Each poll then reads the same rows again. Use `consumeDelete=false`, and a query that leaves out the old ones.
+
+The consumer has other options that belong to all components that look for something regularly, such as `delay` and `greedy`, see [Scheduled Polling](../../../manual/scheduled-polling.md).
+
+## When Changes Are Written
+
+Camel reads the rows of a poll in one transaction, and commits at the end of the poll. In this time, your route works on them one after the other. So:
+
+-   **Changes of the body are stored.** When your route calls a setter of the entity, the new value is in the database after the poll, also without a `to("jpa:...")`.
+    
+-   **Nobody else sees the changes** until the end of the poll. Use a small `maximumResults`, so that this does not take long.
+    
+-   **`onCompletion` runs before the commit.** So it does not know whether the commit works.
+    
+
+These methods of the entity, and this option, change what is written:
+
+ 
+|  | What it does |
+| --- | --- |
+| `@PreConsumed` | Camel calls this method before your route. Its change is stored, also when your route fails. So with a new status, a failed row does not come again |
+| `@Consumed` | Camel calls this method when your route is done, and does not delete the row |
+| `transacted=true` | When one row fails, **nothing** of this poll is stored, and all its rows come again. Otherwise, the rows before the failed one are done |
+
+To leave out one row without an error, use `markRollbackOnly()` in your route. It comes again with the next poll, and Camel goes on with the next row.
+
+## Do Not Store the Entity That You Read
+
+> **Warning**
+> A route that reads an entity, and stores the same one with `to("jpa:...")`, **waits for itself for ever**. The producer uses another connection, and this one waits for the lock of the poll.
+
+You do not need it, as the changes of the body are stored anyway. To run another query in the same transaction, use `usePassedInEntityManager=true`:
+
+**Java**
+
+```java
+from("jpa:com.example.Ticket?namedQuery=newTickets")
+    .to("bean:helpDesk?method=assign")
+    .to("jpa:com.example.Ticket?usePassedInEntityManager=true");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="jpa:com.example.Ticket?namedQuery=newTickets"/>
+  <to uri="bean:helpDesk?method=assign"/>
+  <to uri="jpa:com.example.Ticket?usePassedInEntityManager=true"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: jpa:com.example.Ticket
+      parameters:
+        namedQuery: newTickets
+      steps:
+        - to:
+            uri: bean:helpDesk
+            parameters:
+              method: assign
+        - to:
+            uri: jpa:com.example.Ticket
+            parameters:
+              usePassedInEntityManager: true
+```
+
+## Several Instances
+
+When several instances of your application read the same table, each row should go to one of them. This depends on how you read:
+
+  
+| How you read | Is a row read twice? | Do they share the work? |
+| --- | --- | --- |
+| Delete the rows (the default) | No | No, one waits for the other |
+| **Delete the rows, with `skipLockedEntity=true`** | No | **Yes** |
+| Mark the rows with `@Consumed` | **Yes, often** | No |
+| Mark the rows, with `skipLockedEntity=true` | **Yes, sometimes** | Yes |
+| **Mark the rows, with a native query that locks** | No | **Yes** |
+
+The reason is that Camel first reads the list, and then locks one row after the other. Another instance can finish a row in between. A deleted row is gone then, but a marked row is still there.
+
+To mark rows safely, let the database lock them in the query. This works with PostgreSQL, MySQL and MariaDB, among others:
+
+**Java**
+
+```java
+from("jpa:com.example.Ticket?consumeLockEntity=false"
+        + "&resultClass=com.example.Ticket"
+        + "&nativeQuery=select * from ticket"
+        + " where status = 'NEW' order by id"
+        + " limit 10 for update skip locked")
+    .to("bean:helpDesk?method=assign");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="jpa:com.example.Ticket?consumeLockEntity=false&amp;resultClass=com.example.Ticket&amp;nativeQuery=select * from ticket where status = 'NEW' order by id limit 10 for update skip locked"/>
+  <to uri="bean:helpDesk?method=assign"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: jpa:com.example.Ticket
+      parameters:
+        consumeLockEntity: false
+        resultClass: com.example.Ticket
+        nativeQuery: "select * from ticket where status = 'NEW' order by id limit 10 for update skip locked"
+      steps:
+        - to:
+            uri: bean:helpDesk
+            parameters:
+              method: assign
+```
+
+You can also let only one instance read, with [Master](../master-component.md). In any case, a row comes again after a crash, see [Delivery Guarantees](../../../manual/delivery-guarantees.md).
+
+`skipLockedEntity` needs Hibernate, and a database that knows `SKIP LOCKED`, such as PostgreSQL, MySQL, Oracle and H2. With another JPA provider, Camel tries the lock without waiting. On PostgreSQL, a lock that fails then rolls back the whole poll. OpenJPA 4.1 waits for the lock anyway.
+
+## Work for a Long Time on a Row
+
+A poll holds its locks and its transaction until all its rows are done. When your work takes long, only mark the rows in the poll, and work on them in a second route.
+
+Here, the method with `@Consumed` sets the status to `CLAIMED`. The first route sends only the id:
+
+**Java**
+
+```java
+from("jpa:com.example.Ticket?namedQuery=newTickets&maximumResults=10")
+    .setBody(simple("${body.id}"))
+    .to("seda:tickets");
+
+from("seda:tickets")
+    .to("jpa:com.example.Ticket?findEntity=true")
+    .to("bean:helpDesk?method=assign")
+    .to("jpa:com.example.Ticket");
+```
+
+**XML**
+
+```xml
+<routes>
+  <route>
+    <from uri="jpa:com.example.Ticket?namedQuery=newTickets&amp;maximumResults=10"/>
+    <setBody>
+      <simple>${body.id}</simple>
+    </setBody>
+    <to uri="seda:tickets"/>
+  </route>
+  <route>
+    <from uri="seda:tickets"/>
+    <to uri="jpa:com.example.Ticket?findEntity=true"/>
+    <to uri="bean:helpDesk?method=assign"/>
+    <to uri="jpa:com.example.Ticket"/>
+  </route>
+</routes>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: jpa:com.example.Ticket
+      parameters:
+        namedQuery: newTickets
+        maximumResults: 10
+      steps:
+        - setBody:
+            expression:
+              simple:
+                expression: "${body.id}"
+        - to:
+            uri: seda:tickets
+- route:
+    from:
+      uri: seda:tickets
+      steps:
+        - to:
+            uri: jpa:com.example.Ticket
+            parameters:
+              findEntity: true
+        - to:
+            uri: bean:helpDesk
+            parameters:
+              method: assign
+        - to:
+            uri: jpa:com.example.Ticket
+```
+
+The second route may store the ticket, as the poll is over, or ends soon. A ticket that fails there stays `CLAIMED`, and so does one that is in the queue when your application crashes. So set the status back to `NEW` when there is an error, and look for old tickets with this status regularly.
+
+## When a Row Is Locked
+
+Camel locks each row before your route gets it (`consumeLockEntity`), with `select …​ for update` on most databases. When somebody else has the lock, the poll waits. **PostgreSQL waits without a limit.** When another application lost its connection, its lock can stay for about two hours, and your route reads nothing in this time.
+
+ 
+| You can set | What it does |
+| --- | --- |
+| `skipLockedEntity=true` | Leaves out the locked row, and goes on |
+| `lockTimeout=5000` | Waits for 5 seconds at most. On many databases, Camel then goes on with the next row. On PostgreSQL, the whole poll is rolled back, and the rows before the locked one come again on each poll, until the lock is gone |
+| A timeout in the database | Ends the transaction of an application that is gone, such as `idle_in_transaction_session_timeout` in PostgreSQL. Use more time than your longest poll needs |
+| `lockModeType` | Another kind of lock. `PESSIMISTIC_READ` does not keep two instances apart, as both get it |

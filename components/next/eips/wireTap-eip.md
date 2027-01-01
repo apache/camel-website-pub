@@ -223,9 +223,6 @@ from("direct:start")
             uri: mock:result
 ```
 
-> **Warning**
-> When the pool is full, a route that was called with a `ProducerTemplate` from inside another route can hang ([CAMEL-29072](https://issues.apache.org/jira/browse/CAMEL-29072)). Set the rejected policy of the pool to `Abort` to prevent this: the tap then fails with a `RejectedExecutionException`, that the error handler of the route handles.
-
 ## Streams
 
 A body that is a stream can be read only once. With [Stream caching](../../../manual/stream-caching.md), which is on by default, both the tap and the route can read it.

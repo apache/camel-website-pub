@@ -91,7 +91,7 @@ The 4.x LTS lines, with the release data of the Camel catalog:
 | 4.4.x | February 2024 | February 2025 |
 | 4.0.x | August 2023 | August 2024 |
 > **Tip**
-> `camel version list --lts` shows the LTS releases and how long they are supported, from the newest release data. See [Listing available releases](camel-jbang-projects.md#_listing_available_releases).
+> `camel version list --lts` shows the LTS releases and how long they are supported, from the newest release data. See [Listing available releases](camel-jbang-upgrade.md#_listing_available_releases).
 
 ## Upgrading across several releases
 
@@ -121,7 +121,7 @@ camel update check 4.25.0
 camel update check 4.25.0 --details
 ```
 
-With `--details` you get the whole text of the entries. The command also lists the security advisories that the upgrade fixes, the components in use that are removed or deprecated, and the Java version the newer release needs. A component that only another library brings in is not seen, so the guides stay the reference. See [Checking an update](camel-jbang-projects.md#_checking_an_update).
+With `--details` you get the whole text of the entries. The command also lists the security advisories that the upgrade fixes, the components in use that are removed or deprecated, and the Java version the newer release needs. A component that only another library brings in is not seen, so the guides stay the reference. See [Checking an update](camel-jbang-upgrade.md#_checking_an_update).
 
 ## Upgrading with an AI coding assistant
 

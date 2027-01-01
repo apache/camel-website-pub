@@ -295,7 +295,7 @@ from("direct:request")
 
 ## Samples
 
-The Camel CLI writes a sample of each message of a WSDL, as XML and as JSON in the form of this data format, with `camel generate wsdl orders.wsdl --samples`. See [Camel CLI projects](../../../manual/camel-jbang-projects.md).
+The Camel CLI writes a sample of each message of a WSDL, as XML and as JSON in the form of this data format, with `camel generate wsdl orders.wsdl --samples`. See [Generate Routes and Code](../../../manual/camel-jbang-generate.md#_soap_routes_from_a_wsdl).
 
 From Java, `org.apache.camel.dataformat.xsdjson.XsdJsonSamples` gives the same samples for any global element of a schema. Every element and attribute has a value of its type (the first value of an enumeration, a date for `xs:date`, and so on), a repeating element has one item, and of an `xs:choice` only the first member is filled in. A value does not follow the other facets of its type, such as a pattern or a length.
 

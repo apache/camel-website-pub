@@ -2,7 +2,7 @@
 
 Update the community plugins to the releases built for this Camel CLI
 
-Guide: [Camel CLI - Export to Maven](../camel-jbang-projects.md)
+Guide: [Camel CLI - Plugins](../camel-jbang-plugins.md)
 
 ## Usage
 

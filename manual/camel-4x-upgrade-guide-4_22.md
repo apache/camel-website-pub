@@ -5,10 +5,10 @@ This document is for helping you upgrade your Apache Camel application from Came
 > **Note**
 > [The Camel Upgrade Recipes project](https://github.com/apache/camel-upgrade-recipes/) provides automated assistance for some common migration tasks. Note that manual migration is still required. See the [documentation](camel-upgrade-recipes-tool.md) page for details.
 
-314 entries in this guide:
+315 entries in this guide:
 
 -   144 Breaking
--   150 Behavior change
+-   151 Behavior change
 -   8 Deprecation
 -   12 Good to know
 
@@ -245,6 +245,16 @@ Behavior change
 
 The endpoint options `authMethod=Bearer` and `authBearerToken` now send the token when the server asks for it. Before, only a token set in the `httpConfiguration` of the component was sent. With `authenticationPreemptive=true`, the token is now sent with the first request; before, the request failed with `IllegalStateException: Bearer token is null`. `authMethod=NTLM`, on the endpoint or in the `httpConfiguration` of the component, now authenticates with NTLM also when `authDomain` is not set. Before, the endpoint answered only Basic and Digest challenges with these credentials, and the component did not use them. If the server asks for Basic credentials, remove `authMethod=NTLM`.
 
+### camel-http, camel-netty-http, camel-vertx-http - optimized toD keeps percent-encoded characters of the path
+
+Behavior change
+
+A `toD` that camel-http, camel-netty-http or camel-vertx-http optimizes no longer decodes the path of its uri for the `CamelHttpPath` header. So it can send `/a%2Fb` as it is, which could be sent as `/a/b` before. An optimized `enrich` and an optimized `wireTap` can change in the same way. The optimization is enabled by default: see the section "Using optimized components with toD" of the [toD EIP](../components/4.22.x/eips/toD-eip.md).
+
+Before, such a `toD` decoded `%252F` in the path to `%2F`. If its uri has a value encoded twice so that the server gets `%2F`, the server can now get `%252F`. In that case, encode the value once. A space of the path is `%20` in the `CamelHttpPath` header. With camel-netty-http, the path in the `CamelHttpUrl` header can change in the same way. With camel-vertx-http, the HTTP method can change too, for example from GET to POST for `%3F` in the path.
+
+A plain `to`, and a `toD` without the optimization, can still send `/a%2Fb` as `/a/b`. Camel can still decode the path when it normalizes the uri of an endpoint. A `toD` that camel-undertow optimizes still decodes the path that it takes from its uri. A class of your own that extends `HttpSendDynamicAware` of camel-http-base can get the raw path too. It can override `parsePath` to keep the decoded path.
+
 ### camel-http-starter - the SSL bundle of the HTTP component and its options are applied
 
 Breaking
@@ -379,7 +389,7 @@ The `SecurityAuthenticator` and `SecurityConstraint` of a `securityConfiguration
 
 Behavior change
 
-The inclusions and exclusions of a `SecurityConstraintMapping` are matched against the request path relative to the context path of the endpoint, for example `/admin/x` for a request to `/api/admin/x` on `netty-http:http://0.0.0.0:8080/api`. When the context path ended with a slash, as in `netty-http:http://0.0.0.0:8080/` or `netty-http:http://0.0.0.0:8080/api/`, the relative path had no leading slash (`admin/x`), so patterns that start with a slash, such as `/` **and `/admin/`**, did not match it. The relative path now keeps its leading slash, and the patterns match the same requests whether or not the context path ends with a slash. The requests that such a pattern restricts now need valid credentials, and answer with status 401 without them. A request path that only shares a prefix with the context path, such as `/apix` below `/api/`, is not relative to it and is matched as a whole.
+The inclusions and exclusions of a `SecurityConstraintMapping` are matched against the request path relative to the context path of the endpoint, for example `/admin/x` for a request to `/api/admin/x` on `netty-http:http://0.0.0.0:8080/api`. When the context path ended with a slash, as in `netty-http:http://0.0.0.0:8080/` or `netty-http:http://0.0.0.0:8080/api/`, the relative path had no leading slash (`admin/x`), so patterns that start with a slash, such as `/*` and `/admin/*`, did not match it. The relative path now keeps its leading slash, and the patterns match the same requests whether or not the context path ends with a slash. The requests that such a pattern restricts now need valid credentials, and answer with status 401 without them. A request path that only shares a prefix with the context path, such as `/apix` below `/api/`, is not relative to it and is matched as a whole.
 
 The route of a request is now selected by the path of its request target only: the path of the URI for an absolute-form target (`GET [http://host:8080/api/x](http://host:8080/api/x) HTTP/1.1`), and the target itself for an origin-form target (`GET /api/x HTTP/1.1`). Before, the consumer removed the part of the request target up to the first `:` followed by its port, which is meant for the host and port of an absolute-form target, also from an origin-form target. An absolute-form target that is not a valid URI now answers with status 404.
 
@@ -1519,7 +1529,7 @@ Behavior change
 
 `camel plugin add <name>` no longer registers a community plugin (such as `forage` or `kit`) with the Maven `LATEST` version when no version is given. It selects the newest release of the plugin built for the version of the CLI, from the `camel.jbang.plugin.camel-versions` property in the POM of the plugin, or else from the version of its `camel-jbang-core` dependency. The exact version is stored in `~/.camel-jbang-plugins.json`, so the plugin no longer moves to newer releases on its own: run `camel plugin add <name>` again to select the newest matching release. When the CLI is between the Camel versions of the releases, it selects the newest release for the nearest older Camel version, with a warning. When the CLI is newer than all the releases, or the releases cannot be read, it warns and uses `LATEST` as before.
 
-`--version` and `--gav` are used as given, with a warning when the release is built for another Camel version. Plugins registered before are not changed. See [Plugin versions](camel-jbang-projects.md#_plugin_versions).
+`--version` and `--gav` are used as given, with a warning when the release is built for another Camel version. Plugins registered before are not changed. See [Plugin versions](camel-jbang-plugins.md#_plugin_versions).
 
 ### Camel CLI - runtime catalogs use the selected Camel version
 

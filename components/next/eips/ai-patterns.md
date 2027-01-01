@@ -47,7 +47,8 @@ See also the full [Enterprise Integration Patterns](enterprise-integration-patte
 | Term | Camel EIP | Description |
 | --- | --- | --- |
 | Rate Limit / Throttle | [Throttler](throttle-eip.md) | Limit the number of messages processed per time period. |
-| Debounce / Delay | [Delayer](delay-eip.md) | Introduce a delay before processing a message. |
+| Delay | [Delayer](delay-eip.md) | Introduce a delay before processing a message. |
+| Debounce | [Aggregator](aggregate-eip.md) | Keep only the last message of a burst, with `completionTimeout` and the aggregation strategy `UseLatestAggregationStrategy`. |
 | Poll / Pull | [Polling Consumer](polling-consumer.md), [Poll](poll-eip.md) | Consume messages on demand rather than being pushed. |
 | Loop / Iterate | [Loop](loop-eip.md) | Repeat processing a message a fixed number of times or until a condition is met. |
 | Sample | [Sampling](sample-eip.md) | Pick one message out of many in a time period to reduce volume. |
@@ -97,5 +98,5 @@ See also the full [Enterprise Integration Patterns](enterprise-integration-patte
 | Agent identity / Workload identity | [SPIFFE](../spiffe-component.md) | Give each workload a cryptographic identity and mutual TLS, so a tool call can be authorized on who is calling. |
 | LLM observability | [AI Observability](../others/ai-observability.md) | Record an OpenTelemetry span and Micrometer metrics (model, tokens, duration) for each call of the LangChain4j, OpenAI and Spring AI chat producers, inside the route’s trace. |
 | RAG ingestion | [LangChain4j Ingest](../langchain4j-ingest-component.md) | Split, embed and store documents in an embedding store for retrieval-augmented generation. |
-| Agent-to-Agent / A2A | [A2A](../a2a-component.md) | Google’s Agent-to-Agent protocol for communication between AI agents. |
+| Agent-to-Agent / A2A | [A2A](../a2a-component.md) | The open Agent2Agent protocol, for communication between AI agents. |
 | Chunk (for LLM) | [LangChain4j Chunker](../others/langchain4j-chunker.md) | Provides the [Chunk EIP](chunker-eip.md), with the document splitters and parsers of LangChain4j: cut a text or a document into segments sized in characters or tokens for embedding models and LLM context windows. |

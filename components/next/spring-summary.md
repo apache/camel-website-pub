@@ -176,9 +176,9 @@ Under the covers, this is using _ant path_ styles, which matches as follows
 
 For example:
 
-`***.*Excluded**` would match `org.simple.Excluded`, `org.apache.camel.SomeExcludedRoute` or `org.example.RouteWhichIsExcluded`
+`**.*Excluded*` would match `org.simple.Excluded`, `org.apache.camel.SomeExcludedRoute` or `org.example.RouteWhichIsExcluded`
 
-`***.??cluded**` would match `org.simple.IncludedRoute`, `org.simple.Excluded` but not match `org.simple.PrecludedRoute`
+`**.??cluded*` would match `org.simple.IncludedRoute`, `org.simple.Excluded` but not match `org.simple.PrecludedRoute`
 
 ### Using contextScan
 

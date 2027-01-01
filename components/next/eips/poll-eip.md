@@ -171,16 +171,17 @@ from("direct:payload")
 **XML**
 
 ```xml
-<rest path="/report" description="Report REST API">
-    <get path="/{id}/payload">
-        <to uri="direct:payload"/>
-    </get>
-</rest>
-
-<route>
-    <from uri="direct:payload"/>
-    <poll uri="aws2-s3:reports?deleteAfterRead=false&amp;fileName=report-file.pdf"/>
-</route>
+<camel>
+  <rest path="/report" description="Report REST API">
+      <get path="/{id}/payload">
+          <to uri="direct:payload"/>
+      </get>
+  </rest>
+  <route>
+      <from uri="direct:payload"/>
+      <poll uri="aws2-s3:reports?deleteAfterRead=false&amp;fileName=report-file.pdf"/>
+  </route>
+</camel>
 ```
 
 **YAML**

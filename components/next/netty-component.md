@@ -269,14 +269,16 @@ The bean names can then be used in netty endpoint definitions either as a comma-
 **XML**
 
 ```xml
-<route>
-    <from uri="direct:multiple-codec"/>
-    <to uri="netty:tcp://0.0.0.0:5150?encoders=#encoders&amp;sync=false"/>
-</route>
-<route>
-    <from uri="netty:tcp://0.0.0.0:5150?decoders=#length-decoder,#string-decoder&amp;sync=false"/>
-    <to uri="mock:multiple-codec"/>
-</route>
+<routes>
+  <route>
+      <from uri="direct:multiple-codec"/>
+      <to uri="netty:tcp://0.0.0.0:5150?encoders=#encoders&amp;sync=false"/>
+  </route>
+  <route>
+      <from uri="netty:tcp://0.0.0.0:5150?decoders=#length-decoder,#string-decoder&amp;sync=false"/>
+      <to uri="mock:multiple-codec"/>
+  </route>
+</routes>
 ```
 
 **YAML**

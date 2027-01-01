@@ -176,16 +176,18 @@ camel kubernetes run * --volume my-pvc:/container/path
 
 ## Health probes
 
-The application includes `camel-observability-services`, which serves the health checks on the management port (`9876`). With Spring Boot and Quarkus, the Deployment gets liveness and readiness probes for them:
+The application serves the health checks on the management port (`9876`), and the Deployment gets probes for them:
 
--   Spring Boot: `/observe/health/liveness`, `/observe/health/readiness`
-    
--   Quarkus: `/observe/health/live`, `/observe/health/ready`, `/observe/health/started`
-    
+   
+| Runtime | Startup | Liveness | Readiness |
+| --- | --- | --- | --- |
+| Camel Main (from 4.25) | `/observe/health/live` | `/observe/health/live` | `/observe/health/ready` |
+| Quarkus | `/observe/health/started` | `/observe/health/live` | `/observe/health/ready` |
+| Spring Boot | none | `/observe/health/liveness` | `/observe/health/readiness` |
 
-They include the state of Camel: when a route is down, the pod is not ready.
+They include the state of Camel: when a route is down, the pod is not ready. It is not restarted, but it gets no requests for its other routes either.
 
-The metrics are at `/observe/metrics`. With the Prometheus Operator in the cluster, `--trait prometheus.enabled=true` creates a `PodMonitor` for them (see [Kubernetes Plugin Advanced Options](camel-jbang-kubernetes-advanced.md#_prometheus_trait)).
+The metrics are at `/observe/metrics`. They come from `camel-observability-services`, which `camel kubernetes run` always adds. With `camel kubernetes export`, add `--observe`. With the Prometheus Operator in the cluster, `--trait prometheus.enabled=true` creates a `PodMonitor` for them (see [Kubernetes Plugin Advanced Options](camel-jbang-kubernetes-advanced.md#_prometheus_trait)).
 
 ## Exposing HTTP endpoints
 

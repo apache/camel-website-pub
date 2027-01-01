@@ -1,26 +1,24 @@
-# Endpoints
+# Endpoints and URIs
 
-Camel supports the [Message Endpoint](../components/next/eips/messaging-concepts.md#_message_endpoint) pattern using the [Endpoint](https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/Endpoint.html) interface.
+An _endpoint_ is one place that a route reads messages from or sends messages to: a directory, a queue, a topic, a web address. You write it as a URI:
 
-Endpoints are created by a [Component](component.md) and these endpoints are referred to in the [DSL](dsl.md) via their endpoint [URIs](uris.md).
+![The endpoint URI file:data/inbox?delay=5000 has three parts: the scheme file selects the File component, the context path data/inbox is the directory to read, and the query has the option delay=5000](_images/endpoint-uri-syntax.svg)
 
-## Example
-
-The following example route demonstrates the use of a [File](../components/4.22.x/file-component.md) consumer endpoint and a [JMS](../components/4.22.x/jms-component.md) producer endpoint, by their [URIs](uris.md):
+This route reads from one endpoint and sends to another one:
 
 **Java**
 
 ```java
-from("file:messages/foo")
-    .to("jms:queue:foo");
+from("file:data/inbox?delay=5000")
+    .to("kafka:orders?brokers=localhost:9092&clientId=shop");
 ```
 
 **XML**
 
 ```xml
 <route>
-    <from uri="file:messages/foo"/>
-    <to uri="jms:queue:foo"/>
+    <from uri="file:data/inbox?delay=5000"/>
+    <to uri="kafka:orders?brokers=localhost:9092&amp;clientId=shop"/>
 </route>
 ```
 
@@ -29,458 +27,234 @@ from("file:messages/foo")
 ```yaml
 - route:
     from:
-      uri: file:messages/foo
-      steps:
-        - to:
-            uri: jms:queue:foo
-```
-
-### Referring beans from endpoints
-
-When configuring endpoints using the URI syntax you can refer to beans in the [Registry](registry.md) using the `#bean:id` notation.
-
-> **Note**
-> The short form `id` also works, but `#bean:id` is preferred, as Camel has other functions that start with .
-
-If the URI parameter value starts with `#bean:` then Camel will lookup in the [Registry](registry.md) for a bean of the given type by id. For instance:
-
-**Java**
-
-```java
-from("file:messages/foo?sorter=#bean:mySpecialFileSorter")
-    .to("jms:queue:foo");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="file:messages/foo?sorter=#bean:mySpecialFileSorter"/>
-    <to uri="jms:queue:foo"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: file:messages/foo
+      uri: file:data/inbox
       parameters:
-        sorter: "#bean:mySpecialFileSorter"
+        delay: 5000
       steps:
         - to:
-            uri: jms:queue:foo
+            uri: kafka:orders
+            parameters:
+              brokers: localhost:9092
+              clientId: shop
 ```
 
-Will lookup a bean with the id `mySpecialFileSorter` in the Registry.
+In YAML, the options go under `parameters`, one on each line. In Java, the [Endpoint DSL](Endpoint-dsl.md) has a method for each option.
 
-#### Referring beans by class
+The address can also depend on the message. See [To D](../components/4.22.x/eips/toD-eip.md).
 
-Camel also supports to refer to beans by their class type, such as `#class:com.foo.MySpecialSorter`, which then will create a new bean instance of the given class name.
+## Find the options
 
-If you need to provide parameters to the constructor, then this is also possible (limited to numbers, boolean, literal, and null values)
+The page of each [component](../components/4.22.x/index.md) has a table of its options. The Camel CLI shows the same in the terminal:
+
+```bash
+camel doc kafka
+camel doc kafka --filter=group
+```
+
+Camel checks the options when it starts. A typing error stops the application, so it does not go unnoticed:
 
 ```text
-file://inbox?sorter=#class:com.foo.MySpecialSorter(10, 'Hello world', true)
+Failed to resolve endpoint: timer://x?periode=5s due to: There are 1 parameters
+that couldn't be set on the endpoint. [...] Unknown parameters=[{periode=5s}]
+```
+
+## Times
+
+Options such as `period` and `delay` are in milliseconds. Write a longer time with units: `period=45m` and not `period=2700000`.
+
+  
+| Unit | Write | Example |
+| --- | --- | --- |
+| Days | `d`, `day`, `days` | `1d` |
+| Hours | `h`, `hour`, `hours` | `1h15m` |
+| Minutes | `m`, `min`, `mins`, `minute`, `minutes` | `45m` |
+| Seconds | `s`, `sec`, `secs`, `second`, `seconds` | `2h30s` |
+| Milliseconds | `ms`, `milli`, `millis`, or no unit | `500ms` |
+
+There is no space between the number and the unit, and no decimals: `1m30s` and not `1.5m`.
+
+> **Note**
+> `d`, `day`, `days`, `min`, `mins`, `sec`, `secs`, `ms`, `milli` and `millis` need Camel 4.24 or newer.
+
+## Beans
+
+Some options need an object, such as a filter, a sorter or a connection factory. The value then starts with `#`:
+
+ 
+| Value | Which bean |
+| --- | --- |
+| `#bean:mySorter` | The bean with this name in the [registry](registry.md). `#mySorter` is the same. |
+| `#class:com.foo.MySorter` | A new instance of this class. It can have arguments that are numbers, `true` or `false`, text in quotes, or `null`: `#class:com.foo.MySorter(10, 'Hello', true)` |
+| `#type:com.foo.MySorter` | The one bean of this class or interface in the registry. When there is none, or more than one, the application does not start. |
+| `#autowired` | The same, for the class or interface that the option needs |
+
+**Java**
+
+```java
+from("file:data/inbox?sorter=#bean:mySorter")
+    .to("log:orders");
+```
+
+**XML**
+
+```xml
+<route>
+    <from uri="file:data/inbox?sorter=#bean:mySorter"/>
+    <to uri="log:orders"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: file:data/inbox
+      parameters:
+        sorter: "#bean:mySorter"
+      steps:
+        - to:
+            uri: log:orders
 ```
 
 > **Tip**
-> Inlining constructor arguments is only recommended for beans with a few options so the code is easy to understand and maintain. Also beware that if the bean constructor is refactored then the string text would need to be updated accordingly.
+> In YAML, put a value that starts with `#` in quotes. Without them, it is a comment.
 
-#### Referring beans by type
+## Values from the configuration
 
-When configuring endpoints using URI syntax you can refer to a bean by its type, which are used to lookup the bean by the given type from the [Registry](registry.md).
+Do not write addresses and passwords in the route. Use [property placeholders](using-propertyplaceholder.md):
 
-If there is one bean found in the registry of the given type, then that bean instance will be used; otherwise an exception is thrown.
+ 
+| Value | What it is |
+| --- | --- |
+| `{{shop.host}}` | The property `shop.host`, such as from `application.properties` |
+| `{{env:SHOP_HOST}}` | The environment variable `SHOP_HOST` |
+| `{{shop.host:localhost}}` | The property, or `localhost` when it is not set |
+| `{{?shop.timeout}}` | The property. When it is not set, the option is left out, and has its default value. |
+| `#property:shop.password` | The property, for the whole value of one option. Camel uses the value as it is, so this is good for passwords. |
 
-For example below we expect there is a single bean of the `org.apache.camel.spi.IdempotentRepository` type in the [Registry](registry.md) that the file endpoint should use.
+For passwords in a vault, see [Secrets and Vaults](vaults.md).
+
+## Passwords and special characters
+
+In a URI, some characters have a meaning. A `+` is a space, `&` starts the next option, and `%` starts a code such as `%20`. So the password `se+re?t&23` is not used as you typed it. To write `%2B` or `%26` does not help.
+
+Put such a value in `RAW(…​)`, and Camel uses it as it is:
+
+**Java**
+
+```java
+from("file:data/inbox")
+    .to("ftp:joe@ftp.example.com?password=RAW(se+re?t&23)");
+```
+
+**XML**
+
+```xml
+<route>
+    <from uri="file:data/inbox"/>
+    <to uri="ftp:joe@ftp.example.com?password=RAW(se+re?t&amp;23)"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: file:data/inbox
+      steps:
+        - to:
+            uri: ftp:joe@ftp.example.com
+            parameters:
+              password: "se+re?t&23"  # RAW is not needed here
+```
+
+You need this most when the password comes from the configuration, as you do not see its characters:
+
+**Java**
+
+```java
+from("file:data/inbox")
+    .to("ftp:joe@ftp.example.com?password=RAW({{ftp.password}})");
+```
+
+**XML**
+
+```xml
+<route>
+    <from uri="file:data/inbox"/>
+    <to uri="ftp:joe@ftp.example.com?password=RAW({{ftp.password}})"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: file:data/inbox
+      steps:
+        - to:
+            uri: ftp:joe@ftp.example.com
+            parameters:
+              password: "{{ftp.password}}"  # RAW is not needed here
+```
+
+For an environment variable, it is `RAW({{env:FTP_PASSWORD}})`.
+
+ 
+| Where you write the value | Is `RAW` needed? |
+| --- | --- |
+| In a URI, in any language | Yes, for a value with `+`, `&` or `%` |
+| Under `parameters` in YAML | Not for passwords and other secret options, and not for a value with an `&` that is written there. Yes, for another option with a `+`, or from a placeholder. See [the YAML DSL](../components/next/others/yaml-dsl.md#_values_with_an_in_parameters). |
+| In the [Endpoint DSL](Endpoint-dsl.md) | No |
+| With `#property:name` | No |
+
+A value that has a `)` followed by an `&` ends too early. Use curly brackets for it: `RAW{se+re)t&23}`.
+
+You may also see `RAW($simple{env:FTP_PASSWORD})` in older routes. This does not work in an address that depends on the message, such as with `toD` or `pollEnrich`. A property placeholder does.
+
+## The & in XML
+
+In XML, write `&amp;` for each `&` in a URI, and `&lt;` for `<`:
+
+```xml
+<from uri="file:data/inbox?delete=true&amp;delay=5000"/>
+```
+
+With only `&`, the file is not valid XML, and the error is:
 
 ```text
-file://inbox?idempotentRepository=#type:org.apache.camel.spi.IdempotentRepository
+The reference to entity "delay" must end with the ';' delimiter.
 ```
 
-### Configuring endpoint URIs in XML escaping & sign
+## Many different endpoints
 
-If you try and use one of the Camel [URIs](uris.md) in an XML DSL using the URI query parameter notation, such as:
+Camel creates an endpoint once, and uses it again for each message. The endpoints of the routes stay until the application stops. For addresses that depend on the message, such as with `toD`, Camel keeps the last 1000. To change this:
 
-```xml
-<route>
-  <from uri="file:inbox?delete=true&delay=5000"/>
-  <to uri="mock:result"/>
-</route>
-```
-
-you might get errors such as…​
-
-```
-Caused by: org.xml.sax.SAXParseException: The reference to entity "delay" must end with the ';' delimiter.
-  at com.sun.org.apache.xerces.internal.util.ErrorHandlerWrapper.createSAXParseException(ErrorHandlerWrapper.java:236)
-  at
-```
-
-This is because in XML you need to escape some special XML characters like these:
-
- 
-| Special Character | How to escape it in XML |
-| --- | --- |
-| `&` | `&amp;` |
-| `<` | `&lt;` |
-| `>` | `&gt;` |
-
-So if you write the following XML it should work…​
-
-```xml
-<route>
-  <from uri="file:inbox?delete=true&amp;delay=5000"/>
-  <to uri="mock:result"/>
-</route>
-```
-
-If you do not escape the & sign, then you can get an `org.xml.sax.SAXParseException` or other kind of XML parsing errors.
-
-In the URIs used for specifying Camel endpoints, the `&` is used to separate the parameters. However, `&` also is a reserved character in XML.
-
-Because of this, you have to replace all `&` in your URIs by `&amp;` when using the XML DSL to configure Camel routes.
-
-For example, the following is the same endpoint URI in Java DSL and XML DSL where `&` has been replaced with `&amp;`:
-
-**Java**
-
-```java
-from("timer://myTimer?fixedRate=true&delay=0&period=2000")
-```
-
-**XML**
-
-```xml
-<from uri="timer://myTimer?fixedRate=true&amp;delay=0&amp;period=2000"/>
-```
-
-### Configuring parameter values using raw values, such as passwords
-
-Camel decodes the option values of an endpoint URI as URL query values: a `` ` becomes a space, and a `%xx` escape becomes the character it encodes. This can be a problem for values that must be used _as is_, such as passwords. A ` `` in a password becomes a space, and a `&` ends the value. Encoding the character does not help: `%2B` also becomes a space, and `%26` also ends the value. Wrap such a value in `RAW(…​)` instead, which keeps it as typed.
-
-You can define parameter value to be **raw** using the following syntax `RAW(value)`, e.g. the value starts with `RAW(` and then ends with the parenthesis `)`.
-
-Here is a little example with the password: `se+re?t&23`:
-
-**Java**
-
-```java
-from("file:inbox")
-  .to("ftp:joe@myftpserver.com?password=RAW(se+re?t&23)&binary=true");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="file:inbox"/>
-    <to uri="ftp:joe@myftpserver.com?password=RAW(se+re?t&amp;23)&amp;binary=true"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: file:inbox
-      steps:
-        - to:
-            uri: ftp:joe@myftpserver.com?password=RAW(se+re?t&23)&binary=true
-```
-
-**YAML expanded**
-
-```yaml
-- route:
-    from:
-      uri: file
-      parameters:
-        directoryName: inbox
-      steps:
-        - to:
-            uri: ftp
-            parameters:
-              host: joe@myftpserver.com
-              password: "RAW(se+re?t&23)"
-              binary: true
-```
-
-In the above example, we have declared the password value as raw, and the actual password would be as typed, eg `se+re?t&23`.
-
-> **Note**
-> you may find a corner case when you use both `)` and `&` character as part of your password (ie, `se+re)t&23`). The parser will interpret the `)` as closing the `RAW` function and having a parameter started by `&`. In such case, you can instead use the `RAW{}` notation to let you include the `)` character and have it decoded as part of the password (ie, `RAW{se+re)t&23}`). As a safe alternative you can also use `password=#property:myPass` and then have `myPass` a [property placeholder value](property-binding.md).
-
-#### Using ENV variables with raw values
-
-If you need to use environment variables, for example as username or passwords, then you can inline the [Simple](../components/4.22.x/languages/simple-language.md) language using `$simple{xxx}` syntax in `RAW(…​)` as shown below:
-
-**Java**
-
-```java
-from("file:inbox")
-  .to("ftp:joe@myftpserver.com?password=RAW($simple{env:MY_FTP_PASSWORD})&binary=true");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="file:inbox"/>
-    <to uri="ftp:joe@myftpserver.com?password=RAW($simple{env:MY_FTP_PASSWORD})&amp;binary=true"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: file:inbox
-      steps:
-        - to:
-            uri: ftp:joe@myftpserver.com
-            parameters:
-              password: "RAW($simple{env:MY_FTP_PASSWORD})"
-              binary: true
-```
-
-> **Note**
-> The `$simple{xxx}` in a `RAW(…​)` value is evaluated only for endpoints written in the route. For an endpoint whose uri is computed from the message at runtime, such as with `toD` or `pollEnrich`, a `RAW(…​)` value is taken as literal text. Use a property placeholder such as `RAW({{env:MY_FTP_PASSWORD}})` there, which is resolved when the route is created.
-
-### Endpoint URIs with property placeholders
-
-Camel has extensive support for using [Property placeholders](using-propertyplaceholder.md).
-
-For example in the ftp example above we can externalize the password to the `application.properties` file.
+**Application Properties**
 
 ```properties
-myFtpPassword=RAW(se+re?t&23)
+camel.main.globalOptions.CamelMaximumEndpointCacheSize = 500
 ```
-
-And the Camel routes can then refer to this placeholder using `{{key}}` style.
 
 **Java**
 
 ```java
-from("file:inbox")
-  .to("ftp:joe@myftpserver.com?password={{myFtpPassword}}&binary=true");
+// before the CamelContext starts
+context.getGlobalOptions()
+    .put(Exchange.MAXIMUM_ENDPOINT_CACHE_SIZE, "500");
 ```
 
-**XML**
+`camel get endpoint` shows the endpoints of a running application, and how many messages went through each one.
 
-```xml
-<route>
-    <from uri="file:inbox"/>
-    <to uri="ftp:joe@myftpserver.com?password={{myFtpPassword}}&amp;binary=true"/>
-</route>
-```
+## In Java
 
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: file:inbox
-      steps:
-        - to:
-            uri: ftp:joe@myftpserver.com
-            parameters:
-              password: "{{myFtpPassword}}"
-              binary: true
-```
-
-And have a `application.properties` file with password. Notice we still define the `RAW(value)` style to ensure the password is used _as is_:
-
-```properties
-myFtpPassword=RAW(se+re?t&23)
-```
-
-We could still have used the `RAW(value)` in the Camel route instead:
-
-_Java-only: using RAW() inline in the route URI_
+You seldom need the endpoint itself. To send or read a message from your own code, use a [ProducerTemplate](producertemplate.md) or a [ConsumerTemplate](consumertemplate.md).
 
 ```java
-.to("ftp:joe@myftpserver.com?password=RAW({{myFtpPassword}})&binary=true")
+FileEndpoint inbox = context.getEndpoint("file:data/inbox", FileEndpoint.class);
 ```
 
-And then we would need to remove the `RAW` from the properties file:
-
-```properties
-myFtpPassword=se+re?t&23
-```
-
-## Configuring CamelContext default cache size
-
-The [CamelContext](camelcontext.md) will by default cache the last 1000 used endpoints (based on a LRUCache).
-
-This must be done on the `CamelContext` as a global option as shown in the following Java code:
-
-_Java-only: configuring the endpoint cache size via CamelContext API_
-
-```java
-getCamelContext().getGlobalOptions().put(Exchange.MAXIMUM_ENDPOINT_CACHE_SIZE, "500");
-```
-
-The default maximum cache size is 1000.
-
-You need to configure this before [CamelContext](camelcontext.md) is started.
-
-## Configuring time duration using hours, minutes syntax
-
-Some of the Camel [components](component.md) offers options to specify a time period, which must be entered in millisecond as unit.
-
-This may be unfriendly to read as a human when the value is large such as `2700000` millis (45 minutes).
-
-In Camel you can configure this in a more readable syntax as explained:
-
- 
-| Syntax | Unit |
-| --- | --- |
-| d | day (Camel 4.24 or newer) |
-| h | hour |
-| m | minute |
-| s | second |
-| ms | millisecond (Camel 4.24 or newer) |
-
-So for example the [Timer](../components/4.22.x/timer-component.md) endpoint can be configured as follows:
-
-**Java**
-
-```java
-from("timer:foo?period=45m").to("log:foo");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="timer:foo?period=45m"/>
-    <to uri="log:foo"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: timer:foo
-      parameters:
-        period: 45m
-      steps:
-        - to:
-            uri: log:foo
-```
-
-You can mix and match the units so you can do this as well:
-
-**Java**
-
-```java
-from("timer:foo?period=1h15m").to("log:foo");
-from("timer:bar?period=2h30s").to("log:bar");
-from("timer:bar?period=3h45m58s").to("log:bar");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="timer:foo?period=1h15m"/>
-    <to uri="log:foo"/>
-</route>
-
-<route>
-    <from uri="timer:bar?period=2h30s"/>
-    <to uri="log:bar"/>
-</route>
-
-<route>
-    <from uri="timer:bar?period=3h45m58s"/>
-    <to uri="log:bar"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: timer:foo
-      parameters:
-        period: 1h15m
-      steps:
-        - to:
-            uri: log:foo
-- route:
-    from:
-      uri: timer:bar
-      parameters:
-        period: 2h30s
-      steps:
-        - to:
-            uri: log:bar
-- route:
-    from:
-      uri: timer:bar
-      parameters:
-        period: 3h45m58s
-      steps:
-        - to:
-            uri: log:bar
-```
-
-However, you can also use long syntax:
-
- 
-| Syntax | Unit |
-| --- | --- |
-| day _or_ days | day (Camel 4.24 or newer) |
-| hour _or_ hours | hour |
-| min, mins, minute _or_ minutes | minute (min and mins: Camel 4.24 or newer) |
-| sec, secs, second _or_ seconds | second (sec and secs: Camel 4.24 or newer) |
-| milli _or_ millis | millisecond (Camel 4.24 or newer) |
-
-**Java**
-
-```java
-from("timer:foo?period=45minutes").to("log:foo");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="timer:foo?period=45minutes"/>
-    <to uri="log:foo"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: timer:foo
-      parameters:
-        period: 45minutes
-      steps:
-        - to:
-            uri: log:foo
-```
-
-## Java Endpoint API
-
-You will almost never have the need for creating endpoints manually via Java API.
-
-From an `Endpoint` you can use the following Java API methods to create producers or consumers to the endpoint:
-
--   [`createProducer()`](https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/Endpoint.html#createProducer\(\)) will create a [Producer](https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/Producer.html) for sending message exchanges to the endpoint.
-    
--   [`createConsumer()`](https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/Endpoint.html#createConsumer\(org.apache.camel.Processor\)) implements the [Event Driven Consumer](../components/next/eips/messaging-concepts.md#_event_driven_consumer) pattern for consuming message exchanges from the endpoint via a [Processor](https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/Processor.html) when creating a [Consumer](https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/Consumer.html).
-    
--   [`createPollingConsumer()`](https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/Endpoint.html#createPollingConsumer\(\)) implements the [Polling Consumer](../components/4.22.x/eips/polling-consumer.md) pattern for consuming message exchanges from the endpoint via a [PollingConsumer](https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/PollingConsumer.html).
+An [`Endpoint`](https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/Endpoint.html) creates the objects that do the work: a consumer (`createConsumer`), a producer (`createProducer`), or a consumer that reads when you ask it to (`createPollingConsumer`). See [CamelContext](camelcontext.md) for how these belong together. In the book of patterns, this is a [Message Endpoint](../components/next/eips/messaging-concepts.md#_message_endpoint).

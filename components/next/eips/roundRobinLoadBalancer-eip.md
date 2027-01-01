@@ -1,23 +1,8 @@
 # Round Robin Load Balancer
 
-Round Robin mode for the [Load Balancer](loadBalance-eip.md) EIP.
-
-The exchanges are selected in a round-robin fashion. This is a well known and classic policy, which spreads the load evenly.
-
-> **Note**
-> When an endpoint fails, the exchange fails. The message does not go to another endpoint. See [When an Endpoint Is Down](loadBalance-eip.md#_when_an_endpoint_is_down).
-
-## Options
-
-The Round Robin Load Balancer eip supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
+Sends each message to the next endpoint in the list, and starts again after the last one. So each endpoint gets the same number of messages. It is a policy of the [Load Balance](loadBalance-eip.md) EIP.
 
 ## Example
-
-We want to load balance between three endpoints in round-robin mode.
 
 **Java**
 
@@ -34,13 +19,13 @@ from("direct:start")
 
 ```xml
 <route>
-    <from uri="direct:start"/>
-    <loadBalance>
-       <roundRobinLoadBalancer/>
-       <to uri="seda:x"/>
-       <to uri="seda:y"/>
-       <to uri="seda:z"/>
-    </loadBalance>
+  <from uri="direct:start"/>
+  <loadBalance>
+    <roundRobinLoadBalancer/>
+    <to uri="seda:x"/>
+    <to uri="seda:y"/>
+    <to uri="seda:z"/>
+  </loadBalance>
 </route>
 ```
 
@@ -62,6 +47,30 @@ from("direct:start")
                   uri: seda:z
 ```
 
-The route above, drawn by Camel:
+The route, drawn by Camel:
 
 ![Diagram: from direct:start to a load balancer with seda:x, seda:y and seda:z next to each other](_images/eip/route-roundRobinLoadBalancer.png)
+
+Seven messages go to these endpoints:
+
+       
+| Message | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Endpoint | `x` | `y` | `z` | `x` | `y` | `z` | `x` |
+
+## Good to Know
+
+-   Each instance of the application counts for itself, and starts with the first endpoint.
+    
+-   An endpoint that is slow gets as many messages as a fast one. When one server is stronger than the others, use [Weighted](weightedLoadBalancer-eip.md).
+    
+-   When an endpoint fails, the exchange fails. The message does not go to another endpoint. See [When an Endpoint Is Down](loadBalance-eip.md#_when_an_endpoint_is_down).
+    
+
+## Options
+
+The Round Robin Load Balancer eip supports the following options which are listed below.
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |

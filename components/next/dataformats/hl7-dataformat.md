@@ -391,20 +391,22 @@ from("jms:queue:hl7out")
 **XML**
 
 ```xml
-<route>
-  <from uri="direct:hl7in"/>
-  <marshal>
-    <hl7/>
-  </marshal>
-  <to uri="jms:queue:hl7out"/>
-</route>
-<route>
-  <from uri="jms:queue:hl7out"/>
-  <unmarshal>
-    <hl7/>
-  </unmarshal>
-  <to uri="patientLookupService"/>
-</route>
+<routes>
+  <route>
+    <from uri="direct:hl7in"/>
+    <marshal>
+      <hl7/>
+    </marshal>
+    <to uri="jms:queue:hl7out"/>
+  </route>
+  <route>
+    <from uri="jms:queue:hl7out"/>
+    <unmarshal>
+      <hl7/>
+    </unmarshal>
+    <to uri="patientLookupService"/>
+  </route>
+</routes>
 ```
 
 **YAML**

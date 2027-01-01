@@ -56,12 +56,13 @@ from("activemq:myQueue")
 **XML**
 
 ```xml
-<bean name="myProcessor" type="com.foo.MyProcessor"/>
-
-<route>
-  <from uri="activemq:myQueue"/>
-  <process ref="myProcessor"/>
-</route>
+<camel>
+  <bean name="myProcessor" type="com.foo.MyProcessor"/>
+  <route>
+    <from uri="activemq:myQueue"/>
+    <process ref="myProcessor"/>
+  </route>
+</camel>
 ```
 
 **YAML**

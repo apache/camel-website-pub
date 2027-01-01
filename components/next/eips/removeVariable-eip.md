@@ -35,7 +35,7 @@ from("seda:b")
             uri: mock:result
 ```
 
-With **as the name, all variables of the message are removed. This is not a pattern: `my`** does not work.
+With `*` as the name, all variables of the message are removed. This is not a pattern: `my*` does not work.
 
 Related: [Remove Header](removeHeader-eip.md), [Remove Headers](removeHeaders-eip.md), [Remove Property](removeProperty-eip.md), [Remove Properties](removeProperties-eip.md) and [Remove Variable](#).
 

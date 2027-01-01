@@ -351,7 +351,7 @@ from("seda:a")
 ```
 
 > **Caution**
-> Every message must have the header `region`. Without it, the message fails with a `NullPointerException` ([CAMEL-29082](https://issues.apache.org/jira/browse/CAMEL-29082)).
+> Every message must have the header `region`. Without it, the message fails, and the exception says that the correlation expression was evaluated as null.
 
 One group can still hold up the others. By default, the thread waits with the message, and a consumer with one thread then takes no other message. Use `asyncDelayed`, or more `concurrentConsumers`. A consumer such as [JMS](../jms-component.md), which waits until the message is done, needs `asyncConsumer=true` too.
 

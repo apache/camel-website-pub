@@ -78,10 +78,10 @@ The ids are in a _repository_. Its class decides whether the ids survive a resta
   
 | Repository | Several applications | Ids that are too old |
 | --- | --- | --- |
-| `KeyValueIdempotentRepository`, without a store | No, only in memory | **Never removed**, see below |
-| `KeyValueIdempotentRepository`, with a [key-value store](keyValueRepository.md) | Yes, when the store is shared and atomic | Never removed, unless the store has a limit |
+| `KeyValueIdempotentRepository`, without a store | No, only in memory | **Never removed**, unless you set a [limit](#_a_limit_for_the_ids) |
+| `KeyValueIdempotentRepository`, with a [key-value store](keyValueRepository.md) | Yes, when the store is shared and atomic | Option `ttl`, or a limit of the store |
 | `FileIdempotentRepository` | No | The oldest are removed when the file is larger than 32 MB |
-| [`JdbcMessageIdRepository`](../sql-component.md) | Yes, with the primary key on `processorName` and `messageId` | Delete old rows of the table yourself |
+| [`JdbcMessageIdRepository`](../others/sql-idempotent-repository.md) | Yes, with the primary key on `processorName` and `messageId` | Delete old rows of the table yourself |
 | [`JpaMessageIdRepository`](../jpa-component.md) | Yes | Delete old rows of the table yourself |
 | [`MongoDbIdempotentRepository`](../mongodb-component.md) | Yes | Delete old documents yourself |
 | [`CassandraIdempotentRepository`, `NamedCassandraIdempotentRepository`](../cql-component.md) | Yes | Option `ttl`, in seconds |
@@ -95,23 +95,31 @@ The ids are in a _repository_. Its class decides whether the ids survive a resta
 You can write your own, too: implement `org.apache.camel.spi.IdempotentRepository`.
 
 > **Note**
-> `MemoryIdempotentRepository`, which you find in many older examples, is deprecated since Camel 4.23. It kept only the last 1000 ids.
+> `MemoryIdempotentRepository`, which you find in many older examples, is deprecated since Camel 4.23. It kept only the last 1000 ids, and its successor keeps all ids unless you set a [limit](#_a_limit_for_the_ids).
 
 > **Warning**
 > Give each Idempotent Consumer a repository of its own. When two of them use the same one, the first adds the id, and the second then takes the message for a duplicate and skips it. To share a repository or a key-value store, make the ids different, for example `orders-${header.messageId}`.
 
-### A limit for the memory
+### A limit for the ids
 
-In memory, a `KeyValueIdempotentRepository` keeps the id of every message until the application stops. For an application that runs for a long time, put a Caffeine cache with a maximum size behind it. It needs the dependency `camel-caffeine`:
+A `KeyValueIdempotentRepository` keeps the id of every message, in memory until the application stops. For an application that runs for a long time, set a limit. There are two, and you can use both:
+
+-   `ttl` is how long an id is kept, such as `24h`, counted from the first message with this id. It works with every [key-value store](keyValueRepository.md), also with Redis or a database.
+    
+-   `maximumSize` is how many ids a `MemoryKeyValueRepository` keeps. When there are more, those that were added first are removed.
+    
 
 **Java**
 
 ```java
-CaffeineKeyValueRepository cache = new CaffeineKeyValueRepository();
-cache.setMaximumSize(100_000);
+MemoryKeyValueRepository store = new MemoryKeyValueRepository();
+store.setMaximumSize(100_000);
+
+KeyValueIdempotentRepository myRepo = new KeyValueIdempotentRepository(store);
+myRepo.setTtl(Duration.ofHours(24));
 
 from("direct:start")
-    .idempotentConsumer(header("messageId"), new KeyValueIdempotentRepository(cache))
+    .idempotentConsumer(header("messageId"), myRepo)
         .to("mock:result")
     .end();
 ```
@@ -120,14 +128,15 @@ from("direct:start")
 
 ```xml
 <camel>
-    <bean name="idCache" type="org.apache.camel.component.caffeine.processor.CaffeineKeyValueRepository">
+    <bean name="idStore" type="org.apache.camel.support.MemoryKeyValueRepository">
         <properties>
             <property key="maximumSize" value="100000"/>
         </properties>
     </bean>
     <bean name="myRepo" type="org.apache.camel.support.KeyValueIdempotentRepository">
         <properties>
-            <property key="repository" value="#bean:idCache"/>
+            <property key="repository" value="#bean:idStore"/>
+            <property key="ttl" value="24h"/>
         </properties>
     </bean>
 
@@ -145,14 +154,15 @@ from("direct:start")
 
 ```yaml
 - beans:
-    - name: idCache
-      type: org.apache.camel.component.caffeine.processor.CaffeineKeyValueRepository
+    - name: idStore
+      type: org.apache.camel.support.MemoryKeyValueRepository
       properties:
         maximumSize: 100000
     - name: myRepo
       type: org.apache.camel.support.KeyValueIdempotentRepository
       properties:
-        repository: "#bean:idCache"
+        repository: "#bean:idStore"
+        ttl: 24h
 
 - route:
     from:
@@ -167,6 +177,13 @@ from("direct:start")
               - to:
                   uri: mock:result
 ```
+
+An id that was removed is new again: a late duplicate is processed a second time. So choose a `ttl` that is longer than the time in which duplicates can arrive, and longer than it takes to process a message. Choose a `maximumSize` that is larger than the number of messages in this time.
+
+> **Warning**
+> Other EIPs can use the same store without being told to. When `idStore` is the only key-value store in the [Registry](../../../manual/registry.md), each [Aggregate](aggregate-eip.md) and [Cache](cache-eip.md) without a repository of its own uses it, too. Then new ids push out the messages of a group that is not complete, and **these messages are lost**. So give such an Aggregate its own `aggregationRepository`.
+
+Both options are new in Camel 4.25. Before, use a [Caffeine](keyValueRepository.md#_caffeinekeyvaluerepository) store with its `maximumSize`.
 
 ### Ids that survive a restart
 
@@ -261,7 +278,7 @@ With the default `eager=true`, the key is added before the message is processed.
     
 -   set `eager=false`, which adds the key when the message is done. A crash just before that repeats the message, and two messages with the same key that are in progress at the same time are both processed, or
     
--   use the `JdbcOrphanLockAwareIdempotentRepository`, see [SQL](../sql-component.md).
+-   use the `JdbcOrphanLockAwareIdempotentRepository`, see [SQL](../others/sql-idempotent-repository.md#_when_an_application_crashes).
     
 
 See [Delivery Guarantees](../../../manual/delivery-guarantees.md) for an example with a queue, a database and Kafka.
@@ -288,23 +305,24 @@ from("direct:start")
 **XML**
 
 ```xml
-<bean name="myRepo" type="org.apache.camel.support.KeyValueIdempotentRepository"/>
-
-<route>
-    <from uri="direct:start"/>
-    <idempotentConsumer idempotentRepository="myRepo" skipDuplicate="false">
-        <header>messageId</header>
-        <choice>
-            <when>
-                <simple>${exchangeProperty.CamelDuplicateMessage} == true</simple>
-                <log message="Message ${header.messageId} is a duplicate"/>
-            </when>
-            <otherwise>
-                <to uri="mock:result"/>
-            </otherwise>
-        </choice>
-    </idempotentConsumer>
-</route>
+<camel>
+  <bean name="myRepo" type="org.apache.camel.support.KeyValueIdempotentRepository"/>
+  <route>
+      <from uri="direct:start"/>
+      <idempotentConsumer idempotentRepository="myRepo" skipDuplicate="false">
+          <header>messageId</header>
+          <choice>
+              <when>
+                  <simple>${exchangeProperty.CamelDuplicateMessage} == true</simple>
+                  <log message="Message ${header.messageId} is a duplicate"/>
+              </when>
+              <otherwise>
+                  <to uri="mock:result"/>
+              </otherwise>
+          </choice>
+      </idempotentConsumer>
+  </route>
+</camel>
 ```
 
 **YAML**

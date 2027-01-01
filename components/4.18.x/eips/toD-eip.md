@@ -82,7 +82,7 @@ from("direct:start")
 </route>
 ```
 
-You can also prefix the uri with a value because the endpoint [URI](../../../manual/uris.md) is evaluated using the [Simple](../languages/simple-language.md) language:
+You can also prefix the uri with a value because the endpoint [URI](../../../manual/endpoint.md) is evaluated using the [Simple](../languages/simple-language.md) language:
 
 **Java**
 

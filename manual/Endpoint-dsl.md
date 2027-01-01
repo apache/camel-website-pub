@@ -1,179 +1,131 @@
 # Endpoint DSL
 
-Endpoint-DSL is a builder API that allows using type-safe endpoint [URI](uris.md) configurations.
+With the Endpoint DSL, you write an endpoint in Java with a method for each option, and not as a text. Your editor completes the options, and the compiler finds a wrong name. It is for the Java DSL only.
 
-The Endpoint DSL is exclusively available as part of the Java DSL.
+## Example
 
-The DSL can be accessed in several ways, but the main one is to switch to using an `EndpointRouteBuilder` instead of the usual `RouteBuilder`. This builder provides access to all of Camel endpoint builders which are defined through inheritance on the `org.apache.camel.builder.endpoint.EndpointRouteBuilder`.
+This is a route with a URI:
 
-## Using Endpoint DSL
-
-The following is an example of an FTP route using the standard `RouteBuilder` Java DSL:
-
-_Java-only: FTP route using standard string-based URI_
+_Java-only: the options are in a text_
 
 ```java
-public class MyRoutes extends RouteBuilder {
+public class OrderRoute extends RouteBuilder {
+
     @Override
     public void configure() {
-        from("ftp://foo@myserver?password=secret&recursive=true&" +
-                "ftpClient.dataTimeout=30000&" +
-                "ftpClientConfig.serverLanguageCode=fr")
-                .to("bean:something");
+        from("ftp:shop@ftp.acme.com/orders?password=RAW(sec+ret%42)&delete=true"
+                + "&ftpClient.dataTimeout=30000")
+            .to("file:orders?fileExist=Append");
     }
 }
 ```
 
-The same Java statement can be rewritten in the following more type-safe and readable way using the `EndpointRouteBuilder` that allows using the Endpoint-DSL:
+And the same with the Endpoint DSL. Extend `EndpointRouteBuilder`:
 
-_Java-only: same FTP route rewritten with type-safe Endpoint DSL_
-
-```java
-public class MyRoutes extends EndpointRouteBuilder {
-    @Override
-    public void configure() throws Exception {
-        from(ftp("myserver").username("foo").password("secret").recursive(true)
-            .advanced()
-                .ftpClientParameters("dataTimeout", 30000)
-                .ftpClientConfigParameters("serverLanguageCode", "fr"))
-            .to(bean("something"));
-    }
-}
-```
-
-The builder methods take the value as it is, so you do not need `RAW(…​)` in an option value. For example a password with a `` ` or a `%` is written as is: `.password("sec+ret%42")`. From Camel 4.18.4 and 4.22.0, the builder wraps a value that has a ` `` or a `%` in `RAW()` for you. On older versions, wrap such a value yourself: `.password("RAW(sec+ret%42)")`. An option set to `null` counts as not set and is left out of the endpoint URI.
-
-### Type Safety
-
-Similar to the [Component DSL](java-dsl-builders.md#_component_dsl), uses the meta-model, which is extracted from the source and written in various JSON files, to generate a fluent DSL for each component. This fluent DSL provides type safety for parameters.
-
-### Using custom component names
-
-The Endpoint-DSL uses the default name of the [Component](component.md), so in the example above the name is `ftp`. There can be use-cases where you may have multiple Camel [components](../components/4.22.x/index.md) of the same type registered with different names. An example is if you have two JMS broker systems (for example ActiveMQ and WebSphereMQ).
-
-Then you can set up two Camel JMS components with unique names such as: `myAMQ` and `myWMQ`
-
-The Endpoint-DSL can use these names with the `jms` fluent builder as shown:
-
-_Java-only: using custom component names with Endpoint DSL_
+_Java-only: a method for each option_
 
 ```java
-from(jms("myWMQ", "cheese").concurrentConsumers(5))
-    .to(jms("myAMQ", "smelly"));
-```
+import org.apache.camel.builder.endpoint.EndpointRouteBuilder;
+import org.apache.camel.component.file.GenericFileExist;
 
-Notice how we can refer to their names as the first parameter in the `jms` fluent builder. The example would then consume messages from WebSphereMQ queue named cheese and route to ActiveMQ on a queue named smelly.
+public class OrderRoute extends EndpointRouteBuilder {
 
-### Headers' name
-
-The endpoint-dsl provides type-safe access to component header names, so you don’t need to remember the exact header name strings or import each component’s constants class.
-
-The recommended way is to use the `headers()` method which provides a dedicated entry point for all component header name builders:
-
-_Java-only: using type-safe header name builder_
-
-```java
-public class MyRoutes extends EndpointRouteBuilder {
     @Override
     public void configure() {
-        from(/*some endpoint*/)
-            .setHeader(headers().file().fileName(), constant("foo.txt"))
-            .setHeader(headers().kafka().kafkaKey(), constant("myKey"))
-            ;
+        from(ftp("ftp.acme.com/orders").username("shop").password("sec+ret%42")
+                .delete(true)
+                .advanced().ftpClientParameters("dataTimeout", 30000))
+            .to(file("orders").fileExist(GenericFileExist.Append));
     }
 }
 ```
 
-Outside an `EndpointRouteBuilder`, the header name builders of the components are static methods of `EndpointHeaderBuilders`, so you can use them with a static import:
-
-```java
-import static org.apache.camel.builder.endpoint.EndpointHeaderBuilders.*;
-
-.setHeader(kafka().kafkaKey(), constant("myKey"))
-```
-
-> **Tip**
-> Each component’s header name builder includes Javadoc with the header description, type, and whether it applies to consumers, producers, or both.
-
-### Using Endpoint-DSL outside route builders
-
-You can use the type-safe endpoint-dsl outside route builders with:
-
--   With the `FluentProducerTemplate` to send messages
+-   There is a method for each component, such as `ftp`, `kafka` and `jms`.
     
--   Creating an `Endpoint`
+-   A consumer and a producer have different options. In a `from`, you only see the ones of a consumer.
+    
+-   The rare options are behind `advanced()`. With `basic()`, you go back.
+    
+-   Write a password as it is, also when it has a `+` or a `%`. A URI needs `RAW(…​)` for this.
+    
+-   An option with the value `null` counts as not set.
+    
+-   A placeholder is a text: `.password("{{ftp.password}}")`. For an option that is not a text, there is a second method that takes one, such as `.delete("{{ftp.delete}}")`.
     
 
-For example to send a message to Kafka you can use the `FluentProducerTemplate`
+Add this to the project:
 
-_Java-only: sending a message using FluentProducerTemplate with Endpoint DSL_
-
-```java
-import static org.apache.camel.builder.endpoint.StaticEndpointBuilders.kafka;
-
-context.createFluentProducerTemplate()
-    .to(kafka("start").clientId("myClient").brokers("{{myBrokers}}").key("myKey"))
-    .withBody("Hello World")
-    .send();
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-endpointdsl</artifactId>
+</dependency>
 ```
 
-To use the endpoint-dsl with kafka you need to static import `kafka` from the class: `org.apache.camel.builder.endpoint.StaticEndpointBuilders` which has all the Camel components.
+With Spring Boot, it is `camel-endpointdsl-starter`. The components themselves are not in it, so you also need, such as here, `camel-ftp` and `camel-file`. With Camel CLI, use `camel run OrderRoute.java --dep=camel:endpointdsl`.
 
-An endpoint can also be created in Java code via the endpoint-dsl as shown:
+## Header Names
 
-_Java-only: creating an endpoint using Endpoint DSL and resolving it_
+The names of the headers of each component are methods too:
+
+_Java-only: headers of the file and Kafka components_
 
 ```java
-import static org.apache.camel.builder.endpoint.StaticEndpointBuilders.paho;
-
-Endpoint mqtt = paho("sensor").clientId("myClient").userName("scott").password("tiger")
-    .resolve(context);
+from(direct("orders"))
+    .setHeader(headers().file().fileName(), simple("${header.id}.txt"))
+    .setHeader(headers().kafka().kafkaKey(), simple("${header.id}"))
+    .to(file("orders"));
 ```
 
-You can then set all the options via the type-safe DSL and then the endpoint can be resolved (created) by calling `resolve` with `CamelContext` as parameter.
+The description of a header says if it is for a consumer or a producer. Outside an `EndpointRouteBuilder`, use `EndpointHeaderBuilders` of the package `org.apache.camel.builder.endpoint`, such as `EndpointHeaderBuilders.kafka().kafkaKey()`.
 
-If you want to inject an endpoint into your POJO or `RouteBuilder` class using endpoint-dsl, then this can be done similar to the previous example, but with one important difference:
+## Two Components of the Same Kind
 
-_Java-only: injecting an Endpoint DSL builder into a POJO_
+You can have two [components](component.md) of the same kind with their own name, such as for two JMS brokers. The name is then the first parameter:
+
+_Java-only: from one JMS broker to the other_
+
+```java
+from(jms("warehouse", "orders").concurrentConsumers(5))
+    .to(jms("shop", "confirmed"));
+```
+
+## Outside a Route
+
+In other classes, use the static methods of `StaticEndpointBuilders`, such as to send a message with a [ProducerTemplate](producertemplate.md):
+
+_Java-only: send a message to Kafka_
 
 ```java
 import org.apache.camel.BindToRegistry;
 import org.apache.camel.FluentProducerTemplate;
 import org.apache.camel.Produce;
 import org.apache.camel.builder.EndpointProducerBuilder;
-import static org.apache.camel.builder.endpoint.StaticEndpointBuilders.paho;
 
-@BindToRegistry
-public class MyPojo {
+import static org.apache.camel.builder.endpoint.StaticEndpointBuilders.kafka;
+
+@BindToRegistry("orderSender")
+public class OrderSender {
+
+    private final EndpointProducerBuilder orders
+        = kafka("orders").clientId("shop").compressionCodec("gzip");
 
     @Produce
     private FluentProducerTemplate producer;
 
-    private final EndpointProducerBuilder mqtt = paho("sensor").clientId("myClient").userName("scott").password("tiger");
-
-    public void sendToSensor(String data) {
-        producer.withBody(data).to(mqtt).send();
+    public void send(String order) {
+        producer.withBody(order).to(orders).send();
     }
-
 }
 ```
 
-With standalone Camel, the `MyPojo` class is discovered and registered with the `@BindToRegistry` annotation. If you use Spring Boot, or Quarkus etc then you should use their kind of annotations for this.
+`orders` is not an endpoint yet, only the text and options for one. So you can make it before Camel starts, and Camel creates the endpoint when you send the first message. To get the endpoint yourself, use `resolve`:
 
-That’s not the point of this example, it is the Endpoint DSL to configure the MQTT endpoint (camel-paho). The endpoint is configured the same way as before by the type-safe endpoint-dsl by static importing the `paho`, and then use its fluent builder methods to configure. Notice how the returned type is `EndpointProducerBuilder`. That type is not an `Endpoint` instance as it’s not resolved (i.e. it’s only a builder for an endpoint). This means that the builder can be coded and compiled before `CamelContext` is created and started.
+_Java-only: get the endpoint_
 
-At runtime, we want to use this endpoint to send messages to MQTT server; this is done in the `sendToSensor` method where we are using `FluentProducerTemplate` that is capable of using the `EndpointProducerBuilder` as the endpoint as shown with: `.to(mqtt)`.
-
-## Dependency
-
-Maven users will need to add the following dependency to their `pom.xml` for this component:
-
-pom.xml
-
-```xml
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-endpointdsl</artifactId>
-    <version>x.x.x</version>
-</dependency>
+```java
+Endpoint endpoint = kafka("orders").clientId("shop").resolve(context);
 ```
+
+> **Tip**
+> For the options of a component, there is the [Component DSL](java-dsl-builders.md#_component_dsl).

@@ -118,15 +118,16 @@ camel.routecontroller.excludeRoutes = aws*
 
 While a route is not started, the [readiness check](health-check.md) says `DOWN`. On Kubernetes, the pod then gets no requests, also not for the routes that work. This is often not what you want with the supervising route controller.
 
-Three checks report the problem: the one of the route controller, and those of the route and its consumer. To stay `UP` while the route with the id `cheese` is tried again, turn off all three:
+Three checks report the problem: the one of the route controller, and those of the route and its consumer. With `unhealthyOnRestarting=false`, all three stay `UP` while the controller tries the route again:
 
 ```properties
-# the check of the route controller
 camel.routecontroller.unhealthyOnRestarting = false
-camel.routecontroller.unhealthyOnExhausted = false
+```
 
-# the checks of the route and its consumer
-camel.health.exclude-pattern = cheese*
+When the controller gives up on a route, the route is exhausted and the checks report it as `DOWN` again. With `unhealthyOnExhausted=false`, all three stay `UP` also then:
+
+```properties
+camel.routecontroller.unhealthyOnExhausted = false
 ```
 
 ## Options
@@ -146,8 +147,8 @@ In `application.properties`, the options start with `camel.routecontroller.`:
 | `includeRoutes` | all routes | Patterns of the routes that the controller supervises, separated by comma. A pattern is compared with the id of the route and with the URI of its endpoint, and can end with a wildcard: `kafka*` for all routes that read from Kafka. Camel fails fast for the other routes. |
 | `excludeRoutes` |  | Patterns of the routes that the controller does not supervise, see [Critical Routes](#_filtering_routes_to_fail_fast) |
 | `threadPoolSize` | `1` | The number of threads that start routes again. With more than one, a route that takes long to fail does not hold up the others. |
-| `unhealthyOnRestarting` | `true` | The readiness check is `DOWN` while the controller tries a route again |
-| `unhealthyOnExhausted` | `true` | The health check is `DOWN` when the controller gave up on a route |
+| `unhealthyOnRestarting` | `true` | The readiness check is `DOWN` while the controller tries a route again, unless this is `false` |
+| `unhealthyOnExhausted` | `true` | The health check is `DOWN` when the controller gave up on a route, unless this is `false` |
 
 ## See the State
 

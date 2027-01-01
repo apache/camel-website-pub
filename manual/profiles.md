@@ -130,4 +130,4 @@ The rest of the runtime, such as the HTTP server, the health endpoints and the c
     
 -   [Startup Diagnostics](startup-diagnostics.md) for the startup recorder that the `dev` profile turns on.
     
--   [Backlog Tracer](backlog-tracer.md) and [Error Registry](error-registry.md)
+-   [Backlog Tracer](tracer.md#_keep_messages_for_a_tool) and [Error Registry](error-registry.md)

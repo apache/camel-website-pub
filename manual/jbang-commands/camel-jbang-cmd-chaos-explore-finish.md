@@ -2,7 +2,7 @@
 
 Finish the chaos exploration of a running integration before its deadline
 
-Guide: [Camel CLI - Managing Integrations](../camel-jbang-managing.md)
+Guide: [Camel CLI - Chaos Commands](../camel-jbang-chaos.md)
 
 ## Usage
 

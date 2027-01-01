@@ -1,429 +1,47 @@
-# JSSE Utility
+# TLS Options (JSSE Utility)
 
-The JSSE Utility allows you to easily configure aspects of the [Java Secure Socket Extension](https://docs.oracle.com/en/java/javase/21/security/java-secure-socket-extension-jsse-reference-guide.html) (JSSE) API in order to greatly simplify the use of custom transport layer security (TLS) settings on Camel components.
+This page has all the TLS options of Camel. To serve HTTPS, to trust a private certificate authority or to use mutual TLS, start with the [TLS](tls.md) guide.
 
-> **Tip**
-> To serve HTTPS, trust a private certificate authority or use mutual TLS, start with [TLS](tls.md). This page is the reference of all options.
+## Example
 
-## Supported JSSE Components
+Your own certificate is in a _key store_. The certificates that you trust are in a _trust store_. An `SSLContextParameters` has both, and an endpoint uses it by its name:
 
-A number of Camel components support this (such as but not limited to):
-
--   [Cometd](../components/4.22.x/cometd-component.md)
-    
--   [HTTP](../components/4.22.x/http-component.md)
-    
--   [Jetty](../components/4.22.x/jetty-component.md)
-    
--   [Netty](../components/4.22.x/netty-component.md)
-    
--   [Mail](../components/4.22.x/mail-component.md)
-    
-
-## Configuring JSSE with Camel
-
-The key component in configuring TLS through the JSSE API is the `SSLContext`.
-
-The `SSLContext` provides socket factories for both client side and server side sockets as well as another component called an `SSLEngine` that is used by non-blocking IO to support TLS.
-
-The JSSE configuration utility provides an easy-to-use builder for configuring these JSSE components, among others, in a manner that allows you to provide all configuration options up front during the initialization of your application such that you don’t have to customize library code or dig though the inner workings of a third-party library in order to inject hooks for the configuration of each component in the JSSE API. The central builder in the JSSE configuration utility is the SSLContextParameters. This class serves as the entry point for most configuration in the JSSE utility.
-
-### SSLContextParameters
-
-`SSLContextParameters` (`<sslContextParameters>` XML tag) contain the following elements:
-
--   provider (attribute)
-    
--   secureSocketProtocol (attribute)
-    
--   certAlias (attribute)
-    
--   sessionTimeout (attribute)
-    
--   cipherSuites (element)
-    
--   cipherSuitesFilter (element)
-    
--   secureSocketProtocols (element)
-    
--   secureSocketProtocolsFilter (element)
-    
--   namedGroups (element)
-    
--   namedGroupsFilter (element)
-    
--   signatureSchemes (element)
-    
--   signatureSchemesFilter (element)
-    
--   keyManagers (element)
-    
--   trustManagers (element)
-    
--   secureRandom (element)
-    
--   clientParameters (element)
-    
--   serverParameters (element)
-    
-    provider
-    
-    The optional provider identifier for the JSSE implementation to use when constructing the SSLContext. If omitted, the standard provider look-up mechanism is used to resolve the provider.
-    
-    secureSocketProtocol
-    
-    The optional secure socket protocol. See [Java Security Standard Algorithm Names](https://docs.oracle.com/en/java/javase/21/docs/specs/security/standard-names.html) for information about standard protocol names. If omitted, TLSv1.3 is used by default. Note that this property is related to but distinctly different from the secureSocketProtocols and secureSocketProtocolsFilter properties.
-    
-    certAlias
-    
-    An optional certificate alias to use. This is useful when the keystore has multiple certificates.
-    
-    sessionTimeout
-    
-    This optional property defines the timeout period, in seconds, for sessions on both the client and server side as well as in the SSLEngine.
-    
-    cipherSuites
-    
-    This optional property represents a collection of explicitly named cipher suites to enable on both the client and server side as well as in the SSLEngine. These values take precedence over filters supplied in cipherSuitesFilter. The utility attempts to enable the listed cipher suites regardless of whether the JSSE provider actually supports them or not. This behavior guarantees that listed cipher suites are always enabled when listed. For a more lenient option, use cipherSuitesFilter.
-    
-    cipherSuitesFilter
-    
-    This optional property represents a collection of include and exclude patterns for cipher suites to enable on both the client and server side as well as in the SSLEngine. The patterns are applied over only the available cipher suites. The excludes patterns have precedence over the includes patterns. A filter with only excludes patterns includes all the other available values (this applies to all the filters). If no cipherSuites and no cipherSuitesFilter are present, the default patterns applied are:
-    
-
-```text
-Includes .\*;
-Excludes .*_NULL_.*, .\*_anon_.*, .\*_EXPORT_.*, .\*_DES_.*, .\*_3DES_.*, .\*MD5, .*RC4.*
-```
-
-secureSocketProtocols
-
-This optional property represents a collection of explicitly named secure socket protocols, such as SSLv3/TLS/etc., to enable on both the client and server side as well as in the SSLEngine. These values take precedence over filters supplied in secureSocketProtocolsFilter. The utility attempts to enable the listed protocols regardless of whether the JSSE provider actually supports them or not. This behavior guarantees that listed protocols are always enabled when listed. For a more lenient option, use secureSocketProtocolsFilter.
-
-secureSocketProtocolsFilter
-
-This optional property represents a collection of include and exclude patterns for secure socket protocols to enable on both the client and server side as well as in the SSLEngine. The patterns are applied over only the available protocols. The excludes patterns have precedence over the includes patterns. If no secureSocketProtocols and no secureSocketProtocolsFilter are present, the default patterns applied are:
-
-```text
-Includes .*
-Excludes SSL.*, TLSv1, TLSv1\.1
-```
-
-This means TLSv1.2 is the minimum protocol by default. To enable an older protocol (not recommended) it must be configured explicitly in secureSocketProtocols.
-
-namedGroups
-
-This optional property represents a collection of explicitly named TLS named groups (key exchange algorithms) to enable on both the client and server side as well as in the SSLEngine. Named groups control which key exchange algorithms are available during the TLS handshake, including post-quantum hybrid groups such as `X25519MLKEM768`. These values take precedence over filters supplied in namedGroupsFilter. The utility attempts to enable the listed named groups regardless of whether the JSSE provider actually supports them or not. No default filtering is applied to named groups.
-
-namedGroupsFilter
-
-This optional property represents a collection of include and exclude patterns for named groups to enable on both the client and server side as well as in the SSLEngine. The patterns are applied over only the available named groups. The excludes patterns have precedence over the includes patterns. No default filtering is applied to named groups.
-
-keyManagers
-
-This optional property configures the source of key material for providing identity of client and server side connections as well as in the SSLEngine. If omitted, no source of key material is provided and the SSLContext is suitable only for client-side usage when mutual authentication is not in use. You typically configure this property with a key store containing a client or server private key.
-
-trustManagers
-
-This optional property configures the source of material for verifying trust of key material used in the handshake process. If omitted, the default trust manager is automatically used. See the [JSSE documentation](https://docs.oracle.com/en/java/javase/21/security/java-secure-socket-extension-jsse-reference-guide.html#GUID-7D9F43B8-AABF-4C5B-93E6-3AFB18B66150) for more information on how the default trust manager is configured. You typically configure this property with a key store containing trusted CA certificates.
-
-secureRandom
-
-This optional property configures the secure random number generator used by the client and server side as well as in the SSLEngine. If omitted, the default secure random number generator is used.
-
-clientParameters
-
-This optional property configures additional settings that apply only to the client side aspects of the SSLContext. If present, these settings override the settings specified at the SSLContextParameters level.
-
-serverParameters
-
-This optional property configures additional settings that apply only to the server side aspects of the SSLContext. If present, these settings override the settings specified at the SSLContextParameters level.
-
-### KeyManagersParameters
-
-KeyManagersParameters contain the following elements:
-
--   keyPassword (attribute)
-    
--   provider (attribute)
-    
--   algorithm (attribute)
-    
--   keyManager (attribute)
-    
--   keyStore (element)
-    
-    keyPassword
-    
-    The optional password for recovering/accessing the private key in the key store. For PEM keystores, this password decrypts encrypted PKCS#8 material and protects the private-key entry. If it is not set, Camel uses `KeyStoreParameters.password` as the fallback. When configured, `keyPassword` takes precedence over the keystore password.
-    
-    provider
-    
-    The optional provider identifier for the KeyManagerFactory used to create the KeyManagers represented by this object’s configuration. If omitted, the default look-up behavior is used.
-    
-    algorithm
-    
-    The optional algorithm name for the KeyManagerFactory used to create the KeyManager represented by this object’s configuration. See the [Java Secure Socket Extension Reference Guide](https://docs.oracle.com/en/java/javase/21/security/java-secure-socket-extension-jsse-reference-guide.html) for information about standard algorithm names.
-    
-    keyManager
-    
-    Reference to an existing KeyManager bean in the registry, to use instead of using KeyManagerFactory to get the KeyManager. This is useful when key material is managed outside Camel, for example by a runtime that exposes it as an `X509KeyManager`. When set, the keyPassword, provider, algorithm and keyStore are not used. The certAlias of the SSLContextParameters, if set, still applies to an `X509KeyManager`. Components that load the key store themselves, such as CoAP over DTLS, do not support it and fail at startup.
-    
-    keyStore
-    
-    This optional property represents the key store that provides key material to the key manager. This is typically configured with a key store containing a user or server private key. In some cases, such as when using PKCS#11, the key store is omitted entirely.
-    
-
-### TrustManagersParameters
-
-TrustManagersParameters contain the following elements:
-
--   provider (attribute)
-    
--   algorithm (attribute)
-    
--   trustManager (attribute)
-    
--   keyStore (element)
-    
-    provider
-    
-    The optional provider identifier for the TrustManagerFactory used to create the TrustManagers represented by this object’s configuration. If omitted, the default look-up behavior is used.
-    
-    algorithm
-    
-    The optional algorithm name for the TrustManagerFactory used to create the TrustManager represented by this object’s configuration. See the [Java Secure Socket Extension Reference Guide](https://docs.oracle.com/en/java/javase/21/security/java-secure-socket-extension-jsse-reference-guide.html) for information about standard algorithm names.
-    
-    trustManager
-    
-    To use an existing configured trust manager instead of using TrustManagerFactory to get the TrustManager.
-    
-    keyStore
-    
-    See [KeyStoreParameters](#_keystoreparameters). This optional property represents the key store that provides key material to the trust manager. This is typically configured with a key store containing trusted CA certificates / public keys. In some cases, such as when using PKCS#11, the key store is omitted entirely.
-    
-
-### KeyStoreParameters
-
-KeyStoreParameters contain the following elements:
-
--   type (attribute)
-    
--   password (attribute)
-    
--   provider (attribute)
-    
--   resource (attribute)
-    
-    type
-    
-    The optional type of the key store. See the [Java Security Standard Algorithm Names](https://docs.oracle.com/en/java/javase/21/docs/specs/security/standard-names.html) for more information on standard names. If omitted, defaults to the default lookup mechanism as defined by `KeyStore.getDefaultType()`
-    
-    password
-    
-    The optional password for reading/opening/verifying the key store.
-    
-    provider
-    
-    The optional provider identifier for the provider used to create the KeyStores represented by this object’s configuration. If omitted, the default look-up behavior is used.
-    
-    resource
-    
-    Optional property to load the key store resource from a uri. A resource without a prefix is loaded from the class path, and from the file system when it is not found on the class path. Use a prefix to choose the location: `file:/path/to/keystore`, `classpath:keystore.p12`, `http:` or `https:` for a URL, or `ref:myKeyStore` to use a `KeyStore` bean from the registry. In some cases, the resource is omitted as the key store is provided by other means. A resource beginning with `base64:` is decoded and loaded directly from memory. This is useful when a binary JKS or PKCS12 keystore/truststore is stored in an external secret provider and exposed through a Camel property placeholder. The placeholder must resolve to the Base64-encoded bytes of the keystore. For example:
-    
+**Java**
 
 ```java
 KeyStoreParameters keyStore = new KeyStoreParameters();
-keyStore.setType("PKCS12");
-keyStore.setResource("base64:{{aws:tls-client-keystore}}");
-keyStore.setPassword("{{aws:tls-client-keystore-password}}");
+keyStore.setResource("file:/etc/myapp/server.p12");
+keyStore.setPassword("{{keystore.password}}");
+KeyManagersParameters keyManagers = new KeyManagersParameters();
+keyManagers.setKeyStore(keyStore);
+
+KeyStoreParameters trustStore = new KeyStoreParameters();
+trustStore.setResource("file:/etc/myapp/truststore.p12");
+trustStore.setPassword("{{truststore.password}}");
+TrustManagersParameters trustManagers = new TrustManagersParameters();
+trustManagers.setKeyStore(trustStore);
+
+SSLContextParameters ssl = new SSLContextParameters();
+ssl.setKeyManagers(keyManagers);
+ssl.setTrustManagers(trustManagers);
+getContext().getRegistry().bind("myTls", ssl);
+
+from("direct:orders")
+    .to("https://partner.example.com/orders?sslContextParameters=#myTls");
 ```
-
-The same placeholder syntax can be used with the other Camel Vault providers (`gcp:`, `azure:`, `hashicorp:`, `ibm:` and `cyberark:`). The Base64 content is decoded in memory; Camel does not create a temporary file.
-
-A resource beginning with `pem:` is parsed as PEM material and converted to an in-memory keystore. A resource beginning with `pem-base64:` first decodes a Base64-encoded PEM document and then parses it in memory. These formats are useful when certificates and private keys are stored as text in an external secret provider. For an identity keystore, provide one PKCS#8 private key (`BEGIN PRIVATE KEY`), encrypted PKCS#8 private key (`BEGIN ENCRYPTED PRIVATE KEY`), RSA PKCS#1 private key (`BEGIN RSA PRIVATE KEY`), or EC SEC1 private key (`BEGIN EC PRIVATE KEY`), followed by its X.509 certificate chain (`BEGIN CERTIFICATE`) with the leaf certificate first. The password from `KeyManagersParameters.keyPassword` is used to decrypt an encrypted PKCS#8 key and protect the key entry; when it is not set, `KeyStoreParameters.password` is used as a fallback. The PEM private-key entry uses the alias `camel`; set `SSLContextParameters.certAlias` to `camel` when selecting that entry explicitly. SEC1 EC keys must include named-curve parameters. For a trust store, provide one or more X.509 certificate blocks without a private key. Traditional encrypted PKCS#1/SEC1 PEM blocks (the legacy OpenSSL `Proc-Type: 4,ENCRYPTED` format) are not supported. Certificate validity is evaluated by the TLS implementation during the handshake, not while loading the keystore. All private-key and certificate material is parsed in memory; Camel does not create temporary files.
-
-For example, a JSON secret can contain a `pem` field with the combined private key and certificate chain:
-
-```java
-KeyStoreParameters keyStore = new KeyStoreParameters();
-keyStore.setType("PKCS12");
-keyStore.setResource("pem:{{aws:tls-client#pem}}");
-keyStore.setPassword("{{aws:tls-client#password}}");
-```
-
-The same provider-neutral placeholder syntax works with `gcp:`, `azure:`, `hashicorp:`, `ibm:` and `cyberark:`. The PEM content is parsed in memory; Camel does not create temporary files. Use a Vault placeholder for inline private-key material rather than placing a literal PEM document in configuration.
-
-### FilterParameters
-
-FilterParameters contain the following elements:
-
--   include (element, multiple string)
-    
--   exclude (element, multiple string)
-    
-    include
-    
-    This optional property represents zero or more regular expression patterns for which matching values should be included. The list of excludes takes precedence over the includes patterns.
-    
-    exclude
-    
-    This optional property represents zero or more regular expression patterns for which matching values should be excluded. The list of excludes takes precedence over the includes patterns.
-    
-
-### SecureRandomParameters
-
-SecureRandomParameters contain the following elements:
-
--   algorithm (attribute)
-    
--   provider (attribute)
-    
-    algorithm
-    
-    This optional property represents the Random Number Generator (RNG) algorithm identifier for the SecureRandom factory method used to create the SecureRandom represented by this object’s configuration. See [Java Security Standard Algorithm Names](https://docs.oracle.com/en/java/javase/21/docs/specs/security/standard-names.html) for information about standard RNG algorithm names.
-    
-    provider
-    
-    The optional provider identifier for the SecureRandom factory method used to create the SecureRandom represented by this object’s configuration. If omitted, the default look-up behavior is used.
-    
-
-### SSLContextServerParameters
-
-SSLContextServerParameters contain the following elements:
-
--   clientAuthentication (attribute)
-    
--   sessionTimeout (attribute)
-    
--   cipherSuites (element)
-    
--   cipherSuitesFilter (element)
-    
--   secureSocketProtocols (element)
-    
--   secureSocketProtocolsFilter (element)
-    
--   namedGroups (element)
-    
--   namedGroupsFilter (element)
-    
-    clientAuthentication
-    
-    This optional property indicates if the server side does not request, requests, or requires clients to provide authentication credentials during the handshake process. This is commonly referred to as mutual authentication, two direction SSL/TLS, or two-legged SSL/TLS. Valid values are: NONE, WANT, REQUIRE
-    
-    sessionTimeout
-    
-    This optional property defines the timeout period, in seconds, for sessions on the server side. This setting affects both the SSLServerSocketFactory/SSLServerSocket and the server side of the SSLEngine.
-    
-    cipherSuites
-    
-    This optional property overrides the value of this setting in the SSLContextParameters. This option has no effect on the SSLEngine configuration.
-    
-    cipherSuitesFilter
-    
-    This optional property overrides the value of this setting in the SSLContextParameters. This option has no effect on the SSLEngine configuration.
-    
-    secureSocketProtocols
-    
-    This optional property overrides the value of this setting in the SSLContextParameters. This option has no effect on the SSLEngine configuration.
-    
-    secureSocketProtocolsFilter
-    
-    This optional property overrides the value of this setting in the SSLContextParameters. This option has no effect on the SSLEngine configuration.
-    
-    namedGroups
-    
-    This optional property overrides the value of this setting in the SSLContextParameters. This option has no effect on the SSLEngine configuration.
-    
-    namedGroupsFilter
-    
-    This optional property overrides the value of this setting in the SSLContextParameters. This option has no effect on the SSLEngine configuration.
-    
-
-### SSLContextClientParameters
-
-SSLContextClientParameters contains the following elements:
-
--   sniHostNames (elements)
-    
--   endpointIdentificationAlgorithm (attribute)
-    
--   sessionTimeout (attribute)
-    
--   cipherSuites (element)
-    
--   cipherSuitesFilter (element)
-    
--   secureSocketProtocols (element)
-    
--   secureSocketProtocolsFilter (element)
-    
--   namedGroups (element)
-    
--   namedGroupsFilter (element)
-    
-    sniHostNames
-    
-    Contains a list of sniHostName elements which provides a list of SNIHostNames to be used for SSL.
-    
-    endpointIdentificationAlgorithm
-    
-    This optional property turns on host name verification for the client sockets that the `SSLSocketFactory` of the context creates: with `HTTPS` (or `LDAPS`), the handshake fails unless the certificate of the server matches the host that the socket connects to. It is unset by default, which keeps the behavior of the JDK: no host name verification. It may use a property placeholder. The JDK checks the host name that the socket connects to (the host given to `createSocket`, or of the `InetSocketAddress` given to `connect`), so connecting by IP address fails the handshake unless the certificate lists that address. It is not applied to an `SSLEngine`, which starts in server mode: a component that uses an engine applies it to the `SSLParameters` of the engine once the engine is in client mode. With Camel Main, the `camel.ssl.endpointIdentificationAlgorithm` option sets it on the client parameters of the global SSL configuration.
-    
-    sessionTimeout
-    
-    See above
-    
-    cipherSuites
-    
-    See above
-    
-    cipherSuitesFilter
-    
-    See above
-    
-    secureSocketProtocols
-    
-    See above
-    
-    secureSocketProtocolsFilter
-    
-    See above
-    
-    namedGroups
-    
-    See above
-    
-    namedGroupsFilter
-    
-    See above
-    
-    signatureSchemes
-    
-    This optional property represents a collection of explicitly named TLS signature schemes to enable on both the client and server side as well as in the SSLEngine. Signature schemes control which signature algorithms are available during the TLS handshake, including post-quantum signature algorithms such as `ML-DSA`. These values take precedence over filters supplied in signatureSchemesFilter. The utility attempts to enable the listed signature schemes regardless of whether the JSSE provider actually supports them or not. No default filtering is applied to signature schemes.
-    
-    signatureSchemesFilter
-    
-    This optional property represents a collection of include and exclude patterns for signature schemes to enable on both the client and server side as well as in the SSLEngine. The patterns are applied over only the available signature schemes. The excludes patterns have precedence over the includes patterns. No default filtering is applied to signature schemes. Some JVMs (such as JDK 25 and older) do not provide their default signature schemes, and then the filter cannot be applied (a WARN is logged) and the defaults of the JVM are used; configure signatureSchemes explicitly instead.
-    
-
-### Configuring SSLContextParameters in XML and YAML DSL
-
-**Available as of Camel 4.19**
-
-You can setup SSL in XML DSL as follows:
 
 **XML**
 
 ```xml
-<camel xmlns="http://camel.apache.org/schema/xml-io">
-    <sslContextParameters id="mySSL" keyStore="server.p12" keystorePassword="changeit"
-                           trustStore="truststore.p12" trustStorePassword="changeit"/>
-
-    <route id="sslRoute">
-        <from uri="direct:ssl"/>
-        <to uri="mock:ssl"/>
+<camel>
+    <sslContextParameters id="myTls"
+                          keyStore="file:/etc/myapp/server.p12"
+                          keystorePassword="{{keystore.password}}"
+                          trustStore="file:/etc/myapp/truststore.p12"
+                          trustStorePassword="{{truststore.password}}"/>
+    <route>
+        <from uri="direct:orders"/>
+        <to uri="https://partner.example.com/orders?sslContextParameters=#myTls"/>
     </route>
 </camel>
 ```
@@ -432,327 +50,216 @@ You can setup SSL in XML DSL as follows:
 
 ```yaml
 - sslContextParameters:
-    id: mySSL
-    keyStore: server.p12
-    keystorePassword: changeit
-    trustStore: truststore.p12
-    trustStorePassword: changeit
+    id: myTls
+    keyStore: file:/etc/myapp/server.p12
+    keystorePassword: "{{keystore.password}}"
+    trustStore: file:/etc/myapp/truststore.p12
+    trustStorePassword: "{{truststore.password}}"
 - route:
     from:
-      uri: direct:ssl
+      uri: direct:orders
       steps:
         - to:
-            uri: mock:ssl
+            uri: https://partner.example.com/orders
+            parameters:
+              sslContextParameters: "#myTls"
 ```
 
-**Spring Boot**
+A client that only has to trust a private certificate authority needs no key store. A server without mutual TLS needs no trust store.
 
-```properties
-camel.ssl.key-managers.key-store.password=changeit
-camel.ssl.key-managers.key-store.resource=server.p12
-camel.ssl.trust-managers.key-store.password=changeit
-camel.ssl.trust-managers.key-store.resource=truststore.p12
-```
+## One Setting for All Endpoints
 
-On Spring Boot, the `camel.ssl.` **options create an `SSLContextParameters` bean named `sslContextParameters`. Components and endpoints do not pick it up on their own, so refer to it, such as `[https://host/path?sslContextParameters=#sslContextParameters](https://host/path?sslContextParameters=#sslContextParameters)` or `camel.component.http.ssl-context-parameters=#sslContextParameters`. The starter of the HTTP component has the `camel.component.http` prefix only, for both `http` and `https` endpoints. The global SSL configuration, which a component uses when its `useGlobalSslContextParameters` option is enabled, is set with the `camel.ssl.config.`** options instead, such as `camel.ssl.config.trust-managers.key-store.resource`.
-
-## Post-Quantum Cryptography (PQC) TLS Configuration
-
-Starting with Camel 4.19, Apache Camel supports Post-Quantum Cryptography (PQC) at the TLS transport layer. This protects connections against _harvest-now-decrypt-later_ attacks, where an adversary captures encrypted traffic today with the intent to decrypt it once a cryptographically relevant quantum computer becomes available.
-
-### JDK Requirements
-
-PQC TLS support requires a JDK that implements post-quantum key exchange algorithms. JDK 27 includes them (JEP 527), and so does JDK 25 since the 25.0.5 update: `X25519MLKEM768`, a hybrid key exchange that combines the classical X25519 algorithm with the ML-KEM-768 post-quantum algorithm (NIST FIPS 203) and is enabled by default, and the NIST curve hybrids `SecP256r1MLKEM768` and `SecP384r1MLKEM1024`, which are enabled through the `jdk.tls.namedGroups` system property. OpenJDK has the same change merged for 21.0.14, planned for January 2027. Some vendor builds of earlier JDKs may backport `X25519MLKEM768`.
-
-To verify whether your JDK enables PQC named groups, you can inspect the enabled groups:
-
-```java
-SSLContext ctx = SSLContext.getDefault();
-SSLEngine engine = ctx.createSSLEngine();
-String[] groups = engine.getSSLParameters().getNamedGroups();
-System.out.println(Arrays.toString(groups));
-// Look for X25519MLKEM768, SecP256r1MLKEM768 or SecP384r1MLKEM1024 in the output
-```
-
-### Auto-Configuration (Zero-Config PQC)
-
-When running on a JDK that enables a hybrid ML-KEM group (`X25519MLKEM768`, `SecP256r1MLKEM768` or `SecP384r1MLKEM1024`), Camel **automatically** prefers it in the `SSLContext` that it creates from `SSLContextParameters`, without any configuration. A few components do not use that `SSLContext`, see [Components with their own TLS stack](#_components_with_their_own_tls_stack).
-
-The auto-configuration activates only when:
-
--   The user has **not** explicitly set `namedGroups` or `namedGroupsFilter`
-    
--   The JVM’s TLS provider reports at least one of the hybrid groups among its enabled named groups
-    
--   The enabled named groups do not already lead with a hybrid group
-    
-
-When activated, Camel sets the following named group ordering, keeping the groups the JVM offers and the spelling it uses:
-
-```text
-X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024, x25519, secp256r1, secp384r1, [remaining JVM defaults...]
-```
-
-This ensures post-quantum key exchange is preferred while maintaining backward compatibility with servers that do not yet support PQC. A log message confirms that the groups were reordered. It lists the groups that JVM enables, hybrids first, so its content varies by JVM:
-
-```text
-INFO  o.a.c.s.j.SSLContextParameters - Auto-configured PQC named groups: [X25519MLKEM768, x25519, secp256r1, secp384r1, ...]
-```
-
-A JVM restricted to the NIST curves logs `[SecP256r1MLKEM768, SecP384r1MLKEM1024, secp256r1, secp384r1]`, for example.
-
-An order that already leads with a hybrid group is kept as it is, and that message is not logged: this is the case for the default order of JDK 27 and 25.0.5, which starts with `X25519MLKEM768`, and for an order chosen through the `jdk.tls.namedGroups` system property, for example a CNSA 2.0 setup that puts `SecP384r1MLKEM1024` first. A `DEBUG` message of `org.apache.camel.support.jsse.SSLContextParameters` says so, as it does on a JDK that enables no hybrid group at all. To verify which key exchange is preferred, read the named groups of a created `SSLEngine` or `SSLSocket` as shown above.
-
-### Components with their own TLS stack
-
-The named groups, the signature schemes and the post-quantum preference are settings of the `SSLEngine` and the `SSLSocket`, which only the `SSLContext` created by `SSLContextParameters.createSSLContext()` applies. Most components use that `SSLContext`, and honour all the settings. A few hand the key and trust material to a TLS stack of their own instead, which applies only part of them:
-
-  
-| Component | Applied | Not applied |
-| --- | --- | --- |
-| camel-platform-http-vertx, camel-vertx-http, camel-vertx-websocket, camel-vertx-mqtt, camel-apicurio-registry | The key and trust managers, the client authentication, the cipher suites, the protocols, and the named groups, including the post-quantum preference, as the key exchange groups of Vert.x | The signature schemes: Vert.x has no such setting, and a `WARN` says so when they are configured |
-
-For components that still cannot apply named groups or signature schemes from an `SSLContext`, set them for the whole JVM with the `jdk.tls.namedGroups`, `jdk.tls.client.SignatureSchemes` and `jdk.tls.server.SignatureSchemes` system properties of the JDK, which every TLS connection of the JVM uses.
-
-### Explicit Configuration via application.properties
-
-You can explicitly control PQC TLS settings in `application.properties`:
-
-```properties
-# Enable SSL
-camel.ssl.enabled = true
-
-# Explicit named groups ordering (PQC-first)
-camel.ssl.namedGroups = X25519MLKEM768,x25519,secp256r1,secp384r1
-
-# Explicit signature schemes (using the JSSE names of the signature schemes)
-camel.ssl.signatureSchemes = ecdsa_secp256r1_sha256,rsa_pss_rsae_sha256,ed25519
-```
-
-You can also use include/exclude filters instead of explicit lists:
-
-```properties
-# Include only PQC and ECDH groups
-camel.ssl.namedGroupsInclude = X25519MLKEM768,x25519,secp256r1
-
-# Exclude specific groups
-camel.ssl.namedGroupsExclude = ffdhe2048
-```
-
-> **Note**
-> When `namedGroups` is set explicitly, include/exclude filters are ignored. When neither `namedGroups` nor filters are set, auto-configuration applies.
-
-### Explicit Configuration via Java DSL
-
-You can also configure PQC TLS programmatically using `SSLContextParameters`:
-
-```java
-KeyStoreParameters ksp = new KeyStoreParameters();
-ksp.setResource("file:/path/to/keystore.jks");
-ksp.setPassword("keystorePassword");
-
-KeyManagersParameters kmp = new KeyManagersParameters();
-kmp.setKeyStore(ksp);
-kmp.setKeyPassword("keyPassword");
-
-// Configure named groups with PQC preference
-NamedGroupsParameters ngp = new NamedGroupsParameters();
-ngp.setNamedGroup(List.of("X25519MLKEM768", "x25519", "secp256r1", "secp384r1"));
-
-SSLContextParameters scp = new SSLContextParameters();
-scp.setKeyManagers(kmp);
-scp.setNamedGroups(ngp);
-
-SSLContext context = scp.createSSLContext(camelContext);
-```
-
-### Disabling PQC Auto-Configuration
-
-If you need to disable PQC auto-configuration (for example, for compatibility testing), set the named groups explicitly to classical-only values:
-
-```properties
-camel.ssl.namedGroups = x25519,secp256r1,secp384r1
-```
-
-Or use a named groups filter:
-
-```properties
-camel.ssl.namedGroupsExclude = X25519MLKEM768,SecP256r1MLKEM768,SecP384r1MLKEM1024
-```
-
-### TLS-Layer PQC vs. Application-Layer PQC
-
-Camel provides PQC protection at two distinct layers:
-
-  
-| Aspect | TLS-Layer PQC | Application-Layer PQC (camel-pqc) |
-| --- | --- | --- |
-| **Scope** | Transport security (TLS handshake) | Message payload encryption and signing |
-| **Configuration** | `camel.ssl.*` properties or `SSLContextParameters` | `camel-pqc` component and `pqc` data format |
-| **Protects** | Data in transit between endpoints | Data at rest and message payloads |
-| **Algorithms** | X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024 (hybrid KEM) | ML-KEM, ML-DSA, SLH-DSA, LMS, XMSS, Falcon, and more |
-| **JDK requirement** | JDK 25.0.5+ or 27+ (for built-in PQC named groups) | JDK 21+ with Bouncy Castle provider |
-| **User action** | Zero-config on JDK 25.0.5+ or 27+ | Requires explicit component configuration |
-
-Both layers are complementary and can be used together for defense in depth:
-
--   **TLS-layer PQC** secures the connection between Camel and external services (brokers, APIs, databases)
-    
--   **Application-layer PQC** (`camel-pqc`) secures the message content itself, independent of transport
-    
-
-For full application-layer PQC documentation, see [PQC Component](../components/4.22.x/pqc-component.md) and [PQC Data Format](../components/4.22.x/dataformats/pqc-dataformat.md).
-
-### Migration from Classical TLS
-
-For users currently running classical TLS, migration to PQC TLS is straightforward:
-
-1.  **Upgrade your JDK** to 25.0.5+ or 27+ (or a JDK build that backports `X25519MLKEM768`)
-    
-2.  **Upgrade Camel** to 4.19 or later (4.24 for the NIST hybrids)
-    
-3.  **No configuration changes needed** — PQC named groups are auto-configured
-    
-4.  **Verify** that your TLS peers (servers, brokers, load balancers) support PQC key exchange or at least accept the classical fallback groups (`x25519`, `secp256r1`)
-    
-
-The hybrid nature of `X25519MLKEM768` ensures that even if the remote peer does not support PQC, the handshake gracefully falls back to classical key exchange using the next available group.
-
-## Common setups
-
-### Client that trusts a private certificate authority
-
-A client checks the certificate of the server against its trust managers. Without trust managers, it uses the trust store of the JVM, which only has the public certificate authorities. A server certificate signed by a private certificate authority then fails the handshake with `PKIX path building failed`. Key managers do not help here: they hold the certificate of the client, not the certificates it trusts.
-
-Put the certificate of the private certificate authority in a trust store, and configure it as trust managers:
-
-```java
-KeyStoreParameters truststore = new KeyStoreParameters();
-truststore.setResource("file:/etc/myapp/truststore.p12");
-truststore.setPassword("changeit");
-
-TrustManagersParameters tmp = new TrustManagersParameters();
-tmp.setKeyStore(truststore);
-
-SSLContextParameters scp = new SSLContextParameters();
-scp.setTrustManagers(tmp);
-```
-
-### Mutual TLS
-
-With mutual TLS, the server also checks a certificate of the client. Each side needs:
-
--   key managers with its own private key and certificate
-    
--   trust managers with the certificate authority that signed the certificate of the other side
-    
-
-The server also sets `clientAuthentication` to `REQUIRE`, so that it rejects a client without a valid certificate:
-
-```java
-KeyStoreParameters keystore = new KeyStoreParameters();
-keystore.setResource("file:/etc/myapp/server.p12");
-keystore.setPassword("changeit");
-KeyManagersParameters kmp = new KeyManagersParameters();
-kmp.setKeyStore(keystore);
-kmp.setKeyPassword("changeit");
-
-KeyStoreParameters truststore = new KeyStoreParameters();
-truststore.setResource("file:/etc/myapp/client-ca.p12");
-truststore.setPassword("changeit");
-TrustManagersParameters tmp = new TrustManagersParameters();
-tmp.setKeyStore(truststore);
-
-SSLContextServerParameters scsp = new SSLContextServerParameters();
-scsp.setClientAuthentication(ClientAuthentication.REQUIRE.name());
-
-SSLContextParameters scp = new SSLContextParameters();
-scp.setKeyManagers(kmp);
-scp.setTrustManagers(tmp);
-scp.setServerParameters(scsp);
-```
-
-The client is configured the same way, with its own key store and a trust store with the certificate authority of the server, and without the server parameters.
-
-### Global SSL configuration with Camel Main
-
-With Camel Main, the `camel.ssl` options create one SSL configuration for the CamelContext. Components use it when their `useGlobalSslContextParameters` option is enabled:
+With Camel Main, the `camel.ssl` options make one TLS setting for the application. A component uses it when you turn on its option `useGlobalSslContextParameters`:
 
 ```properties
 camel.ssl.enabled = true
 camel.ssl.keyStore = file:/etc/myapp/server.p12
-camel.ssl.keystorePassword = changeit
+camel.ssl.keystorePassword = {{keystore.password}}
 camel.ssl.trustStore = file:/etc/myapp/client-ca.p12
-camel.ssl.trustStorePassword = changeit
-# a server that uses it requires a client certificate (mutual TLS)
+camel.ssl.trustStorePassword = {{truststore.password}}
+
+# a server then only accepts clients with a certificate (mutual TLS)
 camel.ssl.clientAuthentication = REQUIRE
 
-# let the HTTPS component use it
+# the HTTPS component uses these settings
 camel.component.https.useGlobalSslContextParameters = true
 ```
 
-For a client that only needs to trust a private certificate authority, set `camel.ssl.trustStore` without a key store. All the options are listed in [Camel Main](../components/4.22.x/others/main.md).
+All of them are in [the options of Camel Main](../components/4.22.x/others/main.md).
 
-For development only, `camel.ssl.selfSigned = true` generates a self-signed certificate when no key store is set, and `camel.ssl.trustAllCertificates = true` turns off the check of the server certificate. Do not use them in production.
+> **Warning**
+> `camel.ssl.selfSigned = true` makes a certificate for you, and `camel.ssl.trustAllCertificates = true` trusts every server. Use them for development only.
 
-## Examples
+### Spring Boot
 
-### Setting Client Authentication on the Server Side
+Spring Boot has other names for these options, and two groups of them:
 
-This configuration sets the server side aspects of the TLS configuration to require client authentication during the handshake process. This configuration uses the default trust store and a custom key store to provide key material for both the server and client sides of the SSLContext.
+ 
+| Options | What they do |
+| --- | --- |
+| `camel.ssl.config.*` | One setting for all components with `useGlobalSslContextParameters`, such as `camel.ssl.config.trust-managers.key-store.resource` |
+| `camel.ssl.*` | A bean with the name `sslContextParameters`, such as `camel.ssl.trust-managers.key-store.resource`. No component uses it by itself: write `sslContextParameters=#sslContextParameters` on the endpoint, or `camel.component.http.ssl-context-parameters=#sslContextParameters`. |
 
-```java
-KeyStoreParameters ksp = new KeyStoreParameters();
-ksp.setResource("file:/users/home/server/keystore.jks");
-ksp.setPassword("keystorePassword");
+The starter of the HTTP component has the prefix `camel.component.http`, also for `https`.
 
-KeyManagersParameters kmp = new KeyManagersParameters();
-kmp.setKeyStore(ksp);
-kmp.setKeyPassword("keyPassword");
+## Where the Certificates Come From
 
-SSLContextServerParameters scsp = new SSLContextServerParameters();
-scsp.setClientAuthentication(ClientAuthentication.REQUIRE.name());
-SSLContextParameters scp = new SSLContextParameters();
-scp.setServerParameters(scsp);
-scp.setKeyManagers(kmp);
+The `resource` of a `KeyStoreParameters` says where the store is. In XML, YAML and properties, this is the value of `keyStore` and `trustStore`.
 
-SSLContext context = scp.createSSLContext(camelContext);
-SSLEngine engine = context.createSSLEngine();
-```
+ 
+| Resource | What it is |
+| --- | --- |
+| `file:/etc/myapp/server.p12` | A file |
+| `classpath:server.p12` | A file in the application. Without a prefix, Camel looks here first, and then for a file. |
+| `https://...` | A URL |
+| `ref:myKeyStore` | A `java.security.KeyStore` bean of the registry |
+| `base64:…​` | The bytes of a key store as Base64 text |
+| `pem:…​` | Certificates and a private key as PEM text |
+| `pem-base64:…​` | The same, as Base64 text |
 
-## Configuring Different Options on the Client and Server Side
+The other options of a `KeyStoreParameters` are `password`, `type` (such as `PKCS12` or `JKS`, by default the one of the JVM) and `provider`.
 
-In this example, both the client and server sides share the same custom key store; however, the client side allows any supported cipher suite while the server side will use the default cipher suite filter and exclude any cipher suites that match the patterns:
+### From a Vault
 
-```text
-.*_NULL_.*
-.*_anon_.*
-.*_EXPORT_.*
-.*_DES_.*
-.*_3DES_.*
-.*MD5
-.*RC4.*
-```
+With `base64:` and `pem:`, the store can come from a [vault](vaults.md). Camel reads it in memory, and writes no file:
 
 ```java
-KeyStoreParameters ksp = new KeyStoreParameters();
-ksp.setResource("file:/users/home/server/keystore.jks");
-ksp.setPassword("keystorePassword");
+KeyStoreParameters keyStore = new KeyStoreParameters();
+keyStore.setType("PKCS12");
+keyStore.setResource("pem:{{aws:tls-client#pem}}");
+keyStore.setPassword("{{aws:tls-client#password}}");
+```
 
-KeyManagersParameters kmp = new KeyManagersParameters();
-kmp.setKeyStore(ksp);
-kmp.setKeyPassword("keyPassword");
+For a key store, the PEM text has one private key and then its certificates, the one of the server or client first. For a trust store, it has one or more certificates and no key.
 
+ 
+| PEM block of the private key | Works |
+| --- | --- |
+| `BEGIN PRIVATE KEY` (PKCS#8) | Yes |
+| `BEGIN ENCRYPTED PRIVATE KEY` (PKCS#8) | Yes |
+| `BEGIN RSA PRIVATE KEY` (PKCS#1) | Yes |
+| `BEGIN EC PRIVATE KEY` (SEC1), with named curve parameters | Yes |
+| A key with the line `Proc-Type: 4,ENCRYPTED` | No |
+
+-   The password of an encrypted key is `keyPassword`, and when this is not set, the `password` of the store.
+    
+-   The key gets the alias `camel`.
+    
+-   Camel does not check whether a certificate has expired when it loads the store. The TLS connection fails later.
+    
+
+## SSLContextParameters
+
+ 
+| Option | What it does |
+| --- | --- |
+| `keyManagers` | Your own certificate and private key, see [KeyManagersParameters](#_keymanagersparameters). A client needs it for mutual TLS only. |
+| `trustManagers` | The certificates that you trust, see [TrustManagersParameters](#_trustmanagersparameters). Without it, the JVM decides, which trusts the public certificate authorities. |
+| `certAlias` | Which certificate to use when the key store has more than one |
+| `secureSocketProtocols` | The TLS versions, such as `TLSv1.3`. By default TLS 1.2 and newer. |
+| `cipherSuites` | The cipher suites. By default those of the JVM, without the weak ones. |
+| `namedGroups` | The algorithms for the key exchange, see [Post-Quantum TLS](tls-post-quantum.md) |
+| `signatureSchemes` | The algorithms for signatures, such as `ML-DSA` |
+| `clientParameters` | Other values for clients, see [SSLContextClientParameters](#_sslcontextclientparameters) |
+| `serverParameters` | Other values for servers, see [SSLContextServerParameters](#_sslcontextserverparameters) |
+| `secureSocketProtocol` | The protocol of the `SSLContext`, by default `TLSv1.3`. To choose the versions, use `secureSocketProtocols`. |
+| `sessionTimeout` | How long a TLS session can be used again, in seconds |
+| `secureRandom` | Another source of random numbers, see [SecureRandomParameters](#_securerandomparameters) |
+| `provider` | Another JSSE provider than the one of the JVM |
+
+### Choose Protocols and Cipher Suites
+
+`secureSocketProtocols`, `cipherSuites`, `namedGroups` and `signatureSchemes` can each be set in two ways:
+
+-   As a list of names. Camel turns on exactly these. It does not check whether the JVM has them.
+    
+-   As a filter, with `Filter` at the end of the name, such as `cipherSuitesFilter`. A filter has regular expressions to `include` and `exclude`, and chooses from what the JVM has. `exclude` wins. A filter with only `exclude` takes all the others.
+    
+
+When both are set, the list wins. When none is set, Camel uses these filters:
+
+  
+| For | Include | Exclude |
+| --- | --- | --- |
+| Protocols | `.*` | `SSL.*`, `TLSv1`, `TLSv1\.1` |
+| Cipher suites | `.*` | `.*_NULL_.*`, `.*_anon_.*`, `.*_EXPORT_.*`, `.*_DES_.*`, `.*_3DES_.*`, `.*MD5`, `.*RC4.*` |
+| Named groups, signature schemes |  | No filter |
+
+This turns off one more cipher suite:
+
+```java
 FilterParameters filter = new FilterParameters();
-filter.getInclude().add(".*");
+filter.getExclude().add(".*_CBC_.*");
 
-SSLContextClientParameters sccp = new SSLContextClientParameters();
-sccp.setCipherSuitesFilter(filter);
-
-SSLContextParameters scp = new SSLContextParameters();
-scp.setClientParameters(sccp);
-scp.setKeyManagers(kmp);
-
-SSLContext context = scp.createSSLContext(camelContext);
-SSLEngine engine = context.createSSLEngine();
+SSLContextParameters ssl = new SSLContextParameters();
+ssl.setCipherSuitesFilter(filter);
 ```
+
+> **Note**
+> Your own filter replaces the default one. The weak cipher suites of the default filter are off in a current JVM, too.
+
+Some JVMs, such as Java 25 and older, do not tell which signature schemes they have. A `signatureSchemesFilter` then does nothing, and Camel logs a WARN. Use the list `signatureSchemes` there.
+
+## KeyManagersParameters
+
+ 
+| Option | What it does |
+| --- | --- |
+| `keyStore` | The key store with your private key and certificate |
+| `keyPassword` | The password of the private key. When it is not set, Camel uses the password of the key store. |
+| `keyManager` | A `KeyManager` bean to use instead of a key store. Components that load the key store themselves, such as CoAP over DTLS, fail at the start with it. |
+| `algorithm`, `provider` | Of the `KeyManagerFactory`. You rarely need them. |
+
+## TrustManagersParameters
+
+ 
+| Option | What it does |
+| --- | --- |
+| `keyStore` | The trust store with the certificates that you trust |
+| `trustManager` | A `TrustManager` bean to use instead of a trust store |
+| `algorithm`, `provider` | Of the `TrustManagerFactory`. You rarely need them. |
+
+## SSLContextServerParameters
+
+These are for servers only, such as Platform HTTP or Jetty:
+
+ 
+| Option | What it does |
+| --- | --- |
+| `clientAuthentication` | `REQUIRE`: only accept clients with a certificate that you trust. `WANT`: ask for one, but also accept clients without. `NONE`: do not ask. |
+
+```java
+SSLContextServerParameters server = new SSLContextServerParameters();
+server.setClientAuthentication("REQUIRE");
+
+SSLContextParameters ssl = new SSLContextParameters();
+ssl.setKeyManagers(keyManagers);
+ssl.setTrustManagers(trustManagers);
+ssl.setServerParameters(server);
+```
+
+It also has `sessionTimeout`, and the options for protocols, cipher suites and named groups. They replace the values of the `SSLContextParameters` for sockets, but not for a component that uses an `SSLEngine`.
+
+## SSLContextClientParameters
+
+These are for clients only:
+
+ 
+| Option | What it does |
+| --- | --- |
+| `endpointIdentificationAlgorithm` | With `HTTPS`, the certificate must be for the host that the client connects to. By default, the JVM does not check this for a plain socket. When you connect to an IP address, the certificate must have this address. |
+| `sniHostNames` | The host names that the client tells the server at the start of the connection (SNI), for a server with several certificates |
+
+It also has the options for protocols, cipher suites, named groups and signature schemes, and `sessionTimeout`. With Camel Main, `camel.ssl.endpointIdentificationAlgorithm` sets the host name check for the global setting.
+
+## SecureRandomParameters
+
+It has the `algorithm` and the `provider` of the `SecureRandom`. See the [Java names](https://docs.oracle.com/en/java/javase/21/docs/specs/security/standard-names.html). You rarely need it.
+
+## Which Components Use It
+
+Every component with an option `sslContextParameters`, such as [HTTP](../components/4.22.x/http-component.md), [Kafka](../components/4.22.x/kafka-component.md), [Netty](../components/4.22.x/netty-component.md), [Jetty](../components/4.22.x/jetty-component.md), [Mail](../components/4.22.x/mail-component.md) and [FTPS](../components/4.22.x/ftps-component.md). A few use a TLS implementation of their own, and ignore some of the options, see [Components with their own TLS stack](tls-post-quantum.md#_components_with_their_own_tls_stack).
+
+## Post-Quantum TLS
+
+Camel uses a key exchange that is safe against quantum computers when the JVM has one. See [Post-Quantum TLS](tls-post-quantum.md).

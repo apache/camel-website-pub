@@ -1,1 +1,1 @@
-{"u":"/manual/startup-condition.html","t":"Startup Condition","d":"You can use StartupCondition to let Camel perform some checks on startup, before continuing. For example to check if a specific ENV exists, or wait for a…","c":"User manual"}
+{"u":"/manual/startup-condition.html","t":"Startup Conditions","d":"Let Camel wait at startup until something is there, such as a file, an environment variable or a database, before it starts the routes.","c":"User manual","h":[["Options","_options"],["Your own condition","_your_own_condition"]]}

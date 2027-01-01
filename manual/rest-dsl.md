@@ -1,193 +1,188 @@
 # REST DSL
 
-Apache Camel offers a REST styled DSL.
+With the Rest DSL you write a REST service as paths and verbs, such as `get` and `post`. Each of them calls a Camel route, which does the work.
 
-The intention is to allow end users to define REST services (hosted by Camel) using a REST style with verbs such as get, post, delete, etc.
+This page is about writing the service in your code. When you already have an OpenAPI specification, start from the file instead, see [Contract First with OpenAPI](rest-dsl-openapi.md).
 
-> **Note**
-> This page documents the _code-first_ Rest DSL. For the _contract-first_ approach, which starts from an OpenAPI specification file, see [Rest DSL with OpenAPI contract first](rest-dsl-openapi.md).
+## Example
 
-## How it works
-
-The Rest DSL is a facade that builds [Rest](../components/4.22.x/rest-component.md) endpoints as consumers for Camel routes. The actual REST transport is leveraged by using Camel REST components such as [Platform HTTP](../components/4.22.x/platform-http-component.md), [Servlet](../components/4.22.x/servlet-component.md), and others that have native REST integration.
-
-The binding, client request and response validation, CORS, default values and the OpenAPI document are features of the Rest DSL. A route that starts with `from("rest:…​")` gets none of them, and `to("rest:…​")` is the REST client. See the section "Rest component or Rest DSL" in the [Rest](../components/4.22.x/rest-component.md) component.
-
-A request to a service of the Rest DSL goes through the HTTP server component and the Rest binding to your route, and the answer of the route goes back the same way:
-
-![A request goes from the HTTP server to the Rest binding (default query values, validation, JSON or XML to a Java type) and then to the route; the answer goes back through the Rest binding (CORS headers, Java object to JSON or XML, validation) and the HTTP server writes the response](_images/rest-dsl-request-flow.svg)
-
-The binding is off by default (`bindingMode=off`, see [Rest DSL binding](rest-dsl-binding.md)), and the client request and response validation are off unless you turn them on (see [Rest DSL validation](rest-dsl-validation.md)).
-
-## Components supporting Rest DSL
-
-The following Camel components support the Rest DSL:
-
--   [camel-rest](../components/4.22.x/rest-component.md) **required** contains the base rest component needed by Rest DSL
-    
--   [camel-coap](../components/4.22.x/coap-component.md)
-    
--   [camel-netty-http](../components/4.22.x/netty-http-component.md)
-    
--   [camel-jetty](../components/4.22.x/jetty-component.md)
-    
--   [camel-platform-http](../components/4.22.x/platform-http-component.md) (recommended)
-    
--   [camel-servlet](../components/4.22.x/servlet-component.md)
-    
--   [camel-undertow](../components/4.22.x/undertow-component.md)
-    
-
-## Rest DSL
-
-Let’s define a REST service with the following url mappings:
-
-   
-| Base Path | Uri template | Verb | Consumes |
-| --- | --- | --- | --- |
-| `_/say_` | `_/hello_` | `get` | _all_ |
-| `_/say_` | `_/bye_` | `get` | `application/json` |
-| `_/say_` | `_/bye_` | `post` | _all_ |
+This service returns an order, and takes new ones:
 
 **Java**
 
-To use the Rest DSL in Java DSL, then just do as with regular Camel routes by extending the `RouteBuilder` and define the routes in the `configure` method.
-
-A simple REST service can be defined as follows, where we use `rest()` to define the services as shown below:
-
 ```java
-@Override
-public void configure() throws Exception {
-    rest("/say")
-        .get("/hello").to("direct:hello")
-        .get("/bye").consumes("application/json").to("direct:bye")
-        .post("/bye").to("mock:update");
+rest("/orders")
+    .get("/{id}").to("direct:getOrder")
+    .post().to("direct:newOrder");
 
-    from("direct:hello")
-        .transform().constant("Hello World");
+from("direct:getOrder")
+    .setBody(simple("This is order ${header.id}"));
 
-    from("direct:bye")
-        .transform().constant("Bye World");
-}
+from("direct:newOrder")
+    .log("New order: ${body}")
+    .setBody(constant("Thank you"));
 ```
-
-Notice that in the REST service we route directly to a Camel endpoint using `to()`. This is because the Rest DSL has a shorthand for routing directly to an endpoint using `to()`.
 
 **XML**
 
-A simple REST service can be defined as follows, where we use `<rest>` to define the services as shown below:
-
 ```xml
-  <rest path="/say">
-    <get path="/hello">
-      <to uri="direct:hello"/>
-    </get>
-    <get path="/bye" consumes="application/json">
-      <to uri="direct:bye"/>
-    </get>
-    <post path="/bye">
-      <to uri="mock:update"/>
-    </post>
-  </rest>
-  <route>
-    <from uri="direct:hello"/>
-    <transform>
-      <constant>Hello World</constant>
-    </transform>
-  </route>
-  <route>
-    <from uri="direct:bye"/>
-    <transform>
-      <constant>Bye World</constant>
-    </transform>
-  </route>
+<camel>
+
+    <rest path="/orders">
+        <get path="/{id}">
+            <to uri="direct:getOrder"/>
+        </get>
+        <post>
+            <to uri="direct:newOrder"/>
+        </post>
+    </rest>
+
+    <route>
+        <from uri="direct:getOrder"/>
+        <setBody>
+            <simple>This is order ${header.id}</simple>
+        </setBody>
+    </route>
+
+    <route>
+        <from uri="direct:newOrder"/>
+        <log message="New order: ${body}"/>
+        <setBody>
+            <constant>Thank you</constant>
+        </setBody>
+    </route>
+
+</camel>
 ```
 
 **YAML**
 
-A simple REST service can be defined as follows, where we use `- rest:` to define the services as shown below:
-
 ```yaml
 - rest:
-    path: "/say"
+    path: /orders
     get:
-      - path: "/hello"
+      - path: "/{id}"
         to:
-          uri: "direct:hello"
-      - path: "/bye"
-        consumes: "application/json"
-        to:
-          uri: "direct:bye"
+          uri: direct:getOrder
     post:
-      - path: "/bye"
-        to:
-          uri: "mock:update"
+      - to:
+          uri: direct:newOrder
 - route:
     from:
-      uri: direct:hello
+      uri: direct:getOrder
       steps:
-        - transform:
+        - setBody:
             expression:
-              constant:
-                expression: Hello World
+              simple:
+                expression: "This is order ${header.id}"
 - route:
     from:
-      uri: direct:bye
+      uri: direct:newOrder
       steps:
-        - transform:
+        - log:
+            message: "New order: ${body}"
+        - setBody:
             expression:
               constant:
-                expression: Bye World
+                expression: Thank you
 ```
 
-## Returning an HTTP status code
+Save it to a file and run it with [Camel CLI](camel-jbang.md), such as `camel run orders.camel.yaml`. Then call it:
 
-A rest service answers with the HTTP status `200` by default (or `204` when there is no body). To answer with another status, such as a `404` for something that is not found or a `409` for a conflict, set the `CamelHttpResponseCode` header (`Exchange.HTTP_RESPONSE_CODE` in Java) in the route the service calls; the message body becomes the response body. A path parameter such as `{sku}` arrives as a header of the same name, and so does each query parameter (`?verbose=true` gives the header `verbose`). A bean can take them all with a `@Headers Map<String, Object>` parameter (see [Calling Java Methods](bean-binding.md)). The route below reads the `sku` header:
+```bash
+$ curl http://localhost:8080/orders/7
+This is order 7
+
+$ curl -H 'Content-Type: text/plain' -d 'two pens' http://localhost:8080/orders
+Thank you
+```
+
+## What the Route Gets
+
+![A request goes from the HTTP server to the Rest binding (default query values, validation, JSON or XML to a Java type) and then to the route; the answer goes back through the Rest binding (CORS headers, Java object to JSON or XML, validation) and the HTTP server writes the response](_images/rest-dsl-request-flow.svg)
+
+ 
+| Of the request | In the route |
+| --- | --- |
+| The body | The message body |
+| A path parameter, such as `{id}` | The header `id` |
+| A query parameter, such as `?verbose=true` | The header `verbose` |
+| An HTTP header | A header with the same name |
+| The path, such as `/orders/7` | The header `CamelHttpPath` |
+
+The body that the route ends with is the answer.
+
+The Rest binding can do more, but it is off until you turn it on:
+
+-   JSON or XML to Java objects, and back, see [Binding](rest-dsl-binding.md)
+    
+-   Checking the request and the response, see [Error Handling and Validation](rest-dsl-validation.md)
+    
+-   CORS, for calls from web pages of another site, see [Configuration](rest-dsl-configuration.md)
+    
+
+## Status Codes
+
+The client gets one of these:
+
+ 
+| Status | When |
+| --- | --- |
+| `200` | The route ended with a body |
+| `204` | The route ended without a body |
+| `404` | There is no service with this path |
+| `405` | The path is there, but not with this verb |
+| `500` | The route failed with an exception |
+
+For another status, set the header `CamelHttpResponseCode` in the route. This one answers with `404` for a product that is not there:
 
 **Java**
 
 ```java
 rest("/stock")
-    .get("/{sku}").to("direct:one-sku");
+    .get("/{sku}").to("direct:stock");
 
-from("direct:one-sku")
+from("direct:stock")
     .choice()
         .when(simple("${header.sku} == 'CAMEL-MUG'"))
             .setBody(constant("{\"sku\": \"CAMEL-MUG\", \"qty\": 42}"))
         .otherwise()
             .setHeader(Exchange.HTTP_RESPONSE_CODE, constant(404))
-            .setBody(simple("{\"error\": \"unknown SKU ${header.sku}\"}"))
-    .end();
+            .setBody(constant("{\"error\": \"unknown product\"}"));
 ```
 
 **XML**
 
 ```xml
-<rest path="/stock">
-  <get path="/{sku}">
-    <to uri="direct:one-sku"/>
-  </get>
-</rest>
+<camel>
 
-<route>
-  <from uri="direct:one-sku"/>
-  <choice>
-    <when>
-      <simple>${header.sku} == 'CAMEL-MUG'</simple>
-      <setBody>
-        <constant>{"sku": "CAMEL-MUG", "qty": 42}</constant>
-      </setBody>
-    </when>
-    <otherwise>
-      <setHeader name="CamelHttpResponseCode">
-        <constant>404</constant>
-      </setHeader>
-      <setBody>
-        <simple>{"error": "unknown SKU ${header.sku}"}</simple>
-      </setBody>
-    </otherwise>
-  </choice>
-</route>
+    <rest path="/stock">
+        <get path="/{sku}">
+            <to uri="direct:stock"/>
+        </get>
+    </rest>
+
+    <route>
+        <from uri="direct:stock"/>
+        <choice>
+            <when>
+                <simple>${header.sku} == 'CAMEL-MUG'</simple>
+                <setBody>
+                    <constant>{"sku": "CAMEL-MUG", "qty": 42}</constant>
+                </setBody>
+            </when>
+            <otherwise>
+                <setHeader name="CamelHttpResponseCode">
+                    <constant>404</constant>
+                </setHeader>
+                <setBody>
+                    <constant>{"error": "unknown product"}</constant>
+                </setBody>
+            </otherwise>
+        </choice>
+    </route>
+
+</camel>
 ```
 
 **YAML**
@@ -198,10 +193,10 @@ from("direct:one-sku")
     get:
       - path: "/{sku}"
         to:
-          uri: direct:one-sku
+          uri: direct:stock
 - route:
     from:
-      uri: direct:one-sku
+      uri: direct:stock
       steps:
         - choice:
             when:
@@ -222,37 +217,86 @@ from("direct:one-sku")
                         expression: "404"
                 - setBody:
                     expression:
-                      simple:
-                        expression: '{"error": "unknown SKU ${header.sku}"}'
+                      constant:
+                        expression: '{"error": "unknown product"}'
 ```
 
-When the route throws an exception that is not handled, the client gets a `500`. To answer with a specific status for an exception, handle it in `onException` and set `CamelHttpResponseCode` there.
+To choose the status for an exception, such as `409` for a conflict, set the header in [`onException`](exception-clause.md). See [Error Handling and Validation](rest-dsl-validation.md) for an example.
 
-## Documenting the responses
+## Paths
 
-The API description that Camel serves (`apiContextPath`, with `camel-openapi-java`) shows what each operation answers. Without more information, an operation has only a `default` response with no body. A client or a contract test that checks the answer against the description then fails, because the answer has a body the description does not show.
+The path of the service and the path of the verb together are the path to call: `/orders` and `/{id}` give `/orders/{id}`. You can leave out one of them, and it does not matter if you write a `/` too many or too few.
 
-Use `outType` for the type of the body of a successful answer (`200`). Use `responseMessage` for each status code the operation answers with: its `code`, a `message` that describes it, and the `responseModel` (a class name) when the answer has a body:
+-   A parameter is a whole part of the path, from one `/` to the next. `/{name}.{type}` does not work. Use one parameter, and split the value in the route: for `report.pdf`, `${substringBefore(${header.name},'.')}` is `report`.
+    
+-   With `*` at the end, the service gets all the paths that start like this. `/files/*` gets `/files/2026/report.pdf`. Read the path from the header `CamelHttpPath`.
+    
+
+## The HTTP Server
+
+The Rest DSL needs an HTTP server. Use [Platform HTTP](../components/4.22.x/platform-http-component.md), which is the server of Camel Main, Spring Boot or Quarkus. Camel CLI adds it for you. In a project of your own, add `camel-rest` and `camel-platform-http`.
+
+These work too: [Servlet](../components/4.22.x/servlet-component.md), [Jetty](../components/4.22.x/jetty-component.md), [Undertow](../components/4.22.x/undertow-component.md), [Netty HTTP](../components/4.22.x/netty-http-component.md) and [CoAP](../components/4.22.x/coap-component.md). How to choose one, and how to set the port and the path before all services, is on the page about [Configuration](rest-dsl-configuration.md).
+
+Settings for all your services go in `application.properties` as `camel.rest.*`, or in one `restConfiguration` next to the services. This one turns JSON into Java objects and back, which needs `camel-jackson`, and serves the OpenAPI document of the next section:
+
+**Java**
+
+```java
+restConfiguration()
+    .bindingMode(RestBindingMode.json)
+    .apiContextPath("/api-doc");
+```
+
+**XML**
+
+```xml
+<restConfiguration bindingMode="json" apiContextPath="/api-doc"/>
+```
+
+**YAML**
+
+```yaml
+- restConfiguration:
+    bindingMode: json
+    apiContextPath: /api-doc
+```
+
+> **Note**
+> The [Rest](../components/4.22.x/rest-component.md) component is something else. A route that starts with `from("rest:…​")` has none of the Rest binding. To _call_ a REST service, use `to("rest:…​")` or the [HTTP](../components/4.22.x/http-component.md) component.
+
+## The OpenAPI Document
+
+Camel can serve an OpenAPI document that describes your service. Add `camel-openapi-java`, and say where:
+
+```properties
+camel.rest.api-context-path = /api-doc
+```
+
+An operation has only a `default` response in it, until you say more. So say what it takes and answers:
 
 **Java**
 
 ```java
 rest("/orders")
-    .get("/{id}").outType(Order.class)
-        .responseMessage().code(200).message("The order").responseModel(Order.class).endResponseMessage()
-        .responseMessage().code(404).message("No order with that id").endResponseMessage()
-        .to("direct:get-order");
+    .get("/{id}")
+        .outType(Order.class)
+        .responseMessage().code(200).message("The order")
+            .responseModel(Order.class).endResponseMessage()
+        .responseMessage().code(404).message("No such order").endResponseMessage()
+        .to("direct:getOrder");
 ```
 
 **XML**
 
 ```xml
 <rest path="/orders">
-  <get path="/{id}" outType="com.example.Order">
-    <responseMessage code="200" message="The order" responseModel="com.example.Order"/>
-    <responseMessage code="404" message="No order with that id"/>
-    <to uri="direct:get-order"/>
-  </get>
+    <get path="/{id}" outType="com.example.Order">
+        <responseMessage code="200" message="The order"
+                         responseModel="com.example.Order"/>
+        <responseMessage code="404" message="No such order"/>
+        <to uri="direct:getOrder"/>
+    </get>
 </rest>
 ```
 
@@ -269,376 +313,174 @@ rest("/orders")
             message: The order
             responseModel: com.example.Order
           - code: "404"
-            message: No order with that id
+            message: No such order
         to:
-          uri: "direct:get-order"
+          uri: direct:getOrder
 ```
 
-The `type` option does the same for the body of the request (such as for a `post`).
+Use `type` for the body of the request, such as for a `post`. A client that checks the answers against the document then finds what it expects.
 
-## Using a base path
+## One Route for Each Service
 
-The REST DSL allows defining a base path to help applying the _"don’t repeat yourself"_ (DRY) practice. For example, to define a customer path, we can set the base path in `rest("/customer")` and then provide the uri templates in the verbs, as shown below:
+Each verb becomes a Camel route. You see it in the metrics, in JMX and with `camel get route`, as every other route.
+
+When a verb calls a `direct` route, Camel makes _one_ route of the two. So the example at the top has two routes, and not four. This is called _inlining_, and it has two consequences:
+
+-   Another route cannot call the `direct` route, because it is no longer there. The call fails after 30 seconds with a `DirectConsumerNotAvailableException`.
+    
+-   Two verbs of the same `rest` cannot call the same `direct` route. The application does not start, and the error is `Duplicate to in rest-dsl`. When the verbs are in two different `rest`, the route is not inlined, and stays a route of its own.
+    
+
+To use the same steps from many places, put them in a second `direct` route. Here an order can come from the service, and from Kafka:
 
 **Java**
 
 ```java
-rest("/customers/")
-    .get("/{id}").to("direct:customerDetail")
-    .get("/{id}/orders").to("direct:customerOrders")
-    .post("/neworder").to("direct:customerNewOrder");
+rest("/orders")
+    .post().to("direct:postOrder");
+
+from("direct:postOrder")
+    .to("direct:saveOrder");
+
+from("kafka:orders")
+    .to("direct:saveOrder");
+
+from("direct:saveOrder")
+    .log("Saving ${body}");
 ```
 
 **XML**
 
 ```xml
-<rest path="/customers/">
-  <get path="/{id}">
-    <to uri="direct:customerDetail"/>
-  </get>
-  <get path="/{id}/orders">
-    <to uri="direct:customerOrders"/>
-  </get>
-  <post path="/neworder">
-    <to uri="direct:customerNewOrder"/>
-  </post>
-</rest>
+<camel>
+
+    <rest path="/orders">
+        <post>
+            <to uri="direct:postOrder"/>
+        </post>
+    </rest>
+
+    <route>
+        <from uri="direct:postOrder"/>
+        <to uri="direct:saveOrder"/>
+    </route>
+
+    <route>
+        <from uri="kafka:orders"/>
+        <to uri="direct:saveOrder"/>
+    </route>
+
+    <route>
+        <from uri="direct:saveOrder"/>
+        <log message="Saving ${body}"/>
+    </route>
+
+</camel>
 ```
 
 **YAML**
 
 ```yaml
 - rest:
-    path: "/customers/"
-    get:
-      - path: "/{id}"
-        to:
-          uri: "direct:customerDetail"
-      - path: "/{id}/orders"
-        to:
-          uri: "direct:customerOrders"
+    path: /orders
     post:
-      - path: "/neworder"
-        to:
-          uri: "direct:customerNewOrder"
-```
-
-> **Tip**
-> The REST DSL will take care of duplicate path separators when using base path and uri templates. In the example above the rest base path ends with a slash `/` and the verb starts with a slash `/`. Camel will take care of this and remove the duplicated slash.
-
-It is not required to use both base path and uri templates. You can omit the base path and define the base path and uri template in the verbs only. The example above can be defined as:
-
-**Java**
-
-```java
-rest()
-    .get("/customers/{id}").to("direct:customerDetail")
-    .get("/customers/{id}/orders").to("direct:customerOrders")
-    .post("/customers/neworder").to("direct:customerNewOrder");
-```
-
-**XML**
-
-```xml
-<rest>
-  <get path="/customers/{id}">
-    <to uri="direct:customerDetail"/>
-  </get>
-  <get path="/customers/{id}/orders">
-    <to uri="direct:customerOrders"/>
-  </get>
-  <post path="/customers/neworder">
-    <to uri="direct:customerNewOrder"/>
-  </post>
-</rest>
-```
-
-**YAML**
-
-```yaml
-- rest:
-    get:
-      - path: "/customers/{id}"
-        to:
-          uri: "direct:customerDetail"
-      - path: "/customers/{id}/orders"
-        to:
-          uri: "direct:customerOrders"
-    post:
-      - path: "/customers/neworder"
-        to:
-          uri: "direct:customerNewOrder"
-```
-
-A path parameter must be a whole path segment, between two `/`. A segment such as `{filename}.{content-type}` is not two parameters: depending on the component, it does not match, or it gives one parameter with a wrong name.
-
-For example the following defines a path for getting an item as a file, where `filename` is the whole last segment:
-
-**Java**
-
-```java
- rest("items/")
-     .get("{id}/{filename}")
-     .to("direct:item");
-```
-
-**XML**
-
-```xml
-<rest path="items/">
-    <get path="{id}/{filename}">
-        <to uri="direct:item"/>
-    </get>
-</rest>
-```
-
-**YAML**
-
-```yaml
-- rest:
-    path: "items/"
-    get:
-      - path: "{id}/{filename}"
-        to:
-          uri: "direct:item"
-```
-
-To split the value of the parameter, use the [Simple](../components/4.22.x/languages/simple-language.md) language in the route. For `GET items/123/report.pdf`, `${substringBefore(${header.filename},'.')}` returns `report` and `${substringAfter(${header.filename},'.')}` returns `pdf`.
-
-A path that ends with **, such as `rest().get("/files/`**`")`, matches every request path that starts with the part before the **, such as `/files/2026/report.pdf`. This is how platform-http with Vert.x, and servlet, jetty, netty-http and undertow match such a path. The part that** matches is not a header: read the request path from the `CamelHttpUri` header.
-
-## Managing Rest services
-
-Each of the rest services becomes a Camel route, so in the first example, we have 2 x get and 1 x post REST service, which each becomes a Camel route.
-
-This makes it _the same_ from Apache Camel to manage and run these services, as they are just Camel routes. This means any tooling and API today that deals with Camel routes, also work with the REST services.
-
-> **Note**
-> To use JMX with Camel then `camel-management` JAR must be included in the classpath.
-
-This means you can use JMX to stop/start routes, and also get the JMX metrics about the routes, such as the number of messages processed, and their performance statistics.
-
-There is also a Rest Registry JMX MBean that contains a registry of all REST services that has been defined.
-
-## Inline Rest DSL as a single route
-
-Each of the rest services becomes a Camel route. When a rest service calls another route through `direct`, which is common, each rest service becomes two routes. This can become harder to manage if you have many rest services.
-
-When you use `direct` endpoints, the Rest DSL _inlines_ the direct route in the rest route, so that there is only one route per rest service.
-
-> **Warning**
-> When using inline-routes, then each REST endpoint should link 1:1 to a unique `direct` endpoint. The linked _direct_ routes are inlined and therefore do not **exist** as independent routes, and they cannot be called from other regular Camel routes. In other words the inlined routes are essentially moved inside the rest-dsl and do not exist as a route. See more details further below. A `direct` route that is linked from more than one REST endpoint is not inlined, but stays a route of its own that the REST endpoints call.
-
-The rest route gets the route ID of the inlined `direct` route, when that route has one, such as `from("direct:x").routeId("x")`. Otherwise it uses the `routeId` set on the REST verb, such as `get("/{id}").routeId("getUser").to("direct:x")`. This is the ID that `exchange.getFromRouteId()`, JMX and the route commands show.
-
-To do this you **MUST** use `direct` endpoints, and each endpoint must be unique name per service. The option `inlineRoutes` is enabled by default; the examples below set it only to make it visible.
-
-For example, in the Java DSL below each rest service uses `direct` endpoints with unique names.
-
-**Java**
-
-```java
-restConfiguration().inlineRoutes(true);
-
-rest("/customers/")
-    .get("/{id}").to("direct:customerDetail")
-    .get("/{id}/orders").to("direct:customerOrders")
-    .post("/neworder").to("direct:customerNewOrder");
-```
-
-**XML**
-
-```xml
-<restConfiguration inlineRoutes="true"/>
-
-<rest>
-  <get path="/customers/{id}">
-    <to uri="direct:customerDetail"/>
-  </get>
-  <get path="/customers/{id}/orders">
-    <to uri="direct:customerOrders"/>
-  </get>
-  <post path="/customers/neworder">
-    <to uri="direct:customerNewOrder"/>
-  </post>
-</rest>
-```
-
-**YAML**
-
-```yaml
-- restConfiguration:
-    inlineRoutes: true
-- rest:
-    get:
-      - path: "/customers/{id}"
-        to:
-          uri: "direct:customerDetail"
-      - path: "/customers/{id}/orders"
-        to:
-          uri: "direct:customerOrders"
-    post:
-      - path: "/customers/neworder"
-        to:
-          uri: "direct:customerNewOrder"
-```
-
-If you use Camel Main, Camel Spring Boot, Camel Quarkus or Camel CLI, you can also enable this in `application.properties` such as:
-
-```properties
-camel.rest.inline-routes = true
-```
-
-Notice the REST services above each use a unique 1:1 linked direct endpoint (direct:customerDetail, direct:customerOrders direct:customerNewOrder). This means that you cannot call these routes from another route such as the following would not function:
-
-**Java**
-
-```java
-from("kafka:new-order")
-   .to("direct:customerNewOrder");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="kafka:new-order"/>
-    <to uri="direct:customerNewOrder"/>
-</route>
-```
-
-**YAML**
-
-```yaml
+      - to:
+          uri: direct:postOrder
 - route:
     from:
-      uri: kafka:new-order
+      uri: direct:postOrder
       steps:
         - to:
-            uri: direct:customerNewOrder
-```
-
-So if you desire to call common routes from both Rest DSL and other regular Camel routes then keep these in separate routes as shown:
-
-**Java**
-
-```java
-restConfiguration().inlineRoutes(true);
-
-rest("/customers/")
-    .get("/{id}").to("direct:customerDetail")
-    .get("/{id}/orders").to("direct:customerOrders")
-    .post("/neworder").to("direct:customerNewOrder");
-
-from("direct:customerNewOrder")
-  // do some stuff here
-  .to("direct:commonCustomerNewOrder"); // call common route
-
-from("direct:commonCustomerNewOrder")
-  // do stuff here
-  .log("Created new order");
-
-from("kafka:new-order")
-   .to("direct:commonCustomerNewOrder"); // make sure to call the common route
-```
-
-**XML**
-
-```xml
-<restConfiguration inlineRoutes="true"/>
-
-<rest path="/customers/">
-    <get path="/{id}">
-        <to uri="direct:customerDetail"/>
-    </get>
-    <get path="/{id}/orders">
-        <to uri="direct:customerOrders"/>
-    </get>
-    <post path="/neworder">
-        <to uri="direct:customerNewOrder"/>
-    </post>
-</rest>
-
-<route>
-    <from uri="direct:customerNewOrder"/>
-    <to uri="direct:commonCustomerNewOrder"/>
-</route>
-<route>
-    <from uri="direct:commonCustomerNewOrder"/>
-    <log message="Created new order"/>
-</route>
-<route>
-    <from uri="kafka:new-order"/>
-    <to uri="direct:commonCustomerNewOrder"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- restConfiguration:
-    inlineRoutes: true
-- rest:
-    path: "/customers/"
-    get:
-      - path: "/{id}"
-        to:
-          uri: "direct:customerDetail"
-      - path: "/{id}/orders"
-        to:
-          uri: "direct:customerOrders"
-    post:
-      - path: "/neworder"
-        to:
-          uri: "direct:customerNewOrder"
+            uri: direct:saveOrder
 - route:
     from:
-      uri: direct:customerNewOrder
+      uri: kafka:orders
       steps:
         - to:
-            uri: direct:commonCustomerNewOrder
+            uri: direct:saveOrder
 - route:
     from:
-      uri: direct:commonCustomerNewOrder
+      uri: direct:saveOrder
       steps:
         - log:
-            message: Created new order
-- route:
-    from:
-      uri: kafka:new-order
-      steps:
-        - to:
-            uri: direct:commonCustomerNewOrder
+            message: "Saving ${body}"
 ```
 
-Notice how the common shared route is separated into the route `direct:commonCustomerNewOrder`. Which can be called from both Rest DSL and regular Camel routes.
+To turn inlining off for the whole application, set `camel.rest.inline-routes = false`.
 
-## Testing Rest DSL routes
+The route has the ID of the `direct` route, such as `from("direct:postOrder").routeId("postOrder")`. When this has none, it is the `routeId` of the verb.
 
-With inline routes (the default), a `direct` route that one REST service calls is part of that rest route. It is not a route of its own, so a test that sends to `direct:customerNewOrder` fails with a `DirectConsumerNotAvailableException`.
+## Turning Off a Service
 
-You can test the REST services in one of these ways:
+With `disabled`, a verb is left out. With a [property placeholder](using-propertyplaceholder.md), you can do this in one environment only:
 
--   Call the REST service over HTTP, as a client does. Start the HTTP server of the test on a free port, such as with `AvailablePortFinder` of `camel-test-junit6`. With Spring Boot, use `@SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)`, and read the port from the `local.server.port` property.
+**Java**
+
+```java
+rest("/orders")
+    .get("/{id}").to("direct:getOrder")
+    .delete("/{id}").disabled("{{orders.noDelete}}").to("direct:deleteOrder");
+```
+
+**XML**
+
+```xml
+<rest path="/orders">
+    <get path="/{id}">
+        <to uri="direct:getOrder"/>
+    </get>
+    <delete path="/{id}" disabled="{{orders.noDelete}}">
+        <to uri="direct:deleteOrder"/>
+    </delete>
+</rest>
+```
+
+**YAML**
+
+```yaml
+- rest:
+    path: /orders
+    get:
+      - path: "/{id}"
+        to:
+          uri: direct:getOrder
+    delete:
+      - path: "/{id}"
+        disabled: "{{orders.noDelete}}"
+        to:
+          uri: direct:deleteOrder
+```
+
+With `orders.noDelete = true`, a client that wants to delete an order gets the status `405`.
+
+## Testing
+
+A test cannot send to the `direct` route of a verb, as it is inlined. There are three ways:
+
+-   **Call it over HTTP**, as a client does. Use a free port, such as from `AvailablePortFinder` of `camel-test-junit6`. With Spring Boot, use `@SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)` and read the port from the property `local.server.port`.
     
--   Turn inline routes off in the test, with `inlineRoutes(false)` in the rest configuration or `camel.rest.inline-routes = false`. The `direct` routes are then routes of their own, and the test can send to them. The binding of the Rest DSL runs in the rest route, so a message sent to the `direct` route is not bound: send it the POJO, not the JSON text.
+-   **Replace the input** of the route with [AdviceWith](advice-with.md), as below. The Rest binding still runs.
     
--   Replace the HTTP input of the rest route with [AdviceWith](advice-with.md), and send to the new endpoint. The binding of the Rest DSL still runs. An inlined rest route takes the route ID of the `direct` route, so give the `direct` route an ID.
+-   **Turn inlining off** in the test, with `camel.rest.inline-routes = false`. The test can then send to the `direct` route. The Rest binding does not run, so send the Java object, and not JSON.
     
 
-For example, with this REST service:
+For this service, which gets a Java object from JSON:
+
+_Java-only: the service to test_
 
 ```java
 restConfiguration().bindingMode(RestBindingMode.json);
 
-rest("/customers/")
-    .post("/neworder").type(OrderPojo.class).to("direct:customerNewOrder");
+rest("/orders")
+    .post().type(Order.class).to("direct:newOrder");
 
-from("direct:customerNewOrder").routeId("newOrder")
+from("direct:newOrder").routeId("newOrder")
     .to("bean:orderService");
 ```
 
 The test replaces the input of the route `newOrder` with `direct:start`, and sends JSON to it:
+
+_Java-only: the test_
 
 ```java
 public class NewOrderTest extends CamelTestSupport {
@@ -649,73 +491,23 @@ public class NewOrderTest extends CamelTestSupport {
 
     @Test
     public void testNewOrder() throws Exception {
-        AdviceWith.adviceWith(context, "newOrder", a -> a.replaceFromWith("direct:start"));
+        AdviceWith.adviceWith(context, "newOrder",
+                a -> a.replaceFromWith("direct:start"));
         context.start();
 
-        String reply = template.requestBody("direct:start", "{\"id\": 123, \"amount\": 2}", String.class);
+        String reply = template.requestBody("direct:start",
+                "{\"id\": 123, \"amount\": 2}", String.class);
         // assert on the reply
     }
 }
 ```
 
-## Disabling REST services
-
-While developing REST services using Rest DSL, you may want to temporarily disable some REST endpoints, which you can do using `disabled` as shown in the following.
-
-**Java**
-
-```java
-rest("/customers/")
-    .get("/{id}").to("direct:customerDetail")
-    .get("/{id}/orders").to("direct:customerOrders").disabled("{{ordersDisabled}}")
-    .post("/neworder").to("direct:customerNewOrder").disabled();
-```
-
-**XML**
-
-```xml
-<rest>
-  <get path="/customers/{id}">
-    <to uri="direct:customerDetail"/>
-  </get>
-  <get path="/customers/{id}/orders" disabled="{{ordersDisabled}}">
-    <to uri="direct:customerOrders"/>
-  </get>
-  <post path="/customers/neworder" disabled="true">
-    <to uri="direct:customerNewOrder"/>
-  </post>
-</rest>
-```
-
-**YAML**
-
-```yaml
-- rest:
-    get:
-      - path: "/customers/{id}"
-        to:
-          uri: "direct:customerDetail"
-      - path: "/customers/{id}/orders"
-        to:
-          uri: "direct:customerOrders"
-        disabled: "{{ordersDisabled}}"
-    post:
-      - path: "/customers/neworder"
-        to:
-          uri: "direct:customerNewOrder"
-        disabled: true
-```
-
-In this example the last two REST endpoints are configured with `disabled`. You can use [Property Placeholder](using-propertyplaceholder.md) to let an external configuration determine if the REST endpoint is disabled or not. In this example the `/customers/{id}/orders` endpoint is disabled via a placeholder. The last REST endpoint is hardcoded to be disabled.
-
 ## More Information
 
-For detailed documentation on specific topics, see the following sub-pages:
-
--   [Binding](rest-dsl-binding.md) — POJO binding, Jackson JSON features
+-   [Binding](rest-dsl-binding.md), for JSON and XML to Java objects
     
--   [Configuration](rest-dsl-configuration.md) — Rest DSL configuration options, OAuth Bearer token validation, CORS
+-   [Configuration](rest-dsl-configuration.md), for the port, CORS and checking of OAuth tokens
     
--   [Error Handling and Validation](rest-dsl-validation.md) — Custom error messages, request/response validation, parameter defaults
+-   [Error Handling and Validation](rest-dsl-validation.md)
     
--   [Contract First with OpenAPI](rest-dsl-openapi.md) — Using vanilla OpenAPI specification files with Rest DSL
+-   [Contract First with OpenAPI](rest-dsl-openapi.md)

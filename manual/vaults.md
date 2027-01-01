@@ -134,7 +134,7 @@ See [Context Reload](context-reload.md) for more.
 
 ### A database password that changes
 
-A `DataSource` is a bean, so it keeps the password it was made with. This is worse than it sounds: at the reload, the [SQL component](../components/next/sql-component.md#_secret_rotation) closes the connections of the pool, and the pool then opens new ones **with the old password**. From then on, every message fails.
+A `DataSource` is a bean, so it keeps the password it was made with. This is worse than it sounds: at the reload, the [SQL component](../components/next/others/sql-connections.md#_when_the_password_changes) closes the connections of the pool, and the pool then opens new ones **with the old password**. From then on, every message fails.
 
 HikariCP (since version 7) can ask for the login each time it opens a connection. Write a small class that answers:
 
@@ -425,7 +425,7 @@ The `camel-kubernetes` component reads Kubernetes Secrets and ConfigMaps. Refer 
 
 `secret-binary:` and `configmap-binary:` read binary values. Camel reads the values from a mount path when one is configured, and else from the Kubernetes API server. When RBAC is enabled on the cluster, the service account of the application needs the permission to read them.
 
-Camel can reload the `CamelContext` when a Secret or ConfigMap changes, with the `camel.vault.kubernetes.` **options for Secrets and the `camel.vault.kubernetescm.`** options for ConfigMaps:
+Camel can reload the `CamelContext` when a Secret or ConfigMap changes, with the `camel.vault.kubernetes.*` options for Secrets and the `camel.vault.kubernetescm.*` options for ConfigMaps:
 
 ```properties
 camel.vault.kubernetes.refreshEnabled = true
@@ -486,7 +486,7 @@ camel.vault.sql.valueColumn = SECRET_VALUE
 
 The options can also be set with environment variables: `CAMEL_VAULT_SQL_DATA_SOURCE`, `CAMEL_VAULT_SQL_URL`, `CAMEL_VAULT_SQL_USERNAME`, `CAMEL_VAULT_SQL_PASSWORD`, `CAMEL_VAULT_SQL_DRIVER_CLASS_NAME`, `CAMEL_VAULT_SQL_TABLE`, `CAMEL_VAULT_SQL_KEY_COLUMN` and `CAMEL_VAULT_SQL_VALUE_COLUMN`. When `CAMEL_VAULT_SQL_DATA_SOURCE` or `CAMEL_VAULT_SQL_URL` is set, all the connection options (data source, URL, username, password and driver class name) are read from the environment variables and the `camel.vault.sql.*` connection properties are not used, so the two never point to different databases. The table and the columns are read from their environment variables when set, or else from their properties, so the database can come from the environment and the table from `application.properties`. When a data source is set, the URL options are not used.
 
-The `DataSource` bean is looked up when the first `{{sql:…​}}` placeholder is resolved, so it must be in the registry by then. Placeholders in routes and in `camel.component.` **options are fine, but Camel Main resolves the `camel.main.`** options before it binds the `camel.beans.*` beans: for `{{sql:…​}}` placeholders in those options, use the URL options.
+The `DataSource` bean is looked up when the first `{{sql:…​}}` placeholder is resolved, so it must be in the registry by then. Placeholders in routes and in `camel.component.*` options are fine, but Camel Main resolves the `camel.main.*` options before it binds the `camel.beans.*` beans: for `{{sql:…​}}` placeholders in those options, use the URL options.
 
 You can then refer to a secret with the `sql:` prefix in the `{{ }}` syntax:
 

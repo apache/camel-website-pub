@@ -2,7 +2,7 @@
 
 Updates dependencies in Maven pom.xml or Java source files (JBang style)
 
-Guide: [Camel CLI - Export to Maven](../camel-jbang-projects.md)
+Guide: [Camel CLI - Dependencies and Vulnerabilities](../camel-jbang-dependencies.md)
 
 ## Usage
 

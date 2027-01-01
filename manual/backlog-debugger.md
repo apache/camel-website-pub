@@ -1,15 +1,42 @@
-# BacklogDebugger
+# Backlog Debugger
 
-The backlog debugger debugs messages live while Camel routes them: it suspends an exchange at a breakpoint, so a client can inspect and change the message, and then resume it or step through the route. It is made for tooling, such as the debuggers of IDEs, the Camel CLI ([`camel debug`](jbang-commands/camel-jbang-debug.md)) and hawtio, and builds on the [Debugger](debugger.md).
+The Backlog Debugger is the part of Camel that debuggers talk to, such as the plugins of IDEs, [`camel debug`](jbang-commands/camel-jbang-debug.md) and hawtio. Over JMX, a tool sets breakpoints, looks at a message that waits there, changes it, and lets it go on.
 
-The backlog debugger is exposed in JMX as the MBean with the object name `org.apache.camel:context=<camel-name>,type=tracer,name=BacklogDebugger`. Its API is defined in the `org.apache.camel.api.management.mbean.ManagedBacklogDebuggerMBean` interface. You can enable or disable the backlog debugger at runtime with the `enableDebugger` and `disableDebugger` operations.
+This page is for authors of such tools. To debug a route, see [Debugger](debugger.md).
 
-> **Note**
-> This requires JMX, so add the `camel-management` JAR to the classpath.
+## What a Tool Does
+
+The MBean is `org.apache.camel:context=<camel-name>,type=tracer,name=BacklogDebugger`, and its Java interface is `ManagedBacklogDebuggerMBean` in `org.apache.camel.api.management.mbean`. A typical session:
+
+1.  Add breakpoints with `addBreakpoint(nodeId)`, or with `addConditionalBreakpoint(nodeId, language, predicate)`. A node id is the `id` of a step in the route.
+    
+2.  Call `attach`. With `waitForAttach`, the messages were held until now. So add the breakpoints before, or the first message is gone.
+    
+3.  Ask `suspendedBreakpointNodeIds` again and again, until a message waits at a breakpoint.
+    
+4.  Look at the message with `dumpTracedMessagesAsJSon(nodeId)` or `dumpTracedMessagesAsXml(nodeId)`, or with `evaluateExpressionAtBreakpoint(nodeId, "simple", "${body}")`.
+    
+5.  Change it, if you like, such as with `setMessageBodyOnBreakpoint` or `setMessageHeaderOnBreakpoint`.
+    
+6.  Let it go on with `resumeBreakpoint(nodeId)`. Or go step by step: `stepBreakpoint(nodeId)` once, and then `step`.
+    
+7.  At the end, call `removeAllBreakpoints`, which also lets the messages go that still wait, and `detach`. With `waitForAttach`, the messages are held again after that.
+    
+
+A message that waits goes on by itself after 300 seconds. To change this, set `camel.debug.fallbackTimeout`.
+
+## Turning It On
+
+-   With Camel Main and the Camel CLI, set `camel.debug.enabled = true`. The other options of the debugger do nothing without it. With `camel.debug.standby = true`, it is there but does nothing until a tool calls `enableDebugger`.
+    
+-   In any application, add `camel-debug` to the classpath. See [In Your IDE](debugger.md#_camel_route_debugger_through_jmx).
+    
+
+JMX needs `camel-management` on the classpath.
 
 ## Configuration
 
-With Camel Main (also the Camel CLI), the backlog debugger is configured with the `camel.debug.*` options, which are also listed in [Camel Main](../components/4.22.x/others/main.md):
+These are the options for Camel Main and the Camel CLI. You also find them in [Camel Main](../components/4.22.x/others/main.md):
 
   
 | Option | Default | Description |
@@ -105,27 +132,6 @@ These attributes of the MBean can be read, and the writable ones changed, while 
 | `suspendedBreakpointNodeIds` | `Set<String>` | To get a set of all the nodes which have suspended breakpoints (an Exchange that is suspended at the breakpoint). |
 | `validateConditionalBreakpoint(language, predicate)` | `String` | Used for validating if a given predicate is valid or not. Returns null if valid, otherwise a string with the error message. |
 
-## Enabling
-
-With Camel Main (also Camel CLI), set `camel.debug.enabled=true` to install and enable the backlog debugger at startup, or `camel.debug.standby=true` to install it without enabling it, and enable it later with `enableDebugger`. See [Configuration](#_configuration) above.
-
-The backlog debugger is also installed and enabled when `camel-debug` is on the classpath, see [Camel Route debugger through JMX](debugger.md#_camel_route_debugger_through_jmx).
-
-## Driving the debugger from a client
-
-A client, such as a debugger in an IDE, uses the JMX operations above. The MBean has the object name `org.apache.camel:context=<camel-name>,type=tracer,name=BacklogDebugger`. A typical flow is:
-
-1.  Add breakpoints with `addBreakpoint(nodeId)` or `addConditionalBreakpoint(nodeId, language, predicate)`, using the ids of the nodes in the routes.
-    
-2.  Poll `suspendedBreakpointNodeIds` to see when an exchange is suspended at a breakpoint.
-    
-3.  Inspect the suspended exchange with `dumpTracedMessagesAsXml(nodeId)` or `dumpTracedMessagesAsJSon(nodeId)`, or with `evaluateExpressionAtBreakpoint(nodeId, "simple", "${body}")`. Change it with operations such as `setMessageBodyOnBreakpoint` or `setMessageHeaderOnBreakpoint`.
-    
-4.  Continue with `resumeBreakpoint(nodeId)`, or start single step mode with `stepBreakpoint(nodeId)` and then call `step`.
-    
-
-A suspended exchange continues on its own after the fallback timeout (300 seconds by default). To not miss the first messages, the debugger can suspend all message processing until a client calls `attach`, see [Camel Route debugger through JMX](debugger.md#_camel_route_debugger_through_jmx).
-
 ## See Also
 
-See [Debugger](debugger.md)
+-   [Debugger](debugger.md)

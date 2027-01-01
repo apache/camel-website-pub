@@ -1,20 +1,9 @@
 # Cron
 
-The Cron component is a generic interface component that allows triggering events at a specific time interval specified using the Unix cron syntax (e.g. `0/2 * * * * ?` to trigger an event every two seconds).
-
-As an interface component, the Cron component does not contain a default implementation. Instead, it requires that the users plug the implementation of their choice.
-
-The following standard Camel components support the Cron endpoints:
-
--   [Camel Quartz](../4.22.x/quartz-component.md)
-    
--   [Camel Spring](../4.22.x/spring-summary.md)
-    
-
-The Cron component is also supported in **Camel K**, which can use the Kubernetes scheduler to trigger the routes when required by the cron expression. Camel K does not require additional libraries to be plugged when using cron expressions compatible with Kubernetes cron syntax.
+Starts a route at the times of a cron expression, such as every weekday at 9. This component only has the common part. Another component does the work, and most of the time this is [Quartz](quartz-component.md).
 
 > **Tip**
-> Is this the right one? See [Which one should I use](../../manual/choosing.md#_something_that_runs_again_and_again) for timers.
+> Not sure which one is right? See [Which one should I use](../../manual/choosing.md#_something_that_runs_again_and_again) for timers. When you use Quartz anyway, its own component has more options, such as a time zone.
 
 -   **Category**: Scheduling
 -   **Use it as**: Consumer only (`from`)
@@ -58,29 +47,23 @@ The version comes from the BOM of your runtime, see [Adding Camel to an existing
 
 Jump to: [Endpoint Options](#_generated_endpoint) (5) | [Component Options](#_generated_component) (3) | [Message Body](#_generated_body)
 
-Additional libraries may be needed to plug a specific implementation.
+## Example
 
-## Usage
-
-The component can be used to trigger events at specified times, as in the following example:
+This route sends a report from Monday to Friday at 9:
 
 **Java**
 
 ```java
-from("cron:tab?schedule=0/1+*+*+*+*+?")
-.setBody().constant("event")
-.log("${body}");
+from("cron:report?schedule=0+0+9+?+*+MON-FRI")
+    .to("bean:report?method=send");
 ```
 
 **XML**
 
 ```xml
 <route>
-    <from uri="cron:tab?schedule=0/1+*+*+*+*+?"/>
-    <setBody>
-      <constant>event</constant>
-    </setBody>
-    <to uri="log:info"/>
+  <from uri="cron:report?schedule=0+0+9+?+*+MON-FRI"/>
+  <to uri="bean:report?method=send"/>
 </route>
 ```
 
@@ -89,47 +72,68 @@ from("cron:tab?schedule=0/1+*+*+*+*+?")
 ```yaml
 - route:
     from:
-      uri: cron:tab
+      uri: cron:report
       parameters:
-        schedule: "0/1+*+*+*+*+?"
+        schedule: "0 0 9 ? * MON-FRI"
       steps:
-        - setBody:
-            expression:
-              constant:
-                expression: event
         - to:
-            uri: log:info
+            uri: bean:report
+            parameters:
+              method: send
 ```
 
-The schedule expression `0/3+10+*+*+*+?` can be also written as `0/3 10 * * * ?` and triggers an event every three seconds only in the tenth minute of each hour.
+In the URI, you can write a plus sign for each space, as here.
 
-Breaking down the parts in the schedule expression(in order):
+You need a second JAR, which has the clock:
 
--   Seconds (optional)
+  
+| JAR | When | Limits |
+| --- | --- | --- |
+| `camel-quartz` | Add it, unless you use Spring Boot. The Camel CLI adds it for you | The numbers of the days are different, see [Cron Expressions](#_cron_expressions) |
+| `camel-spring` | Spring Boot has it already, so `camel-cron-starter` is all you need | No year |
+> **Note**
+> Do not add `camel-quartz` to a Spring Boot application for this component. With both JARs, it is not certain which one is used, and it can be another one in your IDE than in production. When you want Quartz, use its [own component](quartz-component.md).
+
+Times are in the time zone of the JVM. This is mostly UTC in a container.
+
+## Cron Expressions
+
+ 
+| Schedule | When |
+| --- | --- |
+| `` `*/5 * * * *` `` | Every 5 minutes |
+| `` `0 9 * * MON-FRI` `` | Monday to Friday at 9 |
+| `` `0/10 * * * * ?` `` | Every 10 seconds |
+| `` `0 0 2 1 * ?` `` | On the first day of each month at 2 |
+| `` `0 0 9 ? * MON-FRI 2030` `` | Monday to Friday at 9, in 2030 only (with Quartz) |
+
+An expression has 5 to 7 parts:
+
+ 
+| Parts | Order |
+| --- | --- |
+| 5 (Unix) | minutes, hours, day of month, month, day of week |
+| 6 | **seconds**, minutes, hours, day of month, month, day of week |
+| 7 | **seconds**, minutes, hours, day of month, month, day of week, **year** |
+
+-   **Write the days as names**, such as `MON-FRI`. In Unix, `1` is Monday. In Quartz, `1` is Sunday.
     
--   Minutes
+-   **Give only one of the two days**, the day of the month or the day of the week. With Quartz, write `?` for the other one. In the form with 5 parts, `*` works too, when you use names. With `1-5`, the route does not start with Quartz: `Support for specifying both a day-of-week AND a day-of-month parameter is not implemented`.
     
--   Hours
-    
--   Day of month
-    
--   Month
-    
--   Day of the week
-    
--   Year (optional)
+-   With Spring, `*/n` does not work for the day of the week in the form with 5 parts.
     
 
-Schedule expressions can be made of five to seven parts. When expressions are composed of six parts, the first items is the _Seconds_ part (and year is considered missing).
+## Several Instances
 
-A five-part expression can also use the Unix cron syntax, with `*` in both day fields (for example `*/5 * * * *`). The day of month and the day of week cannot both be given. With camel-quartz, give the day of week by name (such as `MON-FRI`): a number is used as in Quartz, where Sunday is 1 (0 in Unix), and needs `?` in the day of month. With camel-spring, the day of week cannot use `*/n`, and the year cannot be given: a seven-part expression fails the endpoint with camel-spring, and works with camel-quartz.
+Each instance of your application has its own clock, so with three pods, you send three reports. Use the [Master](master-component.md) component with a [cluster service](../../manual/clustering.md), such as `master:report:cron:report?schedule=...`, or run your application as a Kubernetes `CronJob`. Camel K makes a `CronJob` for you, if it can.
 
-Other valid examples of schedule expressions are:
+## URI Format
 
--   `0/2 * * * ?` (Five parts, an event every two minutes)
-    
--   `0 0/2 * * * MON-FRI 2030` (Seven parts, an event every two minutes only in the year 2030)
-    
+```
+cron:name?schedule=expression[&options]
+```
+
+The name must be different for each route.
 
 ## Configuring Options
 

@@ -901,9 +901,9 @@ from("direct:start")
 
 Other ways to match elements in a default namespace:
 
--   Match on the local name only, ignoring the namespace: `/**[local-name()='order']/**[local-name()='item']`.
+-   Match on the local name only, ignoring the namespace: `/*[local-name()='order']/*[local-name()='item']`.
     
--   With `saxon=true` (XPath 2.0 and later), use the namespace wildcard: `/**:order/**:item`. See [Using Saxon](#_using_saxon).
+-   With `saxon=true` (XPath 2.0 and later), use the namespace wildcard: `/*:order/*:item`. See [Using Saxon](#_using_saxon).
     
 
 ## Using @XPath Annotation for Bean Integration

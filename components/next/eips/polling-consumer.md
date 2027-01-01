@@ -1,83 +1,99 @@
 # Polling Consumer
 
-Camel supports implementing the [Polling Consumer](http://www.enterpriseintegrationpatterns.com/PollingConsumer.html) from the [EIP patterns](enterprise-integration-patterns.md).
+Get a message at the moment when you want one. A route with `from` gets each message as soon as it arrives. A Polling Consumer asks for it.
 
-An application needs to consume Messages, but it wants to control when it consumes each message.
-
-How can an application consume a message when the application is ready?
+It is the [Polling Consumer](https://www.enterpriseintegrationpatterns.com/patterns/messaging/PollingConsumer.html) from the [EIP patterns](enterprise-integration-patterns.md) book.
 
 ![The polling consumer of the receiver asks for a message when it is ready for one, and then gets the message of the sender](_images/eip/PollingConsumerSolution.gif)
-
-The application should use a Polling Consumer, one that explicitly makes a call when it wants to receive a message.
-
-In Camel the `PollingConsumer` is represented by the [PollingConsumer](https://github.com/apache/camel/blob/main/core/camel-api/src/main/java/org/apache/camel/PollingConsumer.java) interface.
-
-You can get hold of a `PollingConsumer` in several ways in Camel:
-
--   Use [Poll Enrich](pollEnrich-eip.md) EIP
-    
--   Create a `PollingConsumer` instance via the [Endpoint.createPollingConsumer()](https://github.com/apache/camel/blob/main/core/camel-api/src/main/java/org/apache/camel/Endpoint.java) method.
-    
--   Use the [ConsumerTemplate](../../../manual/consumertemplate.md) to poll on demand.
-    
 
 > **Note**
 > A consumer that polls on a schedule at the start of a route, such as `from("file:inbox")`, is something else: see [Scheduled Polling](../../../manual/scheduled-polling.md).
 
-## Using Polling Consumer
-
-If you need to use Polling Consumer from within a route, then the [Poll Enrich](pollEnrich-eip.md) EIP can be used.
-
-On the other hand, if you need to use Polling Consumer programmatically, then using [ConsumerTemplate](../../../manual/consumertemplate.md) is a good choice.
-
-And if you want to use the lower level Camel APIs, then you can create the `PollingConsumer` instance to be used.
-
-### Using Polling Consumer from Java
-
-You can programmatically create an instance of `PollingConsumer` from any endpoint as shown below:
-
-```java
-Endpoint endpoint = context.getEndpoint("activemq:my.queue");
-PollingConsumer consumer = endpoint.createPollingConsumer();
-consumer.start();
-Exchange exchange = consumer.receive();
-```
-
-### PollingConsumer API
-
-There are three main polling methods on [PollingConsumer](https://github.com/apache/camel/blob/main/core/camel-api/src/main/java/org/apache/camel/PollingConsumer.java):
+## Which One to Use
 
  
-| Method name | Description |
+| Use | When |
 | --- | --- |
-| [PollingConsumer.receive()](https://github.com/apache/camel/blob/main/core/camel-api/src/main/java/org/apache/camel/PollingConsumer.java) | Waits until a message is available and then returns it; potentially blocking forever |
-| [PollingConsumer.receive(long)](https://github.com/apache/camel/blob/main/core/camel-api/src/main/java/org/apache/camel/PollingConsumer.java) | Attempts to receive a message exchange, waiting up to the given timeout and returning null if no message exchange could be received within the time available |
-| [PollingConsumer.receiveNoWait()](https://github.com/apache/camel/blob/main/core/camel-api/src/main/java/org/apache/camel/PollingConsumer.java) | Attempts to receive a message exchange immediately without waiting and returning null if a message exchange is not available yet |
+| [Poll](poll-eip.md) | A route needs one message, and it replaces the body |
+| [Poll Enrich](pollEnrich-eip.md) | A route needs one message, and merges it with the one that it has |
+| [ConsumerTemplate](../../../manual/consumertemplate.md) | Java code needs a message |
+| `PollingConsumer`, see below | You write a component or a framework, and want to keep the consumer yourself |
 
-### Two kinds of Polling Consumer implementations
+For example, this route takes one file when somebody asks for it, and waits for it at most 5 seconds:
 
-In Camel there are two kinds of `PollingConsumer` implementations:
+**Java**
 
--   _Custom_: Some components have their own custom implementation of `PollingConsumer` which is optimized for the given component.
-    
--   _Default_: `EventDrivenPollingConsumer` is the default implementation otherwise.
-    
+```java
+from("direct:next-order")
+    .poll("file:inbox", 5000)
+    .log("Order: ${body}");
+```
 
-The `EventDrivenPollingConsumer` supports the following options:
+**XML**
+
+```xml
+<route>
+  <from uri="direct:next-order"/>
+  <poll uri="file:inbox" timeout="5000"/>
+  <log message="Order: ${body}"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:next-order
+      steps:
+        - poll:
+            uri: file:inbox
+            timeout: 5000
+        - log:
+            message: "Order: ${body}"
+```
+
+## The PollingConsumer Interface
+
+Each endpoint can create one:
+
+_Java-only: receive a file with a PollingConsumer_
+
+```java
+Endpoint endpoint = context.getEndpoint("file:inbox");
+PollingConsumer consumer = endpoint.createPollingConsumer();
+consumer.start();
+
+Exchange exchange = consumer.receive(5000);
+if (exchange != null) {
+    String body = exchange.getMessage().getBody(String.class);
+    // work with the body, and then tell Camel that the message is done
+    template.doneUoW(exchange);
+}
+
+consumer.stop();
+```
+
+`template` is a [ConsumerTemplate](../../../manual/consumertemplate.md). Its method `doneUoW` ends the message. Without it, the file is not moved to the folder `.camel`, and stays locked.
+
+### How Long to Wait
+
+ 
+| Method | When there is no message |
+| --- | --- |
+| `receive(long)` | Waits for this time, in milliseconds, and then returns `null` |
+| `receiveNoWait()` | Returns `null` at once |
+| `receive()` | Waits until there is one, maybe for ever |
+
+### The Queue in Memory
+
+Some components get a single message when you ask for one, such as File, HTTP, JMS, JPA, SEDA, SJMS and Spring RabbitMQ.
+
+For all others, Camel starts the normal consumer of the component and puts its messages in a queue in memory. You get them from this queue. So more messages may have left the system than you have asked for. These options of the endpoint set the queue, such as `kafka:orders?pollingConsumerQueueSize=50`:
 
   
 | Option | Default | Description |
 | --- | --- | --- |
-| `pollingConsumerQueueSize` | `1000` | The queue size for the internal hand-off queue between the polling consumer and producers sending data into the queue. |
-| `pollingConsumerBlockWhenFull` | `true` | Whether to block any producer if the internal queue is full. |
-| `pollingConsumerBlockTimeout` | 0 | To use a timeout (in milliseconds) when the producer is blocked if the internal queue is full. If the value is `0` or negative then no timeout is in use. If a timeout is triggered then a `ExchangeTimedOutException` is thrown. |
-
-You can configure these options in endpoints [URIs](../../../manual/uris.md), such as shown below:
-
-```java
-Endpoint endpoint =
-context.getEndpoint("file:inbox?pollingConsumerQueueSize=50");
-PollingConsumer consumer = endpoint.createPollingConsumer();
-consumer.start();
-Exchange exchange = consumer.receive(5000);
-```
+| `pollingConsumerQueueSize` | `1000` | The number of messages in the queue |
+| `pollingConsumerBlockWhenFull` | `true` | The consumer waits when the queue is full. With `false`, it fails with an exception. |
+| `pollingConsumerBlockTimeout` | `0` | How long it waits, in milliseconds, before it fails with an `ExchangeTimedOutException`. `0` has no limit. |

@@ -79,9 +79,10 @@ The route above, drawn by Camel:
 | --- | --- | --- |
 | Works | The route goes on with the answer | The same |
 | Fails, or takes longer than the timeout | The fallback runs, and the route goes on with its message | The route stops, and the caller gets the exception |
-| Is not made: the circuit breaker is open, or the bulkhead is full | The fallback runs, and the route goes on with its message | **The route goes on with the message as it was, as if the call had worked** |
+| Is not made: the bulkhead is full | The fallback runs, and the route goes on with its message | The route stops, and the caller gets the exception |
+| Is not made: the circuit breaker is open | The fallback runs, and the route goes on with its message | **The route goes on with the message as it was, as if the call had worked.** With `inheritErrorHandler`, the call fails, and the error handler gets the exception. |
 > **Warning**
-> Without a fallback, a message can go through the route although the service never got it, and there is no error. So always add an `onFallback`. Or let the open circuit breaker throw an exception: with Resilience4j, set `throwExceptionWhenHalfOpenOrOpenState` to `true`.
+> Without a fallback, a message can go through the route although the service never got it, and there is no error. So always add an `onFallback`. Or let the open circuit breaker throw an exception: set `inheritErrorHandler` to `true`, or with Resilience4j, `throwExceptionWhenHalfOpenOrOpenState`.
 
 ## Error Handling and Redelivery
 
@@ -100,7 +101,6 @@ from("direct:start")
     .circuitBreaker().inheritErrorHandler(true)
         .resilience4jConfiguration()
             .slidingWindowSize(20)
-            .throwExceptionWhenHalfOpenOrOpenState(true)
         .end()
         .to("http://fooservice.com/slow")
     .end()
@@ -123,7 +123,7 @@ from("direct:start")
     <route>
         <from uri="direct:start"/>
         <circuitBreaker inheritErrorHandler="true">
-            <resilience4jConfiguration slidingWindowSize="20" throwExceptionWhenHalfOpenOrOpenState="true"/>
+            <resilience4jConfiguration slidingWindowSize="20"/>
             <to uri="http://fooservice.com/slow"/>
         </circuitBreaker>
         <to uri="mock:result"/>
@@ -149,7 +149,6 @@ from("direct:start")
             inheritErrorHandler: true
             resilience4jConfiguration:
               slidingWindowSize: 20
-              throwExceptionWhenHalfOpenOrOpenState: true
             steps:
               - to:
                   uri: http://fooservice.com/slow
@@ -161,7 +160,7 @@ from("direct:start")
     
 -   Every attempt counts as a call. So the circuit breaker can open between two attempts of the same message.
     
--   This is why `throwExceptionWhenHalfOpenOrOpenState` is `true` here. Without it, the next attempt of the message does nothing, and counts as a success: the message goes on to `mock:result`, and not to the dead letter channel.
+-   When it is open, the next attempt fails at once, without a call. So the message can go to the dead letter channel before the service got all 4 calls. Before Camel 4.25, such an attempt counted as a success, and the message was lost, unless `throwExceptionWhenHalfOpenOrOpenState` was `true`.
     
 -   With a fallback, there are no more attempts: the fallback runs after the first one that fails.
     
@@ -291,30 +290,30 @@ from("direct:service-b")
 **XML**
 
 ```xml
-<route>
-  <from uri="direct:start"/>
-  <loadBalance>
-    <failoverLoadBalancer/>
-    <to uri="direct:service-a"/>
-    <to uri="direct:service-b"/>
-  </loadBalance>
-</route>
-
-<route>
-  <from uri="direct:service-a"/>
-  <circuitBreaker>
-    <resilience4jConfiguration throwExceptionWhenHalfOpenOrOpenState="true"/>
-    <to uri="http://service-a/api"/>
-  </circuitBreaker>
-</route>
-
-<route>
-  <from uri="direct:service-b"/>
-  <circuitBreaker>
-    <resilience4jConfiguration throwExceptionWhenHalfOpenOrOpenState="true"/>
-    <to uri="http://service-b/api"/>
-  </circuitBreaker>
-</route>
+<routes>
+  <route>
+    <from uri="direct:start"/>
+    <loadBalance>
+      <failoverLoadBalancer/>
+      <to uri="direct:service-a"/>
+      <to uri="direct:service-b"/>
+    </loadBalance>
+  </route>
+  <route>
+    <from uri="direct:service-a"/>
+    <circuitBreaker>
+      <resilience4jConfiguration throwExceptionWhenHalfOpenOrOpenState="true"/>
+      <to uri="http://service-a/api"/>
+    </circuitBreaker>
+  </route>
+  <route>
+    <from uri="direct:service-b"/>
+    <circuitBreaker>
+      <resilience4jConfiguration throwExceptionWhenHalfOpenOrOpenState="true"/>
+      <to uri="http://service-b/api"/>
+    </circuitBreaker>
+  </route>
+</routes>
 ```
 
 **YAML**

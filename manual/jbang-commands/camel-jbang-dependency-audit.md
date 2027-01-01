@@ -2,7 +2,7 @@
 
 Checks the dependencies for known vulnerabilities (CVEs) with OSV.dev and the Apache Camel security advisories
 
-Guide: [Camel CLI - Export to Maven](../camel-jbang-projects.md)
+Guide: [Camel CLI - Dependencies and Vulnerabilities](../camel-jbang-dependencies.md)
 
 ## Usage
 

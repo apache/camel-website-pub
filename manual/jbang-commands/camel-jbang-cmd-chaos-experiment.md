@@ -2,7 +2,7 @@
 
 Run one chaos experiment in the exploration of a running integration: add its rules, send its traffic, wait for the verdict, and end it
 
-Guide: [Camel CLI - Managing Integrations](../camel-jbang-managing.md)
+Guide: [Camel CLI - Chaos Commands](../camel-jbang-chaos.md)
 
 ## Usage
 

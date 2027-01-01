@@ -2,7 +2,7 @@
 
 Evaluate a semantic definition or expert operation
 
-Guide: [Camel CLI - Managing Integrations](../camel-jbang-managing.md)
+Guide: [Camel CLI - Semantic Commands](../camel-jbang-semantic.md)
 
 ## Usage
 

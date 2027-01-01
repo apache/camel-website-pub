@@ -105,7 +105,7 @@ apple,5
 ```
 
 > **Important**
-> Without headers, the columns are the keys of the maps, in the order in which they first came. The data format remembers them for the following messages, so a key of one message adds an empty column to all later ones. Set the headers when not all messages have the same keys.
+> Without headers, the columns are the keys of the maps of the message, in the order in which they first came, so the column order follows each message: a message whose map has the same keys in another order writes its columns in that order, and the values silently swap places for a reader that expects a fixed order. A key that a later row of a list adds is a column of its own row and of the rows after it in that list (the rows before it are shorter), but the columns of one message do not stay for the following messages. Set the headers when all messages must have the same columns in the same order, in particular when the messages are appended to the same file.
 
 ## Read (Unmarshal)
 

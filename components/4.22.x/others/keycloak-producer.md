@@ -143,7 +143,7 @@ template.sendBodyAndHeaders("keycloak:admin?operation=<operationName>", null, he
 
 The endpoint runs its configured `operation`. The `CamelKeycloakOperation` header is ignored unless the endpoint sets `allowOperationHeader=true` (disabled by default). With that option the header takes the place of the endpoint’s `operation` for one message, so the message chooses what the endpoint does with its admin client, such as `deleteRealm` on an endpoint configured for `getUser`. Enable it only on routes that set the header themselves or whose messages come from a trusted source; it can also be set on the component for all its endpoints (`camel.component.keycloak.allowOperationHeader=true`).
 
-When the messages come from an untrusted producer through a consumer that does not filter out `Camel*` headers, remove them with `removeHeaders("CamelKeycloak*")` before the `keycloak` endpoint.
+When the messages come from an untrusted producer through a consumer that does not filter out `Camel*` headers, remove them with `removeHeaders("CamelKeycloak*")` right after the consumer, before the route sets its own `CamelKeycloak*` headers.
 
 ## User Operations
 

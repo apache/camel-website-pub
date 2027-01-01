@@ -1,14 +1,111 @@
-# EventNotifier
+# Event Notifier
 
-An event notifier (`org.apache.camel.spi.EventNotifier`) is notified about the events within the CamelContext, such as a route that started, an exchange that failed, or a call to an endpoint. Use it for auditing, custom monitoring, or to react to the lifecycle of Camel.
+Camel tells an event notifier when something happens, such as a route that has started or a message that has failed. Use it for an audit log, an alarm, or your own monitoring.
+
+## Example
+
+This notifier writes a line for each message that failed:
+
+_Java-only: an event notifier for failed messages_
+
+```java
+@BindToRegistry
+public class FailureNotifier extends EventNotifierSupport {
+
+    @Override
+    public boolean isEnabled(CamelEvent event) {
+        return event instanceof CamelEvent.ExchangeFailedEvent;
+    }
+
+    @Override
+    public void notify(CamelEvent event) {
+        var failed = (CamelEvent.ExchangeFailedEvent) event;
+        System.out.println("Failed in route " + failed.getExchange().getFromRouteId()
+                + ": " + failed.getCause());
+    }
+}
+```
+
+-   `isEnabled` chooses the events, and `notify` gets only these.
+    
+-   Camel calls `notify` in the thread that handles the message. The message waits until it returns, so be quick.
+    
 
 > **Important**
-> Camel calls the notifier on the thread that fires the event, such as the thread that routes the exchange. Do quick work only, or hand longer work over to another thread, so routing is not held up.
+> An error that the route handles, such as with a [Dead Letter Channel](../components/4.22.x/eips/dead-letter-channel.md) or `handled(true)`, is no `ExchangeFailed` event. Use `ExchangeFailureHandled` for these.
 
-> **Tip**
-> To receive the events in a route instead of in Java code, use the [Event](../components/4.22.x/event-component.md) component, such as `from("event:RouteStarted,RouteStopped")`.
+## Add It to Your Application
 
-## Type of Events
+ 
+| Runtime | How |
+| --- | --- |
+| Camel CLI | `@BindToRegistry` on the class, as above |
+| Camel Main | `main.bind("failures", new FailureNotifier())`. `@BindToRegistry` on the class is not enough. |
+| Spring Boot | `@Component` on the class |
+| Java | `context.getManagementStrategy().addEventNotifier(new FailureNotifier())` |
+
+## Do You Need One?
+
+ 
+| You want | Use |
+| --- | --- |
+| To handle the events in a route | The [Event](../components/4.22.x/event-component.md) component, such as `from("event:RouteStarted,RouteStopped")` |
+| Metrics and dashboards | [Micrometer](../components/4.22.x/micrometer-component.md) |
+| The last errors | The [Error Registry](error-registry.md) |
+| Code for one route only | A [Route Policy](route-policy.md) |
+| To handle errors | An [Error Handler](error-handler.md). A notifier cannot change the message. |
+
+## Choose the Events
+
+There are three ways:
+
+-   Override `isEnabled`, as in the example above.
+    
+-   Extend `SimpleEventNotifierSupport` instead of `EventNotifierSupport`. You then get the events of the `CamelContext`, the routes and the services, but not those of the messages.
+    
+-   Turn off whole groups with `setIgnoreCamelContextEvents`, `setIgnoreCamelContextInitEvents`, `setIgnoreRouteEvents`, `setIgnoreServiceEvents`, `setIgnoreExchangeEvents`, `setIgnoreStepEvents` and `setIgnoreAiEvents`.
+    
+
+There are several events for each message. When many messages come in, choose only the ones that you need.
+
+## Measure Time
+
+This notifier writes how long each message took, and how long each call to another system took:
+
+_Java-only: measure the time of messages and calls_
+
+```java
+@BindToRegistry
+public class TimeNotifier extends EventNotifierSupport {
+
+    @Override
+    public void notify(CamelEvent event) {
+        if (event instanceof CamelEvent.ExchangeCompletedEvent done) {
+            System.out.println("Message " + done.getExchange().getExchangeId()
+                    + " took " + done.getExchange().getClock().elapsed() + " ms");
+        } else if (event instanceof CamelEvent.ExchangeSentEvent sent) {
+            System.out.println("Call to " + sent.getEndpoint()
+                    + " took " + sent.getTimeTaken() + " ms");
+        }
+    }
+}
+```
+
+### When Did It Happen?
+
+`event.getTimestamp()` is `0`, to save time. Turn it on with:
+
+```properties
+camel.main.camelEventsTimestampEnabled = true
+```
+
+In Java, use `context.getManagementStrategy().getEventFactory().setTimestampEnabled(true)`.
+
+## Get an Event as JSON
+
+`event.toJSon(2)` returns the event as JSON text, and `event.asJSon()` as a `Map`. It has the `type`, the `timestamp` and a `message`, and what fits the event, such as `exchangeId`, `routeId`, `endpointUri` or `exception`.
+
+## All Events
 
 Every event has a type, `event.getType()`, from the `CamelEvent.Type` enum, and implements an interface in `org.apache.camel.spi.CamelEvent` named after the type, such as `CamelEvent.RouteStartedEvent`. The events of a group share a parent interface (`CamelContextEvent`, `RouteEvent`, `ExchangeEvent`, `StepEvent`, `ServiceEvent`), and the events that carry an exception also implement `FailureEvent`, whose `getCause()` returns it.
 
@@ -52,152 +149,3 @@ The AI components fire events of the type `Ai`, which implement `org.apache.came
 | `AiEvent.ToolCallDeniedEvent` | A tool call is denied by the authorization of the tool route (`getToolName()`, and `getCause()` with the exception). |
 
 Other AI components, such as the AI guardrail, fire `AiEvent` types of their own. AI events are a group of their own: `setIgnoreExchangeEvents(true)` does not drop them, `setIgnoreAiEvents(true)` does.
-
-## Collect Events
-
-To collect events a class is needed that extends the EventNotifierSupport class.
-
-```java
-public class MyCollector extends EventNotifierSupport {
-
-    protected Logger log = LoggerFactory.getLogger(getClass());
-
-    @Override
-    public void notify(CamelEvent event) throws Exception {
-        log.info("Event: " + event.getType().name());
-    }
-
-}
-```
-
-Then you can enable the notifier:
-
-```java
-context.getManagementStrategy().addEventNotifier(new MyCollector());
-```
-
-With Camel Main or Spring Boot, you do not need to call `addEventNotifier`: an `EventNotifier` bean in the registry (such as a Spring `@Bean`) is added automatically. `addEventNotifier` is for a plain `CamelContext`.
-
-> **Tip**
-> For metrics and dashboards, use [Micrometer](../components/4.22.x/micrometer-component.md) instead of a custom event notifier.
-
-## Collect Specific Events
-
-A notifier that extends `EventNotifierSupport` is notified about all events. It’s however possible to exclude certain groups of events to get only the group of event you are interested in. A notifier that extends `SimpleEventNotifierSupport` ignores the exchange and step events by default, which suits a notifier that only watches the lifecycle of Camel.
-
-In the following example we collect only StepEvents:
-
-```java
-public class StepCollector extends EventNotifierSupport {
-    protected Logger log = LoggerFactory.getLogger(getClass());
-
-    @Override
-    public void notify(CamelEvent event) throws Exception {
-        // only handle the StepEvents
-        if (event instanceof CamelEvent.StepEvent stepEvent) {
-            // Get detailed information from the StepEvent
-            String eventType = stepEvent.getType().name();
-            String stepId = stepEvent.getStepId();
-            String body = stepEvent.getExchange().getMessage().getBody(String.class);
-
-            log.info("Event Type:\t\t" + eventType);
-            log.info("Step ID:\t\t\t" + stepId);
-            log.info("Message Body:\t\t " + body);
-        }
-    }
-
-}
-```
-
-Then you can enable the notifier for steps by excluding other groups:
-
-```java
-//Create eventNotifier that only collects stepEvents
-StepCollector stepCollector = new StepCollector();
-stepCollector.setIgnoreCamelContextEvents(true);
-stepCollector.setIgnoreCamelContextInitEvents(true);
-stepCollector.setIgnoreExchangeEvents(true);
-stepCollector.setIgnoreRouteEvents(true);
-stepCollector.setIgnoreServiceEvents(true);
-stepCollector.setIgnoreStepEvents(false);
-
-//Add the Event Notifier to the Camel Context
-context.getManagementStrategy().addEventNotifier(stepCollector);
-```
-
-The `setIgnore*` flags exclude whole groups of events. To pick single event types, override `isEnabled`. Camel calls `notify` only for the events that `isEnabled` accepts. Then `notify` can safely cast to those types:
-
-```java
-public class ExchangeDoneCollector extends EventNotifierSupport {
-
-    @Override
-    public boolean isEnabled(CamelEvent event) {
-        return event instanceof CamelEvent.ExchangeCompletedEvent
-                || event instanceof CamelEvent.ExchangeFailedEvent;
-    }
-
-    @Override
-    public void notify(CamelEvent event) throws Exception {
-        CamelEvent.ExchangeEvent exchangeEvent = (CamelEvent.ExchangeEvent) event;
-        // ...
-    }
-}
-```
-
-## Timing Exchanges
-
-An event notifier can measure how long an exchange takes:
-
--   For an `ExchangeCompletedEvent` or `ExchangeFailedEvent`, `getExchange().getClock().elapsed()` is the time in milliseconds since the exchange was created.
-    
--   An `ExchangeSentEvent` is sent after each call to an endpoint. Its `getTimeTaken()` is the time of that one call, in milliseconds.
-    
-
-```java
-public class TimingCollector extends EventNotifierSupport {
-
-    protected Logger log = LoggerFactory.getLogger(getClass());
-
-    @Override
-    public void notify(CamelEvent event) throws Exception {
-        if (event instanceof CamelEvent.ExchangeCompletedEvent completed) {
-            log.info("Exchange {} took {} ms", completed.getExchange().getExchangeId(),
-                    completed.getExchange().getClock().elapsed());
-        } else if (event instanceof CamelEvent.ExchangeSentEvent sent) {
-            log.info("Sending to {} took {} ms", sent.getEndpoint().getEndpointUri(), sent.getTimeTaken());
-        }
-    }
-}
-```
-
-## Event Timestamps
-
-By default, event timestamps are not included and the `getTimestamp()` method returns 0, to avoid the overhead.
-
-Timestamps can be enabled as follows:
-
-**Application Properties**
-
-```properties
-camel.main.camelEventsTimestampEnabled = true
-```
-
-**Java**
-
-```java
-context.getManagementStrategy().getEventFactory().setTimestampEnabled(true);
-```
-
-## Event JSON serialization
-
-Every `CamelEvent` can be serialized to structured JSON using `asJSon()` and `toJSon(int indent)`. This provides the same kind of structured metadata access as [Backlog Tracer](backlog-tracer.md) and the Error Registry backlog messages, but for live EventNotifier events.
-
-```java
-public void notify(CamelEvent event) throws Exception {
-    Map<String, Object> json = event.asJSon();
-    String pretty = event.toJSon(2);
-    log.info("Event JSON: {}", pretty);
-}
-```
-
-The JSON map includes common fields such as `type`, `timestamp`, `message`, and type-specific metadata (for example `exchangeId`, `routeId`, `endpointUri`, `exception`, `stepId`). The developer console event page exposes this structured JSON in the `details` field of each event entry.

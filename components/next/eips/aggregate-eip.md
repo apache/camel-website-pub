@@ -304,7 +304,7 @@ The Aggregate puts a copy of each message into its group. For the message that c
 | Errors in the group | Go to the error handler of the route. The senders of the messages do not get them. |
 | Errors in the strategy, or in the correlation expression | Go back to the sender of this message. The group stays as it is. With `ignoreInvalidCorrelationKeys`, a message without a key is ignored instead. |
 > **Important**
-> By default, the groups are only in memory. When the application crashes, their messages are lost, as the queue has already deleted them. Use a [repository](#_aggregate_with_persistent_repository). To process many messages of a JMS queue in one transaction, use the [batch consumer of SJMS](../sjms-component.md#_batch_consuming) instead.
+> By default, the groups are only in memory. When the application crashes, their messages are lost, as the queue has already deleted them. Use a [repository](#_aggregate_with_persistent_repository). To process many messages of a JMS queue in one transaction, use the [batch consumer of SJMS2](../sjms2-component.md#_batch_consuming) instead.
 
 ## Keeping the Groups
 
@@ -313,7 +313,7 @@ Set `aggregationRepository` to a bean that stores the groups outside of the memo
   
 | Repository | Groups are in | Sends a failed group again |
 | --- | --- | --- |
-| `JdbcAggregationRepository` and three more, see [SQL](../sql-component.md) | A database | Yes |
+| `JdbcAggregationRepository` and three more, see [SQL](../others/sql-aggregation-repository.md) | A database | Yes |
 | `CassandraAggregationRepository`, see [CQL](../cql-component.md) | Cassandra | Yes |
 | `RedisAggregationRepository`, see [Redis](../others/redis.md) | Redis | Yes |
 | `InfinispanRemoteAggregationRepository`, see [Infinispan](../infinispan-component.md) | Infinispan | Yes |
@@ -346,7 +346,7 @@ Adding a message and sending a group on are two separate jobs:
 
 So a slow step in the Aggregate does not stop the messages that come in. Up to 1,000 complete groups wait for their turn. When there are more, the thread of the incoming message must do the work itself, which slows down the sender. To change these numbers, see [Threading Model](../../../manual/threading-model.md).
 
-But a slow _strategy_ stops all others, as only one message is added at a time. With `optimisticLocking`, messages of different groups are added at the same time. The strategy must then be safe for many threads, and the repository must support it: the default one does, and so do JDBC, Redis, Hazelcast and JCache. When two messages change the same group, the second one tries again, see `optimisticLockRetryPolicy`.
+But a slow _strategy_ stops all others, as only one message is added at a time. With `optimisticLocking`, messages of different groups are added at the same time. The strategy must then be safe for many threads, and the repository must support it: the default one does, and so do JDBC and Redis. When two messages change the same group, the second one tries again, see `optimisticLockRetryPolicy`.
 
 With an instance of `SynchronousExecutorService` as the `executorService`, there is no other thread: the message that completes the group also runs the steps in the Aggregate. Errors still do not reach its sender.
 

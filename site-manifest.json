@@ -1,6 +1,6 @@
 {
   "version": "3-dj.1",
-  "generated": 1798715691817,
+  "generated": 1798816516858,
   "url": "https://camel.apache.org",
   "components": [
     {
@@ -22791,7 +22791,7 @@
               "module": "eips",
               "path": "keyValueRepository.adoc",
               "url": "/components/next/eips/keyValueRepository.html",
-              "title": "KeyValueRepository Backends"
+              "title": "Key-Value Stores"
             },
             {
               "module": "eips",
@@ -23481,7 +23481,7 @@
               "module": "others",
               "path": "aws2-s3-consumer-examples.adoc",
               "url": "/components/next/others/aws2-s3-consumer-examples.html",
-              "title": "AWS S3 - Consumer Examples"
+              "title": "AWS S3 - Reading Objects"
             },
             {
               "module": "others",
@@ -23542,6 +23542,12 @@
               "path": "cloudevents.adoc",
               "url": "/components/next/others/cloudevents.html",
               "title": "Cloudevents"
+            },
+            {
+              "module": "others",
+              "path": "cql-repositories.adoc",
+              "url": "/components/next/others/cql-repositories.html",
+              "title": "Cassandra CQL - Repositories"
             },
             {
               "module": "others",
@@ -23629,6 +23635,60 @@
             },
             {
               "module": "others",
+              "path": "file-charset.adoc",
+              "url": "/components/next/others/file-charset.html",
+              "title": "File - Charsets"
+            },
+            {
+              "module": "others",
+              "path": "file-locks.adoc",
+              "url": "/components/next/others/file-locks.html",
+              "title": "File - Files from Other Applications"
+            },
+            {
+              "module": "others",
+              "path": "file-reading.adoc",
+              "url": "/components/next/others/file-reading.html",
+              "title": "File - Reading Files"
+            },
+            {
+              "module": "others",
+              "path": "file-writing.adoc",
+              "url": "/components/next/others/file-writing.html",
+              "title": "File - Writing Files"
+            },
+            {
+              "module": "others",
+              "path": "ftp-connections.adoc",
+              "url": "/components/next/others/ftp-connections.html",
+              "title": "FTP - Connections"
+            },
+            {
+              "module": "others",
+              "path": "ftp-reading.adoc",
+              "url": "/components/next/others/ftp-reading.html",
+              "title": "FTP - Reading Files"
+            },
+            {
+              "module": "others",
+              "path": "http-connections.adoc",
+              "url": "/components/next/others/http-connections.html",
+              "title": "HTTP - Timeouts, Proxy and Connections"
+            },
+            {
+              "module": "others",
+              "path": "http-requests.adoc",
+              "url": "/components/next/others/http-requests.html",
+              "title": "HTTP - Request Bodies"
+            },
+            {
+              "module": "others",
+              "path": "http-security.adoc",
+              "url": "/components/next/others/http-security.html",
+              "title": "HTTP - Authentication and TLS"
+            },
+            {
+              "module": "others",
               "path": "ibm-watsonx-ai-examples.adoc",
               "url": "/components/next/others/ibm-watsonx-ai-examples.html",
               "title": "IBM watsonx.ai - Examples"
@@ -23677,6 +23737,12 @@
             },
             {
               "module": "others",
+              "path": "jms-connections.adoc",
+              "url": "/components/next/others/jms-connections.html",
+              "title": "JMS - Connections"
+            },
+            {
+              "module": "others",
               "path": "jms-consumer.adoc",
               "url": "/components/next/others/jms-consumer.html",
               "title": "JMS - Consumers and Transactions"
@@ -23695,6 +23761,36 @@
             },
             {
               "module": "others",
+              "path": "jms-sending.adoc",
+              "url": "/components/next/others/jms-sending.html",
+              "title": "JMS - Sending"
+            },
+            {
+              "module": "others",
+              "path": "jpa-consumer.adoc",
+              "url": "/components/next/others/jpa-consumer.html",
+              "title": "JPA - Reading Entities"
+            },
+            {
+              "module": "others",
+              "path": "jpa-idempotent-repository.adoc",
+              "url": "/components/next/others/jpa-idempotent-repository.html",
+              "title": "JPA - Idempotent Repository"
+            },
+            {
+              "module": "others",
+              "path": "jpa-producer.adoc",
+              "url": "/components/next/others/jpa-producer.html",
+              "title": "JPA - Storing and Queries"
+            },
+            {
+              "module": "others",
+              "path": "jpa-transactions.adoc",
+              "url": "/components/next/others/jpa-transactions.html",
+              "title": "JPA - Transactions and Databases"
+            },
+            {
+              "module": "others",
               "path": "jsoup.adoc",
               "url": "/components/next/others/jsoup.html",
               "title": "Jsoup"
@@ -23710,6 +23806,18 @@
               "path": "kafka-commits.adoc",
               "url": "/components/next/others/kafka-commits.html",
               "title": "Kafka - Commits and Idempotency"
+            },
+            {
+              "module": "others",
+              "path": "kafka-errors.adoc",
+              "url": "/components/next/others/kafka-errors.html",
+              "title": "Kafka - Errors"
+            },
+            {
+              "module": "others",
+              "path": "kafka-more.adoc",
+              "url": "/components/next/others/kafka-more.html",
+              "title": "Kafka - More Settings"
             },
             {
               "module": "others",
@@ -23878,6 +23986,24 @@
               "path": "mina-sftp-security.adoc",
               "url": "/components/next/others/mina-sftp-security.html",
               "title": "MINA SFTP SSH Security"
+            },
+            {
+              "module": "others",
+              "path": "mongodb-changes.adoc",
+              "url": "/components/next/others/mongodb-changes.html",
+              "title": "MongoDB - Read Changes"
+            },
+            {
+              "module": "others",
+              "path": "mongodb-connections.adoc",
+              "url": "/components/next/others/mongodb-connections.html",
+              "title": "MongoDB - Connections"
+            },
+            {
+              "module": "others",
+              "path": "mongodb-operations.adoc",
+              "url": "/components/next/others/mongodb-operations.html",
+              "title": "MongoDB - Operations"
             },
             {
               "module": "others",
@@ -24085,6 +24211,18 @@
             },
             {
               "module": "others",
+              "path": "sftp-connections.adoc",
+              "url": "/components/next/others/sftp-connections.html",
+              "title": "SFTP - Connections and Errors"
+            },
+            {
+              "module": "others",
+              "path": "sftp-login.adoc",
+              "url": "/components/next/others/sftp-login.html",
+              "title": "SFTP - Login and Encryption"
+            },
+            {
+              "module": "others",
               "path": "shiro.adoc",
               "url": "/components/next/others/shiro.html",
               "title": "Shiro"
@@ -24103,6 +24241,42 @@
             },
             {
               "module": "others",
+              "path": "spring-rabbitmq-connections.adoc",
+              "url": "/components/next/others/spring-rabbitmq-connections.html",
+              "title": "Spring RabbitMQ - Connections"
+            },
+            {
+              "module": "others",
+              "path": "spring-rabbitmq-consumer.adoc",
+              "url": "/components/next/others/spring-rabbitmq-consumer.html",
+              "title": "Spring RabbitMQ - Receiving Messages"
+            },
+            {
+              "module": "others",
+              "path": "spring-rabbitmq-exchanges.adoc",
+              "url": "/components/next/others/spring-rabbitmq-exchanges.html",
+              "title": "Spring RabbitMQ - Exchanges and Queues"
+            },
+            {
+              "module": "others",
+              "path": "spring-rabbitmq-producer.adoc",
+              "url": "/components/next/others/spring-rabbitmq-producer.html",
+              "title": "Spring RabbitMQ - Sending Messages"
+            },
+            {
+              "module": "others",
+              "path": "spring-redis-commands.adoc",
+              "url": "/components/next/others/spring-redis-commands.html",
+              "title": "Spring Redis - All Commands"
+            },
+            {
+              "module": "others",
+              "path": "spring-redis-json.adoc",
+              "url": "/components/next/others/spring-redis-json.html",
+              "title": "Spring Redis - JSON Documents"
+            },
+            {
+              "module": "others",
               "path": "spring-security.adoc",
               "url": "/components/next/others/spring-security.html",
               "title": "Spring Security"
@@ -24118,6 +24292,30 @@
               "path": "springdoc.adoc",
               "url": "/components/next/others/springdoc.html",
               "title": "Springdoc"
+            },
+            {
+              "module": "others",
+              "path": "sql-aggregation-repository.adoc",
+              "url": "/components/next/others/sql-aggregation-repository.html",
+              "title": "SQL - Aggregation Repository"
+            },
+            {
+              "module": "others",
+              "path": "sql-connections.adoc",
+              "url": "/components/next/others/sql-connections.html",
+              "title": "SQL - Connections"
+            },
+            {
+              "module": "others",
+              "path": "sql-idempotent-repository.adoc",
+              "url": "/components/next/others/sql-idempotent-repository.html",
+              "title": "SQL - Idempotent Repository"
+            },
+            {
+              "module": "others",
+              "path": "sql-queries.adoc",
+              "url": "/components/next/others/sql-queries.html",
+              "title": "SQL - More Queries"
             },
             {
               "module": "others",
@@ -35092,13 +35290,7 @@
               "module": "ROOT",
               "path": "backlog-debugger.adoc",
               "url": "/manual/backlog-debugger.html",
-              "title": "BacklogDebugger"
-            },
-            {
-              "module": "ROOT",
-              "path": "backlog-tracer.adoc",
-              "url": "/manual/backlog-tracer.html",
-              "title": "BacklogTracer"
+              "title": "Backlog Debugger"
             },
             {
               "module": "ROOT",
@@ -35119,10 +35311,16 @@
               "module": "ROOT",
               "path": "bean-integration.adoc",
               "url": "/manual/bean-integration.html",
-              "title": "Bean Integration",
+              "title": "Annotations for Java Classes",
               "attributes": {
                 "page-aliases": "bean-injection.adoc"
               }
+            },
+            {
+              "module": "ROOT",
+              "path": "body-types-reference.adoc",
+              "url": "/manual/body-types-reference.html",
+              "title": "Body Types Reference"
             },
             {
               "module": "ROOT",
@@ -35461,7 +35659,7 @@
               "module": "ROOT",
               "path": "camel-configuration-utilities.adoc",
               "url": "/manual/camel-configuration-utilities.html",
-              "title": "JSSE Utility"
+              "title": "TLS Options (JSSE Utility)"
             },
             {
               "module": "ROOT",
@@ -35489,6 +35687,12 @@
             },
             {
               "module": "ROOT",
+              "path": "camel-jbang-chaos.adoc",
+              "url": "/manual/camel-jbang-chaos.html",
+              "title": "Camel CLI - Chaos Commands"
+            },
+            {
+              "module": "ROOT",
               "path": "camel-jbang-configuration.adoc",
               "url": "/manual/camel-jbang-configuration.html",
               "title": "Camel CLI - Configuration"
@@ -35504,6 +35708,12 @@
               "path": "camel-jbang-debugging.adoc",
               "url": "/manual/camel-jbang-debugging.html",
               "title": "Camel CLI - Debugging"
+            },
+            {
+              "module": "ROOT",
+              "path": "camel-jbang-dependencies.adoc",
+              "url": "/manual/camel-jbang-dependencies.html",
+              "title": "Camel CLI - Dependencies and Vulnerabilities"
             },
             {
               "module": "ROOT",
@@ -35528,6 +35738,12 @@
               "path": "camel-jbang-exit-codes.adoc",
               "url": "/manual/camel-jbang-exit-codes.html",
               "title": "Camel CLI - Exit Codes and Output"
+            },
+            {
+              "module": "ROOT",
+              "path": "camel-jbang-generate.adoc",
+              "url": "/manual/camel-jbang-generate.html",
+              "title": "Camel CLI - Generate Routes and Code"
             },
             {
               "module": "ROOT",
@@ -35585,15 +35801,33 @@
             },
             {
               "module": "ROOT",
+              "path": "camel-jbang-plugins.adoc",
+              "url": "/manual/camel-jbang-plugins.html",
+              "title": "Camel CLI - Plugins"
+            },
+            {
+              "module": "ROOT",
               "path": "camel-jbang-projects.adoc",
               "url": "/manual/camel-jbang-projects.html",
               "title": "Camel CLI - Export to Maven"
             },
             {
               "module": "ROOT",
+              "path": "camel-jbang-replay.adoc",
+              "url": "/manual/camel-jbang-replay.html",
+              "title": "Camel CLI - Record and Replay Messages"
+            },
+            {
+              "module": "ROOT",
               "path": "camel-jbang-running.adoc",
               "url": "/manual/camel-jbang-running.html",
               "title": "Camel CLI - Running Camel"
+            },
+            {
+              "module": "ROOT",
+              "path": "camel-jbang-semantic.adoc",
+              "url": "/manual/camel-jbang-semantic.html",
+              "title": "Camel CLI - Semantic Commands"
             },
             {
               "module": "ROOT",
@@ -35606,6 +35840,12 @@
               "path": "camel-jbang-tips.adoc",
               "url": "/manual/camel-jbang-tips.html",
               "title": "Camel CLI - Tips and Recipes"
+            },
+            {
+              "module": "ROOT",
+              "path": "camel-jbang-tracing.adoc",
+              "url": "/manual/camel-jbang-tracing.html",
+              "title": "Camel CLI - Logs, History and Tracing"
             },
             {
               "module": "ROOT",
@@ -35714,6 +35954,12 @@
               "path": "camel-jbang-tui.adoc",
               "url": "/manual/camel-jbang-tui.html",
               "title": "Camel TUI"
+            },
+            {
+              "module": "ROOT",
+              "path": "camel-jbang-upgrade.adoc",
+              "url": "/manual/camel-jbang-upgrade.html",
+              "title": "Camel CLI - Versions and Upgrades"
             },
             {
               "module": "ROOT",
@@ -35893,7 +36139,10 @@
               "module": "ROOT",
               "path": "endpoint.adoc",
               "url": "/manual/endpoint.html",
-              "title": "Endpoints"
+              "title": "Endpoints and URIs",
+              "attributes": {
+                "page-aliases": "uris.adoc"
+              }
             },
             {
               "module": "ROOT",
@@ -35901,7 +36150,7 @@
               "url": "/manual/error-handler.html",
               "title": "Error Handler",
               "attributes": {
-                "page-aliases": "defaulterrorhandler.adoc"
+                "page-aliases": "defaulterrorhandler.adoc, try-catch-finally.adoc"
               }
             },
             {
@@ -35914,7 +36163,7 @@
               "module": "ROOT",
               "path": "event-notifier.adoc",
               "url": "/manual/event-notifier.html",
-              "title": "EventNotifier"
+              "title": "Event Notifier"
             },
             {
               "module": "ROOT",
@@ -36019,7 +36268,7 @@
               "module": "ROOT",
               "path": "http-session-handling.adoc",
               "url": "/manual/http-session-handling.html",
-              "title": "HTTP Session Handling"
+              "title": "HTTP Sessions and Cookies"
             },
             {
               "module": "ROOT",
@@ -37279,7 +37528,7 @@
               "module": "ROOT",
               "path": "large-payloads.adoc",
               "url": "/manual/large-payloads.html",
-              "title": "Large payloads"
+              "title": "Large Payloads"
             },
             {
               "module": "ROOT",
@@ -37390,7 +37639,7 @@
               "module": "ROOT",
               "path": "property-binding.adoc",
               "url": "/manual/property-binding.html",
-              "title": "Property binding in Camel"
+              "title": "Property Binding"
             },
             {
               "module": "ROOT",
@@ -37441,7 +37690,7 @@
               "module": "ROOT",
               "path": "rest-dsl-openapi.adoc",
               "url": "/manual/rest-dsl-openapi.html",
-              "title": "REST DSL with contract-first OpenAPI"
+              "title": "Rest DSL - Contract First with OpenAPI"
             },
             {
               "module": "ROOT",
@@ -37477,16 +37726,13 @@
               "module": "ROOT",
               "path": "route-group.adoc",
               "url": "/manual/route-group.html",
-              "title": "Route Group"
+              "title": "Route Groups"
             },
             {
               "module": "ROOT",
               "path": "route-policy.adoc",
               "url": "/manual/route-policy.html",
-              "title": "RoutePolicy",
-              "attributes": {
-                "page-aliases": "scheduledroutepolicy.adoc"
-              }
+              "title": "Route Policy"
             },
             {
               "module": "ROOT",
@@ -37576,7 +37822,7 @@
               "module": "ROOT",
               "path": "startup-condition.adoc",
               "url": "/manual/startup-condition.html",
-              "title": "Startup Condition"
+              "title": "Startup Conditions"
             },
             {
               "module": "ROOT",
@@ -37594,7 +37840,7 @@
               "module": "ROOT",
               "path": "template-engines.adoc",
               "url": "/manual/template-engines.html",
-              "title": "Template engines"
+              "title": "Template Engines"
             },
             {
               "module": "ROOT",
@@ -37625,6 +37871,12 @@
             },
             {
               "module": "ROOT",
+              "path": "tls-post-quantum.adoc",
+              "url": "/manual/tls-post-quantum.html",
+              "title": "Post-Quantum TLS"
+            },
+            {
+              "module": "ROOT",
               "path": "tls.adoc",
               "url": "/manual/tls.html",
               "title": "TLS"
@@ -37633,9 +37885,9 @@
               "module": "ROOT",
               "path": "tracer.adoc",
               "url": "/manual/tracer.html",
-              "title": "Tracer",
+              "title": "Tracing Messages",
               "attributes": {
-                "page-aliases": "delay-interceptor.adoc"
+                "page-aliases": "delay-interceptor.adoc, backlog-tracer.adoc"
               }
             },
             {
@@ -37652,21 +37904,9 @@
             },
             {
               "module": "ROOT",
-              "path": "try-catch-finally.adoc",
-              "url": "/manual/try-catch-finally.html",
-              "title": "Try, Catch and Finally"
-            },
-            {
-              "module": "ROOT",
               "path": "type-converter.adoc",
               "url": "/manual/type-converter.html",
               "title": "Type Converter"
-            },
-            {
-              "module": "ROOT",
-              "path": "uris.adoc",
-              "url": "/manual/uris.html",
-              "title": "URIs"
             },
             {
               "module": "ROOT",
@@ -37696,7 +37936,7 @@
               "module": "ROOT",
               "path": "virtual-threads.adoc",
               "url": "/manual/virtual-threads.html",
-              "title": "Virtual Threads in Apache Camel"
+              "title": "Virtual Threads"
             },
             {
               "module": "ROOT",

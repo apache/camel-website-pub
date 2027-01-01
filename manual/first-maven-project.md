@@ -125,7 +125,7 @@ This route is written in the [Java DSL](java-dsl.md). The same route can be writ
 
 ### Endpoint and component
 
-`file:src/data?noop=true` and `file:target/messages/uk` are [endpoints](endpoint.md): the places a route reads messages from and sends messages to. An endpoint is written as a [URI](uris.md) with three parts:
+`file:src/data?noop=true` and `file:target/messages/uk` are [endpoints](endpoint.md): the places a route reads messages from and sends messages to. An endpoint is written as a [URI](endpoint.md) with three parts:
 
 ```text
 component:resource[?options]

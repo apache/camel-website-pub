@@ -106,7 +106,7 @@ class OrdersChaosTest extends CamelTestSupport {
 > **Tip**
 > Without an expectation (`expect=`) the verdict is always PASS, as chaos makes exchanges fail on purpose. Give a rule an expectation of what must still hold, such as "route `ship` completes 4 exchanges", to get a verdict that means something.
 
-See [Rules](../components/next/others/chaos.md#_rules), [Scenarios](../components/next/others/chaos.md#_scenarios) and [Chaos in a test](../components/next/others/chaos.md#_chaos_in_a_test), and [Chaos rules](camel-jbang-managing.md#_chaos_rules) for the commands of the Camel CLI.
+See [Rules](../components/next/others/chaos.md#_rules), [Scenarios](../components/next/others/chaos.md#_scenarios) and [Chaos in a test](../components/next/others/chaos.md#_chaos_in_a_test), and [Chaos rules](camel-jbang-chaos.md#_chaos_rules) for the commands of the Camel CLI.
 
 ## Check the contracts with camel-sanitizer
 
@@ -198,8 +198,8 @@ Set the timeouts of each client to a little more than what your system needs to 
   
 | Component | Default when the backend goes silent | What to set |
 | --- | --- | --- |
-| [SQL](../components/next/sql-component.md#_noticing_a_dead_or_silent_database), [JDBC](../components/next/jdbc-component.md#_noticing_a_dead_or_silent_database) | The common JDBC drivers have no read timeout: a statement waits until the operating system gives up on the connection (on Linux about 15 minutes, or never). | The socket timeout of the driver (such as `socketTimeout` for PostgreSQL), a pool that drops broken connections, and `healthCheckMaxPollDuration` on the SQL consumer. |
-| [HTTP](../components/next/http-component.md#_timeouts_and_dead_or_silent_servers) | `connectTimeout`, `soTimeout` and `connectionRequestTimeout` are 3 minutes each. | Lower timeouts, such as `connectTimeout=5000&soTimeout=30000`, and `connectionIdleTimeout` below the idle timeout of a NAT or firewall. |
+| [SQL](../components/next/others/sql-connections.md#_when_the_database_does_not_answer), [JDBC](../components/next/jdbc-component.md#_noticing_a_dead_or_silent_database) | The common JDBC drivers have no read timeout: a statement waits until the operating system gives up on the connection (on Linux about 15 minutes, or never). | The socket timeout of the driver (such as `socketTimeout` for PostgreSQL), a pool that drops broken connections, and `healthCheckMaxPollDuration` on the SQL consumer. |
+| [HTTP](../components/next/others/http-connections.md#_timeouts_and_dead_or_silent_servers) | `connectTimeout`, `soTimeout` and `connectionRequestTimeout` are 3 minutes each. | Lower timeouts, such as `connectTimeout=5000&soTimeout=30000`, and `connectionIdleTimeout` below the idle timeout of a NAT or firewall. |
 | [FTP and FTPS](../components/next/ftp-component.md#_noticing_a_dead_or_silent_server) | `soTimeout` is 5 minutes: each command waits that long for its reply. A consumer that cannot connect skips the poll, and its health check stays UP. | A lower `soTimeout`, and `throwExceptionOnConnectFailed=true`. |
 | [SFTP](../components/next/sftp-component.md#_timeouts_and_dead_connections) | A silent connection is noticed after about twice `soTimeout`: about 10 minutes. | A lower `soTimeout` (`soTimeout=15000` notices it after about 30 seconds), and `throwExceptionOnConnectFailed=true`. |
 | [Spring RabbitMQ](../components/next/spring-rabbitmq-component.md#_noticing_a_dead_or_silent_broker) | Without publisher confirms, a send on a silent connection succeeds, and the message can be lost. The heartbeat notices a silent connection after about 135 seconds. | Publisher confirms on the connection factory, and a lower heartbeat. |

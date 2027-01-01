@@ -1,21 +1,11 @@
 # Topic Load Balancer
 
-Topic mode for the [Load Balancer](loadBalance-eip.md) EIP. With this policy, all endpoints get a copy of the message.
+Sends each message to all the endpoints, one after the other. Each one gets a copy. It is a policy of the [Load Balance](loadBalance-eip.md) EIP.
 
-> **Note**
-> The endpoints get the message one after the other. When one fails, the exchange fails, and the endpoints after it do not get the message. To go on after a failure, or to collect the replies, use [Multicast](multicast-eip.md).
+> **Tip**
+> [Multicast](multicast-eip.md) does the same and can do more: send to all at the same time, go on after a failure, and collect the replies. Use it for a new route.
 
-## Options
-
-The Topic Load Balancer eip supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-
-## Examples
-
-In this example, we send the message to all three endpoints:
+## Example
 
 **Java**
 
@@ -32,13 +22,13 @@ from("direct:start")
 
 ```xml
 <route>
-<from uri="direct:start"/>
-    <loadBalance>
-       <topicLoadBalancer/>
-       <to uri="seda:x"/>
-       <to uri="seda:y"/>
-       <to uri="seda:z"/>
-    </loadBalance>
+  <from uri="direct:start"/>
+  <loadBalance>
+    <topicLoadBalancer/>
+    <to uri="seda:x"/>
+    <to uri="seda:y"/>
+    <to uri="seda:z"/>
+  </loadBalance>
 </route>
 ```
 
@@ -59,3 +49,26 @@ from("direct:start")
               - to:
                   uri: seda:z
 ```
+
+Two messages go to these endpoints:
+
+ 
+| Message | Endpoints |
+| --- | --- |
+| 1 | `x`, `y`, `z` |
+| 2 | `x`, `y`, `z` |
+
+## Good to Know
+
+-   When an endpoint fails, the exchange fails. The endpoints before it have the message already, and those after it do not get it.
+    
+-   The route goes on with the message that it had before. The replies of the endpoints are not used.
+    
+
+## Options
+
+The Topic Load Balancer eip supports the following options which are listed below.
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |

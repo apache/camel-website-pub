@@ -22,7 +22,7 @@ The following table summarizes the configuration options available for the `mqtt
 | Property | Name | Description | Type | Default | Example |
 | --- | --- | --- | --- | --- | --- |
 | **brokerUrl** | Broker URL | **Required** The address of the MQTT broker, as `tcp://host:port` (usually port 1883), or `ssl://host:port` for TLS (usually port 8883). For a broker with a certificate from a private or self-signed authority, also set `sslTruststoreLocation`. | string |  | tcp://mosquitto:1883 |
-| **topic** | Topic | **Required** The topic to publish each message to, such as `sensors/temperature`. Wildcards (`+` and `#`) cannot be used here. | string |  | sensors/temperature |
+| **topic** | Topic | **Required** The topic to publish each message to, such as `sensors/temperature`. Wildcards (`` ` and `#+ ``) cannot be used here. | string |  | sensors/temperature |
 | **password** | Password | The password to log in to the broker with, for the user `username`. | string |  |  |
 | **qos** | Quality of Service | The quality of service to publish each message with: 0 (at most once, with no confirmation from the broker), 1 (at least once, a message can arrive twice) or 2 (exactly once). When it is not set, 2 is used. A subscriber receives the message with the lower of this and the quality of service it subscribed with. Enum values: \* 0 \* 1 \* 2 | integer |  | 1 |
 | **retained** | Retained | Whether the broker keeps the message as the last one of the topic, and gives it to every client that subscribes to the topic later, such as the last known state of a device. Each retained message replaces the one before. When it is not set, messages are not retained. | boolean |  |  |

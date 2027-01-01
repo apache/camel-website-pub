@@ -2,7 +2,7 @@
 
 List or change logging levels
 
-Guide: [Camel CLI - Managing Integrations](../camel-jbang-managing.md)
+Guide: [Camel CLI - Logs, History and Tracing](../camel-jbang-tracing.md)
 
 ## Usage
 

@@ -294,16 +294,18 @@ from("direct:search")
 **XML**
 
 ```xml
-<route>
-  <from uri="direct:store"/>
-  <to uri="spring-ai-embeddings:embed?embeddingModel=#embeddingModel"/>
-  <to uri="spring-ai-vector-store:myStore?operation=UPSERT&amp;vectorStore=#vectorStore"/>
-</route>
-<route>
-  <from uri="direct:search"/>
-  <to uri="spring-ai-embeddings:embed?embeddingModel=#embeddingModel"/>
-  <to uri="spring-ai-vector-store:myStore?operation=SIMILARITY_SEARCH&amp;searchByVector=true&amp;topK=5&amp;vectorStore=#vectorStore"/>
-</route>
+<routes>
+  <route>
+    <from uri="direct:store"/>
+    <to uri="spring-ai-embeddings:embed?embeddingModel=#embeddingModel"/>
+    <to uri="spring-ai-vector-store:myStore?operation=UPSERT&amp;vectorStore=#vectorStore"/>
+  </route>
+  <route>
+    <from uri="direct:search"/>
+    <to uri="spring-ai-embeddings:embed?embeddingModel=#embeddingModel"/>
+    <to uri="spring-ai-vector-store:myStore?operation=SIMILARITY_SEARCH&amp;searchByVector=true&amp;topK=5&amp;vectorStore=#vectorStore"/>
+  </route>
+</routes>
 ```
 
 **YAML**

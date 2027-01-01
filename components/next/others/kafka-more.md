@@ -1,0 +1,174 @@
+# Kafka - More Settings
+
+[Back to Kafka Component](../kafka-component.md)
+
+Headers, pausing, offsets in your own store, and choosing partitions.
+
+## Headers
+
+The headers of a record become headers of the message, and the other way round. Headers whose name starts with `Camel` are not sent and not read.
+
+In Kafka, the value of a header is always bytes. This is how Camel writes a value:
+
+ 
+| Type | Bytes in the Kafka header |
+| --- | --- |
+| `String` | The text in the default charset of the JVM (UTF-8 by default) |
+| `Integer` | 4 bytes, binary big-endian |
+| `Long` | 8 bytes, binary big-endian |
+| `Double` | 8 bytes, binary big-endian (IEEE 754) |
+| `Boolean` | The text `true` or `false` |
+| `byte[]` | As is |
+| Other types | Converted to `byte[]` with the type converter; the header is skipped when that fails |
+
+When Camel reads a record, each header is a `byte[]`. For a text, use `getHeader("name", String.class)`. An `Integer` or `Long` is not a text, so read it with `KafkaSerdeHelper.numericHeader`, as shown in [The Kafka idempotent repository](kafka-commits.md#_the_kafka_idempotent_repository).
+
+To change this, use beans of your own:
+
+ 
+| Option | What the bean does |
+| --- | --- |
+| `headerSerializer=#mySerializer` | Makes the bytes. It implements `KafkaHeaderSerializer` |
+| `headerDeserializer=#myDeserializer` | Reads the bytes. It implements `KafkaHeaderDeserializer` |
+| `headerFilterStrategy=#myStrategy` | Says which headers are sent and read. It implements `HeaderFilterStrategy`. The default is `KafkaHeaderFilterStrategy` |
+
+### Headers for JMS
+
+When records came from JMS, and go to a JMS broker again, headers such as `JMSDeliveryMode` must have the right type. Use the deserializer that knows them:
+
+**Java**
+
+```java
+from("kafka:topic?headerDeserializer=#class:org.apache.camel.component.kafka.consumer.support.interop.JMSDeserializer")
+    .to("direct:process");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="kafka:topic?headerDeserializer=#class:org.apache.camel.component.kafka.consumer.support.interop.JMSDeserializer"/>
+  <to uri="direct:process"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: kafka:topic
+      parameters:
+        headerDeserializer: "#class:org.apache.camel.component.kafka.consumer.support.interop.JMSDeserializer"
+      steps:
+        - to:
+            uri: direct:process
+```
+
+It may not know all headers of your system. Then use the class as an example for your own one.
+
+## Pause While Another System Is Down
+
+A route can stop to read while another system does not work, and stay in its group. The [route policies](../../../manual/route-policy.md) are the easiest way for this, such as the circuit breaker policy.
+
+With the [Pausable](../eips/pausable-eip.md) EIP, a method of yours says whether to go on:
+
+_Java-only: pausable consumer with lambda_
+
+```java
+from("kafka:orders?groupId=shop&autoCommitEnable=false&allowManualCommit=true")
+    .pausable(new KafkaConsumerListener(), o -> canContinue())
+    .to("direct:order");
+```
+
+The check runs after every poll, before the records of the poll are processed. When it returns false, or when the processing of a record fails, the consumer pauses the partitions and seeks each partition back to its first record that was not processed: the records of that poll, or the failed record and the records after it. After the consumer resumes, it continues with that record. The `seekTo` option only applies when the consumer starts.
+
+This holds for the running consumer. With an `offsetRepository`, the offset of a failed record is saved as well (unless `breakOnFirstError=true`), so a consumer that starts, or gets the partition in a rebalance, before the failed record is processed again continues after it.
+
+> **Note**
+> Use the pausable EIP with `consumersCount=1` (the default). The consumer threads of an endpoint share one `KafkaConsumerListener`, which works with one Kafka consumer at a time.
+
+Commit the records yourself (`autoCommitEnable=false` and `allowManualCommit=true`). Otherwise, Kafka can count records as read that are not done yet, and they are lost after a pause. The pause is meant for errors that go away, such as a service that is down.
+
+## Keep the Offsets Yourself
+
+Kafka remembers how far a group has read. To keep this in your own store, use a `StateRepository`, such as a file:
+
+**Java**
+
+```java
+@BindToRegistry("offsetRepo")
+public FileStateRepository offsetRepo() {
+    return FileStateRepository.fileStateRepository(new File("/var/data/offsets.dat"));
+}
+
+@Override
+public void configure() {
+    from("kafka:orders?groupId=shop&autoOffsetReset=earliest&offsetRepository=#offsetRepo")
+        .to("direct:order");
+}
+```
+
+**XML**
+
+```xml
+<camel>
+  <bean name="offsetRepo" type="org.apache.camel.support.processor.state.FileStateRepository">
+    <properties>
+      <property key="fileName" value="/var/data/offsets.dat"/>
+    </properties>
+  </bean>
+  <route>
+    <from uri="kafka:orders?groupId=shop&amp;autoOffsetReset=earliest&amp;offsetRepository=#offsetRepo"/>
+    <to uri="direct:order"/>
+  </route>
+</camel>
+```
+
+**YAML**
+
+```yaml
+- beans:
+    - name: offsetRepo
+      type: org.apache.camel.support.processor.state.FileStateRepository
+      properties:
+        fileName: /var/data/offsets.dat
+- route:
+    from:
+      uri: kafka:orders
+      parameters:
+        groupId: shop
+        autoOffsetReset: earliest
+        offsetRepository: "#offsetRepo"
+      steps:
+        - to:
+            uri: direct:order
+```
+
+## Choose the Partitions
+
+Normally, Kafka gives the partitions to the consumers. To choose them yourself, add a bean with the name `subscribeAdapter`. All Kafka consumers of the application use it. This one always reads partition 0:
+
+_Java-only: read only partition 0 of each topic_
+
+```java
+import org.apache.camel.BindToRegistry;
+import org.apache.camel.component.kafka.consumer.support.subcription.SubscribeAdapter;
+import org.apache.camel.component.kafka.consumer.support.subcription.TopicInfo;
+import org.apache.kafka.clients.consumer.Consumer;
+import org.apache.kafka.clients.consumer.ConsumerRebalanceListener;
+import org.apache.kafka.common.TopicPartition;
+
+@BindToRegistry("subscribeAdapter")
+public class FirstPartitionAdapter implements SubscribeAdapter {
+
+    @Override
+    public void subscribe(Consumer<?, ?> consumer, ConsumerRebalanceListener listener, TopicInfo topicInfo) {
+        consumer.assign(topicInfo.getTopics().stream().map(t -> new TopicPartition(t, 0)).toList());
+    }
+}
+```
+
+With `assign`, Kafka does not rebalance, and does not call the rebalance listener. The consumer starts from the committed offset of its `groupId`, or else from `autoOffsetReset`. The `seekTo` option and a resume strategy, which act when partitions are assigned by a rebalance, are not applied. With `consumersCount` greater than 1, each consumer assigns itself the same partitions, so they all read the same records.
+
+An adapter can also call `consumer.subscribe`, with the topics or the pattern of `topicInfo`, and the listener. This is what Camel does without an adapter.

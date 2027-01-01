@@ -439,4 +439,4 @@ A clause wins over the [Dead Letter Channel](../components/4.22.x/eips/dead-lett
     
 -   [Route Configuration](route-configuration.md), to share clauses between routes
     
--   [Try, Catch and Finally](try-catch-finally.md), for a few steps of one route
+-   [Do Try](../components/4.22.x/eips/doTry-eip.md), for a few steps of one route

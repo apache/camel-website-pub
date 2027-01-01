@@ -280,18 +280,20 @@ from("salesforce:subscribe:data/Employee__ChangeEvent?replayId=-1")
 **XML**
 
 ```xml
-<route>
-  <from uri="salesforce:subscribe:data/ChangeEvents?replayId=-1"/>
-  <log message="being notified of all change events"/>
-</route>
-<route>
-  <from uri="salesforce:subscribe:data/AccountChangeEvent?replayId=-1"/>
-  <log message="being notified of change events for Account records"/>
-</route>
-<route>
-  <from uri="salesforce:subscribe:data/Employee__ChangeEvent?replayId=-1"/>
-  <log message="being notified of change events for Employee__c custom object"/>
-</route>
+<routes>
+  <route>
+    <from uri="salesforce:subscribe:data/ChangeEvents?replayId=-1"/>
+    <log message="being notified of all change events"/>
+  </route>
+  <route>
+    <from uri="salesforce:subscribe:data/AccountChangeEvent?replayId=-1"/>
+    <log message="being notified of change events for Account records"/>
+  </route>
+  <route>
+    <from uri="salesforce:subscribe:data/Employee__ChangeEvent?replayId=-1"/>
+    <log message="being notified of change events for Employee__c custom object"/>
+  </route>
+</routes>
 ```
 
 **YAML**

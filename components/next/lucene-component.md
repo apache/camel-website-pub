@@ -146,20 +146,21 @@ from("direct:next")
 **XML**
 
 ```xml
-<route>
-  <from uri="direct:start"/>
-  <setHeader name="CamelLuceneQuery">
-    <constant>Seinfeld</constant>
-  </setHeader>
-  <to uri="lucene:searchIndex:query?analyzer=#whitespaceAnalyzer&amp;indexDir=#whitespace&amp;maxHits=20"/>
-  <to uri="direct:next"/>
-</route>
-
-<route>
-  <from uri="direct:next"/>
-  <to uri="bean:searchResultProcessor"/>
-  <to uri="mock:searchResult"/>
-</route>
+<routes>
+  <route>
+    <from uri="direct:start"/>
+    <setHeader name="CamelLuceneQuery">
+      <constant>Seinfeld</constant>
+    </setHeader>
+    <to uri="lucene:searchIndex:query?analyzer=#whitespaceAnalyzer&amp;indexDir=#whitespace&amp;maxHits=20"/>
+    <to uri="direct:next"/>
+  </route>
+  <route>
+    <from uri="direct:next"/>
+    <to uri="bean:searchResultProcessor"/>
+    <to uri="mock:searchResult"/>
+  </route>
+</routes>
 ```
 
 **YAML**

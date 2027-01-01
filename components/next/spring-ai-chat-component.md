@@ -626,37 +626,34 @@ from("direct:multiToolChat")
 **XML**
 
 ```xml
-<!-- Define tools -->
-<route>
-  <from uri="ai-tool:weather?tags=weather&amp;description=Get current weather for a location"/>
-  <setBody><constant>Sunny</constant></setBody>
-</route>
-
-<route>
-  <from uri="ai-tool:calculator?tags=math&amp;description=Evaluate mathematical expressions"/>
-  <setBody><constant>42</constant></setBody>
-</route>
-
-<route>
-  <from uri="ai-tool:stock?tags=finance&amp;description=Get current stock price"/>
-  <setBody><constant>42</constant></setBody>
-</route>
-
-<!-- Chat endpoints with different tool combinations -->
-<route>
-  <from uri="direct:weatherChat"/>
-  <to uri="spring-ai-chat:chat?tags=weather&amp;chatClient=#chatClient"/>
-</route>
-
-<route>
-  <from uri="direct:mathChat"/>
-  <to uri="spring-ai-chat:chat?tags=math&amp;chatClient=#chatClient"/>
-</route>
-
-<route>
-  <from uri="direct:multiToolChat"/>
-  <to uri="spring-ai-chat:chat?tags=weather,math,finance&amp;chatClient=#chatClient"/>
-</route>
+<routes>
+  <!-- Define tools -->
+  <route>
+    <from uri="ai-tool:weather?tags=weather&amp;description=Get current weather for a location"/>
+    <setBody><constant>Sunny</constant></setBody>
+  </route>
+  <route>
+    <from uri="ai-tool:calculator?tags=math&amp;description=Evaluate mathematical expressions"/>
+    <setBody><constant>42</constant></setBody>
+  </route>
+  <route>
+    <from uri="ai-tool:stock?tags=finance&amp;description=Get current stock price"/>
+    <setBody><constant>42</constant></setBody>
+  </route>
+  <!-- Chat endpoints with different tool combinations -->
+  <route>
+    <from uri="direct:weatherChat"/>
+    <to uri="spring-ai-chat:chat?tags=weather&amp;chatClient=#chatClient"/>
+  </route>
+  <route>
+    <from uri="direct:mathChat"/>
+    <to uri="spring-ai-chat:chat?tags=math&amp;chatClient=#chatClient"/>
+  </route>
+  <route>
+    <from uri="direct:multiToolChat"/>
+    <to uri="spring-ai-chat:chat?tags=weather,math,finance&amp;chatClient=#chatClient"/>
+  </route>
+</routes>
 ```
 
 **YAML**
@@ -876,26 +873,26 @@ from("file:trusted")
 **XML**
 
 ```xml
-<!-- Configure via endpoint parameter (in bytes) - 5MB -->
-<route>
-  <from uri="file:uploads"/>
-  <to uri="spring-ai-chat:vision?chatModel=#chatModel&amp;maxFileSize=5242880"/>
-</route>
-
-<!-- Override via header for dynamic control - 10MB -->
-<route>
-  <from uri="direct:upload"/>
-  <setHeader name="CamelSpringAiChatMaxFileSize">
-    <constant>10485760</constant>
-  </setHeader>
-  <to uri="spring-ai-chat:vision?chatModel=#chatModel"/>
-</route>
-
-<!-- Disable size checking (not recommended) -->
-<route>
-  <from uri="file:trusted"/>
-  <to uri="spring-ai-chat:vision?chatModel=#chatModel&amp;maxFileSize=0"/>
-</route>
+<routes>
+  <!-- Configure via endpoint parameter (in bytes) - 5MB -->
+  <route>
+    <from uri="file:uploads"/>
+    <to uri="spring-ai-chat:vision?chatModel=#chatModel&amp;maxFileSize=5242880"/>
+  </route>
+  <!-- Override via header for dynamic control - 10MB -->
+  <route>
+    <from uri="direct:upload"/>
+    <setHeader name="CamelSpringAiChatMaxFileSize">
+      <constant>10485760</constant>
+    </setHeader>
+    <to uri="spring-ai-chat:vision?chatModel=#chatModel"/>
+  </route>
+  <!-- Disable size checking (not recommended) -->
+  <route>
+    <from uri="file:trusted"/>
+    <to uri="spring-ai-chat:vision?chatModel=#chatModel&amp;maxFileSize=0"/>
+  </route>
+</routes>
 ```
 
 **YAML**

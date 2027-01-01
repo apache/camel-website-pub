@@ -1,8 +1,11 @@
 # MyBatis Bean
 
-The MyBatis Bean component allows you to query, insert, update and delete data in a relational database using [MyBatis](http://mybatis.org/) bean annotations.
+Read and write the rows of a database with a [MyBatis](https://mybatis.org/mybatis-3/) mapper: a Java interface that has the SQL in annotations. Your route calls its methods.
 
-This component can **only** be used as a producer. If you want to consume from MyBatis, then use the regular **mybatis** component.
+> **Tip**
+> Use this component when your application has such mappers already. See [Which one should I use](../../manual/choosing.md#_relational_databases).
+
+This component can only run a statement in a step. To poll for rows, use `from` with the [MyBatis](mybatis-component.md) component. It can also use the mapper: `mybatis:com.foo.OrderMapper.find`.
 
 -   **Category**: Database
 -   **Use it as**: Producer only (`to`)
@@ -47,31 +50,141 @@ The version comes from the BOM of your runtime, see [Adding Camel to an existing
 
 Jump to: [Endpoint Options](#_generated_endpoint) (6) | [Component Options](#_generated_component) (6) | [Message Headers](#_generated_headers) (1) | [Message Body](#_generated_body)
 
-This component will by default load the MyBatis SqlMapConfig file from the root of the classpath with the expected name of `SqlMapConfig.xml`. If the file is located in another location, you will need to configure the `configurationUri` option on the `MyBatisComponent` component.
+## Example
 
-## Usage
+_Java-only: the mapper_
 
-### Message Body
+```java
+package com.foo;
 
-The value the mapper method returns is set as the body, and is also stored in the header with the key `CamelMyBatisResult`. That is the bean, the `List` or the `Map` of a select (or null when there is no row), and the count of rows of an `INSERT`, `UPDATE` or `DELETE` method that returns an `int`. A `void` method leaves the body as it was, which allows you to continue routing with the original body. With the `outputHeader` option the result is stored in that header instead, and the body is not changed.
+import java.util.Map;
 
-## Examples
+import org.apache.ibatis.annotations.Insert;
+import org.apache.ibatis.annotations.Param;
+import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.Update;
 
-For example, if you wish to consume beans from a JMS queue and insert them into a database, you could do the following:
+public interface OrderMapper {
+
+    @Insert("INSERT INTO orders (customer) VALUES (#{customer})")
+    int add(String customer);
+
+    @Select("SELECT * FROM orders WHERE id = #{id}")
+    Map<String, Object> find(int id);
+
+    @Update("UPDATE orders SET customer = #{customer} WHERE id = #{id}")
+    int rename(@Param("id") int id, @Param("customer") String customer);
+}
+```
+
+The routes name the interface and the method. The first one adds an order, and the second one reads the order with the number in the body:
 
 **Java**
 
 ```java
-from("activemq:queue:newAccount")
-    .to("mybatis-bean:AccountService:insertBeanAccount");
+from("direct:add")
+    .to("mybatis-bean:com.foo.OrderMapper:add")
+    .log("${body} row added");
+
+from("direct:find")
+    .to("mybatis-bean:com.foo.OrderMapper:find")
+    .log("Order of ${body[customer]}");
+```
+
+**XML**
+
+```xml
+<routes>
+  <route>
+    <from uri="direct:add"/>
+    <to uri="mybatis-bean:com.foo.OrderMapper:add"/>
+    <log message="${body} row added"/>
+  </route>
+  <route>
+    <from uri="direct:find"/>
+    <to uri="mybatis-bean:com.foo.OrderMapper:find"/>
+    <log message="Order of ${body[customer]}"/>
+  </route>
+</routes>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:add
+      steps:
+        - to:
+            uri: mybatis-bean:com.foo.OrderMapper:add
+        - log:
+            message: "${body} row added"
+- route:
+    from:
+      uri: direct:find
+      steps:
+        - to:
+            uri: mybatis-bean:com.foo.OrderMapper:find
+        - log:
+            message: "Order of ${body[customer]}"
+```
+
+The file `SqlMapConfig.xml` has the connection to the database, and the interface:
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE configuration PUBLIC "-//mybatis.org//DTD Config 3.0//EN"
+    "https://mybatis.org/dtd/mybatis-3-config.dtd">
+<configuration>
+  <environments default="main">
+    <environment id="main">
+      <transactionManager type="JDBC"/>
+      <dataSource type="POOLED">
+        <property name="driver" value="org.postgresql.Driver"/>
+        <property name="url" value="jdbc:postgresql://localhost:5432/postgres"/>
+        <property name="username" value="test"/>
+        <property name="password" value="test"/>
+      </dataSource>
+    </environment>
+  </environments>
+  <mappers>
+    <mapper class="com.foo.OrderMapper"/>
+  </mappers>
+</configuration>
+```
+
+To try it, start PostgreSQL with the Camel CLI, which needs Docker or Podman, and make the table:
+
+```bash
+camel infra run postgres --background
+docker exec camel-postgres psql -U test postgres -c \
+  "CREATE TABLE orders (id SERIAL PRIMARY KEY,
+    customer VARCHAR(50), status VARCHAR(10) DEFAULT 'NEW')"
+camel run orders.camel.yaml OrderMapper.java SqlMapConfig.xml \
+  --dep=org.postgresql:postgresql:42.7.8
+```
+
+With Spring Boot, or when you have a `DataSource` already, you do not need this file. See [The Database](mybatis-component.md#_mybatis_spring_boot_starter_integration).
+
+## Method and Parameters
+
+A method with one parameter gets the body. Camel converts it to the type of the parameter, such as the text `1` to a number.
+
+For several parameters, write the values in the address:
+
+**Java**
+
+```java
+from("direct:rename")
+    .to("mybatis-bean:com.foo.OrderMapper:rename(${header.id}, ${body})");
 ```
 
 **XML**
 
 ```xml
 <route>
-  <from uri="activemq:queue:newAccount"/>
-  <to uri="mybatis-bean:AccountService:insertBeanAccount"/>
+  <from uri="direct:rename"/>
+  <to uri="mybatis-bean:com.foo.OrderMapper:rename(${header.id}, ${body})"/>
 </route>
 ```
 
@@ -80,44 +193,32 @@ from("activemq:queue:newAccount")
 ```yaml
 - route:
     from:
-      uri: activemq:queue:newAccount
+      uri: direct:rename
       steps:
         - to:
-            uri: mybatis-bean:AccountService:insertBeanAccount
+            uri: mybatis-bean:com.foo.OrderMapper:rename(${header.id}, ${body})
 ```
 
-Notice we have to specify the bean name and method name, as we need to instruct Camel which kind of operation to invoke.
-
-Where `AccountService` is the type alias for the bean that has the MyBatis bean annotations. You can configure type alias in the SqlMapConfig file:
+For a shorter name, add an alias to `SqlMapConfig.xml`, above `<environments>`. Then the address is `mybatis-bean:OrderMapper:add`:
 
 ```xml
-    <typeAliases>
-        <typeAlias alias="Account" type="org.apache.camel.component.mybatis.Account"/>
-        <typeAlias alias="AccountService" type="org.apache.camel.component.mybatis.bean.AccountService"/>
-    </typeAliases>
+<typeAliases>
+  <typeAlias alias="OrderMapper" type="com.foo.OrderMapper"/>
+</typeAliases>
 ```
 
-On the `AccountService` bean you can declare the MyBatis mappins using annotations as shown:
+## The Result
 
-_Java-only: MyBatis bean annotation mappings_
+ 
+| The method returns | The new body |
+| --- | --- |
+| A row, a `List` or a `Map` | The same. It is `null` when the select finds no row |
+| `int`, for an insert, update or delete | The number of rows |
+| `void` | The body stays as it is |
 
-```java
-public interface AccountService {
+The result is also in the header `CamelMyBatisResult`. With `outputHeader`, it is only in that header, and the body stays.
 
-    @Select("select ACC_ID as id, ACC_FIRST_NAME as firstName, ACC_LAST_NAME as lastName"
-        + ", ACC_EMAIL as emailAddress from ACCOUNT where ACC_ID = #{id}")
-    Account selectBeanAccountById(@Param("id") int no);
-
-    @Select("select * from ACCOUNT order by ACC_ID")
-    @ResultMap("Account.AccountResult")
-    List<Account> selectBeanAllAccounts();
-
-    @Insert("insert into ACCOUNT (ACC_ID,ACC_FIRST_NAME,ACC_LAST_NAME,ACC_EMAIL)"
-        + " values (#{id}, #{firstName}, #{lastName}, #{emailAddress})")
-    void insertBeanAccount(Account account);
-
-}
-```
+Each step saves its changes at once. For several steps together, see [Transactions](mybatis-component.md#_participating_in_transactions).
 
 ## Configuring Options
 

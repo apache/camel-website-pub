@@ -39,17 +39,18 @@ from("jms:queue:orders")
 **XML**
 
 ```xml
-<bean name="policy" type="org.apache.camel.routepolicy.quartz.CronScheduledRoutePolicy">
-    <properties>
-        <property key="routeStartTime" value="0 0 8 * * ?"/>
-        <property key="routeStopTime" value="0 0 18 * * ?"/>
-    </properties>
-</bean>
-
-<route id="orders" routePolicyRef="policy" autoStartup="false">
-    <from uri="jms:queue:orders"/>
-    <to uri="log:orders"/>
-</route>
+<camel>
+  <bean name="policy" type="org.apache.camel.routepolicy.quartz.CronScheduledRoutePolicy">
+      <properties>
+          <property key="routeStartTime" value="0 0 8 * * ?"/>
+          <property key="routeStopTime" value="0 0 18 * * ?"/>
+      </properties>
+  </bean>
+  <route id="orders" routePolicyRef="policy" autoStartup="false">
+      <from uri="jms:queue:orders"/>
+      <to uri="log:orders"/>
+  </route>
+</camel>
 ```
 
 **YAML**
@@ -148,19 +149,20 @@ from("file:inbox")
 **XML**
 
 ```xml
-<bean name="startPolicy" type="org.apache.camel.routepolicy.quartz.SimpleScheduledRoutePolicy">
-    <properties>
-        <!-- the date and time when the bean is created -->
-        <property key="routeStartDate" value="#class:java.util.Date"/>
-        <property key="routeStartRepeatCount" value="1"/>
-        <property key="routeStartRepeatInterval" value="3000"/>
-    </properties>
-</bean>
-
-<route id="myroute" routePolicyRef="startPolicy" autoStartup="false">
-    <from uri="file:inbox"/>
-    <to uri="log:inbox"/>
-</route>
+<camel>
+  <bean name="startPolicy" type="org.apache.camel.routepolicy.quartz.SimpleScheduledRoutePolicy">
+      <properties>
+          <!-- the date and time when the bean is created -->
+          <property key="routeStartDate" value="#class:java.util.Date"/>
+          <property key="routeStartRepeatCount" value="1"/>
+          <property key="routeStartRepeatInterval" value="3000"/>
+      </properties>
+  </bean>
+  <route id="myroute" routePolicyRef="startPolicy" autoStartup="false">
+      <from uri="file:inbox"/>
+      <to uri="log:inbox"/>
+  </route>
+</camel>
 ```
 
 **YAML**

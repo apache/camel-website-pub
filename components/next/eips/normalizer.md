@@ -1,25 +1,24 @@
 # Normalizer
 
-Camel supports the [Normalizer](https://www.enterpriseintegrationpatterns.com/patterns/messaging/Normalizer.html) from the [EIP patterns](enterprise-integration-patterns.md) book.
+You get the same kind of message in several formats, for example customers from two systems. The Normalizer changes them all to one format, so the rest of the route has to know only this one.
 
-The normalizer pattern is used to process messages that are semantically equivalent, but arrive in different formats. The normalizer transforms the incoming messages into a common format.
+It is the [Normalizer](https://www.enterpriseintegrationpatterns.com/patterns/messaging/Normalizer.html) from the [EIP patterns](enterprise-integration-patterns.md) book. In Camel, you build it from two other patterns: a [Choice](choice-eip.md) finds out the format, and a [Message Translator](message-translator.md) for each format changes it.
 
 ![Messages in different formats go through a router to a translator for their format, and come out in a common format](_images/eip/NormalizerDetail.gif)
 
-In Apache Camel, you can implement the normalizer pattern by combining a [Content-Based Router](choice-eip.md), which detects the incoming message’s format, with a collection of different [Message Translators](message-translator.md), which transform the different incoming formats into a common format.
-
 ## Example
 
-This example shows a Message Normalizer that converts two types of XML messages into a common format. Messages in this common format are then routed.
+One system sends an `<employee>`, the other one a `<customer>`. Both become a `Person`:
 
 **Java**
 
 ```java
-// we need to normalize two types of incoming messages
 from("direct:start")
     .choice()
-        .when().xpath("/employee").to("bean:normalizer?method=employeeToPerson")
-        .when().xpath("/customer").to("bean:normalizer?method=customerToPerson")
+        .when().xpath("/employee")
+            .to("bean:normalizer?method=employeeToPerson")
+        .when().xpath("/customer")
+            .to("bean:normalizer?method=customerToPerson")
     .end()
     .to("mock:result");
 ```
@@ -27,24 +26,20 @@ from("direct:start")
 **XML**
 
 ```xml
-<camel>
-  <bean name="normalizer" type="org.apache.camel.processor.MyNormalizer"/>
-
-  <route>
-    <from uri="direct:start"/>
-    <choice>
-      <when>
-        <xpath>/employee</xpath>
-        <to uri="bean:normalizer?method=employeeToPerson"/>
-      </when>
-      <when>
-        <xpath>/customer</xpath>
-        <to uri="bean:normalizer?method=customerToPerson"/>
-      </when>
-    </choice>
-    <to uri="mock:result"/>
-  </route>
-</camel>
+<route>
+  <from uri="direct:start"/>
+  <choice>
+    <when>
+      <xpath>/employee</xpath>
+      <to uri="bean:normalizer?method=employeeToPerson"/>
+    </when>
+    <when>
+      <xpath>/customer</xpath>
+      <to uri="bean:normalizer?method=customerToPerson"/>
+    </when>
+  </choice>
+  <to uri="mock:result"/>
+</route>
 ```
 
 **YAML**
@@ -76,30 +71,53 @@ from("direct:start")
             uri: mock:result
 ```
 
-The route above, drawn by Camel:
+The route, drawn by Camel:
 
 ![Diagram: from direct:start to a choice with two branches, for an employee and for a customer, each with a bean that makes a person of it, and then to mock:result](_images/eip/route-normalizer.png)
 
-In this case, we’re using a Java [Bean](../bean-component.md) as the normalizer.
+The bean has one method for each format. `@XPath` takes the value out of the XML message, and what the method returns is the new body:
 
-The class looks like this:
+_Java-only: the bean that changes the messages_
 
 ```java
-// Java
+import org.apache.camel.BindToRegistry;
+import org.apache.camel.language.xpath.XPath;
+
+@BindToRegistry("normalizer")
 public class MyNormalizer {
 
-    public void employeeToPerson(Exchange exchange, @XPath("/employee/name/text()") String name) {
-        exchange.getMessage().setBody(createPerson(name));
+    public Person employeeToPerson(@XPath("/employee/name/text()") String name) {
+        return new Person(name);
     }
 
-    public void customerToPerson(Exchange exchange, @XPath("/customer/@name") String name) {
-        exchange.getMessage().setBody(createPerson(name));
-    }
-
-    private String createPerson(String name) {
-        return "<person name=\" + name + \"/>";
+    public Person customerToPerson(@XPath("/customer/@name") String name) {
+        return new Person(name);
     }
 }
 ```
 
-In case there are many incoming formats, then the [Content Based Router](choice-eip.md) may end up with too many choices. In this situation, then an alternative is to use [Dynamic to](toD-eip.md) that computes a [Bean](../bean-component.md) endpoint, to be called that acts as [Message Translator](message-translator.md).
+_Java-only: the common format_
+
+```java
+public record Person(String name) {
+}
+```
+
+ 
+| Incoming message | Body at the end |
+| --- | --- |
+| `<employee><name>Anna</name></employee>` | `Person[name=Anna]` |
+| `<customer name="Ben"/>` | `Person[name=Ben]` |
+| `<other/>` | `<other/>`, not changed |
+
+The annotation is in `camel-xpath`. With the Camel CLI, run the example with `camel run * --dep=camel-xpath`.
+
+## Tips
+
+-   A message in an unknown format goes on as it is, as the last row shows. Add an `otherwise` that [throws an exception](throwException-eip.md) or sends it to another endpoint.
+    
+-   When each system has its own endpoint, such as its own queue or folder, you know the format already. Then you need no Choice: write one small route for each system, and let all of them end at the same `direct` endpoint.
+    
+-   With many formats, the Choice gets long. When a header has the name of the format, [To D](toD-eip.md) can take the bean from it, such as `bean:${header.format}`. Do this only when you set the header yourself, not a client.
+    
+-   When many routes need the same change, declare a [Transformer](../../../manual/transformer.md) once.

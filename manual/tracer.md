@@ -1,84 +1,78 @@
-# Tracer
+# Tracing Messages
 
-Camel’s tracer is used for logging message details during routing, where you can see the route path of each message as they happen. Details of the message is also logged such as the message body, and headers.
+Tracing shows each step that a message takes through the routes, with its body and headers at this step. Use it to see where a message goes wrong while you develop, or for a short time in production.
 
-> **Tip**
-> There is an alternative tracer that captures the messages in a [Backlog Tracer](backlog-tracer.md) for on-demand tracing. For example tools, Camel CLI, Hawtio and others are using this.
+  
+|  | What it does | Use it |
+| --- | --- | --- |
+| **Tracer** | Writes a line to the log for each step | when you read the log anyway |
+| **Backlog Tracer** | Keeps the last steps in memory. It is what `camel trace`, the Camel TUI and Hawtio show. | when you look with a tool, or want to see the exceptions too |
 
-## Enabling Tracing
+For other questions, there is something better: [Error Registry](error-registry.md) for the messages that failed, and [OpenTelemetry](observability.md) to follow a message through more than one application, all the time.
 
-The logging tracing is easily enabled by setting a single flag.
+> **Caution**
+> The traces have the body and the headers of the messages, which can be personal data or passwords.
 
-**Java**
+## With the Camel CLI
 
-You enable tracing on the `CamelContext`:
+With `camel run`, both tracers are ready, but off. Turn tracing on, send a message, and look:
 
-```java
-context.setTracing(true);
+```bash
+camel trace orders --action=start
+camel trace orders --action=dump --compact
 ```
 
-**Application Properties**
+This message fails in the second route, as `ten` is not a number:
 
-For example when using Spring Boot or Quarkus
+```text
+       orders/*--> :  37 - Created
+        orders/to1 :  38 - Exception (1ms)
+      invoice/*--> :  39 - Routing to invoice
+invoice/setHeader1 :  40 - Processed (0ms)
+invoice/convertB.. :  41 - Exception (0ms)
+      invoice/*<-- :  42 - Returning from invoice (1ms)
+       orders/*<-- :  43 - Completed (exception) (2ms)
+```
+
+Without `--compact`, each step has the body, the headers and the exception. [Managing Integrations](camel-jbang-managing.md) shows how to filter the output, and how to save messages and send them again.
+
+## Log each step
+
+**Application Properties**
 
 ```properties
 camel.main.tracing = true
 ```
 
-### Setting Tracing in Standby mode
-
-By default, Camel optimizes and opt-out tracing. Therefore, you would either have to enable tracing from the startup, or turn on standby mode, to allow tracing to be enabled later during runtime.
-
-> **Note**
-> When the `dev` profile is active (the default with the Camel CLI, or `camel.main.profile=dev` with Camel Main), tracing standby is automatically enabled. This means you can toggle tracing on and off at runtime without needing to restart.
-
-To set tracing in standby mode you can do:
-
 **Java**
 
 ```java
-context.setTracingStandby(true);
+context.setTracing(true);
 ```
+
+Each step is a line at `INFO` level, with the arrow, the id of the route, the step, and the message. They are shortened here: the id of the exchange and the headers are in the line too.
+
+```text
+*--> [orders ] [from[timer:orders]   ] Exchange[BodyType: null]
+     [orders ] [setBody[constant{t...] Exchange[BodyType: null]
+     [orders ] [to[direct:invoice]   ] Exchange[BodyType: String, Body: ten]
+---> [invoice] [from[direct:invoice] ] Exchange[BodyType: String, Body: ten]
+     [invoice] [log                  ] Exchange[BodyType: String, Body: ten]
+<--- [invoice] [from[direct:invoice] ] Exchange[BodyType: String, Body: ten]
+*<-- [orders ] [from[timer:orders]   ] Exchange[BodyType: String, Body: ten]
+```
+
+The line shows the message **before** the step. An arrow with a star is where the message starts and ends. The log category is `org.apache.camel.Tracing`, or the source file and line, such as `orders.camel.yaml:9`, when [`camel.main.sourceLocationEnabled`](../components/4.22.x/others/main.md) is on, as with `camel run`.
+
+### Wider columns
+
+The format has the arrow, the id of the route, and the step. To see more of long names:
 
 **Application Properties**
 
-For example when using Spring Boot or Quarkus
-
 ```properties
-camel.main.tracing-standby = true
+camel.main.tracingLoggingFormat = %-4.4s [%-30.30s] [%-50.50s]
 ```
-
-If tracer is in standby mode, then tracing is made available, and can be enabled later during runtime. This requires to either use JMX or Java to turn on the tracing:
-
-For example in Java:
-
-```java
-Tracer tracer = context.getTracer();
-tracer.setEnabled(true);
-```
-
-### Trace Logging Formatting
-
-The tracer formats the execution of exchanges to log lines. They are logged at `INFO` level in the log category: `org.apache.camel.Tracing`.
-
-The message information from the Exchange is formatted using `ExchangeFormatter` and the default implementation has many options you can configure accordingly to the [javadoc](https://www.javadoc.io/doc/org.apache.camel/camel-support/latest/org/apache/camel/support/processor/DefaultExchangeFormatter.html).
-
-The tracer outputs the logging with a prefix with the following information:
-
--   arrow - (direction whether input or output)
-    
--   routeId - the current route
-    
--   label - the current EIP node
-    
-
-This output is assembled using the following default format:
-
-```text
-%-4.4s [%-12.12s] [%-33.33s]
-```
-
-The default format can be customized using, for example to use wider columns:
 
 **Java**
 
@@ -86,44 +80,85 @@ The default format can be customized using, for example to use wider columns:
 context.setTracingLoggingFormat("%-4.4s [%-30.30s] [%-50.50s]");
 ```
 
+The part with the message comes from a `DefaultExchangeFormatter`. Its [options](https://www.javadoc.io/doc/org.apache.camel/camel-support/latest/org/apache/camel/support/processor/DefaultExchangeFormatter.html) say what is shown.
+
+### Long messages
+
+A line shows at most 10,000 characters of the message. To change the limit:
+
+```properties
+camel.main.logDebugMaxChars = 500
+```
+
+With `-1`, the body is not logged. This is also the limit for the [Log](../components/4.22.x/log-component.md) component and the [error handler](error-handler.md).
+
+## Keep messages for a tool
+
+The Backlog Tracer keeps the last 100 steps, of all routes together:
+
 **Application Properties**
 
 ```properties
-camel.main.tracing-logging-format = %-4.4s [%-30.30s] [%-50.50s]
-```
-
-### Configuring maximum length of message body
-
-When you run Camel with logging, it will log the messages and its content from time to time.
-
-As some messages can contain very big payloads the tracer will by default clip the message body after 10000 chars.
-
-You will see this in the log as:
-
-```text
-01234567890123456789... [Body clipped after 20 chars, total length is 1000]
+camel.trace.enabled = true
 ```
 
 **Java**
 
-In Java you can set the maximum length as a global option.
-
 ```java
-context.getGlobalOptions().put(Exchange.LOG_DEBUG_BODY_MAX_CHARS, "500");
+context.setBacklogTracing(true);
 ```
 
-**Application Properties**
+This is how to read them:
 
-You can also set the limit in `application.properties`.
+ 
+| With | How |
+| --- | --- |
+| The Camel CLI or TUI | `camel trace`. An application that does not run with `camel run` needs the [CLI connector](../components/4.22.x/others/cli-connector.md). |
+| HTTP | The [developer console](camel-console.md) `trace` |
+| JMX | The MBean `type=tracer,name=BacklogTracer`. Its operations are [below](#BacklogTracer-Operations). |
+| Java | See the next example |
 
-```properties
-camel.main.globalOptions[CamelLogDebugBodyMaxChars] = 500
+```java
+BacklogTracer tracer = context.getCamelContextExtension()
+    .getContextPlugin(BacklogTracer.class);
+
+for (var step : tracer.dumpTracedMessages("orders")) {
+    LOG.info("{} {}", step.getToNode(), step.getMessageAsJSon());
+}
 ```
 
 > **Note**
-> You can customize the limit when Camel clips the body in the log. You can use a limit of 0 to disable limit, so the entire body is shown. Setting a negative value, such as -1, means the message body is not logged at all.
+> Reading removes the steps. When the Camel CLI connector is on the classpath, it reads them every second, so another reader finds nothing. To keep them, set `camel.trace.removeOnDump = false`.
 
-## Slowing down the routes with the delayer
+## Trace only some messages
+
+  
+| To trace only | Tracer | Backlog Tracer |
+| --- | --- | --- |
+| Some routes or steps, by id. Separate more with a comma; `*` is a wildcard. | `camel.main.tracingPattern = invoice*` | `camel.trace.tracePattern = invoice*` |
+| Some messages | \- | `camel.trace.traceFilter = ${header.orderId} == 42` |
+| Routes from templates and Kamelets too | `camel.main.tracingTemplates = true` | `camel.trace.traceTemplates = true` |
+
+The filter is in the [Simple](../components/4.22.x/languages/simple-language.md) language, and is evaluated before each step. For the filter above, the steps before the one that sets the header `orderId` are not in the trace. For another language, start with its name, such as `jq:.total > 100`.
+
+## Turn it on while the application runs
+
+A tracer that is off costs nothing, but cannot be turned on later. When it is on _standby_, it can. The `dev` [profile](profiles.md) does this for both tracers. For another profile:
+
+```properties
+camel.trace.standby = true
+camel.main.tracingStandby = true
+```
+
+Then turn on the Backlog Tracer with `camel trace --action=start`. For both, there is the attribute `Enabled` of the MBeans `BacklogTracer` and `DefaultTracer` in JMX. This turns on the Tracer in Java:
+
+```java
+context.getTracer().setEnabled(true);
+```
+
+Turn it off again when you are done: each step of each message is copied or logged, which makes the routes slower.
+
+## Slow the routes down
 
 A route can be too fast to follow in the log. The delayer waits a fixed time before each step, which is handy in a demo, or while you trace a route. Do not use it in production: to delay messages there, use the [Delay](../components/4.22.x/eips/delay-eip.md) EIP.
 
@@ -159,10 +194,51 @@ from("direct:start").delayer(200)
 
 To delay all the routes, use `camelContext.setDelayer(200)` in Java. The `delayer` of a route overrides it.
 
-## See Also
+## Bodies that are streams
 
--   [Backlog Tracer](backlog-tracer.md)
+Some bodies can only be read once, such as the body of an HTTP request. [Stream caching](stream-caching.md), which is on by default, makes them readable again, so they are in the trace too.
+
+When stream caching is off, the Backlog Tracer leaves such a body out. With `camel.trace.bodyIncludeStreams = true` it reads the body, and the route may find it empty.
+
+Stream caching is only for the body. Do not put an `InputStream` in a header: use text or `byte[]`.
+
+## Options of the Backlog Tracer
+
+  
+| Option | Default | Description |
+| --- | --- | --- |
+| `camel.trace.enabled` | `false` | Keep the steps of the messages in memory. |
+| `camel.trace.standby` | `false` | Make the tracer ready, so it can be enabled while the application runs. |
+| `camel.trace.backlogSize` | `100` | How many steps to keep, from 1 to 1000. Older steps are dropped. |
+| `camel.trace.removeOnDump` | `true` | Remove the steps that were read. |
+| `camel.trace.tracePattern` |  | Only the routes and steps with this id. More than one with a comma, and `*` as wildcard. |
+| `camel.trace.traceFilter` |  | Only when this predicate is true, in Simple or with the name of another language as prefix. |
+| `camel.trace.traceRests` | `true` | Trace the routes of the Rest DSL. |
+| `camel.trace.traceTemplates` | `false` | Trace the routes of route templates and Kamelets. |
+| `camel.trace.bodyMaxChars` | `32768` | Clip a longer body. `0` is no limit, and `-1` leaves the body out. |
+| `camel.trace.bodyIncludeStreams` | `false` | Include bodies that are streams also when stream caching is off. |
+| `camel.trace.bodyIncludeFiles` | `true` | Include the content of files, which must be read for it. |
+| `camel.trace.includeExchangeProperties` | `true` | Include the exchange properties. |
+| `camel.trace.includeExchangeVariables` | `true` | Include the variables. |
+| `camel.trace.includeAttachments` | `true` | Include the name, type and headers of [attachments](../components/4.22.x/others/attachments.md), and not their data. |
+| `camel.trace.includeException` | `true` | Include the exception of a step that failed. |
+
+## JMX operations of the Backlog Tracer
+
+ 
+| Operation | Description |
+| --- | --- |
+| `dumpAllTracedMessages` | All steps |
+| `dumpTracedMessages(id)` | The steps of a route or of one step, by its id |
+| `dumpAllTracedMessagesAsXml`, `dumpTracedMessagesAsXml(id)` | The same as XML |
+| `dumpAllTracedMessagesAsJSon`, `dumpTracedMessagesAsJSon(id)` | The same as JSON |
+| `getQueueSize` | How many steps are in memory |
+| `getTraceCounter`, `resetTraceCounter` | How many steps were traced so far, and start to count again |
+
+## See also
+
+-   [Troubleshooting](troubleshooting.md), from an error or a symptom to the cause
     
--   [Debugger](debugger.md)
+-   [Backlog Debugger](backlog-debugger.md), to stop at a step and change the message
     
--   [Backlog Debugger](backlog-debugger.md)
+-   [Message Size](message-size.md)

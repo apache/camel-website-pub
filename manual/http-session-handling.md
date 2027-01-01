@@ -1,107 +1,127 @@
-# HTTP Session Handling
+# HTTP Sessions and Cookies
 
-Several Camel components can use HTTP as the underlying transport protocol.
+Some servers use a cookie to remember who you are: the first call logs in, the answer has a cookie such as `JSESSIONID`, and the next calls must send it back.
 
-In general HTTP calls are stateless in nature, however some servers allow maintaining state via cookies. Cookies are often used to maintain a server session (e.g. via a session cookie called "JSESSIONID" with servers implementing the JEE Servlet specification).
+This page is about routes that _call_ such a server.
 
-## Session Scope
+## What happens by default
 
-If a Camel route intends to implement some kind of HTTP session handling the scope of this session should be considered.
+ 
+| Component | Without a setting |
+| --- | --- |
+| [HTTP](../components/4.22.x/http-component.md) | Each endpoint keeps the cookies in memory, and sends them with the next calls, **for all messages**. Two endpoints, such as `/login` and `/orders`, do not share their cookies. |
+| [Netty HTTP](../components/4.22.x/netty-http-component.md), [Undertow](../components/4.22.x/undertow-component.md), [Vert.x HTTP](../components/4.22.x/vertx-http-component.md) | No cookies are kept. |
+> **Warning**
+> With the HTTP component, two messages that go to the same endpoint are in the same session. When the server knows a customer by the cookie, the message of one customer can be handled as the other. Use a session for each message, as below, or turn cookies off with `camel.component.http.cookieManagementDisabled = true`.
 
-Independently of the session scope the implementation must honor the domain of the handled cookies.
+An endpoint with `bridgeEndpoint=true` keeps no cookies either. In all components, a `Cookie` header that is in the message is sent.
 
-### Route/Context Scope
+## A session for each message
 
-It might be desirable to have a single session for a route or a CamelContext. This essentially means that all calls to a server issued from a route or CamelContext share a single HTTP session.
+Often, a route logs in, does some work, and each message needs its own session. Make a bean of the class `ExchangeCookieHandler`:
 
-### Endpoint Scope
+```properties
+camel.beans.session = #class:org.apache.camel.http.base.cookie.ExchangeCookieHandler
+```
 
-It is also possible to have a session on an Endpoint entity. This would mean that all invocations of an HTTP call issued by a single Endpoint share a session, whereas different Endpoints never share sessions, even if the call is sent to the same server.
+Use it on each endpoint that is part of the session, with the option `cookieHandler`:
 
-### Exchange Scope
+**Java**
 
-The third option to define a session scope is on Exchange level. This is particularly useful for scenarios where the server session is really maintaining state.
+```java
+from("direct:orders")
+    .setBody(simple("{ \"user\": \"{{shop.user}}\" }"))
+    .to("http://shop:8080/login"
+        + "?httpMethod=POST&cookieHandler=#bean:session")
+    .to("http://shop:8080/orders"
+        + "?httpMethod=GET&cookieHandler=#bean:session")
+    .to("log:orders");
+```
 
-In this case the route could e.g. first do a login call, then some update calls and finally a logout call. If the session handling would be defined on route or CamelContext scopes this would seem to run, however under load parallel invocations of the route would share a **single** session, which could cause issues. If the session is defined on exchange scope, each invocation of the route will get a separate session, and the server can maintain a separate state for the different parallel invocations.
+**XML**
 
-## Usage
+```xml
+<route>
+    <from uri="direct:orders"/>
+    <setBody>
+        <simple>{ "user": "{{shop.user}}" }</simple>
+    </setBody>
+    <to uri="http://shop:8080/login?httpMethod=POST&amp;cookieHandler=#bean:session"/>
+    <to uri="http://shop:8080/orders?httpMethod=GET&amp;cookieHandler=#bean:session"/>
+    <to uri="log:orders"/>
+</route>
+```
 
-If you are a Camel user, you see that several Camel components support the cookieHandler parameter on endpoint level. All you need to do is to instantiate a cookie handler appropriate for your use case and reference it in the cookieHandler parameter for all endpoints that are supposed to participate in the HTTP session.
-
-There are two pre-implemented cookie handlers:
-
--   `org.apache.camel.http.base.cookie.InstanceCookieHandler`
-    
--   `org.apache.camel.http.base.cookie.ExchangeCookieHandler`
-    
-
-The `InstanceCookieHandler` stores cookies in an instance of itself. You can compare that to a browser instance that is shared between all the endpoints that use it (and will be used for all invocations of these endpoints). If you want to maintain separate sessions for different endpoints or groups of endpoints you may have multiple instances of the `InstanceCookieHandler`.
-
-The `ExchangeCookieHandler` stores the session in the exchange. With the browser analogy this means that each Exchange will get its own browser instance (so sessions are separated). As the `ExchangeCookieHandler` does not store any state it is generally not useful to have multiple `ExchangeCookieHandler` instances (as they would access the same data, anyway).
-
-## Example
-
-The following three routes will each do two invocations of an echo REST service. In the first route (without a cookie handler) each invocation will get a new session. For the second route all invocations will share a session. For the third route the first, and the second invocation within the route share a session, but different (even parallel) invocations of the route will not share a session.
+**YAML**
 
 ```yaml
 - route:
     from:
-      uri: direct://proxy
+      uri: direct:orders
       steps:
+        - setBody:
+            expression:
+              simple:
+                expression: '{ "user": "{{shop.user}}" }'
         - to:
-            uri: cxfrs://bean://rsClientProxy
-        - convertBodyTo:
-            type: java.lang.String
-        - to:
-            uri: cxfrs://bean://rsClientProxy
-- route:
-    from:
-      uri: direct://proxyinstance
-      steps:
-        - to:
-            uri: cxfrs://bean://rsClientProxy
+            uri: http://shop:8080/login
             parameters:
-              cookieHandler: "#instanceCookieHandler"
-        - convertBodyTo:
-            type: java.lang.String
+              httpMethod: POST
+              cookieHandler: "#bean:session"
         - to:
-            uri: cxfrs://bean://rsClientProxy
+            uri: http://shop:8080/orders
             parameters:
-              cookieHandler: "#instanceCookieHandler"
-- route:
-    from:
-      uri: direct://proxyexchange
-      steps:
+              httpMethod: GET
+              cookieHandler: "#bean:session"
         - to:
-            uri: cxfrs://bean://rsClientProxy
-            parameters:
-              cookieHandler: "#exchangeCookieHandler"
-        - convertBodyTo:
-            type: java.lang.String
-        - to:
-            uri: cxfrs://bean://rsClientProxy
-            parameters:
-              cookieHandler: "#exchangeCookieHandler"
+            uri: log:orders
 ```
 
-Both `CookieHandler` implementations support setting a CookiePolicy to control the policy for storing cookies. Default is `CookiePolicy.ACCEPT_ORIGINAL_SERVER`.
+The cookies are in the exchange. The next message starts without cookies, also when both are in progress at the same time. One bean is enough for all routes.
 
-## Cookies and EIPs
+This option works the same in the components HTTP, Netty HTTP, Undertow, [CXF-RS](../components/4.22.x/cxfrs-component.md), [CXF](../components/4.22.x/cxf-component.md) and [OData](../components/next/odata-component.md).
 
-Some EIPs like [Multicast](../components/4.22.x/eips/multicast-eip.md) or [Split](../components/4.22.x/eips/split-eip.md) create multiple exchanges from a single one. If no `org.apache.camel.http.base.cookie.ExchangeCookieHandler` is used before this, each multicast or splitter branch will have its own cookie store. This will not be the case if the first invocation of one of the endpoints using the cookie handler is before the multicast, because in this case the cookie store will be attached to the original exchange, and the exchanges created by the multicast will copy the reference to this cookie store so there is effectively a shared cookie store across branches. As a workaround, you can call a `cookieHandler.getCookieStore(exchange)` e.g. by setting this to some dummy header.
+## One session for all messages
 
-## Component Developers
+When all calls use the same account, one login can be enough for all messages. The class `InstanceCookieHandler` keeps the cookies in the bean itself, so all endpoints that use this bean are in one session, like the tabs of one browser:
 
-If you want to develop a HTTP based component that is supposed to participate in a session you have to add the following parts to your code:
+```properties
+camel.beans.shop = #class:org.apache.camel.http.base.cookie.InstanceCookieHandler
+```
 
-1.  Include a build reference to `camel-http-base` (if it is not already there)
+For two servers or two accounts, make two beans.
+
+ 
+| You want | Set |
+| --- | --- |
+| A session for each message | `cookieHandler` with an `ExchangeCookieHandler` |
+| One session for the endpoints that you choose | `cookieHandler` with an `InstanceCookieHandler` |
+| One session for all `http` endpoints | `camel.component.http.cookieStore = #class:org.apache.hc.client5.http.cookie.BasicCookieStore` |
+| One session for a Vert.x HTTP endpoint | `sessionManagement=true` |
+| No cookies | `camel.component.http.cookieManagementDisabled = true` |
+
+Both cookie handlers only send a cookie to the server that it came from. To change that, call `setCookiePolicy` with a `java.net.CookiePolicy`.
+
+## With Split and Multicast
+
+[Split](../components/4.22.x/eips/split-eip.md) and [Multicast](../components/4.22.x/eips/multicast-eip.md) make a new exchange for each part. With an `ExchangeCookieHandler`:
+
+-   When the route already made a call with the cookie handler, for example to log in, all parts share this session.
     
-2.  Add a `cookieHandler` parameter to the endpoint class (together with getter and setter)
-    
-3.  Before your code does the HTTP call, if a cookie handler is set on the endpoint perform a `cookieHandler.loadCookies(exchange, uri)` call. It will return a `Map<String, List<String>>` containing the headers that need to be sent to the server. The details how you need to send these headers to the server depend on the underlying HTTP API you are using.
-    
-4.  After your code does receive the HTTP response if a cookie handler is set on the endpoint perform a `cookieHandler.storeCookies(exchange, uri, m)` call. `m` is a `Map<String, List<String>>` containing the HTTP headers returned from the server.
+-   When the first call is inside the part, each part has its own session.
     
 
-> **Note**
-> Some APIs provide more direct support for cookie handling. In this case it might be easier to get the underlying `java.net.CookieStore` with a `cookieHandler.getCookieStore(exchange)` call and handle the cookies using the cookie interface provided by the underlying library.
+To share a session that starts inside the parts, make the cookie store before them, in a [processor](processor.md): `cookieHandler.getCookieStore(exchange)`.
+
+## In your own component
+
+To support cookie handlers in an HTTP component that you write:
+
+1.  Add the dependency `camel-http-base`, and an option `cookieHandler` to the endpoint.
+    
+2.  Before the HTTP call, call `cookieHandler.loadCookies(exchange, uri)`. It returns a `Map<String, List<String>>` with the headers to send.
+    
+3.  After the HTTP call, call `cookieHandler.storeCookies(exchange, uri, headers)` with the headers of the response.
+    
+
+When the HTTP client can use a `java.net.CookieStore`, give it the one of `cookieHandler.getCookieStore(exchange)` instead.

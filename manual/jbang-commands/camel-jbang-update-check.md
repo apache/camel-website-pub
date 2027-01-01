@@ -2,7 +2,7 @@
 
 Check what an update of a Camel project to a newer version brings, without changing the project
 
-Guide: [Camel CLI - Export to Maven](../camel-jbang-projects.md)
+Guide: [Camel CLI - Versions and Upgrades](../camel-jbang-upgrade.md)
 
 ## Usage
 

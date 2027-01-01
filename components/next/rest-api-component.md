@@ -1,6 +1,6 @@
 # REST API
 
-The REST API component is used for providing Swagger API of the REST services which has been defined using the rest-dsl in Camel.
+Serves the OpenAPI document of the REST services that you build with the [Rest DSL](../../manual/rest-dsl.md).
 
 -   **Category**: Core, REST
 -   **Use it as**: Consumer only (`from`)
@@ -47,6 +47,39 @@ Jump to: [Endpoint Options](#_generated_endpoint) (6) | [Component Options](#_ge
 ## Usage
 
 You do not use the `rest-api` endpoint in a route yourself. The [Rest DSL](../../manual/rest-dsl.md) creates a route from it when the REST configuration has an `apiContextPath`. That route serves the OpenAPI document of the REST services at that path. It needs the `camel-openapi-java` component on the classpath.
+
+**Java**
+
+```java
+restConfiguration().apiContextPath("/api-doc");
+
+rest("/orders")
+    .get("/{id}").to("direct:getOrder");
+
+from("direct:getOrder")
+    .setBody(simple("Order ${header.id}"));
+```
+
+**XML**
+
+```xml
+<camel>
+  <restConfiguration apiContextPath="/api-doc"/>
+  <rest path="/orders">
+    <get path="/{id}">
+      <to uri="direct:getOrder"/>
+    </get>
+  </rest>
+  <route>
+    <from uri="direct:getOrder"/>
+    <setBody>
+      <simple>Order ${header.id}</simple>
+    </setBody>
+  </route>
+</camel>
+```
+
+**YAML**
 
 ```yaml
 - restConfiguration:

@@ -105,17 +105,18 @@ from("direct:sample")
 **XML**
 
 ```xml
-<route>
-    <from uri="direct:start"/>
-    <wireTap uri="direct:sample"/>
-    <to uri="direct:regularProcessing"/>
-</route>
-
-<route>
-    <from uri="direct:sample"/>
-    <sample messageFrequency="10"/>
-    <to uri="direct:sampleProcessing"/>
-</route>
+<routes>
+  <route>
+      <from uri="direct:start"/>
+      <wireTap uri="direct:sample"/>
+      <to uri="direct:regularProcessing"/>
+  </route>
+  <route>
+      <from uri="direct:sample"/>
+      <sample messageFrequency="10"/>
+      <to uri="direct:sampleProcessing"/>
+  </route>
+</routes>
 ```
 
 **YAML**

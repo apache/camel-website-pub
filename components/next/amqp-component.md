@@ -54,7 +54,7 @@ The version comes from the BOM of your runtime, see [Adding Camel to an existing
 amqp:[queue:|topic:]destinationName[?options]
 ```
 
-Jump to: [Endpoint Options](#_generated_endpoint) (106) | [Component Options](#_generated_component) (122) | [Message Headers](#_generated_headers) (20) | [Message Body](#_generated_body)
+Jump to: [Endpoint Options](#_generated_endpoint) (106) | [Component Options](#_generated_component) (122) | [Message Headers](#_generated_headers) (21) | [Message Body](#_generated_body)
 
 The destination name is the AMQP 1.0 address of a queue or a topic. The component has no exchange or routing key: those are AMQP 0-9-1 concepts of RabbitMQ. To send to a RabbitMQ exchange with a routing key, use the [Spring RabbitMQ](spring-rabbitmq-component.md) component, such as `spring-rabbitmq:orders?routingKey=eu`.
 
@@ -233,6 +233,8 @@ The AMQP component sends and receives JMS messages with the Qpid JMS client, whi
 A client that reads only `data` sections gets no body from a text message. To send the body as a `data` section, set `jmsMessageType=Bytes`, or convert the body to `byte[]` before the `amqp` endpoint.
 
 A received message with a `data` section becomes a `BytesMessage`, and the body is a `byte[]`. When the content type of the message is text, such as `text/plain` or `application/json`, it becomes a `TextMessage` with a `String` body instead. An `amqp-value` with a string becomes a `TextMessage` as well.
+
+The AMQP `content-type` property is mapped to the `CamelAmqpContentType` header by the consumer (regardless of `includeAmqpAnnotations`). On the producer, `CamelAmqpContentType` sets the AMQP `content-type` property only when sending a `BytesMessage` (an AMQP `data` section, such as a `byte[]` body or with `jmsMessageType=Bytes`); it is ignored for other JMS message types because AMQP 1.0 recommends setting `content-type` only on `data` sections.
 
 The message headers become JMS properties, which Qpid JMS sends as AMQP application properties. The default `jmsKeyFormatStrategy` writes `.` and `-` in a header name as `_DOT_` and `_HYPHEN_`, so a client that is not JMS sees those names.
 
@@ -1027,6 +1029,7 @@ The AMQP component supports the following message header(s), which is/are listed
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **JMS\_AMQP\_MA\_** (consumer) Constant: [`JMS_AMQP_MA_PREFIX`](https://javadoc.io/doc/org.apache.camel/camel-amqp/latest/org/apache/camel/component/amqp/AMQPConstants.html#JMS_AMQP_MA_PREFIX) | The prefix of the headers that hold the message annotations of the received AMQP message: one header per annotation, named JMS\_AMQP\_MA\_ followed by the annotation name (such as JMS\_AMQP\_MA\_x-opt-jms-dest). Set only when includeAmqpAnnotations is enabled. |  | Object |
+| **CamelAmqpContentType** (common) Constant: [`CONTENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-amqp/latest/org/apache/camel/component/amqp/AMQPConstants.html#CONTENT_TYPE) | The AMQP content-type property of the message (such as application/json or text/plain). The consumer sets it from the received AMQP message, and the producer sets the AMQP content-type of the sent message from it when sending a BytesMessage (a data section, such as with jmsMessageType=Bytes). |  | String |
 | **CamelJmsDestination** (producer) Constant: [`JMS_DESTINATION`](https://javadoc.io/doc/org.apache.camel/camel-amqp/latest/org/apache/camel/component/jms/JmsConstants.html#JMS_DESTINATION) | The destination to send the message to, instead of the destination of the endpoint. Takes precedence over CamelJmsDestinationName. The producer removes the header. |  | Destination |
 | **CamelJmsDestinationName** (producer) Constant: [`JMS_DESTINATION_NAME`](https://javadoc.io/doc/org.apache.camel/camel-amqp/latest/org/apache/camel/component/jms/JmsConstants.html#JMS_DESTINATION_NAME) | The name of the queue or topic to send the message to, instead of the destination of the endpoint. The producer removes the header. |  | String |
 | **CamelJMSDestinationProduced** (common) Constant: [`JMS_DESTINATION_NAME_PRODUCED`](https://javadoc.io/doc/org.apache.camel/camel-amqp/latest/org/apache/camel/component/jms/JmsConstants.html#JMS_DESTINATION_NAME_PRODUCED) | The name of the queue or topic the message was sent to. |  | String |

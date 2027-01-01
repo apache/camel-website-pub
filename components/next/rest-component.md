@@ -1,8 +1,9 @@
 # REST
 
-The REST component allows defining REST endpoints (consumer) using the Rest DSL and plugin to other Camel components as the REST transport.
+Call REST services with the HTTP method and the path, such as `to("rest:get:orders/{id}")`. Camel fills in the `{id}` for each message.
 
-The REST component can also be used as a client (producer) to call REST services.
+> **Tip**
+> To _build_ a REST service, use the [Rest DSL](../../manual/rest-dsl.md). Not sure which component is right for a call? See [Which one should I use](../../manual/choosing.md#_http) for HTTP.
 
 -   **Category**: Core, REST
 -   **Use it as**: Consumer (`from`) and producer (`to`)
@@ -44,87 +45,31 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## URI format
-
-```
-rest://method:path[:uriTemplate]?[options]
-```
-
 Jump to: [Endpoint Options](#_generated_endpoint) (19) | [Component Options](#_generated_component) (8) | [Message Headers](#_generated_headers) (7) | [Message Body](#_generated_body)
 
-## Supported REST components
+## Example
 
-The following components support the REST consumer (Rest DSL):
-
--   camel-netty-http
-    
--   camel-jetty
-    
--   camel-servlet
-    
--   camel-undertow
-    
--   camel-platform-http
-    
-
-The following components support the REST producer:
-
--   camel-http
-    
--   camel-netty-http
-    
--   camel-undertow
-    
--   camel-vertx-http
-    
-
-## Usage
-
-### Rest component or Rest DSL
-
-The [Rest DSL](../../manual/rest-dsl.md) (`rest()`) creates a route that starts from a `rest:` endpoint. It also adds these features to that route:
-
--   binding between JSON or XML and POJOs (`bindingMode`, `type` and `outType`)
-    
--   client request and response validation (`clientRequestValidation` and `clientResponseValidation`)
-    
--   CORS headers and the answer to `OPTIONS` requests (`enableCORS`)
-    
--   default values of query parameters
-    
--   the OpenAPI document of the service (with `camel-openapi-java`)
-    
-
-A route that starts with `from("rest:…​")` gets none of these features. It is a plain HTTP consumer on the REST transport (such as `platform-http`), and the route gets the request body as it is. Use the Rest DSL to build a REST service.
-
-`to("rest:…​")` is the REST client. It has a binding of its own, see [Rest producer binding](#_rest_producer_binding).
-
-### Path and uriTemplate syntax
-
-The path and uriTemplate option is defined using a REST syntax where you define the REST context path using support for parameters.
-
-> **Tip**
-> If no uriTemplate is configured then `path` option works the same way.
->
-> It does not matter if you configure only `path` or if you configure both options. Though configuring both a path and uriTemplate is a more common practice with REST.
-
-The following is a Camel route using a path only
+This route gets the number of an order, and asks the service for this order:
 
 **Java**
 
 ```java
-from("rest:get:hello")
-  .transform().constant("Bye World");
+from("direct:getOrder")
+    .setHeader("id", simple("${body}"))
+    .to("rest:get:orders/{id}")
+    .log("Order: ${body}");
 ```
 
 **XML**
 
 ```xml
 <route>
-  <from uri="rest:get:hello"/>
-  <transform>
-    <constant>Bye World</constant>
-  </transform>
+  <from uri="direct:getOrder"/>
+  <setHeader name="id">
+    <simple>${body}</simple>
+  </setHeader>
+  <to uri="rest:get:orders/{id}"/>
+  <log message="Order: ${body}"/>
 </route>
 ```
 
@@ -133,163 +78,54 @@ from("rest:get:hello")
 ```yaml
 - route:
     from:
-      uri: rest:get:hello
+      uri: direct:getOrder
       steps:
-        - transform:
-            expression:
-              constant:
-                expression: "Bye World"
-```
-
-And the following route uses a parameter which is mapped to a Camel header with the key "me".
-
-**Java**
-
-```java
-from("rest:get:hello/{me}")
-  .transform().simple("Bye ${header.me}");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="rest:get:hello/{me}"/>
-  <transform>
-    <simple>Bye ${header.me}</simple>
-  </transform>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: rest:get:hello/{me}
-      steps:
-        - transform:
+        - setHeader:
+            name: id
             expression:
               simple:
-                expression: "Bye ${header.me}"
-```
-
-The following examples have configured a base path as "hello" and then have two REST services configured using uriTemplates.
-
-**Java**
-
-```java
-from("rest:get:hello:/{me}")
-  .transform().simple("Hi ${header.me}");
-
-from("rest:get:hello:/french/{me}")
-  .transform().simple("Bonjour ${header.me}");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="rest:get:hello:/{me}"/>
-  <transform>
-    <simple>Hi ${header.me}</simple>
-  </transform>
-</route>
-<route>
-  <from uri="rest:get:hello:/french/{me}"/>
-  <transform>
-    <simple>Bonjour ${header.me}</simple>
-  </transform>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: rest:get:hello:/{me}
-      steps:
-        - transform:
-            expression:
-              simple:
-                expression: "Hi ${header.me}"
-- route:
-    from:
-      uri: rest:get:hello:/french/{me}
-      steps:
-        - transform:
-            expression:
-              simple:
-                expression: "Bonjour ${header.me}"
-```
-
-## Examples
-
-### Rest producer examples
-
-You can use the REST component to call REST services like any other Camel component.
-
-For example, to call a REST service on using `hello/{me}` you can do
-
-**Java**
-
-```java
-from("direct:start")
-  .to("rest:get:hello/{me}");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:start"/>
-  <to uri="rest:get:hello/{me}"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
+                expression: "${body}"
         - to:
-            uri: rest:get:hello/{me}
+            uri: rest:get:orders/{id}
+        - log:
+            message: "Order: ${body}"
 ```
 
-And then the dynamic value `{me}` is mapped to a header or variable with the same name. So to call this REST service, you can send an empty message body and a header as shown:
+The address of the service is in `application.properties`:
 
-_Java-only: Java test API (ProducerTemplate)_
-
-```java
-template.sendBodyAndHeader("direct:start", null, "me", "Donald Duck");
+```properties
+camel.component.rest.host = https://shop.example.com/api
 ```
 
-Instead of a header you can also use exchange variable such as:
+For order 7, Camel sends `GET https://shop.example.com/api/orders/7`. The body of the message is the answer then, and the header `CamelHttpResponseCode` has the status.
 
-_Java-only: Java test API (ProducerTemplate)_
+![How Camel makes the request. The method GET comes from the URI, the address https://shop.example.com/api from application.properties. In the path orders/id and in the query, Camel fills in the headers id and status of the message. So it sends GET https://shop.example.com/api/orders/7?status=open](_images/rest-request.svg)
 
-```java
-String response = template.withVariable("me", "Donald Duck").to("direct:start").request(String.class);
-```
+Camel takes each `{name}` from the header with this name, or from the variable with this name when there is no header. Other places, such as an exchange property, do not work.
 
-The Rest producer needs to know the hostname and port of the REST service, which you can configure using the host option as shown:
+  
+| When there is no value | What Camel sends | What to do |
+| --- | --- | --- |
+| In the path: `orders/{id}` | The text `{id}`. The log has a warning, and the service most likely answers with 404 | Set the header or the variable before the call |
+| In the query: `status={status}` | The text `{status}`, without a warning | Write `{status?}` when it is optional. Then Camel leaves the parameter out |
+
+## Values in the Query
+
+Write them into the URI as usual:
 
 **Java**
 
 ```java
-from("direct:start")
-  .to("rest:get:hello/{me}?host=myserver:8080/foo");
+from("direct:listOrders")
+    .to("rest:get:orders?status={status}&page={page?}&limit=10");
 ```
 
 **XML**
 
 ```xml
 <route>
-  <from uri="direct:start"/>
-  <to uri="rest:get:hello/{me}?host=myserver:8080/foo"/>
+  <from uri="direct:listOrders"/>
+  <to uri="rest:get:orders?status={status}&amp;page={page?}&amp;limit=10"/>
 </route>
 ```
 
@@ -298,135 +134,290 @@ from("direct:start")
 ```yaml
 - route:
     from:
-      uri: direct:start
-      steps:
-        - to:
-            uri: rest:get:hello/{me}
-            parameters:
-              host: "myserver:8080/foo"
-```
-
-Instead of using the host option, you can configure the host on the `restConfiguration` as shown:
-
-_Java-only: Java programmatic REST configuration API_
-
-```java
-restConfiguration().host("myserver:8080/foo");
-
-from("direct:start")
-  .to("rest:get:hello/{me}");
-```
-
-You can use the `producerComponent` to select which Camel component to use as the HTTP client, for example to use http, you can do:
-
-_Java-only: Java programmatic REST configuration API_
-
-```java
-restConfiguration().host("myserver:8080/foo").producerComponent("http");
-
-from("direct:start")
-  .to("rest:get:hello/{me}");
-```
-
-The parameters of the endpoint URI that are not options of the rest endpoint are sent as query parameters of the request, except the options of the component that sends the request. For example, with http as the producer component, the following route calls `http://myserver:8080/foo/hello/{me}?page=2`, and logs in with the `authUsername` and `authPassword` options of the http component. This is the same whether the producer component is set with the `producerComponentName` option, with the `producerComponent` of the rest configuration, or is detected automatically. To send a query parameter that has the same name as an option of the producer component, set it in the `queryParameters` option.
-
-_Java-only: Java programmatic REST configuration API_
-
-```java
-restConfiguration().host("myserver:8080/foo").producerComponent("http");
-
-from("direct:start")
-  .to("rest:get:hello/{me}?page=2&authUsername=scott&authPassword=RAW(tiger)");
-```
-
-A query parameter can take its value from the message. Write the value as `{name}`, and the producer takes the value from the header `name`, or from the variable `name` when there is no such header. Write `\{name?}` for an optional parameter: the producer leaves it out when there is no value. A required `{name}` without a value is not left out: the request still has it, with the placeholder text as its value.
-
-The endpoint URI stays the same for every message, so use `to`, not `toD`. In XML, write `&` as `&amp;`.
-
-**Java**
-
-```java
-from("direct:orders")
-  .to("rest:get:orders?status={status}&page={page?}");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:orders"/>
-  <to uri="rest:get:orders?status={status}&amp;page={page?}"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:orders
+      uri: direct:listOrders
       steps:
         - to:
             uri: rest:get:orders
             parameters:
               status: "{status}"
               page: "{page?}"
+              limit: 10
 ```
 
-With the header `status` set to `open` and no `page`, the request has the query `status=open`.
+When the header `status` is `open`, and there is no `page`, Camel sends `GET .../orders?status=open&limit=10`.
 
-The REST component removes a trailing `/` from the path and the uriTemplate, so `rest:get:orders/` calls `orders`. To call a URL that must end with `/`, use an HTTP component with the full URL instead, such as `to("http://myserver:8080/orders/")`.
+Use `to` for this, and not `toD`: the address stays the same for each message, so Camel needs only one endpoint. A Simple expression such as `${header.status}` does not work in the query with `to`.
 
-### Rest producer binding
+**Options of the HTTP client.** Some names are options of the component that sends the request, such as `connectTimeout`, and they go to this component. To send a parameter with such a name to the service, put it into the option `queryParameters`. In Java and XML, it needs `RAW`:
 
-The REST producer supports binding using JSON or XML like the rest-dsl does.
-
-For example, to use jetty with JSON binding mode turned on, you can configure this in the REST configuration:
-
-_Java-only: Java programmatic REST configuration API_
+**Java**
 
 ```java
-restConfiguration().component("jetty").host("localhost").port(8080).bindingMode(RestBindingMode.json);
-
-from("direct:start")
-  .to("rest:post:user");
+from("direct:listSlow")
+    .to("rest:get:orders"
+        + "?queryParameters=RAW(connectTimeout=9&status={status})");
 ```
 
-Then when calling the REST service using the REST producer, it will automatically bind any POJOs to JSON before calling the REST service:
+**XML**
 
-_Java-only: Java POJO API (ProducerTemplate)_
+```xml
+<route>
+  <from uri="direct:listSlow"/>
+  <to uri="rest:get:orders?queryParameters=RAW(connectTimeout=9&amp;status={status})"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:listSlow
+      steps:
+        - to:
+            uri: rest:get:orders
+            parameters:
+              queryParameters: "connectTimeout=9&status={status}"
+```
+
+## JSON and Java Objects
+
+With `bindingMode=json`, Camel writes a Java object as JSON, and reads the answer into the class of `outType`. Without it, the body is sent as it is, and a Java object fails:
+
+**Java**
 
 ```java
-  UserPojo user = new UserPojo();
-  user.setId(123);
-  user.setName("Donald Duck");
+from("direct:readOrder")
+    .to("rest:get:orders/{id}?bindingMode=json&outType=com.example.Order")
+    .log("Title: ${body.title}");
 
-  template.sendBody("direct:start", user);
+from("direct:createOrder")
+    .to("rest:post:orders?bindingMode=json");
 ```
 
-In the example above we send a POJO instance `UserPojo` as the message body. And because we have turned on JSON binding in the REST configuration, then the POJO will be marshalled from POJO to JSON before calling the REST service.
+**XML**
 
-However, if you want to also perform binding for the response message (e.g., what the REST service sends back, as response) you would need to configure the `outType` option to specify what is the class name of the POJO to unmarshal from JSON to POJO.
+```xml
+<routes>
+  <route>
+    <from uri="direct:readOrder"/>
+    <to uri="rest:get:orders/{id}?bindingMode=json&amp;outType=com.example.Order"/>
+    <log message="Title: ${body.title}"/>
+  </route>
+  <route>
+    <from uri="direct:createOrder"/>
+    <to uri="rest:post:orders?bindingMode=json"/>
+  </route>
+</routes>
+```
 
-For example, if the REST service returns a JSON payload that binds to `com.foo.MyResponsePojo` you can configure this as shown:
+**YAML**
 
-_Java-only: Java programmatic REST configuration API_
+```yaml
+- route:
+    from:
+      uri: direct:readOrder
+      steps:
+        - to:
+            uri: rest:get:orders/{id}
+            parameters:
+              bindingMode: json
+              outType: com.example.Order
+        - log:
+            message: "Title: ${body.title}"
+- route:
+    from:
+      uri: direct:createOrder
+      steps:
+        - to:
+            uri: rest:post:orders
+            parameters:
+              bindingMode: json
+```
+
+-   For a list, write the class with `[]`, such as `outType=com.example.Order[]`. The body is a `List` then.
+    
+-   Without `outType`, Camel does not read the answer, and the body is the JSON text.
+    
+-   An answer with an error status is not read into the class.
+    
+-   You need `camel-jackson`. For XML, use `bindingMode=xml` and `camel-jaxb`.
+    
+
+## Errors, Timeouts and Login
+
+The `rest` component does not send the request itself. Another component does, which is [HTTP](http-component.md) by default. You can use all options of that component in the same URI:
+
+ 
+| What you need | How |
+| --- | --- |
+| Handle an error, such as 404 or 500 | The call fails with `HttpOperationFailedException`, which has the status and the answer. Use `onException`, see [HTTP](http-component.md) |
+| Go on with the route when there is an error | `throwExceptionOnFailure=false`. Then check the header `CamelHttpResponseCode` |
+| Do not wait for ever | `connectTimeout` and `responseTimeout`, in milliseconds |
+| Log in | `authMethod=Basic`, `authUsername` and `authPassword`, or a header such as `Authorization` |
+
+This route logs the status, also for an unknown order:
+
+**Java**
 
 ```java
-  restConfiguration().component("jetty").host("localhost").port(8080).bindingMode(RestBindingMode.json);
-
-  from("direct:start")
-    .to("rest:post:user?outType=com.foo.MyResponsePojo");
+from("direct:checkOrder")
+    .to("rest:get:orders/{id}?throwExceptionOnFailure=false"
+        + "&responseTimeout=5000")
+    .log("Status: ${header.CamelHttpResponseCode}");
 ```
 
-> **Important**
-> You must configure `outType` option if you want POJO binding to happen for the response messages received from calling the REST service.
+**XML**
 
-### More examples
+```xml
+<route>
+  <from uri="direct:checkOrder"/>
+  <to uri="rest:get:orders/{id}?throwExceptionOnFailure=false&amp;responseTimeout=5000"/>
+  <log message="Status: ${header.CamelHttpResponseCode}"/>
+</route>
+```
 
-See Rest DSL, which offers more examples and how you can use the Rest DSL to define those in a nicer, restful way.
+**YAML**
 
-There is a **camel-example-servlet-rest-tomcat** example in the Apache Camel distribution, that demonstrates how to use the Rest DSL with Servlet as transport that can be deployed on Apache Tomcat, or similar web containers.
+```yaml
+- route:
+    from:
+      uri: direct:checkOrder
+      steps:
+        - to:
+            uri: rest:get:orders/{id}
+            parameters:
+              throwExceptionOnFailure: false
+              responseTimeout: 5000
+        - log:
+            message: "Status: ${header.CamelHttpResponseCode}"
+```
+
+> **Note**
+> As with the HTTP component, Camel sends the headers of the message to the service too. Remove what the service should not see with [Remove Headers](eips/removeHeaders-eip.md).
+
+## The Address of the Service
+
+ 
+| You call | Set the address |
+| --- | --- |
+| One service | `camel.component.rest.host` in `application.properties`, as in the example |
+| Several services | The option `host` of each endpoint, such as `rest:get:orders/{id}?host={{shop.url}}`. It wins over the first one |
+
+The address has the scheme, the host and the port, and can end with a path, such as `/api`. Without a scheme, Camel uses `http`. When there is no address, the route does not start. The address can also come from the configuration of the Rest DSL (`camel.rest.host` and `camel.rest.port`), but this is mostly for your own services.
+
+Camel removes a `/` at the end of the path: `rest:get:orders/` calls `orders`. When the service needs the `/`, use the HTTP component with the whole URL.
+
+## The HTTP Client
+
+Camel needs one of these components to send the requests:
+
+  
+| Component | JAR | Note |
+| --- | --- | --- |
+| [HTTP](http-component.md) | `camel-http` | Use this one, if you have no reason for another |
+| [Vert.x HTTP Client](vertx-http-component.md) | `camel-vertx-http` | Does not block a thread while it waits for the answer |
+| [Undertow](undertow-component.md) | `camel-undertow` |  |
+| [Netty HTTP](netty-http-component.md) | `camel-netty-http` |  |
+
+Camel uses one that your application uses already. Otherwise, it takes the first one of the table that it finds. To choose one yourself, set `camel.component.rest.producer-component-name`. The Camel CLI adds `camel-http` for you.
+
+> **Note**
+> The HTTP component sends no body with a `GET`. The other three do, when the message has one, and some services refuse this. Then set the body to `null` before the call.
+
+## Check the Calls Against an OpenAPI Document
+
+When you have the OpenAPI document of the service, Camel can check at the start that the service has this method and path. So you find a typo before the first message. Add `camel-openapi-java`, and set the option `apiDoc`:
+
+**Java**
+
+```java
+from("direct:getChecked")
+    .to("rest:get:orders/{id}?apiDoc=shop-api.json");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="direct:getChecked"/>
+  <to uri="rest:get:orders/{id}?apiDoc=shop-api.json"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:getChecked
+      steps:
+        - to:
+            uri: rest:get:orders/{id}
+            parameters:
+              apiDoc: shop-api.json
+```
+
+With a wrong path, the route does not start: `OpenApi api-doc does not contain operation for get:/order/{id}`. Camel does not check the bodies.
+
+To call an operation by its name in the document (the `operationId`), use the [REST OpenApi](rest-openapi-component.md) component.
+
+## Build a REST Service
+
+A route can also start with `from("rest:…​")`, and then it answers requests:
+
+**Java**
+
+```java
+from("rest:get:hello/{name}")
+    .setBody(simple("Hello ${header.name}"));
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="rest:get:hello/{name}"/>
+  <setBody>
+    <simple>Hello ${header.name}</simple>
+  </setBody>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: rest:get:hello/{name}
+      steps:
+        - setBody:
+            expression:
+              simple:
+                expression: "Hello ${header.name}"
+```
+
+This is fine for something small. For a real service, use the [Rest DSL](../../manual/rest-dsl.md), which makes such routes for you, and can do much more:
+
+  
+|  | Rest DSL | `from("rest:…​")` |
+| --- | --- | --- |
+| Path parameters as headers | Yes | Yes |
+| JSON or XML to Java objects | Yes | No |
+| Check the requests and the responses | Yes | No |
+| CORS, for calls from a browser | Yes | No |
+| Default values of query parameters | Yes | No |
+| OpenAPI document | Yes | No |
+
+Both need an HTTP server: [Platform HTTP](platform-http-component.md), which most applications have, [Servlet](servlet-component.md), [Jetty](jetty-component.md), [Undertow](undertow-component.md), [Netty HTTP](netty-http-component.md) or [CoAP](coap-component.md).
+
+## URI Format
+
+```
+rest:method:path[:uriTemplate][?options]
+```
+
+The `method` is `get`, `post`, `put`, `patch`, `delete` or another HTTP method. Most of the time, `method` and `path` are all you need. You can also split the path into two parts: `rest:get:orders:{id}` is the same as `rest:get:orders/{id}`.
 
 ## Configuring Options
 

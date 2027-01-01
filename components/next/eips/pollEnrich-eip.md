@@ -277,31 +277,32 @@ from("direct:pollOne")
 **XML**
 
 ```xml
-<route>
-    <from uri="timer:files?repeatCount=1"/>
-    <setBody>
-        <constant>start</constant>
-    </setBody>
-    <loop doWhile="true">
-        <simple>${body} != null</simple>
-        <enrich>
-            <constant>direct:pollOne</constant>
-        </enrich>
-        <filter>
-            <simple>${body} != null</simple>
-            <to uri="direct:processFile"/>
-        </filter>
-    </loop>
-    <log message="All files are processed"/>
-</route>
-
-<route>
-    <from uri="direct:pollOne"/>
-    <pollEnrich timeout="1000">
-        <constant>file:inbox</constant>
-    </pollEnrich>
-    <convertBodyTo type="java.lang.String"/>
-</route>
+<routes>
+  <route>
+      <from uri="timer:files?repeatCount=1"/>
+      <setBody>
+          <constant>start</constant>
+      </setBody>
+      <loop doWhile="true">
+          <simple>${body} != null</simple>
+          <enrich>
+              <constant>direct:pollOne</constant>
+          </enrich>
+          <filter>
+              <simple>${body} != null</simple>
+              <to uri="direct:processFile"/>
+          </filter>
+      </loop>
+      <log message="All files are processed"/>
+  </route>
+  <route>
+      <from uri="direct:pollOne"/>
+      <pollEnrich timeout="1000">
+          <constant>file:inbox</constant>
+      </pollEnrich>
+      <convertBodyTo type="java.lang.String"/>
+  </route>
+</routes>
 ```
 
 **YAML**

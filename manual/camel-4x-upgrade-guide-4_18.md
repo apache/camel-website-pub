@@ -5,10 +5,10 @@ This document is for helping you upgrade your Apache Camel application from Came
 > **Note**
 > [The Camel Upgrade Recipes project](https://github.com/apache/camel-upgrade-recipes/) provides automated assistance for some common migration tasks. Note that manual migration is still required. See the [documentation](camel-upgrade-recipes-tool.md) page for details.
 
-260 entries in this guide:
+261 entries in this guide:
 
 -   148 Breaking
--   101 Behavior change
+-   102 Behavior change
 -   5 Deprecation
 -   6 Good to know
 
@@ -205,6 +205,18 @@ Behavior change
 
 The endpoint options `authMethod=Bearer` and `authBearerToken` now send the token when the server asks for it. Before, only a token set in the `httpConfiguration` of the component was sent. With `authenticationPreemptive=true`, the token is now sent with the first request; before, the request failed with `IllegalStateException: Bearer token is null`. `authMethod=NTLM`, on the endpoint or in the `httpConfiguration` of the component, now authenticates with NTLM also when `authDomain` is not set. Before, the endpoint answered only Basic and Digest challenges with these credentials, and the component did not use them. If the server asks for Basic credentials, remove `authMethod=NTLM`.
 
+### camel-http, camel-netty-http, camel-vertx-http - optimized toD keeps percent-encoded characters of the path
+
+Behavior change
+
+A `toD` that camel-http, camel-netty-http or camel-vertx-http optimizes no longer decodes the path of its uri for the `CamelHttpPath` header. So it can send `/a%2Fb` as it is, which could be sent as `/a/b` before. An optimized `enrich` and an optimized `wireTap` can change in the same way. The optimization is enabled by default: see the section "Using optimized components with toD" of the [toD EIP](../components/4.22.x/eips/toD-eip.md).
+
+Before, such a `toD` decoded `%252F` in the path to `%2F`. If its uri has a value encoded twice so that the server gets `%2F`, the server can now get `%252F`. In that case, encode the value once. A space of the path is `%20` in the `CamelHttpPath` header. With camel-netty-http, the path in the `CamelHttpUrl` header can change in the same way.
+
+camel-vertx-http now sends the path as it is, also for a plain `to`, when the address has an explicit port: a `CamelHttpPath` or `CamelHttpUri` header with `/a%2Fb` is sent as `/a%2Fb`, where it was sent as `/a/b` before. An address without a port was already sent with the path as it is. This is how camel-vertx-http works since 4.21.
+
+A plain `to`, and a `toD` without the optimization, can still send `/a%2Fb` as `/a/b` with camel-http and camel-netty-http. Camel can still decode the path when it normalizes the uri of an endpoint. A `toD` that camel-undertow optimizes still decodes the path that it takes from its uri. A class of your own that extends `HttpSendDynamicAware` of camel-http-base can get the raw path too. It can override `parsePath` to keep the decoded path.
+
 ### camel-http-starter - the SSL bundle of the HTTP component and its options are applied
 
 Breaking
@@ -327,7 +339,7 @@ The `SecurityAuthenticator` and `SecurityConstraint` of a `securityConfiguration
 
 Behavior change
 
-The inclusions and exclusions of a `SecurityConstraintMapping` are matched against the request path relative to the context path of the endpoint, for example `/admin/x` for a request to `/api/admin/x` on `netty-http:http://0.0.0.0:8080/api`. When the context path ended with a slash, as in `netty-http:http://0.0.0.0:8080/` or `netty-http:http://0.0.0.0:8080/api/`, the relative path had no leading slash (`admin/x`), so patterns that start with a slash, such as `/` **and `/admin/`**, did not match it. The relative path now keeps its leading slash, and the patterns match the same requests whether or not the context path ends with a slash. The requests that such a pattern restricts now need valid credentials, and answer with status 401 without them. A request path that only shares a prefix with the context path, such as `/apix` below `/api/`, is not relative to it and is matched as a whole.
+The inclusions and exclusions of a `SecurityConstraintMapping` are matched against the request path relative to the context path of the endpoint, for example `/admin/x` for a request to `/api/admin/x` on `netty-http:http://0.0.0.0:8080/api`. When the context path ended with a slash, as in `netty-http:http://0.0.0.0:8080/` or `netty-http:http://0.0.0.0:8080/api/`, the relative path had no leading slash (`admin/x`), so patterns that start with a slash, such as `/*` and `/admin/*`, did not match it. The relative path now keeps its leading slash, and the patterns match the same requests whether or not the context path ends with a slash. The requests that such a pattern restricts now need valid credentials, and answer with status 401 without them. A request path that only shares a prefix with the context path, such as `/apix` below `/api/`, is not relative to it and is matched as a whole.
 
 The route of a request is now selected by the path of its request target only: the path of the URI for an absolute-form target (`GET [http://host:8080/api/x](http://host:8080/api/x) HTTP/1.1`), and the target itself for an origin-form target (`GET /api/x HTTP/1.1`). Before, the consumer removed the part of the request target up to the first `:` followed by its port, which is meant for the host and port of an absolute-form target, also from an origin-form target. An absolute-form target that is not a valid URI now answers with status 404.
 

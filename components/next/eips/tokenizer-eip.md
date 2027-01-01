@@ -10,32 +10,6 @@ The Tokenizer EIP provides support to tokenize (chunk) larger blocks of text int
 
 This EIP uses the [LangChain4j document splitter](https://docs.langchain4j.dev/tutorials/rag/#document-splitter) to handle chunking.
 
-## Supported Splitters
-
-The following type of splitters is supported:
-
--   By paragraph: using the DSL `tokenizer().byParagraph()`
-    
--   By sentence: using the DSL `tokenizer().bySentence()`
-    
--   By word: using the DSL `tokenizer().byWord()`
-    
--   By line: using the DSL `tokenizer().byLine()`
-    
--   By character: using the DSL `tokenizer().byCharacter()`
-    
-
-## Supported Tokenizers
-
-The following tokenizers are supported:
-
--   OpenAI: using `LangChain4jTokenizerDefinition.TokenizerType.OPEN_AI`
-    
--   Azure: using `LangChain4jTokenizerDefinition.TokenizerType.AZURE`
-    
--   Qwen: using `LangChain4jTokenizerDefinition.TokenizerType.QWEN`
-    
-
 ## Example
 
 The tokenization creates a composite message (an array of Strings). This composite message can be split using the [Split EIP](split-eip.md) so that each text segment is sent separately to an endpoint.
@@ -148,6 +122,32 @@ from("direct:start")
               - to:
                   uri: mock:result
 ```
+
+## Supported Splitters
+
+The following type of splitters is supported:
+
+-   By paragraph: using the DSL `tokenizer().byParagraph()`
+    
+-   By sentence: using the DSL `tokenizer().bySentence()`
+    
+-   By word: using the DSL `tokenizer().byWord()`
+    
+-   By line: using the DSL `tokenizer().byLine()`
+    
+-   By character: using the DSL `tokenizer().byCharacter()`
+    
+
+## Supported Tokenizers
+
+The following tokenizers are supported:
+
+-   OpenAI: using `LangChain4jTokenizerDefinition.TokenizerType.OPEN_AI`
+    
+-   Azure: using `LangChain4jTokenizerDefinition.TokenizerType.AZURE`
+    
+-   Qwen: using `LangChain4jTokenizerDefinition.TokenizerType.QWEN`
+    
 
 ## Dependencies
 

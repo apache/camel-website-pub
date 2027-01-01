@@ -2,7 +2,7 @@
 
 Lists the dependencies with newer versions, or a version other than the one Camel brings
 
-Guide: [Camel CLI - Export to Maven](../camel-jbang-projects.md)
+Guide: [Camel CLI - Dependencies and Vulnerabilities](../camel-jbang-dependencies.md)
 
 ## Usage
 

@@ -1,6 +1,6 @@
 # Exec
 
-The Exec component can be used to execute system commands.
+Runs a program of the operating system, such as `git` or a script of your own. The body of the message is the input of the program, and its output is the new body.
 
 -   **Category**: Core
 -   **Use it as**: Producer only (`to`)
@@ -42,28 +42,28 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## URI format
-
-```
-exec://executable[?options]
-```
-
 Jump to: [Endpoint Options](#_generated_endpoint) (12) | [Component Options](#_generated_component) (7) | [Message Headers](#_generated_headers) (11) | [Message Body](#_generated_body)
 
-Where `executable` is the name, or file path, of the system command that will be executed. If executable name is used (e.g. `exec:java`), the executable must be in the system path.
+## Example
 
-## Usage
-
-### Control headers
-
-Since Camel 4.20, the exec in-headers that override URI options (`CamelExecCommand*`, `CamelExecExitValues`, and `CamelExecUseStderrOnEmptyStdout`) are disabled by default. This prevents untrusted message sources from redirecting command execution. To use dynamic executable, arguments, working directory, or other command settings from headers, enable the opt-in flag on the endpoint or component:
+This route counts the words of a file on Linux or macOS:
 
 **Java**
 
 ```java
-from("direct:run")
-    .setHeader("CamelExecCommandArgs", constant("ARGS-WORK"))
-    .to("exec:echo?allowControlHeaders=true");
+from("direct:count")
+    .to("exec:wc?args=-w words.txt")
+    .log("${body}");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="direct:count"/>
+  <to uri="exec:wc?args=-w words.txt"/>
+  <log message="${body}"/>
+</route>
 ```
 
 **YAML**
@@ -71,248 +71,169 @@ from("direct:run")
 ```yaml
 - route:
     from:
-      uri: direct:run
+      uri: direct:count
+      steps:
+        - to:
+            uri: exec:wc
+            parameters:
+              args: "-w words.txt"
+        - log:
+            message: "${body}"
+```
+
+The log has `3 words.txt`.
+
+A program can also read the body, as its standard input. This route sorts the lines of each file:
+
+**Java**
+
+```java
+from("file:lists")
+    .to("exec:sort")
+    .to("file:sorted");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="file:lists"/>
+  <to uri="exec:sort"/>
+  <to uri="file:sorted"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: file:lists
+      steps:
+        - to:
+            uri: exec:sort
+        - to:
+            uri: file:sorted
+```
+
+## When the Program Fails
+
+> **Warning**
+> By default, your route goes on when the program fails. There is only an error in the log. Set `exitValues=0`, so that the message fails.
+
+ 
+| What happens | What you get |
+| --- | --- |
+| The program ends with an error | The header `CamelExecExitValue` has the number, which is not 0. The header `CamelExecStderr` has the error text. With `exitValues=0`, the message fails with an `ExecException` |
+| The program does not end | Camel waits for ever. Set `timeout`, in milliseconds. Then Camel stops the program, the header `CamelExecTimedOut` is `true`, and the message fails only when you also set `exitValues` |
+| There is no such program | The message fails with an `ExecException` |
+
+So this is a good start for a real route:
+
+**Java**
+
+```java
+from("direct:backup")
+    .to("exec:./backup.sh?exitValues=0&timeout=60000")
+    .log("Backup is done: ${body}");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="direct:backup"/>
+  <to uri="exec:./backup.sh?exitValues=0&amp;timeout=60000"/>
+  <log message="Backup is done: ${body}"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:backup
+      steps:
+        - to:
+            uri: exec:./backup.sh
+            parameters:
+              exitValues: 0
+              timeout: 60000
+        - log:
+            message: "Backup is done: ${body}"
+```
+
+## Arguments and the Shell
+
+ 
+| What you need | How |
+| --- | --- |
+| An argument with a space in it | Put it in quotes: `args=-m "first try"` |
+| Another folder | `workingDir=/data` |
+| The program writes its result to a file | `outFile=result.txt`. Then the body is the content of this file |
+| A pipe, `*`, or commands of the shell | Start the shell: `exec:sh?args=-c "ls *.txt | wc -l"`. On Windows: `exec:cmd?args=/C dir` |
+
+Camel starts the program itself and not with a shell. So a pipe in `args` is only text for the program.
+
+## Arguments From the Message
+
+Headers such as `CamelExecCommandArgs` can replace the options of the endpoint. Camel ignores them by default, and logs a warning. This is a protection, as headers often come from outside, such as from an HTTP request. When you set the header in your own route, turn them on with `allowControlHeaders=true`:
+
+**Java**
+
+```java
+from("direct:log")
+    .setHeader("CamelExecCommandArgs", constant("log --oneline -5"))
+    .to("exec:git?allowControlHeaders=true");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="direct:log"/>
+  <setHeader name="CamelExecCommandArgs">
+    <constant>log --oneline -5</constant>
+  </setHeader>
+  <to uri="exec:git?allowControlHeaders=true"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:log
       steps:
         - setHeader:
             name: CamelExecCommandArgs
             expression:
               constant:
-                expression: "ARGS-WORK"
+                expression: log --oneline -5
         - to:
-            uri: exec:echo
+            uri: exec:git
             parameters:
               allowControlHeaders: true
 ```
 
-When `allowControlHeaders` is `false` (the default), those in-headers on the exchange are ignored (they are not removed), and a WARN is logged once per exec endpoint. URI parameters such as `args` continue to work as before.
+> **Warning**
+> Never make the program or its arguments from data that comes from outside. Whoever can choose them can run any program on your server. Give such data to the program as the body instead.
 
-### Message body
+## The Result
 
-If the component receives an `in` message body that is convertible to `java.io.InputStream`, it is used to feed input to the executable via its standard input (`stdin`). After execution, [the message body](http://camel.apache.org/exchange.html) is the result of the execution. That is, an `org.apache.camel.component.exec.ExecResult` instance containing the `stdout`, `stderr`, _exit value_, and the _out file_.
+The body is an `ExecResult`. It becomes a `String`, a `byte[]`, an `InputStream` or an XML `Document` when you ask for it, such as with `${bodyAs(String)}` or `convertBodyTo`. In Java, it also has the output, the error text and the exit value.
 
-This component supports the following `ExecResult` [type converters](http://camel.apache.org/type-converter.html) for convenience:
+When a program writes its result to the error output, set `useStderrOnEmptyStdout=true`.
 
- 
-| From | To |
-| --- | --- |
-| `ExecResult` | `java.io.InputStream` |
-| `ExecResult` | `String` |
-| `ExecResult` | `byte []` |
-| `ExecResult` | `org.w3c.dom.Document` |
+## URI Format
 
-If an _out file_ is specified (in the endpoint via `outFile` or the message headers via `ExecBinding.EXEC_COMMAND_OUT_FILE`), the converters will return the content of the _out file_. If no _out file_ is used, then this component will convert the `stdout` of the process to the target type. When the process writes nothing to its output, the `String` converter gives an empty string, and the `byte []` converter an empty byte array. For more details, please refer to the [usage examples](#) below.
-
-## Examples
-
-### Executing word count (Linux)
-
-The example below executes `wc` (word count, Linux) to count the words in file `/usr/share/dict/words`. The word count (_output_) is written to the standard output stream of `wc`:
-
-**Java**
-
-```java
-// The body is an ExecResult instance, which can be auto-converted to String (stdout output)
-from("direct:exec")
-    .to("exec:wc?args=--words /usr/share/dict/words")
-    .to("log:result");
+```
+exec:executable[?options]
 ```
 
-**XML**
-
-```xml
-<!-- The body is an ExecResult instance, which can be auto-converted to String (stdout output) -->
-<route>
-  <from uri="direct:exec"/>
-  <to uri="exec:wc?args=--words /usr/share/dict/words"/>
-  <to uri="log:result"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-# The body is an ExecResult instance, which can be auto-converted to String (stdout output)
-- route:
-    from:
-      uri: direct:exec
-      steps:
-        - to:
-            uri: exec:wc
-            parameters:
-              args: "--words /usr/share/dict/words"
-        - to:
-            uri: log:result
-```
-
-### Executing `java`
-
-The example below executes `java` with two arguments: `-server` and `-version`, if `java` is in the system path.
-
-**Java**
-
-```java
-from("direct:exec")
-    .to("exec:java?args=-server -version");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:exec"/>
-  <to uri="exec:java?args=-server -version"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:exec
-      steps:
-        - to:
-            uri: exec:java
-            parameters:
-              args: "-server -version"
-```
-
-The example below executes `java` in `c:\temp` with three arguments: `-server`, `-version` and the system property `user.name`.
-
-**Java**
-
-```java
-from("direct:exec")
-    .to("exec:c:/program files/jdk/bin/java?args=-server -version -Duser.name=Camel&workingDir=c:/temp");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:exec"/>
-  <to uri="exec:c:/program files/jdk/bin/java?args=-server -version -Duser.name=Camel&amp;workingDir=c:/temp"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:exec
-      steps:
-        - to:
-            uri: "exec:c:/program files/jdk/bin/java"
-            parameters:
-              args: "-server -version -Duser.name=Camel"
-              workingDir: "c:/temp"
-```
-
-### Executing Ant scripts
-
-The following example executes [Apache Ant](http://ant.apache.org/) (Windows only) with the build file `CamelExecBuildFile.xml`, provided that `ant.bat` is in the system path, and that `CamelExecBuildFile.xml` is in the current directory.
-
-**Java**
-
-```java
-from("direct:exec")
-    .to("exec:ant.bat?args=-f CamelExecBuildFile.xml");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:exec"/>
-  <to uri="exec:ant.bat?args=-f CamelExecBuildFile.xml"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:exec
-      steps:
-        - to:
-            uri: exec:ant.bat
-            parameters:
-              args: "-f CamelExecBuildFile.xml"
-```
-
-In the next example, the `ant.bat` command redirects its output to `CamelExecOutFile.txt` with `-l`. The file `CamelExecOutFile.txt` is used as the _out file_ with `outFile=CamelExecOutFile.txt`. The example assumes that `ant.bat` is in the system path, and that `CamelExecBuildFile.xml` is in the current directory.
-
-**Java**
-
-```java
-// When outFile is specified, the ExecResult in the body converts to the content of that file
-from("direct:exec")
-    .to("exec:ant.bat?args=-f CamelExecBuildFile.xml -l CamelExecOutFile.txt&outFile=CamelExecOutFile.txt")
-    .to("log:result");
-```
-
-**XML**
-
-```xml
-<!-- When outFile is specified, the ExecResult in the body converts to the content of that file -->
-<route>
-  <from uri="direct:exec"/>
-  <to uri="exec:ant.bat?args=-f CamelExecBuildFile.xml -l CamelExecOutFile.txt&amp;outFile=CamelExecOutFile.txt"/>
-  <to uri="log:result"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-# When outFile is specified, the ExecResult in the body converts to the content of that file
-- route:
-    from:
-      uri: direct:exec
-      steps:
-        - to:
-            uri: exec:ant.bat
-            parameters:
-              args: "-f CamelExecBuildFile.xml -l CamelExecOutFile.txt"
-              outFile: CamelExecOutFile.txt
-        - to:
-            uri: log:result
-```
-
-### Executing `echo` (Windows)
-
-Commands such as `echo` and `dir` can be executed only with the command interpreter of the operating system. This example shows how to execute such a command - `echo` - in Windows.
-
-**Java**
-
-```java
-from("direct:exec")
-    .to("exec:cmd?args=/C echo echoString");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:exec"/>
-  <to uri="exec:cmd?args=/C echo echoString"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:exec
-      steps:
-        - to:
-            uri: exec:cmd
-            parameters:
-              args: "/C echo echoString"
-```
+The `executable` is the name of a program, which the operating system looks for in its path, or the path of a file, such as `./backup.sh` or `C:/Program Files/app/app.exe`.
 
 ## Configuring Options
 

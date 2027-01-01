@@ -1,26 +1,63 @@
 # DSL
 
-Camel has several _Domain Specific Languages_ (DSL) for creating [Enterprise Integration Patterns](../components/4.22.x/eips/enterprise-integration-patterns.md) or [Routes](routes.md), as listed below:
+You write a [route](routes.md) in a _Domain Specific Language_ (DSL): in Java, XML or YAML. All of them have the same [Enterprise Integration Patterns](../components/4.22.x/eips/enterprise-integration-patterns.md), components and options, and Camel runs the same route.
 
--   [Java DSL](java-dsl.md): a Java-based DSL using the fluent builder style.
-    
--   [XML DSL](../components/4.22.x/others/java-xml-io-dsl.md): an XML-based DSL in Camel XML files only.
-    
--   [Spring XML](spring-xml-extensions.md): an XML-based DSL in classic Spring XML files.
-    
--   [YAML DSL](../components/4.22.x/others/yaml-dsl.md): for creating routes using YAML format.
-    
--   [Rest DSL](rest-dsl.md): a DSL to define REST services using REST verbs.
-    
-    -   [Rest DSL contract first](rest-dsl-openapi.md): the Rest DSL with an OpenAPI specification (_contract-first_).
-        
-    
--   [Annotation DSL](bean-integration.md): Use annotations in Java beans.
-    
+## The Same Route in Three DSLs
+
+This route reads the files of a folder, and logs the orders with an amount above 100:
+
+**Java**
+
+```java
+import org.apache.camel.builder.RouteBuilder;
+
+public class BigOrders extends RouteBuilder {
+
+    @Override
+    public void configure() {
+        from("file:orders?noop=true")
+            .filter(jsonpath("$[?(@.amount > 100)]"))
+                .log("Big order: ${body}")
+            .end();
+    }
+}
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="file:orders?noop=true"/>
+  <filter>
+    <jsonpath>$[?(@.amount > 100)]</jsonpath>
+    <log message="Big order: ${body}"/>
+  </filter>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: file:orders
+      parameters:
+        noop: true
+      steps:
+        - filter:
+            expression:
+              jsonpath:
+                expression: $[?(@.amount > 100)]
+            steps:
+              - log:
+                  message: "Big order: ${body}"
+```
+
+Each tab is a complete file. You can run it with the [Camel CLI](camel-jbang.md), such as `camel run big-orders.camel.yaml`.
 
 ## Which DSL to choose
 
-All the DSLs build the same routes, with the same EIPs and components: pick the one that suits your team and tools. You can also mix them in one application, such as Java beans with routes in YAML.
+Pick the one that suits your team and tools. You can also mix them in one application, such as Java beans with routes in YAML. To change your mind later, the command [`camel transform route`](camel-jbang-transforming.md#_transforming_route_dsl_format) converts the files of one DSL to another.
 
   
 | DSL | Good for | Keep in mind |
@@ -30,22 +67,28 @@ All the DSLs build the same routes, with the same EIPs and components: pick the 
 | [XML DSL](../components/4.22.x/others/java-xml-io-dsl.md) | Routes as data in XML files (with a `<routes>` or `<camel>` root element), loaded at runtime without compiling, with an XML schema for the IDE. Teams used to XML. | It does not load classic Spring `<beans>` XML files: those need Spring XML. |
 | [Spring XML](spring-xml-extensions.md) | Spring applications that already have their routes in a `<camelContext>` of a classic Spring XML file. | It needs Spring. For XML routes without Spring XML files, use the XML DSL. |
 
+## More Than Routes
+
+ 
+| DSL | Use it to |
+| --- | --- |
+| [Rest DSL](rest-dsl.md) | Define a REST service with its paths, in Java, XML or YAML. Each path calls a route. |
+| [Rest DSL, contract first](rest-dsl-openapi.md) | Start from an OpenAPI specification, which has the paths already. You write a route for each operation. |
+| [Annotations](bean-integration.md) | Receive and send messages in a Java class, such as with `@Consume` and `@Produce`, without a route. |
+| [Route templates](route-template.md) | Write a route once, and create several routes from it with other parameters. |
+
 ## See Also
 
--   [CamelContext](camelcontext.md) the main entry for Camel is the `CamelContext`
+-   [Routes](routes.md): the parts and the options of a route
     
--   [Routes](routes.md) for general information about a Camel route
+-   [CamelContext](camelcontext.md): what runs the routes
     
--   [Java DSL](java-dsl.md) for creating routes with a `RouteBuilder`, or in Java lambda style.
+-   [Endpoint DSL](Endpoint-dsl.md): endpoints with code completion in Java, instead of URIs
     
--   [Endpoint DSL](Endpoint-dsl.md) for creating routes using type-safe Camel endpoints in Java.
+-   [Type-Safe Builders](java-dsl-builders.md): components, data formats and languages in Java
     
--   [Type-Safe Builders](java-dsl-builders.md) for components, data formats and languages in Java.
+-   [Java DSL Model Writer](java-dsl-model-writer.md): for tools that write routes as Java source code
     
--   [Java DSL Model Writer](java-dsl-model-writer.md) for writing routes as Java DSL source code.
+-   [Route Diagram](route-diagram.md): a picture of your routes
     
--   [Route Template](route-template.md) for creating reusable route templates.
-    
--   [Route Diagram](route-diagram.md) for generating visual route diagrams for documentation purposes.
-    
--   [Route Reload](route-reload.md) for hot-reloading routes in a running Camel application.
+-   [Route Reload](route-reload.md): change a route while Camel runs

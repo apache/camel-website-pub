@@ -21,7 +21,7 @@ The following table summarizes the configuration options available for the `solr
 | --- | --- | --- | --- | --- | --- |
 | **collection** | Collection | **Required** The name of the Solr collection, or of the core on a Solr server that does not run in SolrCloud mode, to query. | string |  | products |
 | **period** | Period between Polls | **Required** How long to wait between two queries, in milliseconds. For example, 60000 is one minute. | integer | 10000 | 60000 |
-| **query** | Query | **Required** The query to run, in the Solr query syntax, as given in the `q` parameter of a Solr search, such as `**:**` for every document or `status_s:new`. | string |  | status\_s:new |
+| **query** | Query | **Required** The query to run, in the Solr query syntax, as given in the `q` parameter of a Solr search, such as `*:*` for every document or `status_s:new`. | string |  | status\_s:new |
 | **servers** | Servers | **Required** The address of the Solr server, as `host:port`, without `http://` and without the `/solr` path. The port of Solr is 8983 by default. | string |  | solr.example.com:8983 |
 | **certificate** | Certificate | The certificate of Solr, or of the certificate authority (CA) that signed it, as a PEM or DER file encoded in base64 on one line, such as the output of `base64 -w0 solr.crt` (`base64 -i solr.crt` on macOS). Needed when Solr uses a self-signed certificate, or one that Java does not trust. When it is not set, the certificates that Java trusts are used. Only used when `enableSSL` is true. | string |  |  |
 | **connectionTimeout** | Connection Timeout | How long to wait for the connection to Solr, in milliseconds. When it is not set, it is 60000, which is one minute. | integer |  | 5000 |

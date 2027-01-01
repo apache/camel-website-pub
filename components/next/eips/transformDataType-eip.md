@@ -1,27 +1,133 @@
 # Transform Data Type
 
-Camel supports the [Message Translator](http://www.enterpriseintegrationpatterns.com/MessageTranslator.html) from the [EIP patterns](enterprise-integration-patterns.md).
+Change a message from one named data type to another, such as from the order of a partner to your own order. The route says only which types. How it is done is in a [Transformer](../../../manual/transformer.md), which you declare once for all routes.
 
-How can systems using different data formats communicate with each other using messaging?
+## Example
 
-![A translator receives an incoming message and sends on the same data in another format](_images/eip/MessageTranslator.gif)
+A partner sends orders with other field names. The transformer calls a route that changes them:
 
-Use a special filter, a Message Translator, between other filters or applications to translate one data format into another.
+**Java**
 
-The [Message Translator](message-translator.md) can be done in different ways in Camel:
+```java
+transformer()
+    .fromType("json:PartnerOrder")
+    .toType("json:Order")
+    .withUri("direct:partner-to-order");
 
--   Using [Transform](transform-eip.md) or [Set Body](setBody-eip.md) in the DSL
-    
--   Calling a [Processor](../../../manual/processor.md) or [bean](../../../manual/bean-integration.md) to perform the transformation
-    
--   Using template-based [Components](../index.md), with the template being the source for how the message is translated
-    
--   Messages can also be transformed using [Data Format](../../../manual/data-format.md) to marshal and unmarshal messages in different encodings.
-    
--   Using data type based transformation using [Transform DataType](#)
-    
+from("direct:orders")
+    .transformDataType("json:PartnerOrder", "json:Order")
+    .log("${body}");
 
-This page is documenting the last approach by using Transform Data Type EIP.
+from("direct:partner-to-order")
+    .setBody().jq("{id: .orderNumber, amount: .price}");
+```
+
+**XML**
+
+```xml
+<camel>
+  <transformers>
+    <endpointTransformer uri="direct:partner-to-order" fromType="json:PartnerOrder" toType="json:Order"/>
+  </transformers>
+
+  <route>
+    <from uri="direct:orders"/>
+    <transformDataType fromType="json:PartnerOrder" toType="json:Order"/>
+    <log message="${body}"/>
+  </route>
+
+  <route>
+    <from uri="direct:partner-to-order"/>
+    <setBody>
+      <jq>{id: .orderNumber, amount: .price}</jq>
+    </setBody>
+  </route>
+</camel>
+```
+
+**YAML**
+
+```yaml
+- transformers:
+    endpointTransformer:
+      uri: direct:partner-to-order
+      fromType: json:PartnerOrder
+      toType: json:Order
+- route:
+    from:
+      uri: direct:orders
+      steps:
+        - transformDataType:
+            fromType: json:PartnerOrder
+            toType: json:Order
+        - log:
+            message: "${body}"
+- route:
+    from:
+      uri: direct:partner-to-order
+      steps:
+        - setBody:
+            expression:
+              jq:
+                expression: "{id: .orderNumber, amount: .price}"
+```
+
+ 
+| Before | After |
+| --- | --- |
+| `{"orderNumber": "ORD-1001", "price": 50}` | `{"id": "ORD-1001", "amount": 50}` |
+
+The names of the types are your own. The part before the colon is the format, and the part after it the name. See [Data types](../../../manual/transformer.md#_data_type_format).
+
+> **Warning**
+> There must be a transformer for the types. If not, the route does not start, and the error is `No transformer from: json:PartnerOrder to:json:Order`.
+
+## Use a Transformer of Camel
+
+Camel has transformers of its own. This one writes the body as JSON, and sets the header `Content-Type`:
+
+**Java**
+
+```java
+from("direct:orders")
+    .transformDataType("application-json")
+    .to("http:example.com/orders");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="direct:orders"/>
+  <transformDataType toType="application-json"/>
+  <to uri="http:example.com/orders"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:orders
+      steps:
+        - transformDataType:
+            toType: application-json
+        - to:
+            uri: http:example.com/orders
+```
+
+It needs `camel-jackson`. To see all of them, run `camel catalog transformer` with the Camel CLI, or see [Ready-made transformers](../../../manual/transformer.md#_ready_made_transformers).
+
+## Which One to Use
+
+ 
+| Use | When |
+| --- | --- |
+| Transform Data Type | The type changes at one step in the middle of a route |
+| `inputType` and `outputType`, see [Transformer](../../../manual/transformer.md#_example) | The route takes or returns a type, and Camel changes the message when it has another one |
+| [Transform](transform-eip.md), [Set Body](setBody-eip.md) | One route needs it, and one expression is enough |
+| [Message Translator](message-translator.md) | You want to see all ways to change a message |
 
 ## Options
 
@@ -48,43 +154,3 @@ The message body at each side of the Transform Data Type EIP: _EIP input_ is the
 | **EIP output** | what its data type transformer makes | What the data type transformer of toType makes. |
 
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../../manual/body-types.md).
-
-## Using Transform DataType EIP
-
-The [Transform DataType](#) references a given from/to data type (`org.apache.camel.spi.DataType`).
-
-**Java**
-
-```java
-from("direct:cheese")
-    .transformDataType("myDataType")
-    .to("log:hello");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="direct:cheese"/>
-    <transformDataType toType="myDataType"/>
-    <to uri="log:hello"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:cheese
-      steps:
-        - transformDataType:
-            toType: myDataType
-        - to:
-            uri: log:hello
-```
-
-The example above defines the [Transform DataType](#) EIP that uses a target data type `myDataType`. The given data type may reference a [Transformer](../../../manual/transformer.md) that is able to handle the data type transformation.
-
-> **Note**
-> Users may also specify `fromType` in order to reference a very specific transformation from a given data type to a given data type.

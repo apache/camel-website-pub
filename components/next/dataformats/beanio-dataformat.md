@@ -131,24 +131,25 @@ from("direct:marshal")
 **XML**
 
 ```xml
-<route>
-    <from uri="direct:unmarshal"/>
-    <unmarshal>
-        <beanio mapping="org/apache/camel/dataformat/beanio/mappings.xml" streamName="employeeFile"/>
-    </unmarshal>
-    <split>
-        <simple>${body}</simple>
-        <to uri="mock:beanio-unmarshal"/>
-    </split>
-</route>
-
-<route>
-    <from uri="direct:marshal"/>
-    <marshal>
-        <beanio mapping="org/apache/camel/dataformat/beanio/mappings.xml" streamName="employeeFile"/>
-    </marshal>
-    <to uri="mock:beanio-marshal"/>
-</route>
+<routes>
+  <route>
+      <from uri="direct:unmarshal"/>
+      <unmarshal>
+          <beanio mapping="org/apache/camel/dataformat/beanio/mappings.xml" streamName="employeeFile"/>
+      </unmarshal>
+      <split>
+          <simple>${body}</simple>
+          <to uri="mock:beanio-unmarshal"/>
+      </split>
+  </route>
+  <route>
+      <from uri="direct:marshal"/>
+      <marshal>
+          <beanio mapping="org/apache/camel/dataformat/beanio/mappings.xml" streamName="employeeFile"/>
+      </marshal>
+      <to uri="mock:beanio-marshal"/>
+  </route>
+</routes>
 ```
 
 **YAML**

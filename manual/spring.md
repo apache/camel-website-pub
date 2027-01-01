@@ -1,37 +1,54 @@
 # Spring
 
-Apache Camel is designed to work first class with Spring in a number of ways, such as:
+For a new application, use Camel on Spring Boot. Camel also runs in a Spring application without Spring Boot, and with classic Spring XML files.
 
--   Camel runs on Spring Boot with the Camel Spring Boot project
-    
--   Camel works with Spring XML files (classic Spring XML)
-    
--   Camel works with Spring dependency injection
-    
--   Camel works with Spring configuration and property placeholders
-    
--   Camel works with Spring transactions
-    
--   Camel works with Spring testing
-    
+## Spring Boot
 
-## Using Camel on Spring Boot
+Write a route in a class with `@Component`. Spring Boot finds it, and starts Camel. You can inject your own beans, and those of Camel, such as the `CamelContext` or a [`ProducerTemplate`](producertemplate.md):
 
-See the Camel Spring Boot documentation.
+_Java-only: a route as a Spring bean_
 
-## Using Camel with Spring XML files
+```java
+import org.apache.camel.builder.RouteBuilder;
+import org.springframework.stereotype.Component;
 
-Using Camel with Spring XML files, is a classic way, of using XML DSL with Camel. Camel has historically been using Spring XML for a long time. The Spring framework started with XML files as a popular and common configuration for building Spring applications.
+@Component
+public class OrderRoute extends RouteBuilder {
 
-To use Camel with Spring XML files see the [Spring XML](spring-xml-extensions.md) documentation.
+    private final OrderService orderService;
 
-To run Spring XML files from a main class (without Spring Boot), see [Spring Main](../components/4.22.x/others/spring-main.md).
+    public OrderRoute(OrderService orderService) {
+        this.orderService = orderService;
+    }
 
-## Using Camel with plain Spring Java configuration
+    @Override
+    public void configure() {
+        from("file:orders")
+            .bean(orderService, "process");
+    }
+}
+```
 
-There is no `camel-spring-javaconfig` module. For Spring with Java configuration, use Camel on Spring Boot, which finds the `RouteBuilder` beans and starts Camel.
+Add `camel-spring-boot-starter`, and the starter of each component that you use, here `camel-file-starter` and `camel-bean-starter`. Routes in XML and YAML files work too. See [Camel Spring Boot](/camel-spring-boot/latest/) for the versions, the starters and the options.
 
-Without Spring Boot, add the `camel-spring` dependency and define a `SpringCamelContext` as a `@Bean`. It starts when Spring refreshes the application context (on the `ContextRefreshedEvent`). It does not pick up `RouteBuilder` beans, so add the routes yourself:
+## What Do You Want to Do?
+
+ 
+| You want to | See |
+| --- | --- |
+| Use values of `application.properties` in a route | [Property Placeholders](using-propertyplaceholder.md) |
+| Roll back a message and the database together | [Transactional Client](../components/4.22.x/eips/transactional-client.md), which uses the transaction manager of Spring |
+| Test a route | [camel-test-spring-junit6](../components/4.22.x/others/test-spring-junit6.md), or [camel-test-spring-junit5](../components/4.22.x/others/test-spring-junit5.md) for JUnit 5 |
+| Plug in a service, such as your own `UuidGenerator`, as a `@Bean` | [CamelContext Auto Configuration](camelcontext-autoconfigure.md) |
+| Skip messages that were received before, with a Spring cache as the store | The [Idempotent Consumer](../components/4.22.x/eips/idempotentConsumer-eip.md), with a `SpringCacheIdempotentRepository` of `camel-spring` |
+| Write routes in XML | The [XML DSL](../components/4.22.x/others/java-xml-io-dsl.md), which needs no Spring. An application with routes in a classic Spring XML file uses [Spring XML](spring-xml-extensions.md). |
+| Run Spring XML files from a main class | [Spring Main](../components/4.22.x/others/spring-main.md) |
+
+## Spring without Spring Boot
+
+Add the `camel-spring` dependency, and define a `SpringCamelContext` as a `@Bean`. It starts when Spring has created all the beans. It does not look for `RouteBuilder` beans, so add the routes yourself:
+
+_Java-only: a CamelContext in a Spring configuration class_
 
 ```java
 @Configuration
@@ -40,26 +57,10 @@ public class CamelConfig {
     @Bean
     public SpringCamelContext camelContext(ApplicationContext applicationContext) throws Exception {
         SpringCamelContext camelContext = new SpringCamelContext(applicationContext);
-        camelContext.addRoutes(new MyRouteBuilder());
+        camelContext.addRoutes(new OrderRoute());
         return camelContext;
     }
 }
 ```
 
-## Using Spring dependency injection
-
-Spring dependency injection is integrated first-class when using Camel and Spring together.
-
-For example when using Camel on Spring Boot, then you can use any kind of Spring dependency and be able to inject Camel resources such as `CamelContext`, [Endpoint](endpoint.md) and many more.
-
-## Using Camel with Spring configuration and property placeholders
-
-See [Using Property Placeholder](using-propertyplaceholder.md) documentation.
-
-## Using Camel with Spring transactions
-
-See [Transactional Client](../components/4.22.x/eips/transactional-client.md) EIP.
-
-## Using Camel with Spring testing
-
-See [camel-test-spring-junit5](../components/4.22.x/others/test-spring-junit5.md) and [camel-test-spring-junit6](../components/4.22.x/others/test-spring-junit6.md) documentation.
+Older examples use a module `camel-spring-javaconfig`. It does not exist any more.

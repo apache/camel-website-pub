@@ -2,7 +2,7 @@
 
 Get what the routes did per second, the errors, and the failed and slowest exchanges
 
-Guide: [Camel CLI - Managing Integrations](../camel-jbang-managing.md)
+Guide: [Camel CLI - Diagnostics](../camel-jbang-diagnostics.md)
 
 ## Usage
 

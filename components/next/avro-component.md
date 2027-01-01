@@ -289,14 +289,16 @@ from("avro:netty:localhost:{{avroport}}/get?protocolClassName=org.apache.camel.a
 **XML**
 
 ```xml
-        <route>
-            <from uri="avro:netty:localhost:{{avroport}}/put?protocolClassName=org.apache.camel.avro.generated.KeyValueProtocol"/>
-            <process ref="putProcessor"/>
-        </route>
-        <route>
-            <from uri="avro:netty:localhost:{{avroport}}/get?protocolClassName=org.apache.camel.avro.generated.KeyValueProtocol&amp;singleParameter=true"/>
-            <process ref="getProcessor"/>
-        </route>
+<routes>
+          <route>
+              <from uri="avro:netty:localhost:{{avroport}}/put?protocolClassName=org.apache.camel.avro.generated.KeyValueProtocol"/>
+              <process ref="putProcessor"/>
+          </route>
+          <route>
+              <from uri="avro:netty:localhost:{{avroport}}/get?protocolClassName=org.apache.camel.avro.generated.KeyValueProtocol&amp;singleParameter=true"/>
+              <process ref="getProcessor"/>
+          </route>
+</routes>
 ```
 
 **YAML**

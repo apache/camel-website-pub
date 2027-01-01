@@ -1,42 +1,35 @@
 # Custom Load Balancer
 
-This EIP allows you to use your own [Load Balancer](loadBalance-eip.md) implementation.
+Your own Java code says which endpoint gets the message. It is a policy of the [Load Balance](loadBalance-eip.md) EIP.
+
+> **Tip**
+> To choose an endpoint by the content of the message, a [Choice](choice-eip.md) is easier. Write your own load balancer when it needs to know more, such as how busy the endpoints are.
 
 ## Example
 
-An example using Java DSL:
+The route has two endpoints, and uses the load balancer `myBalancer`:
 
 **Java**
 
 ```java
 from("direct:start")
-    // using our custom load balancer
     .loadBalance(new MyLoadBalancer())
-        .to("seda:x")
-        .to("seda:y")
-        .to("seda:z")
+        .to("seda:large")
+        .to("seda:normal")
     .end();
 ```
 
 **XML**
 
 ```xml
-<camel>
-  <!-- this is the implementation of our custom load balancer -->
-  <bean name="myBalancer" type="com.foo.MyLoadBalancer"/>
-
-  <route>
-    <from uri="direct:start"/>
-    <loadBalance>
-      <!-- refer to my custom load balancer -->
-      <customLoadBalancer ref="myBalancer"/>
-      <!-- these are the endpoints to balance -->
-      <to uri="seda:x"/>
-      <to uri="seda:y"/>
-      <to uri="seda:z"/>
-    </loadBalance>
-  </route>
-</camel>
+<route>
+  <from uri="direct:start"/>
+  <loadBalance>
+    <customLoadBalancer ref="myBalancer"/>
+    <to uri="seda:large"/>
+    <to uri="seda:normal"/>
+  </loadBalance>
+</route>
 ```
 
 **YAML**
@@ -44,47 +37,48 @@ from("direct:start")
 ```yaml
 - route:
     from:
-      uri: direct
-      parameters:
-        name: start
+      uri: direct:start
       steps:
         - loadBalance:
             customLoadBalancer:
               ref: myBalancer
             steps:
               - to:
-                  uri: seda:x
+                  uri: seda:large
               - to:
-                  uri: seda:y
-              - to:
-                  uri: seda:z
+                  uri: seda:normal
 ```
 
-### Implementing a custom Load Balancer
+### The Java Class
 
-Extend `org.apache.camel.processor.loadbalancer.LoadBalancerSupport`. The method `getProcessors` gives the endpoints, in the order of the route. This load balancer chooses one by the message body:
+Extend `LoadBalancerSupport`. The method `getProcessors` gives the endpoints, in the order of the route. This one sends orders above 1000 to the first endpoint:
+
+_Java-only: a load balancer that looks at the amount of the order_
 
 ```java
+import org.apache.camel.AsyncCallback;
+import org.apache.camel.BindToRegistry;
+import org.apache.camel.Exchange;
+import org.apache.camel.processor.loadbalancer.LoadBalancerSupport;
+
 @BindToRegistry("myBalancer")
 public class MyLoadBalancer extends LoadBalancerSupport {
 
     @Override
     public boolean process(Exchange exchange, AsyncCallback callback) {
-        String body = exchange.getMessage().getBody(String.class);
-        int index;
-        if ("x".equals(body)) {
-            index = 0;
-        } else if ("y".equals(body)) {
-            index = 1;
-        } else {
-            index = 2;
-        }
+        int amount = exchange.getMessage().getHeader("amount", 0, Integer.class);
+        int index = amount > 1000 ? 0 : 1;
         return getProcessors().get(index).process(exchange, callback);
     }
 }
 ```
 
-Return what the endpoint returns, and do not call the callback yourself: the endpoint calls it when it is done.
+-   Return what the endpoint returns, and do not call the callback yourself. The endpoint calls it when it is done.
+    
+-   Many messages use the same object, also at the same time. So a counter must be an `AtomicInteger`, and not an `int`.
+    
+-   `@BindToRegistry` gives the name for XML and YAML, with Camel Main and the Camel CLI. With Spring Boot, use `@Component("myBalancer")` instead.
+    
 
 ## Options
 

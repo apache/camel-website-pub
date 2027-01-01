@@ -457,6 +457,8 @@ A `KafkaIdempotentRepository` has the following properties:
 > **Note**
 > The Kafka idempotent repository is eventually consistent. Each instance checks its own local cache, and sees the adds of the other instances only after it has polled them from the topic. Two instances can both accept the same key within that lag. It is not a lock for competing consumers: use a repository that adds atomically in a shared store, such as JDBC, Hazelcast, Infinispan (remote) or Redis, when two instances must never process the same key.
 
+`clear()` writes a clear record with the reserved key `camel-repository-clear` to every partition of the topic, so it also works on a topic with `cleanup.policy=compact`, which rejects a record without a key. That key cannot be used as a message id. Kafka orders records only within a partition, so a clear record removes only the ids of its own partition that were written before it: on a restart the ids written before the clear do not come back, whatever the number of partitions, and the ids written after it are not removed by a clear record of another partition that is read back after them. A clear record written by an older version, to one partition only, clears only that partition, and an older version applies every clear record to the whole cache, so do not clear while older instances still use the topic.
+
 The repository can be instantiated by defining the `topic` and `bootstrapServers`, or the `producerConfig` and `consumerConfig` property sets can be explicitly defined to enable features such as SSL/SASL. To use, this repository must be placed in the Camel registry, as it is `CamelContext` aware.
 
 Sample usage is as follows:
