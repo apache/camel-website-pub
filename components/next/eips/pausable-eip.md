@@ -103,8 +103,8 @@ The consumer stays in its group, so Kafka does not give its partitions to anothe
 > **Warning**
 > A record that always fails is tried again for ever, and blocks those after it. Handle such an error in the route, for example with [onException](../../../manual/exception-clause.md) and `handled`, or with a [Dead Letter Channel](dead-letter-channel.md).
 
-> **Warning**
-> Do not use it with `consumersCount` higher than `1`. All the consumers would use the same listener, and records are lost ([CAMEL-29111](https://issues.apache.org/jira/browse/CAMEL-29111)). Run more instances of the application instead. Give each route a listener of its own, too.
+> **Note**
+> With `consumersCount` greater than `1`, each consumer thread gets its own copy of the listener, with the same check. A route also works with a copy when another running route already uses the same listener bean. In both cases, a subclass of `KafkaConsumerListener` must override `newInstance()` to return a new instance of its own type, or the route fails to start. Give each route its own listener: a listener holds one check.
 
 ## Options
 

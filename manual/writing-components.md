@@ -294,24 +294,26 @@ Camel sets the query parameters of the URI as options of the endpoint, through t
 
 To handle a parameter yourself, remove it from the parameter map. Camel checks that every parameter is used, and throws a `ResolveEndpointFailedException` that names the unknown ones.
 
-Camel passes the parameters to the `createEndpoint` method of `DefaultComponent`:
+Camel passes the URI, the remaining path part after the scheme (which maps to the `@UriPath` field or fields), and the query parameters (`@UriParam`) to the `createEndpoint` method of `DefaultComponent`:
 
 ```java
 protected abstract Endpoint createEndpoint(String uri, String remaining, Map<String, Object> parameters)
         throws Exception;
 ```
 
-The following example removes a `size` parameter, as the [SEDA](../components/4.22.x/seda-component.md) component does. `getAndRemoveParameter` also converts the value to the given type:
+Set the `@UriPath` field(s) from `remaining` before calling `setProperties`. The following example sets the `name` path option from `remaining` and removes a `size` parameter, as the [SEDA](../components/4.22.x/seda-component.md) component does. `getAndRemoveParameter` also converts the value to the given type:
 
 ```java
 @Override
 protected Endpoint createEndpoint(String uri, String remaining, Map<String, Object> parameters) throws Exception {
     MyEndpoint answer = new MyEndpoint(uri, this);
+    // map the remaining part of the URI to the @UriPath field
+    answer.setName(remaining);
     Integer size = getAndRemoveParameter(parameters, "size", Integer.class);
     if (size != null) {
         answer.setSize(size);
     }
-    // the remaining parameters are set as endpoint options
+    // the remaining query parameters are set as @UriParam endpoint options
     setProperties(answer, parameters);
     return answer;
 }

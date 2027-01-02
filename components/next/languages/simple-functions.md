@@ -529,7 +529,7 @@ The string functions is various functions to work with values that are String an
 | `normalizeWhitespace(exp)` | `String` | Normalizes the whitespace in the expression by cleaning up excess whitespaces. |
 | `pad(exp,width,separator)` | `String` | Pads the expression with extra padding if necessary, according to the total width. The separator is by default a space. A positive width pads to the right (after the value), and a negative width pads to the left (before the value). |
 | `replace(from,to)` | `String` | Replace all the string values in the message body. To make it easier to replace single and double quotes, then you can use XML escaped values `&quot;` as double quote, `&apos;` as single quote, and `&empty;` as empty value. |
-| `replace(from,to,exp)` | `String` | Replace all the string values in the given expression. To make it easier to replace single and double quotes, then you can use XML escaped values `&quot;` as double quote, `&apos;` as single quote, and `&empty;` as empty value. |
+| `replace(from,to,exp)` | `String` | Replace all the string values in the given expression, which is the last argument, such as `${replace('.csv','',${header.name})}`. To make it easier to replace single and double quotes, then you can use XML escaped values `&quot;` as double quote, `&apos;` as single quote, and `&empty;` as empty value. |
 | `safeQuote()` | `String` | Returns the message body safely quoted if needed |
 | `safeQuote(exp)` | `String` | Returns the expression safely quoted if needed |
 | `substring(num1)` | `String` | Returns a substring of the message body. If the number is positive, then the returned string is clipped from the beginning. If the number is negative, then the returned string is clipped from the ending. |

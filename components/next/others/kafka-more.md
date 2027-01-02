@@ -87,8 +87,7 @@ The check runs after every poll, before the records of the poll are processed. W
 
 This holds for the running consumer. With an `offsetRepository`, the offset of a failed record is saved as well (unless `breakOnFirstError=true`), so a consumer that starts, or gets the partition in a rebalance, before the failed record is processed again continues after it.
 
-> **Note**
-> Use the pausable EIP with `consumersCount=1` (the default). The consumer threads of an endpoint share one `KafkaConsumerListener`, which works with one Kafka consumer at a time.
+The pausable EIP also works with `consumersCount` greater than 1: each consumer thread gets its own copy of the listener, with the same check. A route also works with a copy when another running route already uses the same listener bean. In both cases, a subclass of `KafkaConsumerListener` must override `newInstance()` to return a new instance of its own type, or the route fails to start. Give each route its own listener: a listener holds one check.
 
 Commit the records yourself (`autoCommitEnable=false` and `allowManualCommit=true`). Otherwise, Kafka can count records as read that are not done yet, and they are lost after a pause. The pause is meant for errors that go away, such as a service that is down.
 

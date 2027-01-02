@@ -74,6 +74,7 @@ AWS Secrets Manager, Azure, CyberArk, Google, HashiCorp and IBM have the same fo
 | `{{aws:orders}}` | The secret `orders` |
 | `{{aws:orders#password}}` | The field `password` of the secret `orders`, when the secret is JSON with several values |
 | `{{aws:orders#password:changeit}}` | The same, or `changeit`. Read [the next section](#_when_the_vault_does_not_answer) before you use this. |
+| `{{aws:orders#port}}` | A field that is a number or a boolean gives its text, such as `5432` |
 | `{{hashicorp:secret:orders#password}}` | With the engine |
 | `{{ibm:default:orders#password}}` | With the secret group |
 

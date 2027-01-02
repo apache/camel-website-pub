@@ -7,10 +7,10 @@ This document is for helping you upgrade your Apache Camel application from Came
 > **Note**
 > [The Camel Upgrade Recipes project](https://github.com/apache/camel-upgrade-recipes/) provides automated assistance for some common migration tasks. Note that manual migration is still required. See the [documentation](camel-upgrade-recipes-tool.md) page for details.
 
-601 entries in this guide:
+604 entries in this guide:
 
--   209 Breaking
--   351 Behavior change
+-   211 Breaking
+-   352 Behavior change
 -   23 Deprecation
 -   18 Good to know
 
@@ -87,6 +87,14 @@ For IBM Secrets Manager, the Event Streams refresh consumer now disables Kafka a
 Behavior change
 
 The comma-separated names of `camel.vault.aws.secrets`, `camel.vault.azure.secrets`, `camel.vault.gcp.secrets`, `camel.vault.ibm.secrets`, `camel.vault.hashicorp.secrets`, `camel.vault.kubernetes.secrets` and `camel.vault.kubernetescm.configmaps` are now trimmed, and an empty entry is skipped: before, `a, b` did not match `b`, and an empty entry, as in `a,,b`, matched every secret, so any secret update reloaded the `CamelContext`.
+
+### Vault placeholders - a field that is a number or a boolean gives its value
+
+Behavior change
+
+A placeholder for one field of a secret, such as `{{aws:orders#port}}`, now also works when the field is a number or a boolean, as in `{"port": 5432}`. It gives the text of the value, such as `5432`, and for an object or a list its JSON. Before, such a field was handled as missing: `{{aws:orders#port:5433}}` gave the default value `5433`, without any message, and without a default value Camel did not start.
+
+This is for AWS Secrets Manager, Azure Key Vault, Google Secret Manager and CyberArk Conjur. If you have a placeholder with a default value for such a field, then the value of the secret is now used, so check that it is the right one.
 
 ### camel-api - KeyManagersParameters uses the keystore password as the keyPassword fallback
 
@@ -655,6 +663,17 @@ The simple language has no arithmetic operators (`+ - * / %`). Arithmetic inside
     
 
 Write `${sum(${header.x},1)}` to add, `${sum(${header.x},-1)}` to subtract, and use another language, such as `groovy`, for any other calculation. A header, variable or exchange property whose name has an operator in it, such as `x + 1`, `x+1` or `x++`, is read with brackets: `${header[x + 1]}`. A name with a minus, slash or percent sign without spaces, such as `item-1`, is read as before.
+
+### camel-core - simple language: `?` without the dot, and `replace` with the expression first, fail
+
+Breaking
+
+Two mistakes in a simple expression gave an empty or wrong value without an error. They now fail when the expression is created, with an error that says what to write:
+
+-   `${header.x?trim()}` has no dot after the `?`, and read a header named `x?trim()`. Write `${header.x?.trim()}`. The same goes for variables and exchange properties, and after a method call, as in `${body.trim()?length()}`. `${body?trim()}` works as before. A header with such a name is read with quotes: `${header['x?trim()']}`.
+    
+-   `${replace(header.x,'a','b')}` has the expression first, and gave `b`. The expression is the last argument, and has braces: `${replace('a','b',${header.x})}`.
+    
 
 ### camel-core - simple language: method calls on message values use the value unchanged
 
@@ -3174,7 +3193,7 @@ Breaking
     
 -   `pollingTimeout` of `hazelcast-queue` and `pollTimeout` of `hazelcast-seda` must be greater than 0. With 0 or less, the consumer polled the cluster without a pause.
     
--   The `hazelcast-queue` consumer in poll mode now polls with `poolSize` threads. Before, it used a single thread whatever the value was. With a `poolSize` above 1, the items are now routed concurrently, and not always in the order of the queue. Remove the option to route them one at a time as before.
+-   The `hazelcast-queue` consumer in poll mode now polls with `poolSize` threads. Before, it used a single thread whatever the value was. With a `poolSize` above 1, the items are now routed concurrently, and not always in the order of the queue. Remove the option to route them one at a time as before. A `poolSize` of 0 or less is now rejected when the endpoint is created, also in listen mode, which does not use the option.
     
 -   The `put` and `putIfAbsent` operations of `hazelcast-map` now fail with an `IllegalArgumentException` when only one of the `CamelHazelcastObjectTtlValue` and `CamelHazelcastObjectTtlUnit` headers is set, and the operations on a key of `hazelcast-map`, `hazelcast-multimap` and `hazelcast-replicatedmap` when the `CamelHazelcastObjectId` header is missing. Before, both failed with a `NullPointerException`.
     
@@ -3787,6 +3806,14 @@ The `seekTo` option (`BEGINNING` or `END`) is now applied when a partition is as
 Before, `seekTo` ran on every partition assignment: when the consumer started, after a rebalance, and after a reconnect. `BEGINNING` then replayed the whole partition, and `END` skipped records.
 
 With `breakOnFirstError=true`, a failed record is still retried when `seekTo` started this run before or after an old committed offset.
+
+### camel-kafka - the pausable EIP works with consumersCount greater than 1
+
+Breaking
+
+With the pausable EIP and a `KafkaConsumerListener`, an endpoint with `consumersCount` greater than 1 lost records: the consumer threads shared one listener, each thread set its Kafka consumer on it, and the listener then paused, resumed and sought the consumer of another thread, which the Kafka client refuses. The records of that poll were not processed, and their offsets were committed.
+
+The pausable EIP now works with `consumersCount` greater than 1: each consumer thread gets its own copy of the listener, with the same check. A route also works with a copy when another running route already uses the same listener bean. In both cases, a subclass of `KafkaConsumerListener` must override the new `newInstance()` method to return a new instance of its own type, or the route fails to start. Give each route its own listener: a listener holds one check.
 
 ### camel-kafka - the records of an Iterable body use the partition, key and timestamp of the message
 
