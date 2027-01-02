@@ -268,9 +268,9 @@ When your Kafka needs a login, add its settings in the same way, such as `additi
   
 | What happens | What Debezium does | What you can do |
 | --- | --- | --- |
-| Your route fails for a change | Camel logs the error and goes on with the next change. **The failed one does not come again** | Keep it with a [Dead Letter Channel](eips/dead-letter-channel.md), and let Camel try a few times before |
+| Your route fails for a change | Camel logs the error and goes on with the next change. **The failed one does not come again** | Keep it with a [Dead Letter Channel](eips/dead-letter-channel.md), and let Camel try a few times before. Or set `breakOnFirstError=true`. Then the consumer stops at this change and does not save its position. Together with `restartOnFailure=true`, it starts again and the same change comes again |
 | The application is killed | It goes on from the last saved position. This is saved about once a minute, so the last changes come again | Make sure that a change can come twice, for example with an [Idempotent Consumer](eips/idempotentConsumer-eip.md) |
-| You stop the application | The position is saved, and nothing comes twice. But a change that is just being tried again is lost | Do not try for too long. Send it to another place after a few times |
+| You stop the application | The position is saved. A change that is just being tried again is not finished, so it comes again after the next start | Make sure that this change can come twice |
 | The database is away for a while | It connects again by itself, and you get what you have missed | Nothing. `errorsMaxRetries` limits how often it tries, and `-1`, the default, has no limit |
 | The application is stopped for too long | The database no longer has the log, or its disk gets full. This depends on the database | See the page of your database. Use `snapshotMode=when_needed` to read all rows again |
 | The login or the setup is wrong | The route does not start, and the error has the reason | Look at the last `Caused by` in the log |

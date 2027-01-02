@@ -2,6 +2,10 @@
 
 > For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
 
+Store files in MongoDB. [GridFS](https://www.mongodb.com/docs/manual/core/gridfs/) cuts a file into pieces, so it can be larger than the 16 MB that one document of MongoDB can have.
+
+For JSON documents, see [MongoDB](mongodb-component.md).
+
 -   **Category**: Database, File
 -   **Use it as**: Consumer (`from`) and producer (`to`)
 -   **Status**: Stable, since Camel 2.18
@@ -43,132 +47,123 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## URI format
+## Example
 
-```
-mongodb-gridfs:connectionBean?database=databaseName&bucket=bucketName[&moreOptions...]
-```
-
-Jump to: [Endpoint Options](#_generated_endpoint) (17) | [Component Options](#_generated_component) (3) | [Message Headers](#_generated_headers) (11) | [Message Body](#_generated_body)
-
-## Usage
-
-### GridFS operations - producer endpoint
-
-The `operation` option, or the `CamelGridFsOperation` header when the option is not set, chooses the operation: `create` (the default), `remove`, `findOne`, `listAll` or `count`. Another operation fails the exchange with an `IllegalArgumentException` that lists the supported operations.
-
-#### count
-
-Returns the total number of files in the collection, returning a Long as the message body.
-
-_Java-only: using ProducerTemplate to invoke the count operation_
-
-```java
-// from("direct:count").to("mongodb-gridfs?database=tickets&operation=count");
-Long result = template.requestBody("direct:count", "irrelevantBody", Long.class);
-```
-
-You can provide a filename header to provide a count of files matching that filename.
-
-_Java-only: using ProducerTemplate with filename header_
-
-```java
-Map<String, Object> headers = new HashMap<String, Object>();
-headers.put(Exchange.FILE_NAME, "filename.txt");
-Long count = template.requestBodyAndHeaders("direct:count", "irrelevantBody", headers, Long.class);
-```
-
-#### listAll
-
-Returns a Reader that lists all the filenames and their IDs in a tab separated stream. The ID of a file is the hex string of its ObjectId.
-
-```
-// from("direct:listAll").to("mongodb-gridfs?database=tickets&operation=listAll");
-Reader result = template.requestBodyAndHeader("direct:listAll", "irrelevantBody");
-
-filename1.txt   665f1c2e8b3e4a5d6c7b8a90
-filename2.txt   665f1c2e8b3e4a5d6c7b8a91
-```
-
-#### findOne
-
-Finds a file in the GridFS system and sets the body to an InputStream of the content. Also provides the metadata has headers. It uses `Exchange.FILE_NAME` from the incoming headers to determine the file to find.
-
-_Java-only: using ProducerTemplate to find a file by name_
-
-```java
-// from("direct:findOne").to("mongodb-gridfs?database=tickets&operation=findOne");
-Map<String, Object> headers = new HashMap<String, Object>();
-headers.put(Exchange.FILE_NAME, "filename.txt");
-InputStream result = template.requestBodyAndHeaders("direct:findOne", "irrelevantBody", headers);
-```
-
-#### create
-
-Create a new file in the GridFs database. It uses the `Exchange.FILE_NAME` from the incoming headers for the name and the body contents (as an InputStream) as the content.
-
-_Java-only: using ProducerTemplate to create a file_
-
-```java
-// from("direct:create").to("mongodb-gridfs?database=tickets&operation=create");
-Map<String, Object> headers = new HashMap<String, Object>();
-headers.put(Exchange.FILE_NAME, "filename.txt");
-InputStream stream = ... the data for the file ...
-template.requestBodyAndHeaders("direct:create", stream, headers);
-```
-
-#### remove
-
-Removes a file from the GridFS database.
-
-_Java-only: using ProducerTemplate to remove a file_
-
-```java
-// from("direct:remove").to("mongodb-gridfs?database=tickets&operation=remove");
-Map<String, Object> headers = new HashMap<String, Object>();
-headers.put(Exchange.FILE_NAME, "filename.txt");
-template.requestBodyAndHeaders("direct:remove", "", headers);
-```
-
-### GridFS consumer
-
-The consumer polls the bucket for new files, as the `queryStrategy` option chooses, and routes one message per file. The body is a stream of the content of the file, which is closed when the exchange is done. The `CamelFileName`, `CamelFileLength`, `CamelFileLastModified` (the upload date), `CamelFileContentType` and `CamelGridFsMetadata` headers describe the file.
-
-When the exchange of a file fails, the consumer reports the failure to its exception handler (which logs it, unless the `exceptionHandler` or `bridgeErrorHandler` option is set) and leaves the file as it was, so that the next poll offers it again:
-
--   With a file attribute (`FileAttribute`, `TimeStampAndFileAttribute` and `PersistentTimestampAndFileAttribute`), the file is not marked as processed, and the poll goes on with the other files.
-    
--   With `TimeStamp` and `PersistentTimestamp`, the files are routed in the order of their upload date, and the poll stops at the file that failed: the timestamp stays before that file, so the next poll offers it again, and then the files uploaded after it. A file that always fails holds back the files after it.
-    
-
-Only the first failure of a file is reported to the exception handler: when the file fails again at the next poll, the consumer logs the failure at `DEBUG`. A file is reported again when it fails after a poll that routed it or did not offer it.
-
-A failure that the route handles, such as with a dead letter channel or `onException` with `handled(true)`, does not fail the exchange: the file is then done.
-
-## Examples
-
-### Example route
-
-The following route executes the operation [**findOne**](#) on a collection.
-
-**Get a file from GridFS**
+The first route stores each file of a folder. The second one gives a file back:
 
 **Java**
 
 ```java
-from("direct:start")
-    .to("mongodb-gridfs:mongoBean?database={{mongodb.database}}&operation=findOne")
-    .to("direct:result");
+from("file:invoices")
+    .to("mongodb-gridfs:mongo?database=shop");
+
+from("platform-http:/invoices/{name}")
+    .setHeader("CamelFileName", simple("${header.name}"))
+    .to("mongodb-gridfs:mongo?database=shop&operation=findOne");
+```
+
+**XML**
+
+```xml
+<routes>
+  <route>
+    <from uri="file:invoices"/>
+    <to uri="mongodb-gridfs:mongo?database=shop"/>
+  </route>
+  <route>
+    <from uri="platform-http:/invoices/{name}"/>
+    <setHeader name="CamelFileName">
+      <simple>${header.name}</simple>
+    </setHeader>
+    <to uri="mongodb-gridfs:mongo?database=shop&amp;operation=findOne"/>
+  </route>
+</routes>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: file:invoices
+      steps:
+        - to:
+            uri: mongodb-gridfs:mongo
+            parameters:
+              database: shop
+
+- route:
+    from:
+      uri: platform-http:/invoices/{name}
+      steps:
+        - setHeader:
+            name: CamelFileName
+            expression:
+              simple:
+                expression: "${header.name}"
+        - to:
+            uri: mongodb-gridfs:mongo
+            parameters:
+              database: shop
+              operation: findOne
+```
+
+`mongo` is the client, which you define in `application.properties`:
+
+```properties
+camel.beans.mongo = #class:com.mongodb.client.MongoClients#create('mongodb://localhost:27017')
+```
+
+```bash
+camel infra run mongodb --background
+echo "25 EUR" > invoices/4711.txt
+curl http://localhost:8080/invoices/4711.txt
+```
+
+The name of the file is in the header `CamelFileName`. The file component sets it. When the body comes from elsewhere, set it yourself.
+
+Two files can have the same name. GridFS keeps both, and `findOne` gives the newest one.
+
+## Operations
+
+  
+| operation | What it does | The body after it |
+| --- | --- | --- |
+| `create` (default) | Stores the body under the name in `CamelFileName`. The header `CamelGridFsObjectId` has the id after it | Stays |
+| `findOne` | Finds the file with the name in `CamelFileName` | The content, as a stream |
+| `listAll` | Lists all files, or those with the name in `CamelFileName` | A line for each file: the name, a tab and the id |
+| `count` | Counts all files, or those with the name in `CamelFileName` | The number |
+| `remove` | Removes the file with the id in `CamelGridFsObjectId`. Without this header, it removes the first file it finds with the name in `CamelFileName` | Stays |
+
+-   `findOne` also sets the headers `CamelFileLength`, `CamelFileLastModified` and, when known, `CamelFileContentType`
+    
+-   When there is no such file, `findOne` fails with a `MongoGridFSException`, and `remove` does nothing
+    
+-   `bucket` is a group of files. Without it, this is `fs`
+    
+
+## Store More About a File
+
+The header `CamelGridFsMetadata` is a JSON text with your own values, which MongoDB stores with the file. The header `Content-Type` is stored too:
+
+**Java**
+
+```java
+from("file:invoices")
+    .setHeader("CamelGridFsMetadata",
+        constant("{\"customer\": \"anna\", \"year\": 2027}"))
+    .to("mongodb-gridfs:mongo?database=shop");
 ```
 
 **XML**
 
 ```xml
 <route>
-  <from uri="direct:start" />
-  <!-- using bean 'mongoBean' defined above -->
-  <to uri="mongodb-gridfs:mongoBean?database={{mongodb.database}}&amp;operation=findOne" />
-  <to uri="direct:result" />
+  <from uri="file:invoices"/>
+  <setHeader name="CamelGridFsMetadata">
+    <constant>{"customer": "anna", "year": 2027}</constant>
+  </setHeader>
+  <to uri="mongodb-gridfs:mongo?database=shop"/>
 </route>
 ```
 
@@ -177,48 +172,85 @@ from("direct:start")
 ```yaml
 - route:
     from:
-      uri: direct:start
+      uri: file:invoices
       steps:
+        - setHeader:
+            name: CamelGridFsMetadata
+            expression:
+              constant:
+                expression: "{\"customer\": \"anna\", \"year\": 2027}"
         - to:
-            uri: mongodb-gridfs:mongoBean
+            uri: mongodb-gridfs:mongo
             parameters:
-              database: "{{mongodb.database}}"
-              operation: findOne
-        - to:
-            uri: direct:result
+              database: shop
 ```
 
-### Configuration of a database
+## Receive New Files
 
-The `mongoBean` of the examples is a `MongoClient`, made with the URL of the MongoDB instance:
+This route gets each new invoice of Anna:
 
-**Application Properties**
+**Java**
 
-```properties
-camel.beans.mongoBean = #class:com.mongodb.client.MongoClients#create('mongodb://localhost:27017')
+```java
+from("mongodb-gridfs:mongo?database=shop&queryStrategy=FileAttribute"
+    + "&query={'metadata.customer': 'anna'}")
+    .log("${header.CamelFileName}: ${body}");
 ```
 
 **XML**
 
 ```xml
-<bean name="mongoBean" type="com.mongodb.client.MongoClients" factoryMethod="create" destroyMethod="close">
-  <constructors>
-    <constructor index="0" value="mongodb://localhost:27017"/>
-  </constructors>
-</bean>
+<route>
+  <from uri="mongodb-gridfs:mongo?database=shop&amp;
+             queryStrategy=FileAttribute&amp;
+             query={'metadata.customer': 'anna'}"/>
+  <log message="${header.CamelFileName}: ${body}"/>
+</route>
 ```
 
 **YAML**
 
 ```yaml
-- beans:
-    - name: mongoBean
-      type: com.mongodb.client.MongoClients
-      factoryMethod: create
-      destroyMethod: close
-      constructors:
-        0: mongodb://localhost:27017
+- route:
+    from:
+      uri: mongodb-gridfs:mongo
+      parameters:
+        database: shop
+        queryStrategy: FileAttribute
+        query: "{'metadata.customer': 'anna'}"
+      steps:
+        - log:
+            message: "${header.CamelFileName}: ${body}"
 ```
+
+`queryStrategy` says which files are new:
+
+ 
+| queryStrategy | Which files you get |
+| --- | --- |
+| `TimeStamp` (default) | Those that come after the start of the route. What comes while your application is stopped is lost |
+| `PersistentTimestamp` | Those that come after the last one. MongoDB remembers the time, also after a restart |
+| `FileAttribute` | Those without a mark. Each file gets a mark when it is done, so you also get the files that were there before |
+| `TimeStampAndFileAttribute`, `PersistentTimestampAndFileAttribute` | Both conditions together |
+
+## When the Route Fails
+
+A file whose route has failed comes again with the next poll.
+
+-   With `FileAttribute`, the other files go on
+    
+-   With `TimeStamp` and `PersistentTimestamp`, the files come in their order. A file that always fails holds back all later ones. Handle the error, such as with `onException` and `handled(true)`, and the file counts as done
+    
+
+The log shows only the first failure of a file.
+
+## URI format
+
+```
+mongodb-gridfs:connectionBean?database=name[&options]
+```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (17) | [Component Options](#_generated_component) (3) | [Message Headers](#_generated_headers) (11) | [Message Body](#_generated_body)
 
 ## Configuring Options
 

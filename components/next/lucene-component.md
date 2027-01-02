@@ -2,19 +2,9 @@
 
 > For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
 
-The Lucene component is based on the Apache Lucene project. Apache Lucene is a powerful high-performance, full-featured text search engine library written entirely in Java. For more details about Lucene, please see the following links
+Search in texts with [Apache Lucene](https://lucene.apache.org/). It runs inside your application, and keeps its index in a folder, so you need no server.
 
--   [http://lucene.apache.org/java/docs/](http://lucene.apache.org/java/docs/)
-    
--   [http://lucene.apache.org/java/docs/features.html](http://lucene.apache.org/java/docs/features.html)
-    
-
-The lucene component in camel facilitates integration and utilization of Lucene endpoints in enterprise integration patterns and scenarios. The lucene component does the following
-
--   builds a searchable index of documents when payloads are sent to the Lucene Endpoint
-    
--   facilitates performing of indexed searches in Camel
-    
+For a search server, see [Elasticsearch](elasticsearch-component.md), [OpenSearch](opensearch-component.md) and [Solr](solr-component.md).
 
 -   **Category**: Database, Search
 -   **Use it as**: Producer only (`to`)
@@ -56,93 +46,24 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## URI format
+## Example
 
-```
-lucene:searcherName:insert[?options]
-lucene:searcherName:query[?options]
-```
-
-Jump to: [Endpoint Options](#_generated_endpoint) (7) | [Component Options](#_generated_component) (7) | [Message Headers](#_generated_headers) (2) | [Message Body](#_generated_body)
-
-## Usage
-
-### Lucene Producers
-
-This component supports 2 producer endpoints.
-
-**insert**: the insert producer builds a searchable index by analyzing the body in incoming exchanges and associating it with the field `contents`. Each exchange is indexed as one document, which holds the body in the field `contents`, the exchange id in the field `exchangeId`, and each header in a field of the header name. Each file under the `srcDir` directory, including its subdirectories, is indexed as one document, which holds the file contents in the field `contents` and the file path, not tokenized, in the field `path`. **query**: the query producer performs searches on a pre-created index. The query uses the searchable index to perform score & relevance based searches. Queries are sent via the incoming exchange contains a header property name called `CamelLuceneQuery`. The value of the header property `CamelLuceneQuery` is a Lucene Query. For more details on how to create Lucene Queries, check out [Query Parser Classic syntax](https://lucene.apache.org/core/8_4_1/queryparser/org/apache/lucene/queryparser/classic/package-summary.html#package.description)
-
-### Lucene Processor
-
-There is a processor called LuceneQueryProcessor available to perform queries against lucene without the need to create a producer.
-
-## Examples
-
-Lucene usage samples.
-
-### Example 1: Creating a Lucene index
+The first route puts each file of a folder into the index. The second one searches:
 
 **Java**
 
 ```java
-from("direct:start")
-    .to("lucene:whitespaceQuotesIndex:insert?analyzer=#whitespaceAnalyzer&indexDir=#whitespace&srcDir=#load_dir")
-    .to("mock:result");
-```
+from("file:articles")
+    .to("lucene:shop:insert");
 
-**XML**
-
-```xml
-<route>
-  <from uri="direct:start"/>
-  <to uri="lucene:whitespaceQuotesIndex:insert?analyzer=#whitespaceAnalyzer&amp;indexDir=#whitespace&amp;srcDir=#load_dir"/>
-  <to uri="mock:result"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - to:
-            uri: lucene:whitespaceQuotesIndex:insert
-            parameters:
-              analyzer: "#whitespaceAnalyzer"
-              indexDir: "#whitespace"
-              srcDir: "#load_dir"
-        - to:
-            uri: mock:result
-```
-
-### Example 2: Binding beans in the registry of the Camel Context
-
-_Java-only: programmatic CamelContext and registry configuration_
-
-```java
-CamelContext context = new DefaultCamelContext();
-Registry registry = context.getRegistry();
-registry.bind("whitespace", new File("./whitespaceIndexDir"));
-registry.bind("load_dir", new File("src/test/resources/sources"));
-registry.bind("whitespaceAnalyzer", new WhitespaceAnalyzer());
-```
-
-### Example 2: Performing searches using a Query Producer
-
-**Java**
-
-```java
-from("direct:start")
-    .setHeader("CamelLuceneQuery", constant("Seinfeld"))
-    .to("lucene:searchIndex:query?analyzer=#whitespaceAnalyzer&indexDir=#whitespace&maxHits=20")
-    .to("direct:next");
-
-from("direct:next")
-    .to("bean:searchResultProcessor")
-    .to("mock:searchResult");
+from("platform-http:/search")
+    .setHeader("CamelLuceneQuery", simple("${header.q}"))
+    .setHeader("CamelLuceneReturnLuceneDocs", constant("true"))
+    .to("lucene:shop:query")
+    .setBody().groovy("""
+        body.hit.collect {
+            it.document.get('CamelFileName') + ': ' + it.data
+        }.join('')""");
 ```
 
 **XML**
@@ -150,17 +71,25 @@ from("direct:next")
 ```xml
 <routes>
   <route>
-    <from uri="direct:start"/>
-    <setHeader name="CamelLuceneQuery">
-      <constant>Seinfeld</constant>
-    </setHeader>
-    <to uri="lucene:searchIndex:query?analyzer=#whitespaceAnalyzer&amp;indexDir=#whitespace&amp;maxHits=20"/>
-    <to uri="direct:next"/>
+    <from uri="file:articles"/>
+    <to uri="lucene:shop:insert"/>
   </route>
   <route>
-    <from uri="direct:next"/>
-    <to uri="bean:searchResultProcessor"/>
-    <to uri="mock:searchResult"/>
+    <from uri="platform-http:/search"/>
+    <setHeader name="CamelLuceneQuery">
+      <simple>${header.q}</simple>
+    </setHeader>
+    <setHeader name="CamelLuceneReturnLuceneDocs">
+      <constant>true</constant>
+    </setHeader>
+    <to uri="lucene:shop:query"/>
+    <setBody>
+      <groovy>
+        body.hit.collect {
+            it.document.get('CamelFileName') + ': ' + it.data
+        }.join('')
+      </groovy>
+    </setBody>
   </route>
 </routes>
 ```
@@ -170,46 +99,133 @@ from("direct:next")
 ```yaml
 - route:
     from:
-      uri: direct:start
+      uri: file:articles
+      steps:
+        - to:
+            uri: lucene:shop:insert
+
+- route:
+    from:
+      uri: platform-http:/search
       steps:
         - setHeader:
             name: CamelLuceneQuery
             expression:
+              simple:
+                expression: "${header.q}"
+        - setHeader:
+            name: CamelLuceneReturnLuceneDocs
+            expression:
               constant:
-                expression: Seinfeld
+                expression: "true"
         - to:
-            uri: lucene:searchIndex:query
-            parameters:
-              analyzer: "#whitespaceAnalyzer"
-              indexDir: "#whitespace"
-              maxHits: 20
-        - to:
-            uri: direct:next
-
-- route:
-    from:
-      uri: direct:next
-      steps:
-        - to:
-            uri: bean:searchResultProcessor
-        - to:
-            uri: mock:searchResult
+            uri: lucene:shop:query
+        - setBody:
+            expression:
+              groovy:
+                expression: |-
+                  body.hit.collect {
+                      it.document.get('CamelFileName') + ': ' + it.data
+                  }.join('')
 ```
 
-### Example 3: Performing searches using a Query Processor
+The index is in a folder of your choice:
+
+```properties
+camel.component.lucene.index-dir = #class:java.io.File('data/index')
+```
+
+```bash
+echo "The lamp Luna has a warranty of seven years" > articles/luna.txt
+echo "The chair Sol is made of oak" > articles/sol.txt
+curl 'http://localhost:8080/search?q=warranty+OR+oak'
+```
+
+-   `shop` is only a name. Two endpoints with the same folder use the same index
+    
+-   `insert` stores the body in the field `contents`, and each header in a field with its name
+    
+-   `query` takes the question from the header `CamelLuceneQuery`, and not from the body
+    
+-   You get the ten best texts. Set `maxHits` for more
+    
+
+> **Note**
+> The component can only add. When you send a text twice, it is in the index twice. To change or delete texts, use a search server, or delete the folder and fill it again.
+
+## Questions
+
+ 
+| Query | It finds |
+| --- | --- |
+| `warranty oak` | Texts with one of the words. Those with both come first |
+| `warranty AND lamp` | Texts with both words |
+| `"made of oak"` | The words next to each other |
+| `warr*` | Words that begin with `warr` |
+| `lanp~` | Words that are written nearly so, such as `lamp` |
+| `CamelFileName:luna.txt` | Looks in the field `CamelFileName`, and not in the text |
+
+These are the rules of the [query parser](https://lucene.apache.org/core/10_0_0/queryparser/org/apache/lucene/queryparser/classic/package-summary.html) of Lucene. A question that it does not understand, such as one with a single `(`, fails the route. For text from users, `QueryParser.escape` makes all signs to plain text.
+
+## The Result
+
+The body is a `Hits` object:
+
+ 
+| Simple | What it is |
+| --- | --- |
+| `${body.numberOfHits}` | How many there are |
+| `${body.hit}` | The list of them, the best first |
+| `${body.hit[0].data}` | The text |
+| `${body.hit[0].score}` | How good it fits. A higher number is better |
+| `${body.hit[0].document.get('CamelFileName')}` | A header that was stored with it. Only with `CamelLuceneReturnLuceneDocs` |
+
+## The exact rules
+
+The rest of the page is for looking up.
+
+## Add a Folder at the Start
+
+With `srcDir`, `insert` reads a folder and all folders below it when the route starts, and adds each file to the index. The field `path` has the path of the file.
+
+It does this at each start, and replaces the files that are in the index already. New files are not seen until the next start. To see them at once, use the file component, as in the example.
+
+## Another Language
+
+The analyzer cuts a text into words. The default one only changes them to small letters, so `lamp` does not find `lamps`. With the one for English, it does:
+
+```properties
+camel.component.lucene.analyzer = #class:org.apache.lucene.analysis.en.EnglishAnalyzer
+```
+
+It must be the same for `insert` and `query`. So fill the index again after a change.
+
+`indexDir`, `srcDir` and `analyzer` can also be set on an endpoint. There, they are names of beans, such as `indexDir=#archive`:
+
+```properties
+camel.beans.archive = #class:java.io.File('data/archive')
+```
+
+## A Processor in Java
+
+In Java, a processor can search too, without an endpoint:
 
 _Java-only: uses LuceneQueryProcessor_
 
 ```java
-from("direct:start")
-    .setHeader("CamelLuceneQuery", constant("Rodney Dangerfield"))
-    .process(new LuceneQueryProcessor("target/stdindexDir", analyzer, null, 20))
-    .to("direct:next");
-
-from("direct:next")
-    .to("bean:searchResultProcessor")
-    .to("mock:searchResult");
+from("direct:find")
+    .setHeader("CamelLuceneQuery", constant("warranty"))
+    .process(new LuceneQueryProcessor("data/index", analyzer, null, 20))
+    .log("${body.numberOfHits} found");
 ```
+
+## URI format
+
+```
+lucene:name:operation[?options]
+```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (7) | [Component Options](#_generated_component) (7) | [Message Headers](#_generated_headers) (2) | [Message Body](#_generated_body)
 
 ## Configuring Options
 

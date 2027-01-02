@@ -2,14 +2,9 @@
 
 > For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
 
-This component allows you to interact with [InfluxDB](https://influxdata.com/time-series-platform/influxdb/) v1, a time series database.
+Write measured values with their time, such as temperatures or the load of a server, to [InfluxDB](https://www.influxdata.com/) 1.
 
-The native body type for this component is `Point` (the native influxdb class). However, it can also accept `Map<String, Object>` as message body, and it will get converted to `Point.class`, please note that the map must contain an element with `camelInfluxDB.MeasurementName` as key. The other entries of the map are the fields of the point; the map itself is not changed, so it can be immutable.
-
-Additionally, you may register your own Converters to your data type to `Point`, or use the (un)marshalling tools provided by Camel.
-
-> **Note**
-> For InfluxDB v2 check the [InfluxDB2 component](influxdb2-component.md).
+For InfluxDB 2, use [InfluxDB2](influxdb2-component.md).
 
 -   **Category**: Database
 -   **Use it as**: Producer only (`to`)
@@ -51,39 +46,34 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## URI format
-
-```
-influxdb://beanName?[options]
-```
-
-Jump to: [Endpoint Options](#_generated_endpoint) (9) | [Component Options](#_generated_component) (3) | [Message Headers](#_generated_headers) (3) | [Message Body](#_generated_body)
-
-The producer allows sending messages to an InfluxDB configured in the registry, using the native java driver.
-
-## Operations
-
-The `operation` option selects what the producer does with each message: `insert` (the default) writes the body, `query` runs the query of the `camelInfluxDB.query` header or of the `query` option and gives its `QueryResult`, and `ping` gives the `Pong` of the server. The value is not case-sensitive, and an endpoint with another operation fails to start.
-
-InfluxDB answers a query it cannot run, such as a query on a database that does not exist, with the error in the result instead of an error status, so the client returns that result. An error in the result of the query, or of one of its statements, fails the exchange with a `CamelInfluxDbException` whose message holds the error of the server.
-
 ## Example
 
-Below is an example route that stores a point into the db (taking the db name from the URI) specific key:
+Store the temperature of the kitchen every ten seconds:
 
 **Java**
 
 ```java
-from("direct:start")
-        .to("influxdb://connectionBean?databaseName=myTimeSeriesDB");
+from("timer:measure?period=10000")
+    .setBody().groovy("""
+        ['camelInfluxDB.MeasurementName': 'kitchen',
+         temperature: 20 + Math.random() * 5d]""")
+    .to("influxdb:influx?databaseName=sensors"
+        + "&checkDatabaseExistence=true&autoCreateDatabase=true");
 ```
 
 **XML**
 
 ```xml
 <route>
-  <from uri="direct:start"/>
-  <to uri="influxdb://connectionBean?databaseName=myTimeSeriesDB"/>
+  <from uri="timer:measure?period=10000"/>
+  <setBody>
+    <groovy>
+      ['camelInfluxDB.MeasurementName': 'kitchen',
+       temperature: 20 + Math.random() * 5d]
+    </groovy>
+  </setBody>
+  <to uri="influxdb:influx?databaseName=sensors&amp;
+           checkDatabaseExistence=true&amp;autoCreateDatabase=true"/>
 </route>
 ```
 
@@ -92,13 +82,98 @@ from("direct:start")
 ```yaml
 - route:
     from:
-      uri: direct:start
+      uri: timer:measure
+      parameters:
+        period: 10000
+      steps:
+        - setBody:
+            expression:
+              groovy:
+                expression: |-
+                  ['camelInfluxDB.MeasurementName': 'kitchen',
+                   temperature: 20 + Math.random() * 5d]
+        - to:
+            uri: influxdb:influx
+            parameters:
+              databaseName: sensors
+              checkDatabaseExistence: true
+              autoCreateDatabase: true
+```
+
+`influx` is the client, which knows the address and the login:
+
+```properties
+camel.beans.influx = #class:org.influxdb.InfluxDBFactory#connect('http://localhost:8086', 'admin', '{{env:INFLUX_PASSWORD}}')
+```
+
+-   `camelInfluxDB.MeasurementName` is the name of the measurement. All other entries are values
+    
+-   The time is the one of the server, when it gets the value
+    
+-   The last two options make the database `sensors` at the start when it does not exist. Without them, each message fails then
+    
+
+## Operations
+
+  
+| operation | What it does | The body after it |
+| --- | --- | --- |
+| `insert` (default) | Writes the value in the body: a `Map` as above, or a `Point` of the Java client, which can have tags and a time | Stays |
+| `query` | Runs the query in the option `query`, or in the header `camelInfluxDB.query` | A `QueryResult` |
+| `ping` | Looks if the server answers | A `Pong` |
+
+For many values in one request, set `batch=true`. The body is then a `BatchPoints` of the Java client.
+
+This writes the average of the last hour:
+
+**Java**
+
+```java
+from("timer:report?period=60000")
+    .to("influxdb:influx?databaseName=sensors&operation=query"
+        + "&query=SELECT mean(temperature) FROM kitchen WHERE time > now() - 1h")
+    .log("${body.results[0].series[0].values[0][1]} degrees");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="timer:report?period=60000"/>
+  <to uri="influxdb:influx?databaseName=sensors&amp;operation=query&amp;
+           query=SELECT mean(temperature) FROM kitchen WHERE time > now() - 1h"/>
+  <log message="${body.results[0].series[0].values[0][1]} degrees"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: timer:report
+      parameters:
+        period: 60000
       steps:
         - to:
-            uri: influxdb://connectionBean
+            uri: influxdb:influx
             parameters:
-              databaseName: myTimeSeriesDB
+              databaseName: sensors
+              operation: query
+              query: SELECT mean(temperature) FROM kitchen WHERE time > now() - 1h
+        - log:
+            message: "${body.results[0].series[0].values[0][1]} degrees"
 ```
+
+When InfluxDB cannot run the query, such as for a database that does not exist, the route fails with a `CamelInfluxDbException`.
+
+## URI format
+
+```
+influxdb:connectionBean[?options]
+```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (9) | [Component Options](#_generated_component) (3) | [Message Headers](#_generated_headers) (3) | [Message Body](#_generated_body)
 
 ## Configuring Options
 

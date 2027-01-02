@@ -2,7 +2,7 @@
 
 > For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
 
-The ArangoDb component is client for ArangoDb that uses the [arango java driver](https://github.com/arangodb/arangodb-java-driver) to perform queries on collections and graphs in the ArangoDb database.
+Store JSON documents in [ArangoDB](https://arangodb.com/), and run queries on them. ArangoDB is also a graph database: it knows how the documents belong together.
 
 -   **Category**: Database
 -   **Use it as**: Producer only (`to`)
@@ -47,6 +47,276 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
+## Example
+
+The first route stores an order. The second one finds the orders of a customer:
+
+**Java**
+
+```java
+from("platform-http:/orders?httpMethodRestrict=POST")
+    .unmarshal().json()
+    .to("arangodb:shop?operation=SAVE_DOCUMENT&documentCollection=orders")
+    .setBody(simple("stored as ${body.key}"));
+
+from("platform-http:/orders/{customer}")
+    .setHeader("CamelArangoDbAqlParameters")
+        .groovy("[customer: headers.customer]")
+    .setHeader("CamelArangoDbResultClassType")
+        .groovy("Map")
+    .setBody(constant("FOR o IN orders FILTER o.customer == @customer RETURN o"))
+    .to("arangodb:shop?operation=AQL_QUERY")
+    .marshal().json();
+```
+
+**XML**
+
+```xml
+<routes>
+  <route>
+    <from uri="platform-http:/orders?httpMethodRestrict=POST"/>
+    <unmarshal>
+      <json/>
+    </unmarshal>
+    <to uri="arangodb:shop?operation=SAVE_DOCUMENT&amp;
+             documentCollection=orders"/>
+    <setBody>
+      <simple>stored as ${body.key}</simple>
+    </setBody>
+  </route>
+  <route>
+    <from uri="platform-http:/orders/{customer}"/>
+    <setHeader name="CamelArangoDbAqlParameters">
+      <groovy>[customer: headers.customer]</groovy>
+    </setHeader>
+    <setHeader name="CamelArangoDbResultClassType">
+      <groovy>Map</groovy>
+    </setHeader>
+    <setBody>
+      <constant>FOR o IN orders FILTER o.customer == @customer RETURN o</constant>
+    </setBody>
+    <to uri="arangodb:shop?operation=AQL_QUERY"/>
+    <marshal>
+      <json/>
+    </marshal>
+  </route>
+</routes>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: platform-http:/orders
+      parameters:
+        httpMethodRestrict: POST
+      steps:
+        - unmarshal:
+            json: {}
+        - to:
+            uri: arangodb:shop
+            parameters:
+              operation: SAVE_DOCUMENT
+              documentCollection: orders
+        - setBody:
+            expression:
+              simple:
+                expression: "stored as ${body.key}"
+
+- route:
+    from:
+      uri: platform-http:/orders/{customer}
+      steps:
+        - setHeader:
+            name: CamelArangoDbAqlParameters
+            expression:
+              groovy:
+                expression: "[customer: headers.customer]"
+        - setHeader:
+            name: CamelArangoDbResultClassType
+            expression:
+              groovy:
+                expression: Map
+        - setBody:
+            expression:
+              constant:
+                expression: "FOR o IN orders FILTER o.customer == @customer RETURN o"
+        - to:
+            uri: arangodb:shop
+            parameters:
+              operation: AQL_QUERY
+        - marshal:
+            json: {}
+```
+
+```properties
+camel.component.arangodb.host = localhost
+camel.component.arangodb.port = 8529
+camel.component.arangodb.user = root
+camel.component.arangodb.password = {{env:ARANGODB_PASSWORD}}
+```
+
+Start ArangoDB, and make the database `shop` and the collection `orders`. Camel does not make them:
+
+```bash
+docker run -d -p 8529:8529 -e ARANGO_ROOT_PASSWORD=$ARANGODB_PASSWORD arangodb:3.12
+A="curl -u root:$ARANGODB_PASSWORD http://localhost:8529"
+$A/_api/database -d '{"name": "shop"}'
+$A/_db/shop/_api/collection -d '{"name": "orders"}'
+```
+
+```bash
+curl -H 'Content-Type: application/json' http://localhost:8080/orders \
+  -d '{"customer": "anna", "total": 25}'
+curl http://localhost:8080/orders/anna
+```
+
+## Needed for the Camel CLI
+
+The client of ArangoDB uses Vert.x 4, and Camel uses Vert.x 5. When both are in your application, each message fails with `NoSuchMethodError`. This is so in the Camel CLI, and when your application has a component that uses Vert.x, such as `platform-http`. See [CAMEL-29189](https://issues.apache.org/jira/browse/CAMEL-29189).
+
+There is a client with its own copy of Vert.x 4, which must come first. With the Camel CLI:
+
+```bash
+camel run orders.camel.yaml \
+  --dep=com.arangodb:arangodb-java-driver-shaded:7.28.0
+```
+
+With Maven, when your application has Vert.x 5, take it in place of the other client:
+
+```xml
+<dependency>
+  <groupId>com.arangodb</groupId>
+  <artifactId>arangodb-java-driver-shaded</artifactId>
+  <version>7.28.0</version>
+</dependency>
+<dependency>
+  <groupId>org.apache.camel</groupId>
+  <artifactId>camel-arangodb</artifactId>
+  <exclusions>
+    <exclusion>
+      <groupId>com.arangodb</groupId>
+      <artifactId>arangodb-java-driver</artifactId>
+    </exclusion>
+  </exclusions>
+</dependency>
+```
+
+The option `vertx` does not work with it.
+
+## Operations
+
+`operation` has no default, and the route does not start without it. The operations for documents need the option `documentCollection`:
+
+  
+| operation | The body before it | The body after it |
+| --- | --- | --- |
+| `SAVE_DOCUMENT` | The document. A list stores each of them | A `DocumentCreateEntity`, with the new `key` |
+| `FIND_DOCUMENT_BY_KEY` | The key | A `BaseDocument`, or empty when there is none |
+| `UPDATE_DOCUMENT` | The values to change. The key is in the header `CamelArangoDbKey`. Other values stay | A `DocumentUpdateEntity` |
+| `DELETE_DOCUMENT` | The key | A `DocumentDeleteEntity` |
+| `AQL_QUERY` | The query | A list of `BaseDocument` |
+
+-   A document can be a `Map`, a `BaseDocument` or an object of your own class
+    
+-   A JSON text does not work, and fails with `invalid document type`. Use `unmarshal` first, or the Groovy script `com.arangodb.util.RawJson.of(body)`
+    
+-   The header `CamelArangoDbResultClassType` says what you get in place of a `BaseDocument`. It must be a class, such as `Map` in Groovy or `constant(Map.class)` in Java, and not the name as a text
+    
+
+## Values in a Query
+
+Never put a value from outside into the text of the query. Write `@customer` in the query, and put the value into the header `CamelArangoDbAqlParameters`, as in the example. So nobody can change the query.
+
+The query can also be in the header `CamelArangoDbAqlQuery`. Camel then does not look at the body. The header stays after the call, so remove it before the next query.
+
+## Graphs
+
+In a graph, the documents are points (vertices), and the connections between them are edges. This says that Anna knows Bob:
+
+**Java**
+
+```java
+from("direct:knows")
+    .setBody().groovy("[_from: 'people/anna', _to: 'people/bob', since: 2020]")
+    .to("arangodb:shop?operation=SAVE_EDGE&graph=friends"
+        + "&edgeCollection=knows")
+    .setBody(constant("FOR p IN 1..2 OUTBOUND 'people/anna' GRAPH 'friends' RETURN p"))
+    .to("arangodb:shop?operation=AQL_QUERY")
+    .log("${body}");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="direct:knows"/>
+  <setBody>
+    <groovy>[_from: 'people/anna', _to: 'people/bob', since: 2020]</groovy>
+  </setBody>
+  <to uri="arangodb:shop?operation=SAVE_EDGE&amp;graph=friends&amp;
+           edgeCollection=knows"/>
+  <setBody>
+    <constant>FOR p IN 1..2 OUTBOUND 'people/anna' GRAPH 'friends' RETURN p</constant>
+  </setBody>
+  <to uri="arangodb:shop?operation=AQL_QUERY"/>
+  <log message="${body}"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:knows
+      steps:
+        - setBody:
+            expression:
+              groovy:
+                expression: "[_from: 'people/anna', _to: 'people/bob', since: 2020]"
+        - to:
+            uri: arangodb:shop
+            parameters:
+              operation: SAVE_EDGE
+              graph: friends
+              edgeCollection: knows
+        - setBody:
+            expression:
+              constant:
+                expression: "FOR p IN 1..2 OUTBOUND 'people/anna' GRAPH 'friends' RETURN p"
+        - to:
+            uri: arangodb:shop
+            parameters:
+              operation: AQL_QUERY
+        - log:
+            message: "${body}"
+```
+
+The query finds whom Anna knows, and whom these people know.
+
+The operations are the same as for documents: `SAVE_VERTEX`, `FIND_VERTEX_BY_KEY`, `UPDATE_VERTEX` and `DELETE_VERTEX` need `graph` and `vertexCollection`, and those with `EDGE` need `graph` and `edgeCollection`. They take one document, and not a list.
+
+## The exact rules
+
+The rest of the page is for looking up.
+
+## Many Documents at a Time
+
+ 
+| operation | Many of them |
+| --- | --- |
+| `SAVE_DOCUMENT` | A list in the body is enough |
+| `UPDATE_DOCUMENT` | A list of documents, each with its `_key`, and the header `CamelArangoDbMultiUpdate` set to `true` |
+| `DELETE_DOCUMENT` | A list of keys, and the header `CamelArangoDbMultiDelete` set to `true` |
+
+The body after it is a `MultiDocumentEntity`. When some of the documents have an error, the route does not fail. Look at `${body.errors}`.
+
+## A Client of Your Own
+
+For TLS, or several servers, make a `com.arangodb.ArangoDB` yourself, with its builder. When the registry has one, Camel uses it, and the address and the login of the component do not matter any more.
+
 ## URI format
 
 ```
@@ -54,100 +324,6 @@ arangodb:database[?options]
 ```
 
 Jump to: [Endpoint Options](#_generated_endpoint) (13) | [Component Options](#_generated_component) (14) | [Message Headers](#_generated_headers) (8) | [Message Body](#_generated_body)
-
-The `operation` option must be set, on the endpoint or on the component configuration: there is no default operation, and a route that sends to an arangodb endpoint without it fails to start.
-
-## Examples
-
-### Producer Examples
-
-#### Save document on a collection
-
-**Java**
-
-```java
-from("direct:insert")
-    .to("arangodb:testDb?documentCollection=collection&operation=SAVE_DOCUMENT");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:insert"/>
-  <to uri="arangodb:testDb?documentCollection=collection&amp;operation=SAVE_DOCUMENT"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:insert
-      steps:
-        - to:
-            uri: arangodb:testDb
-            parameters:
-              documentCollection: collection
-              operation: SAVE_DOCUMENT
-```
-
-And you can set as body a BaseDocument class
-
-```
-BaseDocument myObject = new BaseDocument();
-myObject.addAttribute("a", "Foo");
-myObject.addAttribute("b", 42);
-```
-
-A `Collection` body, such as a `List` of documents, saves each of them as a document, with or without the `CamelArangoDbMultiInsert` header, and the body after the operation is a `MultiDocumentEntity`.
-
-#### Query a collection
-
-**Java**
-
-```java
-from("direct:query")
-    .to("arangodb:testDb?operation=AQL_QUERY");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:query"/>
-  <to uri="arangodb:testDb?operation=AQL_QUERY"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:query
-      steps:
-        - to:
-            uri: arangodb:testDb
-            parameters:
-              operation: AQL_QUERY
-```
-
-And you can invoke an AQL Query in this way
-
-_Java-only: ProducerTemplate with AQL query parameters and string concatenation_
-
-```java
-String query = "FOR t IN " + COLLECTION_NAME + " FILTER t.value == @value";
-Map<String, Object> bindVars = new MapBuilder().put("value", "hello")
-        .get();
-
-Exchange result = template.request("direct:query", exchange -> {
-    exchange.getMessage().setHeader(AQL_QUERY, query);
-    exchange.getMessage().setHeader(AQL_QUERY_BIND_PARAMETERS, bindVars);
-});
-```
 
 ## Configuring Options
 

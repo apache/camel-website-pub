@@ -39,27 +39,42 @@ Add Camel to the Spring Boot application you have: one starter for each connecto
 `pom.xml`:
 
 ```xml
+<!-- in dependencyManagement -->
 <dependency>
   <groupId>org.apache.camel.springboot</groupId>
-  <artifactId>camel-file-starter</artifactId>
+  <artifactId>camel-spring-boot-bom</artifactId>
   <version>4.24.0</version>
+  <type>pom</type>
+  <scope>import</scope>
+</dependency>
+
+<!-- in dependencies -->
+<dependency>
+  <groupId>org.apache.camel.springboot</groupId>
+  <artifactId>camel-timer-starter</artifactId>
 </dependency>
 ```
 
-`InboxRoute.java`:
+`HelloRoute.java`:
 
 ```java
 import org.apache.camel.builder.RouteBuilder;
 import org.springframework.stereotype.Component;
 
 @Component
-public class InboxRoute extends RouteBuilder {
+public class HelloRoute extends RouteBuilder {
   public void configure() {
-    from("file:inbox")
-      .log("New file: ${file:name}")
-      .to("file:archive");
+    from("timer:hello?period=1000")
+      .log("Hello Camel from ${routeId}");
   }
 }
+```
+
+Your application logs:
+
+```text
+INFO  route1 : Hello Camel from route1
+INFO  route1 : Hello Camel from route1
 ```
 
 If your application has no web server, keep it running with this setting: `camel.main.run-controller=true`
@@ -87,27 +102,33 @@ Add Camel to the Quarkus application you have: one extension for each connector,
 <!-- in dependencies -->
 <dependency>
   <groupId>org.apache.camel.quarkus</groupId>
-  <artifactId>camel-quarkus-file</artifactId>
+  <artifactId>camel-quarkus-timer</artifactId>
 </dependency>
 ```
 
-`InboxRoute.java`:
+`HelloRoute.java`:
 
 ```java
 import org.apache.camel.builder.RouteBuilder;
 
-public class InboxRoute extends RouteBuilder {
+public class HelloRoute extends RouteBuilder {
   public void configure() {
-    from("file:inbox")
-      .log("New file: ${file:name}")
-      .to("file:archive");
+    from("timer:hello?period=1000")
+      .log("Hello Camel from ${routeId}");
   }
 }
 ```
 
+Your application logs:
+
+```text
+INFO  [route1] Hello Camel from route1
+INFO  [route1] Hello Camel from route1
+```
+
 [Start with Quarkus](https://camel.apache.org/camel-quarkus/latest/)
 
-[New project on code.quarkus.io](https://code.quarkus.io/?e=org.apache.camel.quarkus:camel-quarkus-file)
+[New project on code.quarkus.io](https://code.quarkus.io/?e=org.apache.camel.quarkus:camel-quarkus-timer)
 
 ### AI assistant
 

@@ -30,6 +30,7 @@ camel doc split
 camel doc kafka --example
 camel doc split --example
 camel doc jsonpath --example --json
+camel doc simple --filter=replace
 ```
 
 ## Options
@@ -40,7 +41,7 @@ camel doc jsonpath --example --json
 | `--camel-version` | To use a different Camel version than the default version |  | String |
 | `--download` | Whether to allow automatic downloading JAR dependencies (over the internet) | true | boolean |
 | `--example` | Prints validated YAML samples from the documentation of the EIP, component, data format or language (a component whose documentation has none gets a route generated from its endpoint syntax) | false | boolean |
-| `--filter` | Filter option listed in tables by name, description, or group |  | String |
+| `--filter` | Filter option listed in tables by name, description, or group (for the simple language also the functions and operators) |  | String |
 | `--fresh` | Make sure we use fresh (i.e. non-cached) resources | false | boolean |
 | `--header` | Whether to display component message headers | false | boolean |
 | `--json` | Output in JSON Format: the documentation the MCP tool camel\_catalog\_doc gives |  | boolean |

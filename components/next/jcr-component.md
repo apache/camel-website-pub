@@ -2,9 +2,7 @@
 
 > For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
 
-The JCR component allows you to add/read nodes to/from a JCR compliant content repository, for example, [Apache Jackrabbit](http://jackrabbit.apache.org/), with its producer, or register an EventListener with the consumer.
-
-You can use consumer as an EventListener in JCR or a producer to read a node by identifier.
+Store pages and files in a content repository for Java (JCR), such as [Apache Jackrabbit](https://jackrabbit.apache.org/), read them, and hear about changes. Content systems such as Adobe Experience Manager use this.
 
 -   **Category**: Database, CMS
 -   **Use it as**: Consumer (`from`) and producer (`to`)
@@ -48,41 +46,48 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## URI format
-
-```
-jcr://user:password@repository/path/to/node
-```
-
-Jump to: [Endpoint Options](#_generated_endpoint) (17) | [Component Options](#_generated_component) (3) | [Message Headers](#_generated_headers) (3) | [Message Body](#_generated_body)
-
-The `repository` element of the URI is used to look up the JCR `Repository` object in the Camel context registry.
-
 ## Example
 
-The snippet below creates a node named `node` under the `/home/test` node in the content repository. One additional property is added to the node as well: `my.contents.property` which will contain the body of the message being sent.
+The first route stores each file of a folder as a node below `/site`. The second one hears about new and deleted nodes:
 
 **Java**
 
 ```java
-from("direct:a").setHeader("CamelJcrNodeName", constant("node"))
-    .setHeader("my.contents.property", body())
-    .to("jcr://user:pass@repository/home/test");
+from("file:pages")
+    .setHeader("CamelJcrNodeName", simple("${file:name.noext}"))
+    .setHeader("text", simple("${bodyAs(String)}"))
+    .to("jcr:admin:admin@repo/site")
+    .log("stored with the id ${body}");
+
+from("jcr:admin:admin@repo/site?eventTypes=3")
+    .split(simple("${body}"))
+        .log("Change: ${body.path}")
+    .end();
 ```
 
 **XML**
 
 ```xml
-<route>
-    <from uri="direct:a"/>
+<routes>
+  <route>
+    <from uri="file:pages"/>
     <setHeader name="CamelJcrNodeName">
-        <constant>node</constant>
+      <simple>${file:name.noext}</simple>
     </setHeader>
-    <setHeader name="my.contents.property">
-        <simple>${body}</simple>
+    <setHeader name="text">
+      <simple>${bodyAs(String)}</simple>
     </setHeader>
-    <to uri="jcr://user:pass@repository/home/test"/>
-</route>
+    <to uri="jcr:admin:admin@repo/site"/>
+    <log message="stored with the id ${body}"/>
+  </route>
+  <route>
+    <from uri="jcr:admin:admin@repo/site?eventTypes=3"/>
+    <split>
+      <simple>${body}</simple>
+      <log message="Change: ${body.path}"/>
+    </split>
+  </route>
+</routes>
 ```
 
 **YAML**
@@ -90,37 +95,91 @@ from("direct:a").setHeader("CamelJcrNodeName", constant("node"))
 ```yaml
 - route:
     from:
-      uri: direct:a
+      uri: file:pages
       steps:
         - setHeader:
             name: CamelJcrNodeName
             expression:
-              constant:
-                expression: node
+              simple:
+                expression: "${file:name.noext}"
         - setHeader:
-            name: my.contents.property
+            name: text
+            expression:
+              simple:
+                expression: "${bodyAs(String)}"
+        - to:
+            uri: jcr:admin:admin@repo/site
+        - log:
+            message: "stored with the id ${body}"
+
+- route:
+    from:
+      uri: jcr:admin:admin@repo/site
+      parameters:
+        eventTypes: 3
+      steps:
+        - split:
             expression:
               simple:
                 expression: "${body}"
-        - to:
-            uri: jcr://user:pass@repository/home/test
+            steps:
+              - log:
+                  message: "Change: ${body.path}"
 ```
 
-The following code will register an EventListener under the path import-application/inbox for `Event.NODE_ADDED` and `Event.NODE_REMOVED` events (event types 1 and 2, both masked as 3) and listening deep for all the children.
+`repo` is the repository. For a first test, this one keeps its data in the folder `repository`:
+
+```properties
+camel.beans.repo = #class:org.apache.jackrabbit.core.TransientRepository
+```
+
+```bash
+camel run pages.camel.yaml application.properties \
+  --dep=camel:jcr --dep=org.apache.derby:derby:10.14.2.0
+```
+
+After some seconds, add a page:
+
+```bash
+echo "Hello" > pages/home.txt
+```
+
+It writes `Change: /site/home`.
+
+-   `admin:admin` is the user and the password
+    
+-   Each **header** is stored as a property of the node. The body is not stored, so the route puts the text into a header
+    
+-   Headers that begin with `Camel` are not stored. Headers of other systems are, such as those of an HTTP request. Remove them first
+    
+-   The body after it is the id of the node
+    
+-   When the node is already there, its properties are changed
+    
+
+## Read a Node
+
+Send the id of the node, and set the header `CamelJcrOperation`:
 
 **Java**
 
 ```java
-from("jcr://user:pass@repository/import-application/inbox?eventTypes=3&deep=true")
-    .to("direct:execute-import-application");
+from("direct:read")
+    .setHeader("CamelJcrOperation", constant("CamelJcrGetById"))
+    .to("jcr:admin:admin@repo/site")
+    .log("${header.text}");
 ```
 
 **XML**
 
 ```xml
 <route>
-    <from uri="jcr://user:pass@repository/import-application/inbox?eventTypes=3&amp;deep=true"/>
-    <to uri="direct:execute-import-application"/>
+  <from uri="direct:read"/>
+  <setHeader name="CamelJcrOperation">
+    <constant>CamelJcrGetById</constant>
+  </setHeader>
+  <to uri="jcr:admin:admin@repo/site"/>
+  <log message="${header.text}"/>
 </route>
 ```
 
@@ -129,14 +188,49 @@ from("jcr://user:pass@repository/import-application/inbox?eventTypes=3&deep=true
 ```yaml
 - route:
     from:
-      uri: jcr://user:pass@repository/import-application/inbox
-      parameters:
-        eventTypes: 3
-        deep: true
+      uri: direct:read
       steps:
+        - setHeader:
+            name: CamelJcrOperation
+            expression:
+              constant:
+                expression: CamelJcrGetById
         - to:
-            uri: direct:execute-import-application
+            uri: jcr:admin:admin@repo/site
+        - log:
+            message: "${header.text}"
 ```
+
+The properties of the node are then headers, and the body stays. You can only read by the id, and not by the path. So keep the id, or take it from a change: `${body.identifier}`.
+
+## Hear About Changes
+
+`eventTypes` is the sum of what you want to hear about:
+
+ 
+| Number | What happened |
+| --- | --- |
+| `1` | A node was added |
+| `2` | A node was deleted |
+| `4`, `8`, `16` | A property was added, deleted or changed |
+| `32` | A node was moved |
+
+-   You hear about the nodes directly below the path. With `deep=true`, also about all below them
+    
+-   When the repository does not answer, or ends the session, Camel tries again every minute (`sessionLiveCheckInterval`)
+    
+-   The consumer begins three seconds after the start (`sessionLiveCheckIntervalOnStart`). What changed before this, or while your application was stopped, is lost
+    
+-   The body is a list of changes. This is why the route uses a split
+    
+
+## URI format
+
+```
+jcr://user:password@repository/path/to/node[?options]
+```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (17) | [Component Options](#_generated_component) (3) | [Message Headers](#_generated_headers) (3) | [Message Body](#_generated_body)
 
 ## Configuring Options
 

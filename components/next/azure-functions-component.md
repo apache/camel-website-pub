@@ -89,8 +89,7 @@ After the colon, you have the name of the function app, and of the function. Cam
 camel.component.azure-functions.function-key = {{env:PRICE_FUNCTION_KEY}}
 ```
 
-> **Warning**
-> This does not work when the address of your app has a random part and a region in it, such as `shop-tools-a1b2c3d4e5.westeurope-01.azurewebsites.net`. Many new apps have such an address. Call them with the [HTTP](http-component.md) component, and send the key in the header `x-functions-key`.
+Many new apps have an address with a random part and a region in it. Write the whole host name then, such as `azure-functions:shop-tools-a1b2c3d4e5.westeurope-01.azurewebsites.net/price`. It must end with `.azurewebsites.net`. For an address of your own, use the [HTTP](http-component.md) component, and send the key in the header `x-functions-key`.
 
 The function must have an HTTP trigger. It can also have a route of its own, with more than one part, such as `azure-functions:shop-tools/products/42`.
 

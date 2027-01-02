@@ -67,7 +67,7 @@ public OrderService orderService(
 ```
 
 > **Warning**
-> They do not work on the parameters of a constructor. A class with `@BindToRegistry` needs a public constructor without parameters. Without it, the bean is not created, and there is no message about this (CAMEL-29089).
+> They do not work on the parameters of a constructor. A class with `@BindToRegistry` needs a public constructor without parameters. Without it, the bean is not created, and the log has a `WARN` with the name of the class.
 
 With Spring Boot you can also use `@Autowired`, and with Quarkus `@Inject`, to get the beans and the objects of Camel, such as a `ProducerTemplate`.
 

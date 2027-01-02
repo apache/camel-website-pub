@@ -147,7 +147,6 @@ from("direct:order")
     .setBody(constant("INSERT INTO orders (customer, total)"
         + " VALUES (:?customer, CAST(:?total AS INTEGER))"))
     .to("jdbc:shopDb?useHeadersAsParameters=true")
-    .removeHeaders("CamelRetrieveGeneratedKeys")
     .log("New order ${header.CamelGeneratedKeysRows[0][id]}");
 ```
 
@@ -163,7 +162,6 @@ from("direct:order")
     <constant>INSERT INTO orders (customer, total) VALUES (:?customer, CAST(:?total AS INTEGER))</constant>
   </setBody>
   <to uri="jdbc:shopDb?useHeadersAsParameters=true"/>
-  <removeHeaders pattern="CamelRetrieveGeneratedKeys"/>
   <log message="New order ${header.CamelGeneratedKeysRows[0][id]}"/>
 </route>
 ```
@@ -188,13 +186,11 @@ from("direct:order")
             uri: jdbc:shopDb
             parameters:
               useHeadersAsParameters: true
-        - removeHeaders:
-            pattern: "CamelRetrieveGeneratedKeys"
         - log:
             message: "New order ${header.CamelGeneratedKeysRows[0][id]}"
 ```
 
-Remove the header after the `INSERT`. Otherwise a `SELECT` later in the route fails.
+As long as this header is there, each later statement in the route replaces the keys. To use them after it, keep them in a [variable](../../manual/variables.md).
 
 A value that comes from HTTP or a file is a text. PostgreSQL does not put a text into a number column by itself, so `CAST` makes a number of it. Most other databases do this without `CAST`.
 

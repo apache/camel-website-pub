@@ -430,7 +430,7 @@ For the mail `I am Anna Berg, and I want to buy a lamp for 79 euro`, the log sho
     
 -   The model can also give wrong values in the right form. Check what matters, such as a price
     
--   With `outputFormat`, the headers with the finish reason are missing in this version, so you do not see that a list was cut
+-   When the answer was cut, the header `CamelSpringAiChatFinishReasonCategory` is `TRUNCATED`. It is also there when the message fails
     
 
 You can also set `CamelSpringAiChatOutputFormat` and `CamelSpringAiChatOutputClass` as headers, or give your own `StructuredOutputConverter` bean with `structuredOutputConverter`.
@@ -568,7 +568,7 @@ from("direct:facts")
                 expression: "${list('The lamp Luna has a warranty of 7 years','We are closed on Sunday')}"
 ```
 
--   **The second route must return a `List`.** A single text is ignored without a warning in this version, so make a list of it: `${list(${body})}`
+-   The second route can return one text or a `List` of them. Camel makes a text of other objects, such as a file
     
 -   The texts are in the header `CamelSpringAiChatAugmentedData`, as a `List` of `Document`. It stays after the call. Remove it before you ask something else in the same route
     

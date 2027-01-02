@@ -59,7 +59,7 @@ This is called _bean binding_. It works in the same way for the [Bean](../compon
 | `@Header("customer")` | The [header](exchange.md) with this name. `@Headers Map<String, Object>` is for all of them. |
 | `@Variable("total")` | The [variable](variables.md). `@Variables Map<String, Object>` is for all of them. |
 | `@ExchangeProperty("batch")` | The exchange property. `@ExchangeProperties Map<String, Object>` is for all of them. |
-| `@ExchangeException OrderException` | The exception that `onException` or `doCatch` handles, when it is of this type or has a cause of this type. For any exception, `Exception` without the annotation is enough. |
+| `Exception`, or a subclass such as `OrderException` | The exception that `onException` or `doCatch` handles, when it is of this type or has a cause of this type. You can also write `@ExchangeException` before it. |
 | `Exchange`, `Message`, `CamelContext`, `TypeConverter`, `Registry` | This object |
 | `@Simple("${header.total}")`, `@XPath("/order/id")`, `@JsonPath("$.id")`, `@Groovy`, `@Bean` and others | The result of the expression. See [below](#_expressions_as_parameters). |
 | Any other | `null` |

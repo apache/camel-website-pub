@@ -166,7 +166,7 @@ For settings of your own, such as a proxy, add a `JiraRestClientFactory` to the 
 | Type | You get a message for | Body |
 | --- | --- | --- |
 | `newIssues` | Each new issue | The `Issue` |
-| `newComments` | Each new comment | The `Comment`, without the key of its issue |
+| `newComments` | Each new comment | The `Comment`. The header `CamelJiraIssueKey` has the key of its issue |
 | `watchUpdates` | Each change of a field in `watchedFields`, which is `Status,Priority` by default | The new value, such as a `Status`. With `sendOnlyUpdatedField=false`, the whole `Issue` |
 
 The option `jql` says which issues to look at, in the [query language of Jira](https://support.atlassian.com/jira-service-management-cloud/docs/use-advanced-search-with-jira-query-language-jql/). Write it inside of `RAW(...)`, as it has spaces and other special characters.
@@ -174,7 +174,7 @@ The option `jql` says which issues to look at, in the [query language of Jira](h
 > **Caution**
 > You only get what happens **while your application runs**. Camel does not save what it has seen. So an issue that is created during a restart is missed.
 
--   When there are several new issues or comments at once, **the newest one comes first**.
+-   When there are several new issues or comments at once, the oldest one comes first.
     
 -   When your route fails for an issue, it does not come again. Use a [Dead Letter Channel](eips/dead-letter-channel.md) to keep it.
     

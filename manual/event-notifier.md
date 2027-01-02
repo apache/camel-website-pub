@@ -42,7 +42,7 @@ public class FailureNotifier extends EventNotifierSupport {
 | Runtime | How |
 | --- | --- |
 | Camel CLI | `@BindToRegistry` on the class, as above |
-| Camel Main | `main.bind("failures", new FailureNotifier())`. `@BindToRegistry` on the class is not enough. |
+| Camel Main | `@BindToRegistry` on the class, in a package that Camel scans, or `main.bind("failures", new FailureNotifier())` |
 | Spring Boot | `@Component` on the class |
 | Java | `context.getManagementStrategy().addEventNotifier(new FailureNotifier())` |
 

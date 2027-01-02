@@ -130,7 +130,7 @@ Send `Rome` to the second route, and the log shows `Sunny in Rome, 24 degrees`.
 
 -   The card of the agent is at `http://localhost:8080/.well-known/agent-card.json`. The caller reads it first, to learn how to talk to the agent
     
--   **The agent must be up when the caller starts**, as the caller reads the card at the start. To start without it, use `toD` instead of `to`. It reads the card with the first message
+-   **The agent must be up when the caller starts**, as the caller reads the card at the start. To start without it, set `lazyStartProducer=true`. Camel then reads the card with the first message
     
 -   `validateAuth=false` is for your own machine only. By default, an agent wants a [login](others/a2a-consumer.md#_authentication)
     

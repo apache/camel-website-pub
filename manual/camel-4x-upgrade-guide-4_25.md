@@ -7,10 +7,10 @@ This document is for helping you upgrade your Apache Camel application from Came
 > **Note**
 > [The Camel Upgrade Recipes project](https://github.com/apache/camel-upgrade-recipes/) provides automated assistance for some common migration tasks. Note that manual migration is still required. See the [documentation](camel-upgrade-recipes-tool.md) page for details.
 
-604 entries in this guide:
+608 entries in this guide:
 
--   211 Breaking
--   352 Behavior change
+-   213 Breaking
+-   354 Behavior change
 -   23 Deprecation
 -   18 Good to know
 
@@ -76,9 +76,9 @@ Automatic refresh for AWS Secrets Manager, Azure Key Vault, Google Secret Manage
 
 Configure a different positive limit with the provider-specific Camel Main option, for example `camel.vault.aws.refreshMaxReloadAttempts=20` or `camel.vault.gcp.refreshMaxReloadAttempts=20` in the application properties. The corresponding environment variable uses the provider prefix, such as `CAMEL_VAULT_GCP_REFRESH_MAX_RELOAD_ATTEMPTS`.
 
-A successful reload resets the failure count. When the limit is reached, the current update is handled as a terminal failure using the provider’s acknowledgement model. The retry budget is reset so that subsequent rotations continue to be processed.
+A successful reload resets the failure count. When the limit is reached, Camel logs the update and stops trying to reload for it. The count then starts from zero, so later rotations are still processed.
 
-A terminal failure does not mean the failed secret value was applied. Correct the cause and rotate the secret again, or reconcile the application. See the security guide for provider-specific notification and checkpoint behavior.
+Do not assume that the application then uses the new secret value. Fix the cause and rotate the secret again, or make sure in another way that the application gets the new value, for example with a restart. What happens to the notification of the update depends on the vault, see [When a reload fails](vaults.md#_when_a_reload_fails).
 
 For IBM Secrets Manager, the Event Streams refresh consumer now disables Kafka auto-commit (`enable.auto.commit=false`) and commits offsets manually after each successfully processed record. This replaces the previous auto-commit behavior. When a secret refresh reload fails, the affected offset is left uncommitted and the consumer seeks back to that record for retry.
 
@@ -651,6 +651,19 @@ A header, variable or exchange property whose name has a `]` followed by a `[`, 
 
 A name in brackets is also no longer cut at a bracket in the name: `${header['lines[0]'].size}` uses the header `lines[0]`. Before, it used the header `lines`. Without the quotes it gives `null`. In the same way, a `.` or `?` at the start of a name in brackets is now part of the name: `${header['.order'].size}` uses the header `.order`. Before, it used the header `order`.
 
+### camel-core - simple language: not contains, starts with and others work inside the braces
+
+Breaking
+
+The operators `not contains`, `not regex`, `not range`, `not is`, `starts with` and `ends with` now give the same answer inside `${ }` as outside it. Before, there was no error, but the answer was wrong:
+
+-   `${header.foo not contains 'x'}` compared a header named `foo not`, which gave `false` when there is no such header. The same goes for `not regex`, `not range` and `not is`.
+    
+-   `${header.foo starts with 'x'}` and `ends with` read a header with this whole text as its name, which gave `null`, or `false` in a predicate.
+    
+
+A route with such a predicate, for example in a `when` or a `filter`, can now take another branch. These operators are deprecated: use `!contains`, `!regex`, `!range`, `!is`, `startsWith` and `endsWith`, which already worked in both places.
+
 ### camel-core - simple language: arithmetic inside a function fails
 
 Breaking
@@ -709,6 +722,23 @@ The math functions of the simple language (`abs`, `average`, `ceil`, `floor`, `m
 
 The error for a value that is not a number says that simple has no arithmetic operators when the argument has one, such as `${round(3 * 12.5, 2)}`.
 
+### camel-core - simple language: the null-safe operator covers a null on its left
+
+Breaking
+
+The null-safe operator now gives `null` when the value on its left is `null`, as documented for `?.`, and it can be used before a key (`?[key]`) anywhere in the expression:
+
+-   `${body[foo]?.name}` gives `null` when the body has no key `foo`. Before, it failed with a `RuntimeBeanExpressionException`. The same goes for a method that returns `null`, such as `${body.get('foo')?.name}`.
+    
+-   `${header.order?[id]}` reads the key `id` of the header `order`. Before, it gave `null` also when the key was there, as it read a header named `order?`. A header whose name ends with a question mark is no longer found this way. The same goes for variables and exchange properties.
+    
+-   `${body.address?[city]}` reads the key `city` when the address is a `Map`, and gives `null` when the address is `null`, has no such key, or is not a `Map`. Before, it failed.
+    
+-   `${body[${header.id}]}`, with or without the operator, gives `null` when there is no header `id`. Before, it gave the whole body, so `${body[${header.id}]?.name}` read `name` from the body itself. Now that also gives `null`, and `${body[${header.id}].name}` fails.
+    
+
+A route that relies on the failure, for example to reject a message without the key, must check for `null` instead. This also applies to the bean language, and to `method(..)` of a value builder in the Java DSL.
+
 ### camel-core - the breadcrumb is kept on the exchange
 
 Behavior change
@@ -757,7 +787,9 @@ When stream caching of the message body fails, the exchange now fails with the `
     
 -   A dead letter channel, an `onException` or a circuit breaker fallback of another route that the route calls (such as with `direct`) no longer handles this failure, as that route is not called. Add the error handling to the route where the failure happens. The same applies to the fallback of a circuit breaker with `inheritErrorHandler(true)`.
     
--   When the failure happens after the first step of the route, a step without an error handler of its own is still called, such as a `circuitBreaker` itself, a step inside a `doTry` or a `circuitBreaker`, a step with `inheritErrorHandler(false)`, or a step in a route with `noErrorHandler()`. The branches of a `multicast` are not called. When the body that the route receives cannot be cached, no step is called, see _a failure before the first step does not run any step_.
+-   A step without an error handler of its own is not called either, such as a step inside a `doTry` or a `circuitBreaker`, a step with `inheritErrorHandler(false)`, or a step in a route with `noErrorHandler()`. In a `doTry`, only the matching `doCatch` and the `doFinally` run, and in a `circuitBreaker` only the `onFallback`. The branches of a `multicast` are not called.
+    
+-   When the body that the route receives cannot be cached, no step is called, not even a `doTry` or a `circuitBreaker`, see _a failure before the first step does not run any step_.
     
 
 The same applies to a poison message of the `jms`, `activemq`, `activemq6`, `amqp`, `sjms` and `sjms2` consumers with `eagerLoadingOfProperties=true`: with the default error handler, the first step no longer gets the text of `eagerPoisonBody`, and the exchange fails with the cause. It already worked this way in Camel 4.23 and older. To process a poison message, use an `onException` or a dead letter channel in the route of the consumer. With `batching=true` nothing changes, as the exception is on the exchange in the list.
@@ -863,6 +895,20 @@ A bean with `@BindToRegistry(lazy = true)` is still not used this way.
 Behavior change
 
 The environment variables `CAMEL_SERVER_PORT`, `CAMEL_MANAGEMENT_PORT`, `CAMEL_REST_PORT` and `CAMEL_VAULT_HASHICORP_PORT` had no effect, as Camel Main skipped every variable with a name that ends in `_PORT`. They now set `camel.server.port`, `camel.management.port`, `camel.rest.port` and `camel.vault.hashicorp.port`, and win over `application.properties`, like all others. The variables that Kubernetes adds for its services, such as `CAMEL_SERVER_PORT=tcp://10.0.0.11:8080`, are still skipped.
+
+### camel-main - services with @BindToRegistry or camel.beans are in use
+
+Behavior change
+
+Camel Main and `camel run` use some beans of the registry as a service of the `CamelContext`, such as a `UuidGenerator`, a `CamelContextCustomizer` or a `LogListener`. When such a bean came from `@BindToRegistry` or `camel.beans`, it was in the registry, but it was not used, and nothing was logged about it. Now it is used, as when it is bound with `main.bind`. If you have such a bean that should not be used, remove it from the registry. A bean with `@BindToRegistry(lazy = true)` is still not used this way. For the policies and strategies, see _camel-main - policies and strategies with @BindToRegistry are in use_.
+
+If you call such a customizer yourself, or add the bean in code in a `CamelConfiguration` class, because it was not used before, you can remove that code. Otherwise, the customizer is called twice.
+
+A service that is set in a `CamelConfiguration` class, or with the `camel.context` or `camel.threadpool` options, wins over such a bean. But `camel.main` options of the service, such as `camel.main.shutdownTimeout`, are not set on the bean: set them on the bean itself.
+
+Some services can no longer change at that point, such as a `RouteController`, an `ExecutorServiceManager` or a vault configuration. They are still not used. Use `main.bind`, or declare the bean in a YAML or XML file. The types are listed in [CamelContext Auto Configuration](camelcontext-autoconfigure.md).
+
+A WARN is now logged for a bean that is not used for one of these reasons. It is also logged, on Spring Boot and Quarkus too, when there are several beans of a type that allows only one, such as two `UuidGenerator` beans. As before, none of them is used, unless one was there before the others were created, such as with `main.bind`: that one stays in use. The same bean bound with two names now counts as one bean, and is used.
 
 ### camel-main - startup conditions bound with @BindToRegistry or camel.beans are now checked
 
@@ -983,7 +1029,7 @@ The `deserializationFilter` option of the stores outside the JVM is removed, as 
 
 `KeyValueAggregationRepository` now stores each exchange as JSON text, without Java serialization, in any store other than `MemoryKeyValueRepository`. That store is its default, and keeps the exchanges as objects. The change also applies to an in-memory store such as Caffeine, Ehcache or JCache, for example a single repository bean that the aggregator discovers.
 
-The body of the aggregated exchange must be one of these:
+In such a store, the body of the aggregated exchange must be one of these (`MemoryKeyValueRepository` does not have this limit):
 
 -   a `String` or a `byte[]`
     
@@ -992,6 +1038,10 @@ The body of the aggregated exchange must be one of these:
 -   a `Boolean`, a `Character` or a `Date`
     
 -   a collection or a map with `String` keys of these
+    
+-   `null`
+    
+-   a stream, which is stored as its text or its bytes
     
 
 Another body, such as a class of your application, now fails the exchange with a `RuntimeExchangeException`, so convert it in the aggregation strategy.
@@ -1974,7 +2024,7 @@ Behavior change
 
 The `copyObject` producer operation of `camel-aws2-s3` now applies the `CamelAwsS3CannedAcl`, `CamelAwsS3Metadata` (with `MetadataDirective.REPLACE` when the map is non-empty), and `CamelAwsS3StorageClass` headers as well as the `storageClass` endpoint option. Before, `copyObject` ignored them.
 
-The `aws2-s3` consumer and the `getObject` and `headObject` operations set `CamelAwsS3Metadata` and `CamelAwsS3StorageClass` on the message. So routes that consume or fetch an object and then run `copyObject` on the same exchange will now apply those headers to the copied object. They also send `MetadataDirective.REPLACE` when `CamelAwsS3Metadata` is non-empty. Remove those headers before `copyObject` if you want S3 to keep its default server-side copy behavior.
+The `aws2-s3` consumer and the `getObject` and `headObject` operations set `CamelAwsS3Metadata` and `CamelAwsS3StorageClass` on the message. So routes that consume or fetch an object and then run `copyObject` on the same exchange will now apply those headers to the copied object. They also send `MetadataDirective.REPLACE` when `CamelAwsS3Metadata` is non-empty. To keep the default server-side copy behavior of S3, remove the `CamelAwsS3Metadata` and `CamelAwsS3StorageClass` headers before `copyObject`.
 
 With `MetadataDirective.REPLACE`, S3 replaces system metadata (`Content-Type`, `Cache-Control`, `Content-Disposition`, and `Content-Encoding`) as well as user metadata. `copyObject` forwards `CamelAwsS3ContentType`, `CamelAwsS3ContentControl`, `CamelAwsS3ContentDisposition`, and `CamelAwsS3ContentEncoding` when set. Otherwise, S3 defaults `Content-Type` to `binary/octet-stream` and clears the other system headers.
 
@@ -2144,13 +2194,19 @@ The entries of the `CamelAzureServiceBusApplicationProperties` header are now fi
 
 Behavior change
 
-When `credentialType` is not set, the other credential options select it:
+When `credentialType` is not set, the component now selects it from the other credential options. Before, it used `SHARED_KEY_CREDENTIAL` when `credentials` was set, and `AZURE_IDENTITY` in all other cases. So an `accessKey` or a `sasToken` alone had no effect.
+
+The options are now checked in this order:
 
 -   All three client identity options (`azureClientId`, `azureClientSecret` and `azureTenantId`) select `AZURE_IDENTITY` first, even when another credential option is also set.
     
--   Otherwise, a configured `credentials` object selects `SHARED_KEY_CREDENTIAL`, a non-empty `accessKey` selects `SHARED_ACCOUNT_KEY`, and a non-empty `sasToken` selects `AZURE_SAS`. If both `accessKey` and `sasToken` are set, the access key takes precedence.
+-   Otherwise, a configured `credentials` object selects `SHARED_KEY_CREDENTIAL`, also when `accessKey` or `sasToken` is set.
     
--   When none is set, the component uses `AZURE_IDENTITY`.
+-   Otherwise, a non-empty `accessKey` selects `SHARED_ACCOUNT_KEY`, also when `sasToken` is set.
+    
+-   Otherwise, a non-empty `sasToken` selects `AZURE_SAS`.
+    
+-   When none is set, the component uses `AZURE_IDENTITY`, as before.
     
 
 Empty `accessKey` and `sasToken` values do not trigger inference. An explicitly configured `credentialType` is unchanged. If an endpoint sets only `accessKey` or `sasToken` but intends to use `AZURE_IDENTITY`, set `credentialType=AZURE_IDENTITY` explicitly.
@@ -2467,7 +2523,7 @@ Breaking
 
 The Camel transport for CXF (`camel://` addresses) passed the headers of the Camel message to CXF as protocol headers of the CXF message (`Message.PROTOCOL_HEADERS`), through the `HeaderFilterStrategy`, and also as properties of the CXF message, under the same names. Now they are passed only as protocol headers. This applies to the request that a route sends to a CXF service published on a `camel://` address, and to the reply that a CXF client using a `camel://` address receives from the route.
 
-A CXF interceptor or service that read a Camel header as a property of the CXF message (`message.get(name)`, or the JAX-WS `MessageContext`) reads it from the protocol headers instead, which JAX-WS names `MessageContext.HTTP_REQUEST_HEADERS`. In the same way, the response context of a JAX-WS client no longer has an entry for each header of the reply. Read them from `MessageContext.HTTP_RESPONSE_HEADERS`.
+A CXF interceptor or service may have read a Camel header as a property of the CXF message (`message.get(name)`, or the JAX-WS `MessageContext`). Change it: it must now read the header from the protocol headers. In JAX-WS, these are in `MessageContext.HTTP_REQUEST_HEADERS`. In the same way, the response context of a JAX-WS client no longer has an entry for each header of the reply. Read them from `MessageContext.HTTP_RESPONSE_HEADERS`.
 
 The `Content-Type` and `CamelHttpResponseCode` headers still set the content type and the response code of the CXF message. The HTTP request data that the destination sets on the CXF message (request URI, base path, method, path, query string, `Accept` and encoding) does not change.
 
@@ -2479,7 +2535,16 @@ A `CamelDestination` or `CamelConduit` created without a `HeaderFilterStrategy` 
 
 Behavior change
 
-When the `cxfrs` producer copies the headers of a response to the message, a header named after one of these CXF request properties now keeps its own name: `org.apache.cxf.request.uri`, `org.apache.cxf.request.method`, `org.apache.cxf.message.Message.PATH_INFO` and `org.apache.cxf.message.Message.QUERY_STRING`. Before, such a header was set as `CamelHttpUri`, `CamelHttpMethod`, `CamelHttpPath` or `CamelHttpQuery`.
+The `cxfrs` producer copies the headers of a response to the message. A response header with the name of one of these four CXF request properties now keeps its name. Before, the producer changed the name:
+
+-   `org.apache.cxf.request.uri` was set as `CamelHttpUri`.
+    
+-   `org.apache.cxf.request.method` was set as `CamelHttpMethod`.
+    
+-   `org.apache.cxf.message.Message.PATH_INFO` was set as `CamelHttpPath`.
+    
+-   `org.apache.cxf.message.Message.QUERY_STRING` was set as `CamelHttpQuery`.
+    
 
 The header filter strategy now also applies to the Camel header name that a response header is mapped to. With the default `CxfRsHeaderFilterStrategy`, a response header named `org.apache.cxf.message.Message.ENCODING` or `org.apache.cxf.message.Message.RESPONSE_CODE` no longer sets `CamelHttpCharacterEncoding` or `CamelHttpResponseCode`. `Content-Type` is mapped as before, and the producer still sets `CamelHttpResponseCode` from the status of the response.
 
@@ -2982,6 +3047,14 @@ With `allowTemplateFromHeader=true`, these changes apply to the `CamelFreemarker
 -   The `allowTemplateFromHeader` option of the endpoint and the component is now in the `security` group and marked `security = "insecure:dev"`. When it is set to `true`, the [security policy](security-policy.md) check logs a warning by default, and fails the startup with `camel.main.profile = prod` unless you relax `camel.security.insecureDevPolicy`.
     
 
+### camel-ftp - a streamed file is moved or deleted when the route does not read all of it
+
+Behavior change
+
+With `streamDownload=true` and stream caching off for the route, the ftp and ftps consumer now moves or deletes a file when the route completes without reading it to the end. Since Camel 4.22, such a file stayed in the folder when it was large, as the server replies with an error (such as 426) when Camel closes the download early, and the file could be consumed again. When the route failed without reading the whole file, `moveFailed` was skipped for the same reason, and now takes effect. With stream caching on, which is the default, Camel reads the whole file before the first step, so nothing changes.
+
+A file whose download breaks off while the route reads it is still not moved or deleted, also not by `moveFailed`. Camel only knows this when the route reads to the end of the stream, or a read fails. A route that needs the whole file must therefore read until the end of the stream, and not stop when `InputStream.available()` returns 0.
+
 ### camel-ftp - streamDownload with stepwise fails at start
 
 Behavior change
@@ -3246,7 +3319,14 @@ A `Map` body with the `Content-Type` `application/x-www-form-urlencoded` is now 
 
 Breaking
 
-With `authenticationPreemptive=true`, the Basic credentials or the Bearer token of the endpoint now go only to the scheme, host and port of the endpoint URI, or to `authHost` (on any port) when it is set. This is the same scope as when the server asks for the credentials.
+With `authenticationPreemptive=true`, the Basic credentials or the Bearer token of the endpoint now go only to one host:
+
+-   When `authHost` is not set, they go only to the scheme, host and port of the endpoint URI.
+    
+-   When `authHost` is set, they go only to that host, with any scheme and port. The host of the endpoint URI then gets them only when it is the same host.
+    
+
+This is the same scope as when the server asks for the credentials.
 
 Before, they were also sent with the first request to a host that the `CamelHttpUri` header names, as in `setHeader("CamelHttpUri", constant("http://newhost"))` before `to("http://oldhost?authUsername=...&authPassword=...&authenticationPreemptive=true")`.
 
@@ -4301,7 +4381,7 @@ Behavior change
 
 For a request-reply message (exchangePattern=InOut), the producer now waits for the reply up to `requestTimeout` (20 seconds by default). When no reply comes in that time, the exchange fails with an `org.apache.camel.ExchangeTimedOutException`.
 
-Before, the NATS client gave up on the reply after `requestCleanupInterval` to twice that (5 to 10 seconds with the defaults), whatever the `requestTimeout`. The exchange failed with a `java.util.concurrent.CancellationException`.
+Before, the value of `requestTimeout` had no effect on this wait. The NATS client stopped waiting for the reply after a time between `requestCleanupInterval` and twice that value (5 to 10 seconds with the defaults). The exchange failed with a `java.util.concurrent.CancellationException`.
 
 Routes that relied on the shorter wait should lower `requestTimeout`. Error handlers that caught `CancellationException` for a missing reply should catch `ExchangeTimedOutException`. With a connection that Camel creates, a request with no subscriber on the subject still fails with a `CancellationException`.
 
@@ -4939,7 +5019,7 @@ Some cases are unchanged. A consumer still decodes a form body with these limits
 
 -   is not set (and not derived from the binding mode)
     
--   contains a form content type, also when it names only the other form content type than the one of the request
+-   contains a form content type. One of the two is enough for both: a consumer with only `multipart/form-data` also decodes an `application/x-www-form-urlencoded` body, and the other way around.
     
 -   contains a wildcard (such as `application/*` or `*/*`)
     
@@ -5704,7 +5784,9 @@ The consumer now retries a failed message without a delay when `retryDelay` is `
 
 Breaking
 
-Camel uses Spring Data Redis 4.2.1 (Spring Boot 4.2.1). On a Redis Cluster, when the old and the new key are in different hash slots, the `RENAME` and `RENAMENX` commands copy the value to the new key and delete the old key. The new key now keeps the TTL of the old key. Before, the new key never expired. To keep a renamed key without a TTL, send a `PERSIST` command for it after the rename.
+On a Redis Cluster, the old and the new key of a `RENAME` or `RENAMENX` command can be in different hash slots. These commands then copy the value to the new key and delete the old key. The new key now also gets the TTL of the old key. Before, the new key never expired. The change comes from Spring Data Redis 4.2.1, which Camel now uses (with Spring Boot 4.2.1).
+
+To keep a renamed key without a TTL, send a `PERSIST` command for it after the rename.
 
 These renames now also call `PTTL`, so a Redis user restricted with ACL rules needs the permission for that command.
 
@@ -5968,11 +6050,11 @@ Add `@UseAdviceWith` to the nested class, as otherwise the routes are already ru
 -   with `@TestInstance(Lifecycle.PER_CLASS)`, in a `@BeforeAll` method of the nested class
     
 
-`@UseAdviceWith` on the nested class is also respected when a test method of the enclosing class ran first, and when the Spring context is loaded again for a later test method, such as with `@DirtiesContext`. There are two exceptions:
+`@UseAdviceWith` on the nested class is also respected when a test method of the enclosing class ran first, and when the Spring context is loaded again for a later test method, such as with `@DirtiesContext`. Two cases are different:
 
--   The `CamelContext` was already started before the nested class began, such as a cached context shared with the enclosing class.
+-   When the `CamelContext` was already started before the nested class began, `@UseAdviceWith` has no effect. An example is a cached context that the nested class shares with the enclosing class.
     
--   The Spring context is discarded before each test method. In this case the `CamelContext` is started in a test or `@BeforeEach` method instead of a `@BeforeAll` method.
+-   When the Spring context is discarded before each test method, `@UseAdviceWith` works, but not for a `@BeforeAll` method. Advise the routes and start the `CamelContext` in a test method or a `@BeforeEach` method.
     
 
 The other Camel annotations, such as `@MockEndpoints`, `@ExcludeRoutes`, `@DisableJmx` and `@ShutdownTimeout`, are still not applied to a nested class without `@CamelSpringBootTest`. Add `@CamelSpringBootTest` to the nested class for those.
@@ -6510,7 +6592,7 @@ Behavior change
 
 The version of `camel update run` is now optional for Camel Main and Spring Boot projects: without it, the project is updated to the Camel version of the Camel CLI.
 
-A patch release of an LTS line, such as 4.18.6 or 4.22.3, can now be given as well. The command then runs the LTS recipe of the release of the Camel Upgrade Recipes (4.23.0 or later) that updates to it, such as the recipes 4.24.0 for 4.18.6. `camel update list` lists these LTS releases too, and the releases of the recipes of all the repositories (Maven Central and `--repos`) for both.
+A patch release of an LTS line, such as 4.18.6 or 4.22.3, can now be given as well. The command then runs the LTS recipe of the release of the Camel Upgrade Recipes (4.23.0 or later) that updates to it, such as the recipes 4.24.0 for 4.18.6. `camel update list` now lists these LTS releases too. It looks for the recipes in all the repositories (Maven Central and `--repos`), for the LTS releases and for the other releases.
 
 For Camel Main and Spring Boot, `camel update run` now fails, instead of updating, when the project uses a newer Camel version than the version to update to, as the LTS recipes set the Camel version also when it is older. With `--download=false`, the Camel CLI no longer downloads the recipes, and runs Maven with `--offline`. `--runtime=quarkus` still needs the version.
 

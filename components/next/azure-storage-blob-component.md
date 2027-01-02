@@ -141,14 +141,13 @@ from("azure-storage-blob:myaccount/orders?deleteAfterRead=true")
 
 ### Read, Change and Write
 
-When your route reads a blob, changes it and writes it again, remove the header `CamelAzureStorageBlobContentMD5` before you write:
+This route reads each blob, changes it, and writes it to another container:
 
 **Java**
 
 ```java
 from("azure-storage-blob:myaccount/orders?deleteAfterRead=true")
     .setBody(simple("${uppercase(${body})}"))
-    .removeHeader("CamelAzureStorageBlobContentMD5")
     .to("azure-storage-blob:myaccount/done?operation=uploadBlockBlob");
 ```
 
@@ -160,7 +159,6 @@ from("azure-storage-blob:myaccount/orders?deleteAfterRead=true")
   <setBody>
     <simple>${uppercase(${body})}</simple>
   </setBody>
-  <removeHeader name="CamelAzureStorageBlobContentMD5"/>
   <to uri="azure-storage-blob:myaccount/done?operation=uploadBlockBlob"/>
 </route>
 ```
@@ -178,17 +176,15 @@ from("azure-storage-blob:myaccount/orders?deleteAfterRead=true")
             expression:
               simple:
                 expression: "${uppercase(${body})}"
-        - removeHeader:
-            name: CamelAzureStorageBlobContentMD5
         - to:
             uri: azure-storage-blob:myaccount/done
             parameters:
               operation: uploadBlockBlob
 ```
 
-The header has the checksum of the blob that you have read, and Camel sends it with the new one. When you leave it there, Azure finds that the two are different, and the step fails with the status 400 and `Md5Mismatch`. The same happens when one route writes two different blobs.
-
 The new blob has the same name, as the header `CamelAzureStorageBlobBlobName` is still there.
+
+To let Azure check that nothing was damaged on the way, set the header `CamelAzureStorageBlobContentMD5` to the MD5 hash of the new content.
 
 See [Reading Blobs](others/azure-storage-blob-consumer.md) for moving them, for large files, and for several instances of your application.
 

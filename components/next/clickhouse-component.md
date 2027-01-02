@@ -2,9 +2,7 @@
 
 > For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
 
-This component allows you to interact with [ClickHouse](https://clickhouse.com/), the high-performance columnar OLAP database, using the official ClickHouse Java client (client-v2).
-
-While ClickHouse can be reached through the generic [JDBC](jdbc-component.md) and [SQL](sql-component.md) components, this dedicated component exposes ClickHouse’s native capabilities as first-class endpoint options: native format streaming inserts (RowBinary, JSONEachRow, CSV, TSV, Parquet), server-side asynchronous inserts, OLAP queries and health checks.
+Write events to [ClickHouse](https://clickhouse.com/), a database for the analysis of very many rows, and run queries on them.
 
 -   **Category**: Database, Big Data
 -   **Use it as**: Producer only (`to`)
@@ -40,49 +38,43 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## URI format
+## Example
 
-```
-clickhouse://database[.table]?[options]
-```
-
-Jump to: [Endpoint Options](#_generated_endpoint) (14) | [Component Options](#_generated_component) (8) | [Message Headers](#_generated_headers) (7) | [Message Body](#_generated_body)
-
-The producer can either use a shared `com.clickhouse.client.api.Client` bean (autowired from the registry) or build its own client from the `serverUrl`, `username`, `password` and `ssl` options. Connection settings can also be configured once on the **component** (for example `camel.component.clickhouse.serverUrl`) and inherited by every endpoint, so they do not need to be repeated in each URI.
-
-## Operations
-
-The component is producer-only and supports the following operations, selected with the `operation` option or the `CamelClickHouseOperation` header:
-
- 
-| Operation | Description |
-| --- | --- |
-| `insert` (default) | Streams the message body into the target table using the configured `format`. Accepted body types are `InputStream`, `byte[]`, `String`, `java.io.File` (matched to the `format`), or a `List` of objects whose class has been registered on the shared `Client` with `Client.register(Class, TableSchema)`. A `List` of `Map` is not supported: marshal the rows to the `format` (such as `JSONEachRow`) first. When the body is a `List` and `batchSize` is greater than 0, the list is split into batches of that size, each sent as a separate insert. An empty `List` is a 0-row insert: nothing is sent to ClickHouse. The number of written rows is set on the `CamelClickHouseWrittenRows` header. |
-| `query` | Runs the SQL statement contained in the message body and returns the result set in the configured `format`: a `String` body for text formats (such as `JSONEachRow`, `CSV` or `TSV`), and a `byte[]` body for binary formats (such as `RowBinary`, `Native`, `Parquet`, `Arrow` or `Avro`). The `CamelClickHouseReadRows` header is set to the number of rows the server read to run the query, which is not the number of rows in the result. |
-| `ping` | Pings the ClickHouse server and sets the boolean result on both the message body and the `CamelClickHousePingOk` header. |
-
-## Headers that override the endpoint
-
-The `CamelClickHouseOperation` and `CamelClickHouseFormat` headers take the place of the `operation` and `format` options for one message. As `query` runs the message body as SQL, a message that sets `CamelClickHouseOperation` to `query` on an insert endpoint chooses the SQL that runs.
-
-The `CamelClickHouseDatabase` and `CamelClickHouseTable` headers are ignored unless the endpoint sets `allowDatabaseAndTableFromHeaders=true`. With that option, they take the place of the database and the table of the endpoint for one message, so the message chooses the database that an insert or a query runs in and the table that an insert writes to.
-
-When the messages come from an untrusted producer through a consumer that does not filter out `Camel*` headers, remove these headers with `removeHeaders("CamelClickHouse*")` before the `clickhouse` endpoint.
-
-## Examples
-
-### High-throughput event ingestion
-
-Batch-insert aggregated events into ClickHouse using the native `RowBinary` format:
+The first route stores the visits of a website. The second one counts them every minute:
 
 **Java**
 
 ```java
-from("kafka:events?groupId=analytics")
-    .aggregate(constant(true), new GroupedBodyAggregationStrategy())
-        .completionSize(5000).completionTimeout(2000)
-    .to("clickhouse://analytics.events?operation=insert&format=RowBinary")
-    .log("Inserted ${header.CamelClickHouseWrittenRows} rows");
+from("platform-http:/visits?httpMethodRestrict=POST")
+    .to("clickhouse:default.visits?format=JSONEachRow")
+    .setBody(constant("stored"));
+
+from("timer:report?period=60000")
+    .setBody(constant("SELECT page, count() AS visits FROM visits GROUP BY page"))
+    .to("clickhouse:default?operation=query&format=JSONEachRow")
+    .log("${body}");
+```
+
+**XML**
+
+```xml
+<routes>
+  <route>
+    <from uri="platform-http:/visits?httpMethodRestrict=POST"/>
+    <to uri="clickhouse:default.visits?format=JSONEachRow"/>
+    <setBody>
+      <constant>stored</constant>
+    </setBody>
+  </route>
+  <route>
+    <from uri="timer:report?period=60000"/>
+    <setBody>
+      <constant>SELECT page, count() AS visits FROM visits GROUP BY page</constant>
+    </setBody>
+    <to uri="clickhouse:default?operation=query&amp;format=JSONEachRow"/>
+    <log message="${body}"/>
+  </route>
+</routes>
 ```
 
 **YAML**
@@ -90,103 +82,216 @@ from("kafka:events?groupId=analytics")
 ```yaml
 - route:
     from:
-      uri: kafka:events
+      uri: platform-http:/visits
       parameters:
-        groupId: analytics
-      steps:
-        - aggregate:
-            correlationExpression:
-              constant:
-                expression: "true"
-            aggregationStrategy: "#class:org.apache.camel.processor.aggregate.GroupedBodyAggregationStrategy"
-            completionSize: 5000
-            completionTimeout: "2000"
-            steps:
-              - to:
-                  uri: clickhouse://analytics.events
-                  parameters:
-                    operation: insert
-                    format: RowBinary
-              - log:
-                  message: "Inserted ${header.CamelClickHouseWrittenRows} rows"
-```
-
-### Server-side asynchronous inserts
-
-Let ClickHouse buffer and flush inserts server-side, ideal for many concurrent producers sending small payloads:
-
-**Java**
-
-```java
-from("platform-http:/ingest")
-    .to("clickhouse://metrics.samples?operation=insert&asyncInsert=true&waitForAsyncInsert=false");
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: platform-http:/ingest
+        httpMethodRestrict: POST
       steps:
         - to:
-            uri: clickhouse://metrics.samples
+            uri: clickhouse:default.visits
             parameters:
-              operation: insert
-              asyncInsert: true
-              waitForAsyncInsert: false
-```
+              format: JSONEachRow
+        - setBody:
+            expression:
+              constant:
+                expression: stored
 
-### Scheduled OLAP query
-
-Run an aggregation query on a timer and route the result set downstream:
-
-**Java**
-
-```java
-from("timer:rollup?period=60000")
-    .setBody(constant("SELECT count() FROM analytics.events"))
-    .to("clickhouse://analytics?operation=query&format=JSONEachRow")
-    .to("kafka:rollup-metrics");
-```
-
-**YAML**
-
-```yaml
 - route:
     from:
-      uri: timer:rollup
+      uri: timer:report
       parameters:
         period: 60000
       steps:
         - setBody:
             expression:
               constant:
-                expression: "SELECT count() FROM analytics.events"
+                expression: "SELECT page, count() AS visits FROM visits GROUP BY page"
         - to:
-            uri: clickhouse://analytics
+            uri: clickhouse:default
             parameters:
               operation: query
               format: JSONEachRow
-        - to:
-            uri: kafka:rollup-metrics
+        - log:
+            message: "${body}"
 ```
 
-### Health check
+```bash
+camel infra run clickhouse --background
+```
 
-Verify connectivity to the ClickHouse server:
+It prints the address and the login. Put them into `application.properties`, and make the table:
+
+```properties
+camel.component.clickhouse.server-url = http://localhost:8123
+camel.component.clickhouse.username = {{env:CLICKHOUSE_USER}}
+camel.component.clickhouse.password = {{env:CLICKHOUSE_PASSWORD}}
+```
+
+```sql
+CREATE TABLE visits (day Date, page String, ms UInt32) ENGINE = MergeTree ORDER BY day
+```
+
+```bash
+curl -H 'Content-Type: application/json' http://localhost:8080/visits \
+  -d '[{"day":"2027-01-02","page":"/home","ms":120}, {"day":"2027-01-02","page":"/shop","ms":80}]'
+```
+
+It writes `{"page":"\/home","visits":1}` and a line for the other page. `\/` is the same as `/` in JSON.
+
+-   `default.visits` is the database and the table. A query needs only the database
+    
+-   The body must already be in the `format`. Without this option, this is `JSONEachRow`: one or more JSON objects, or an array of them
+    
+-   A field without a column in the table is ignored, without an error
+    
+
+## Operations
+
+  
+| operation | What it does | The body after it |
+| --- | --- | --- |
+| `insert` (default) | Writes the body into the table. The body is a text, bytes, a stream or a file | Stays. The header `CamelClickHouseWrittenRows` has the number of rows |
+| `query` | Runs the SQL in the body | The result in the `format`. A text for formats such as JSON and CSV, a `byte[]` for formats such as `Parquet` |
+| `ping` | Looks if the server answers | `true` or `false`, and the same in the header `CamelClickHousePingOk` |
+
+## Formats
+
+ 
+| format | What it is |
+| --- | --- |
+| `JSONEachRow` | A JSON object on a line of its own for each row |
+| `JSON` | One JSON object, with the rows and the types of the columns. Good for a query |
+| `CSV`, `CSVWithNames` | Without and with the names of the columns on the first line |
+| `TSV` | Like CSV, with tabs |
+| `Parquet`, `Arrow`, `Avro` | Files of other tools for data |
+| `RowBinary`, `Native` | The fast formats of ClickHouse itself |
+
+So a folder with CSV files needs only one line: `from("file:visits").to("clickhouse:default.visits?format=CSVWithNames")`.
+
+## Many Small Messages
+
+ClickHouse is made for few inserts with many rows, and not for many inserts with one row. There are two ways to collect them.
+
+With `asyncInsert=true`, **ClickHouse** collects the rows of all messages, and writes them together. This is the easy way:
+
+ 
+| Option | What it means |
+| --- | --- |
+| `asyncInsert=true` | The route goes on when the rows are stored. An error comes back to the route |
+| `asyncInsert=true` and `waitForAsyncInsert=false` | The route goes on at once. This is faster, but when the rows have an error, you do not hear about it |
+
+Or **Camel** collects them, here up to 5,000 messages from Kafka or those of two seconds:
 
 **Java**
 
 ```java
-from("timer:health?period=30000")
-    .to("clickhouse://default?operation=ping")
-    .choice()
-        .when(header("CamelClickHousePingOk").isEqualTo(true))
-            .to("direct:markHealthy")
-        .otherwise()
-            .to("direct:alertOps")
+from("kafka:visits?groupId=analytics")
+    .aggregate(constant(true), AggregationStrategies.string("\n"))
+        .completionSize(5000).completionTimeout(2000)
+        .to("clickhouse:default.visits")
+        .log("${header.CamelClickHouseWrittenRows} visits stored")
     .end();
+```
+
+**XML**
+
+```xml
+<camel>
+  <bean name="lines" type="org.apache.camel.processor.aggregate.StringAggregationStrategy">
+    <properties>
+      <property key="delimiter" value="&#10;"/>
+    </properties>
+  </bean>
+  <route>
+    <from uri="kafka:visits?groupId=analytics"/>
+    <aggregate aggregationStrategy="lines" completionSize="5000" completionTimeout="2000">
+      <correlationExpression>
+        <constant>true</constant>
+      </correlationExpression>
+      <to uri="clickhouse:default.visits"/>
+      <log message="${header.CamelClickHouseWrittenRows} visits stored"/>
+    </aggregate>
+  </route>
+</camel>
+```
+
+**YAML**
+
+```yaml
+- beans:
+    - name: lines
+      type: org.apache.camel.processor.aggregate.StringAggregationStrategy
+      properties:
+        delimiter: "\n"
+- route:
+    from:
+      uri: kafka:visits
+      parameters:
+        groupId: analytics
+      steps:
+        - aggregate:
+            aggregationStrategy: lines
+            completionSize: 5000
+            completionTimeout: "2000"
+            correlationExpression:
+              constant:
+                expression: "true"
+            steps:
+              - to:
+                  uri: clickhouse:default.visits
+              - log:
+                  message: "${header.CamelClickHouseWrittenRows} visits stored"
+```
+
+Each message is one JSON object, and the strategy puts a new line between them. See [Aggregate](eips/aggregate-eip.md) for what happens to the collected messages when the application stops.
+
+## The exact rules
+
+The rest of the page is for looking up.
+
+## Headers That Replace an Option
+
+-   `CamelClickHouseOperation` replaces `operation`, and `CamelClickHouseFormat` replaces `format`
+    
+-   `CamelClickHouseDatabase` and `CamelClickHouseTable` replace the database and the table, but only with `allowDatabaseAndTableFromHeaders=true`
+    
+
+> **Caution**
+> With the operation `query`, the body is SQL. Whoever can set these headers can so run any SQL. When messages come from others, and the component that receives them does not remove headers that begin with `Camel`, do it yourself with `removeHeaders("CamelClickHouse*")`.
+
+## Java Objects and Your Own Client
+
+-   A `List` of Java objects works when you have registered their class with `Client.register(Class, TableSchema)`. `batchSize` then sends so many at a time. An empty `List` sends nothing
+    
+-   A `List` of `Map` does not work. Make JSON of it first, with `marshal`
+    
+-   When the registry has one `com.clickhouse.client.api.Client`, Camel uses it in place of the address and the login
+    
+-   The header `CamelClickHouseReadRows` says how many rows the server has read for a query. This is not the number of rows in the result
+    
+
+## Look if the Server Works
+
+**Java**
+
+```java
+from("timer:check?period=30000")
+    .to("clickhouse:default?operation=ping")
+    .filter(simple("${body} == false"))
+        .log("ClickHouse does not answer")
+    .end();
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="timer:check?period=30000"/>
+  <to uri="clickhouse:default?operation=ping"/>
+  <filter>
+    <simple>${body} == false</simple>
+    <log message="ClickHouse does not answer"/>
+  </filter>
+</route>
 ```
 
 **YAML**
@@ -194,27 +299,30 @@ from("timer:health?period=30000")
 ```yaml
 - route:
     from:
-      uri: timer:health
+      uri: timer:check
       parameters:
         period: 30000
       steps:
         - to:
-            uri: clickhouse://default
+            uri: clickhouse:default
             parameters:
               operation: ping
-        - choice:
-            when:
-              - expression:
-                  simple:
-                    expression: "${header.CamelClickHousePingOk} == true"
-                steps:
-                  - to:
-                      uri: direct:markHealthy
-            otherwise:
-              steps:
-                - to:
-                    uri: direct:alertOps
+        - filter:
+            expression:
+              simple:
+                expression: "${body} == false"
+            steps:
+              - log:
+                  message: "ClickHouse does not answer"
 ```
+
+## URI format
+
+```
+clickhouse:database.table[?options]
+```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (14) | [Component Options](#_generated_component) (8) | [Message Headers](#_generated_headers) (7) | [Message Body](#_generated_body)
 
 ## Configuring Options
 

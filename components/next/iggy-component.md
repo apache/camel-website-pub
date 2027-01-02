@@ -174,8 +174,8 @@ After three more tries, the message goes to the topic `orders-failed`, where you
 | Options | The consumer reads |
 | --- | --- |
 | none | From where the group stopped the last time |
-| `autoCommit=false` and `startingOffset=100` | From message 100 on, after each start again. Iggy does not remember how far you are |
-| `pollingStrategy=first` or `last` | The first or last messages of the topic, with each poll **again**. So do not use it for a route that runs for longer |
+| `autoCommit=false` and `startingOffset=100` | From message 100 on, after each start again. The number counts in each partition of the topic. Iggy does not remember how far you are |
+| `pollingStrategy=first` or `last` | For a new group: from the first message, or from the last ones, at most `pollBatchSize`. A group that Iggy knows already goes on where it stopped |
 
 ## Connect and log in
 

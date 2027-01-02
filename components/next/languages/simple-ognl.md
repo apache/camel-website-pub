@@ -170,6 +170,19 @@ Suppose there was no value with the key `foo` then you can use the null safe ope
 simple("${body[foo]?.name}")
 ```
 
+The null safe operator can also be used before a key or an index (`?[key]`), when the `Map` or `List` to read from may be `null`:
+
+```java
+simple("${body.address?[city]}")
+simple("${header.order?[customer]?.name}")
+```
+
+When the value before the null safe operator is `null`, or the step after it gives `null`, then the rest of the expression is not evaluated, and the result is `null`.
+
+With `?[key]` the result is also `null` when the key is not there, when the index is out of range, and when the value is not a `Map` or `List`, such as a POJO: use `?.name` to read a property of a POJO. An index that is out of range before the operator, as in `${body[5]?.name}`, still fails.
+
+A name read with a dot must be there too: when a `Map` body may have no key `address`, use `${body[address]?[city]}`, as `${body.address?[city]}` fails.
+
 You can also access `List` types, for example, to get lines from the address you can do:
 
 ```java

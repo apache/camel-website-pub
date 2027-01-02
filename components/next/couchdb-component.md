@@ -2,18 +2,7 @@
 
 > For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
 
-The **couchdb:** component allows you to treat [CouchDB](http://couchdb.apache.org/) instances as a producer or consumer of messages. Using the IBM Cloudant SDK for Java, this camel component has the following features:
-
--   As a consumer, monitors couch changesets for inserts, updates and deletes and publishes these as messages into camel routes.
-    
--   As a producer, can save, update (with no `CamelCouchDbMethod` header, or with the `UPDATE` value), delete (by using `CamelCouchDbMethod` with `DELETE` value) documents and get documents by id (by using `CamelCouchDbMethod` with GET value) into CouchDB.
-    
--   Can support as many endpoints as required, eg for multiple databases across multiple instances.
-    
--   Ability to have events trigger for only deletes, only inserts/updates or all (default).
-    
--   Headers set for sequenceId, document revision, document id, and HTTP method type.
-    
+Store JSON documents in [CouchDB](https://couchdb.apache.org/), read them by their id, and hear about every change.
 
 -   **Category**: Database
 -   **Use it as**: Consumer (`from`) and producer (`to`)
@@ -58,45 +47,44 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## URI format
+## Example
 
-```
-couchdb:http://hostname[:port]/database?[options]
-```
-
-Jump to: [Endpoint Options](#_generated_endpoint) (17) | [Component Options](#_generated_component) (3) | [Message Headers](#_generated_headers) (6) | [Message Body](#_generated_body)
-
-Where **hostname** is the hostname of the running couchdb instance. Port is optional and if not specified, then defaults to 5984.
-
-Headers are set by the consumer once the message is received. The producer will also set the headers for downstream processors once the insert/update has taken place. The producer only reads the CamelCouchDbMethod header, and the CamelCouchDbId header for the `GET` method. That means, for example, if you set CamelCouchDbId as a header, it will not be used as the id for insertion, the id of the document will still be used.
-
-The producer saves the document of the body when the `CamelCouchDbMethod` header is not set, or is `UPDATE`; it deletes it with `DELETE`, and reads a document by id with `GET`. Any other method fails, rather than doing nothing.
-
-The consumer sets this header to `UPDATE` or `DELETE`, and its body is the change, not the document. A route from a couchdb consumer straight to a couchdb producer therefore fails: when the consumer’s `CamelCouchDbMethod` header and its change reach the producer, it does not save or delete the change, and fails with a message that says the body is a change and not a document. To copy the document, get it first, with the `CamelCouchDbMethod` header set to `GET` and the `CamelCouchDbId` header that the consumer sets, or set the body to the document; once the body is a document, remove the `CamelCouchDbMethod` header, or set it to the method the producer must use. To store the change itself, remove the `CamelCouchDbMethod` header: the producer then saves the change as a new document with a generated id. In a route back to the database that the consumer reads, each such save is a new change in turn, so that route writes without end.
-
-## Connect and log in
-
-The login is on the endpoint. The component has no options for it. Keep the values in `application.properties`, and refer to them:
-
-```properties
-couchdb.username = orders
-couchdb.password = {{env:COUCHDB_PASSWORD}}
-```
+The first route stores an order. The second one gets a message for each change in the database:
 
 **Java**
 
 ```java
-from("direct:save")
-    .to("couchdb:http://couchdb.example.com:5984/orders?username={{couchdb.username}}&password=RAW({{couchdb.password}})");
+from("platform-http:/orders?httpMethodRestrict=POST")
+    .convertBodyTo(String.class)
+    .to("couchdb:http://localhost:5984/orders"
+        + "?username={{couchdb.username}}"
+        + "&password={{couchdb.password}}&createDatabase=true")
+    .setBody(simple("stored as ${header.CamelCouchDbId}"));
+
+from("couchdb:http://localhost:5984/orders?username={{couchdb.username}}"
+    + "&password={{couchdb.password}}")
+    .log("${header.CamelCouchDbMethod} of ${header.CamelCouchDbId}");
 ```
 
 **XML**
 
 ```xml
-<route>
-    <from uri="direct:save"/>
-    <to uri="couchdb:http://couchdb.example.com:5984/orders?username={{couchdb.username}}&amp;password=RAW({{couchdb.password}})"/>
-</route>
+<routes>
+  <route>
+    <from uri="platform-http:/orders?httpMethodRestrict=POST"/>
+    <convertBodyTo type="String"/>
+    <to uri="couchdb:http://localhost:5984/orders?username={{couchdb.username}}&amp;
+             password={{couchdb.password}}&amp;createDatabase=true"/>
+    <setBody>
+      <simple>stored as ${header.CamelCouchDbId}</simple>
+    </setBody>
+  </route>
+  <route>
+    <from uri="couchdb:http://localhost:5984/orders?username={{couchdb.username}}&amp;
+               password={{couchdb.password}}"/>
+    <log message="${header.CamelCouchDbMethod} of ${header.CamelCouchDbId}"/>
+  </route>
+</routes>
 ```
 
 **YAML**
@@ -104,148 +92,222 @@ from("direct:save")
 ```yaml
 - route:
     from:
-      uri: direct:save
+      uri: platform-http:/orders
+      parameters:
+        httpMethodRestrict: POST
       steps:
+        - convertBodyTo:
+            type: String
         - to:
-            uri: couchdb:http://couchdb.example.com:5984/orders
+            uri: couchdb:http://localhost:5984/orders
             parameters:
               username: "{{couchdb.username}}"
               password: "{{couchdb.password}}"
+              createDatabase: true
+        - setBody:
+            expression:
+              simple:
+                expression: "stored as ${header.CamelCouchDbId}"
+
+- route:
+    from:
+      uri: couchdb:http://localhost:5984/orders
+      parameters:
+        username: "{{couchdb.username}}"
+        password: "{{couchdb.password}}"
+      steps:
+        - log:
+            message: "${header.CamelCouchDbMethod} of ${header.CamelCouchDbId}"
 ```
 
-For TLS, use `couchdb:https://`.
+```properties
+couchdb.username = admin
+couchdb.password = {{env:COUCHDB_PASSWORD}}
+```
 
-With a wrong login, the route does not start: `UnauthorizedException: unauthorized: Name or password is incorrect`. The text `You are not a server admin` means that `createDatabase` is on, and that the user (or no user) may not create a database.
+```bash
+docker run -d -p 5984:5984 -e COUCHDB_USER=admin \
+  -e COUCHDB_PASSWORD=$COUCHDB_PASSWORD couchdb:3
+```
 
-## Message Body
+```bash
+curl -H 'Content-Type: application/json' http://localhost:8080/orders \
+  -d '{"_id": "4711", "customer": "anna", "total": 25}'
+```
 
-The component will use the message body as the document to be inserted. If the body is an instance of String, then it will be marshaled into a GSON object before insert. This means that the string must be valid JSON or the insert / update will fail, with an `InvalidPayloadException` that says the body is not valid JSON and has the parse error as its cause. If the body is an instance of a `com.google.gson.JsonElement` or a `com.ibm.cloud.cloudant.v1.model.Document` then it will be inserted as is. Otherwise (such as a `Map`, bytes or a stream), the producer will throw an unsupported body type exception. The JSON must be one object: a JSON array is not saved and fails with a message that says so. To save each document of an array, split it first, for example with the Split EIP.
+It writes `UPDATE of 4711`.
 
-After an insert, update or delete the body is unchanged, and the `CamelCouchDbId` and `CamelCouchDbRev` headers hold the id and the new revision of the document. With the `CamelCouchDbMethod` header set to `GET`, the producer reads the document whose id is in the `CamelCouchDbId` header and sets it as the body, as a `com.ibm.cloud.cloudant.v1.model.Document`; the body is not read, so it can be anything, or empty. With the header set to `DELETE`, the body is the document to delete, with its `_id` and `_rev`.
-
-The consumer creates one message per change of the database: the body is the change as a `com.google.gson.JsonObject` with its `seq`, `id`, `changes` (the revisions) and `deleted` for a deleted document. It does not hold the document itself: read it by its id with the `GET` method when needed.
-
-> **Note**
-> To update a CouchDB document, its `id` and `rev` field must be part of the json payload routed to CouchDB by Camel.
-
-### JSON data type transformer
-
-The `couchdb:application-json` data type transformer converts CouchDB response payloads to JSON strings. It accepts:
-
--   A Gson `JsonObject` or `JsonArray` body — calls `toString()` on it, which produces valid JSON.
+-   `orders` is the database. `createDatabase=true` makes it when it does not exist. Only an administrator of CouchDB may do this
     
--   A Cloudant `Document` body (returned by the producer’s GET method) — serialises it as compact JSON.
+-   The body is one JSON object, as a text. This is why the route changes it to a `String`
     
--   A `String` or `byte[]` body — passes through unchanged.
-    
--   Other body types pass through unchanged without a `Content-Type` header.
+-   `_id` is the id. Without it, CouchDB gets a new one, which is then in the header `CamelCouchDbId`
     
 
-The transformer sets the `Content-Type` header to `application/json` when it converts a body.
+## Read, Change and Delete
+
+The header `CamelCouchDbMethod` says what to do:
+
+  
+| CamelCouchDbMethod | What it needs | What you get |
+| --- | --- | --- |
+| none, or `UPDATE` | The document in the body | The headers `CamelCouchDbId` and `CamelCouchDbRev`. The body stays |
+| `GET` | The id in the header `CamelCouchDbId` | The document in the body |
+| `DELETE` | A body with `_id` and `_rev` | The headers `CamelCouchDbId` and `CamelCouchDbRev`. The body stays |
+
+This gives an order back as JSON:
+
+**Java**
+
+```java
+from("platform-http:/orders/{id}")
+    .setHeader("CamelCouchDbId", simple("${header.id}"))
+    .setHeader("CamelCouchDbMethod", constant("GET"))
+    .to("couchdb:http://localhost:5984/orders"
+        + "?username={{couchdb.username}}"
+        + "&password={{couchdb.password}}")
+    .transformDataType("couchdb:application-json");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="platform-http:/orders/{id}"/>
+  <setHeader name="CamelCouchDbId">
+    <simple>${header.id}</simple>
+  </setHeader>
+  <setHeader name="CamelCouchDbMethod">
+    <constant>GET</constant>
+  </setHeader>
+  <to uri="couchdb:http://localhost:5984/orders?username={{couchdb.username}}&amp;
+           password={{couchdb.password}}"/>
+  <transformDataType toType="couchdb:application-json"/>
+</route>
+```
+
+**YAML**
 
 ```yaml
 - route:
     from:
-      uri: couchdb:http://localhost:5984/mydb
+      uri: platform-http:/orders/{id}
       steps:
+        - setHeader:
+            name: CamelCouchDbId
+            expression:
+              simple:
+                expression: "${header.id}"
+        - setHeader:
+            name: CamelCouchDbMethod
+            expression:
+              constant:
+                expression: GET
+        - to:
+            uri: couchdb:http://localhost:5984/orders
+            parameters:
+              username: "{{couchdb.username}}"
+              password: "{{couchdb.password}}"
+        - transformDataType:
+            toType: couchdb:application-json
+```
+
+`couchdb:application-json` makes a JSON text of the document. An id that does not exist fails the route with a `NotFoundException`.
+
+To change a document, its `_rev` must be in the body too. It says which version you have read. When somebody has changed the document since then, CouchDB does not take yours, and the route fails with a `ConflictException`. So read the document, change it, and store it.
+
+## The exact rules
+
+The rest of the page is for looking up.
+
+## Hear About Changes
+
+The message of `from` is the change, and not the document. This route gets the document:
+
+**Java**
+
+```java
+from("couchdb:http://localhost:5984/orders?username={{couchdb.username}}"
+    + "&password={{couchdb.password}}&deletes=false")
+    .setHeader("CamelCouchDbMethod", constant("GET"))
+    .to("couchdb:http://localhost:5984/orders"
+        + "?username={{couchdb.username}}"
+        + "&password={{couchdb.password}}")
+    .transformDataType("couchdb:application-json")
+    .log("Changed: ${body}");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="couchdb:http://localhost:5984/orders?username={{couchdb.username}}&amp;
+             password={{couchdb.password}}&amp;deletes=false"/>
+  <setHeader name="CamelCouchDbMethod">
+    <constant>GET</constant>
+  </setHeader>
+  <to uri="couchdb:http://localhost:5984/orders?username={{couchdb.username}}&amp;
+           password={{couchdb.password}}"/>
+  <transformDataType toType="couchdb:application-json"/>
+  <log message="Changed: ${body}"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: couchdb:http://localhost:5984/orders
+      parameters:
+        username: "{{couchdb.username}}"
+        password: "{{couchdb.password}}"
+        deletes: false
+      steps:
+        - setHeader:
+            name: CamelCouchDbMethod
+            expression:
+              constant:
+                expression: GET
+        - to:
+            uri: couchdb:http://localhost:5984/orders
+            parameters:
+              username: "{{couchdb.username}}"
+              password: "{{couchdb.password}}"
         - transformDataType:
             toType: couchdb:application-json
         - log:
-            message: "JSON result: ${body}"
+            message: "Changed: ${body}"
 ```
 
-## Examples
+The header `CamelCouchDbId` is there already.
 
-For example, if you wish to consume all inserts, updates and deletes from the `mydb` database of a CouchDB instance running locally, on port 9999, then you could use the following:
+-   `deletes=false` leaves out deleted documents, and `updates=false` gives only them
+    
+-   At the start, you get only what changes from now on. What has changed while your application was stopped is lost. `since=0` begins with the first change of the database, each time
+    
+-   The header `CamelCouchDbSeq` has the position of a change. To go on after a restart, store the last one, and use it for `since`
+    
 
-**Java**
+> **Caution**
+> Do not write back to the same database in such a route without a condition. Each write is a new change, so this never ends.
 
-```java
-from("couchdb:http://localhost:9999/mydb").process(someProcessor);
+## When the Login Fails
+
+The login is always in the address. The component has no options for it. For TLS, use `couchdb:https://`.
+
+-   `Name or password is incorrect`: the route does not start
+    
+-   `You are not a server admin`: the user may not make a database. Make it yourself, and leave `createDatabase` out
+    
+
+## URI format
+
+```
+couchdb:http://hostname:port/database[?options]
 ```
 
-**XML**
-
-```xml
-<route>
-    <from uri="couchdb:http://localhost:9999/mydb"/>
-    <process ref="someProcessor"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: couchdb:http://localhost:9999/mydb
-      steps:
-        - process:
-            ref: someProcessor
-```
-
-If you were only interested in deleting, then you could use the following:
-
-**Java**
-
-```java
-from("couchdb:http://localhost:9999/mydb?updates=false").process(someProcessor);
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="couchdb:http://localhost:9999/mydb?updates=false"/>
-    <process ref="someProcessor"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: couchdb:http://localhost:9999/mydb
-      parameters:
-        updates: false
-      steps:
-        - process:
-            ref: someProcessor
-```
-
-If you want to insert a message as a document, then the body of the exchange is used:
-
-**Java**
-
-```java
-from("someProducingEndpoint").process(someProcessor).to("couchdb:http://localhost:9999/mydb")
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="someProducingEndpoint"/>
-    <process ref="someProcessor"/>
-    <to uri="couchdb:http://localhost:9999/mydb"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: someProducingEndpoint
-      steps:
-        - process:
-            ref: someProcessor
-        - to:
-            uri: couchdb:http://localhost:9999/mydb
-```
-
-The consumer starts at the current update sequence of the database, which it reads when it is created, and receives only the changes made after it. It does not read the older changes of the database, nor the changes made while the application was not running.
+Jump to: [Endpoint Options](#_generated_endpoint) (17) | [Component Options](#_generated_component) (3) | [Message Headers](#_generated_headers) (6) | [Message Body](#_generated_body)
 
 ## Configuring Options
 

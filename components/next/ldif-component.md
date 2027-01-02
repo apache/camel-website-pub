@@ -2,12 +2,9 @@
 
 > For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
 
-The LDIF component allows you to do updates on an LDAP server from an LDIF body content.
+Add, change and delete entries in a directory server, such as OpenLDAP or Active Directory. LDIF is the text format of LDAP for this.
 
-This component uses a basic URL syntax to access the server. It uses the Apache DS LDAP library to process the LDIF. After processing the LDIF, the response body will be a list of statuses for success/failure of each entry.
-
-> **Note**
-> The Apache LDAP API is very sensitive to LDIF syntax errors. If in doubt, refer to the unit tests to see an example of each change type.
+To search, use [LDAP](ldap-component.md).
 
 -   **Category**: Database, Security
 -   **Use it as**: Producer only (`to`)
@@ -50,50 +47,166 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## URI format
+## Example
 
+Put a file into the folder `ldif`, and its changes go to the server. The route writes what did not work:
+
+**Java**
+
+```java
+from("file:ldif")
+    .to("ldif:ldapServer")
+    .split(simple("${body}"))
+        .filter(simple("${body} != 'success'"))
+            .log("Not done: ${body}")
+        .end()
+    .end();
 ```
-ldif:ldapConnectionName[?options]
+
+**XML**
+
+```xml
+<route>
+  <from uri="file:ldif"/>
+  <to uri="ldif:ldapServer"/>
+  <split>
+    <simple>${body}</simple>
+    <filter>
+      <simple>${body} != 'success'</simple>
+      <log message="Not done: ${body}"/>
+    </filter>
+  </split>
+</route>
 ```
 
-Jump to: [Endpoint Options](#_generated_endpoint) (3) | [Component Options](#_generated_component) (2) | [Message Body](#_generated_body)
+**YAML**
 
-The _ldapConnectionName_ portion of the URI is the name of a [LdapConnection](https://directory.apache.org/api/gen-docs/latest/apidocs/org/apache/directory/ldap/client/api/LdapConnection.html) bean in the registry. This should be constructed from a factory at the point of use to avoid connection timeouts. The LDIF component only supports producer endpoints, which means that an `ldif` URI cannot appear in the `from` at the start of a route.
-
-For SSL configuration, refer to the `camel-ldap` component where there is an example of setting up a custom SocketFactory instance.
-
-## Usage
-
-### Body types:
-
-The body can be a URL to an LDIF file or an inline LDIF file. To signify the difference in body types, an inline LDIF must start with:
-
+```yaml
+- route:
+    from:
+      uri: file:ldif
+      steps:
+        - to:
+            uri: ldif:ldapServer
+        - split:
+            expression:
+              simple:
+                expression: "${body}"
+            steps:
+              - filter:
+                  expression:
+                    simple:
+                      expression: "${body} != 'success'"
+                  steps:
+                    - log:
+                        message: "Not done: ${body}"
 ```
+
+```bash
+camel infra run openldap --background
+export LDAP_PASSWORD=admin
+```
+
+ldif/anna.ldif
+
+```text
 version: 1
+
+dn: ou=people,dc=example,dc=org
+objectClass: organizationalUnit
+ou: people
+
+dn: uid=anna,ou=people,dc=example,dc=org
+objectClass: inetOrgPerson
+uid: anna
+cn: Anna Berg
+sn: Berg
+mail: anna@example.org
 ```
 
-If not, the component reads the body as a URL, but only when the `allowUrlBody` option is enabled. By default, such a body is rejected. With `allowUrlBody` enabled, a body that is not a valid absolute URL fails with an `InvalidPayloadException`.
+`ldapServer` is the connection. Put it into `application.properties`:
 
-### Result
-
-The producer sets the result as the message body, a `List<String>`. This contains a status for each LDIF entry: either `success`, or for a failed change the LDAP result code, the DN of the entry and the message from the server, such as:
-
+```properties
+camel.beans.ldapConfig = #class:org.apache.directory.ldap.client.api.LdapConnectionConfig
+camel.beans.ldapConfig.ldapHost = localhost
+camel.beans.ldapConfig.ldapPort = 389
+camel.beans.ldapConfig.name = cn=admin,dc=example,dc=org
+camel.beans.ldapConfig.credentials = {{env:LDAP_PASSWORD}}
+camel.beans.ldapServer = #class:org.apache.directory.ldap.client.api.LdapNetworkConnection(#bean:ldapConfig)
 ```
-entryAlreadyExists (68) on uid=test1,ou=test,dc=example,dc=org
-noSuchObject (32) on uid=test2,ou=test,dc=example,dc=org: no such entry
+
+With the Camel CLI, add `--dep=camel:ldif`, as the properties use a class of the component.
+
+> **Caution**
+> An error of the server does not fail the route. The other changes of the file are still made. So always look at the result.
+
+## Add, Change and Delete
+
+The first line is always `version: 1`. An empty line stands between two entries. Without `changetype`, the entry is added. As soon as one entry of the file has a `changetype`, all of them need one. New entries then have `changetype: add`.
+
+Change a value:
+
+```text
+dn: uid=anna,ou=people,dc=example,dc=org
+changetype: modify
+replace: mail
+mail: a.berg@example.org
+-
 ```
 
-The message is left out when the server sends none (OpenLDAP sends none for an entry that already exists).
+Add a member to a group:
 
-An empty or null body is not sent to the server, and the result is an empty String.
+```text
+dn: cn=sales,ou=groups,dc=example,dc=org
+changetype: modify
+add: member
+member: uid=anna,ou=people,dc=example,dc=org
+-
+```
 
-### LdapConnection
+Delete an entry:
 
-The URI, `ldif:ldapConnectionName`, references a bean with the ID, `ldapConnectionName`. The ldapConnection can be configured using a `LdapConnectionConfig` bean. Note that the scope must have a scope of `prototype` to avoid the connection being shared or picking up a stale connection.
+```text
+dn: uid=anna,ou=people,dc=example,dc=org
+changetype: delete
+```
 
-The component closes the connection after each message. When the bean is not a prototype, the next message uses the same connection: the component then binds it again, with the name and credentials of its `LdapConnectionConfig`, before the changes are applied.
+The client is strict: a wrong line, or a space at the wrong place, fails the message. The full format is in [RFC 2849](https://www.rfc-editor.org/rfc/rfc2849).
 
-In Spring Boot, the `LdapConnection` bean may be defined as follows:
+## The Result
+
+The body after it is a `List<String>`, with one text for each entry:
+
+```text
+success
+entryAlreadyExists (68) on uid=anna,ou=people,dc=example,dc=org
+noSuchObject (32) on uid=bob,ou=people,dc=example,dc=org: no such entry
+```
+
+An error has the LDAP code, the entry and the message of the server, when it sends one. An empty body is not sent, and the result is an empty text.
+
+## TLS
+
+```properties
+camel.beans.ldapConfig.ldapPort = 636
+camel.beans.ldapConfig.useSsl = true
+```
+
+For a certificate of your own company, see [TLS](ldap-component.md#_tls) of the LDAP component. It works the same way.
+
+## The exact rules
+
+The rest of the page is for looking up.
+
+## A URL as the Body
+
+With `allowUrlBody=true`, the body can be the URL of an LDIF file, which Camel then reads. A body that begins with `version: 1` is always LDIF. Use this only when the body does not come from outside: who sends the message decides what Camel reads. Without the option, such a body fails the message.
+
+## Many Messages at a Time
+
+Camel closes the connection after each message. A connection from `application.properties` is used again for the next message, so this works as long as the route does one message at a time, as in the example.
+
+For more at a time, such as from HTTP, each message needs a connection of its own. With Spring Boot, this is the scope `prototype`:
 
 _Java-only: a connection bean with the prototype scope_
 
@@ -112,56 +225,15 @@ public LdapConnection ldapConnection(
 }
 ```
 
-In YAML, a Groovy script can make the connection:
+In Quarkus, use `@Dependent`.
 
-```yaml
-- beans:
-    - name: ldapConnection
-      type: org.apache.directory.ldap.client.api.LdapConnection
-      scriptLanguage: groovy
-      script: |
-        def config = new org.apache.directory.ldap.client.api.LdapConnectionConfig()
-        config.ldapHost = '{{ldap.host}}'
-        config.ldapPort = {{ldap.port}}
-        config.name = '{{ldap.username}}'
-        config.credentials = '{{ldap.password}}'
-        new org.apache.directory.ldap.client.api.DefaultLdapConnectionFactory(config).newLdapConnection()
+## URI format
+
+```
+ldif:ldapConnectionName[?options]
 ```
 
-A YAML bean is created once, and the component closes the connection after each message, and binds it again for the next message. As the connection is shared, this works when the route processes one message at a time.
-
-## Examples
-
-Following on from the configuration above, the code sample below sends LDIF content to the LDAP server, and checks the result of each entry.
-
-_Java-only: sending LDIF content using the ProducerTemplate_
-
-```java
-ProducerTemplate template = exchange.getContext().createProducerTemplate();
-
-List<String> results = template.requestBody("ldif:ldapConnection", "LDIF goes here", List.class);
-
-for (String result : results) {
-    if ("success".equals(result)) {
-        // LDIF entry success
-    } else {
-        // LDIF entry failure
-    }
-}
-```
-
-The following YAML route applies each LDIF file of a folder to the server, with the connection of the YAML bean above, and logs the result:
-
-```yaml
-- route:
-    from:
-      uri: file:ldif
-      steps:
-        - to:
-            uri: ldif:ldapConnection
-        - log:
-            message: "LDIF result: ${body}"
-```
+Jump to: [Endpoint Options](#_generated_endpoint) (3) | [Component Options](#_generated_component) (2) | [Message Body](#_generated_body)
 
 ## Configuring Options
 

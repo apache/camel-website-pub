@@ -241,6 +241,12 @@ camel doc kafka --filter=security
 camel doc kafka --filter=timeout
 ```
 
+The filter also finds the functions and operators of the Simple language, with their arguments and examples:
+
+```bash
+camel doc simple --filter=replace
+```
+
 Print YAML samples to start a route from with `--example`. They are the YAML examples of the documentation of an EIP, a component, a data format or a language, only those that validate, the same samples the MCP tool `camel_catalog_sample` gives (`--json` prints them as that tool does):
 
 ```bash

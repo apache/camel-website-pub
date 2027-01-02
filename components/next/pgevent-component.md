@@ -2,7 +2,7 @@
 
 > For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
 
-This is a component for Apache Camel that allows for Producing/Consuming PostgreSQL notifications with the LISTEN/NOTIFY commands. It needs PostgreSQL 9.0 or newer, as the producer calls `pg_notify`.
+Send and receive small messages with PostgreSQL, without a message broker. It uses the commands [NOTIFY and LISTEN](https://www.postgresql.org/docs/current/sql-notify.html).
 
 -   **Category**: Database
 -   **Use it as**: Consumer (`from`) and producer (`to`)
@@ -46,59 +46,153 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## URI format
+## Example
 
-The pgevent component uses the following two styles of endpoint URI notation:
+The first route sends a message to the channel `orders`, and the second one gets it:
 
+**Java**
+
+```java
+from("platform-http:/order/{id}")
+    .setBody(simple("${header.id}"))
+    .to("pgevent:localhost:5432/postgres/orders?user={{pg.user}}"
+        + "&pass={{pg.password}}");
+
+from("pgevent:localhost:5432/postgres/orders?user={{pg.user}}"
+    + "&pass={{pg.password}}")
+    .log("New order: ${body}");
 ```
-pgevent://host:port/database/channel[?parameters]
-pgevent:///database/channel?datasource=#myDataSource[&parameters]
+
+**XML**
+
+```xml
+<routes>
+  <route>
+    <from uri="platform-http:/order/{id}"/>
+    <setBody>
+      <simple>${header.id}</simple>
+    </setBody>
+    <to uri="pgevent:localhost:5432/postgres/orders?user={{pg.user}}&amp;
+             pass={{pg.password}}"/>
+  </route>
+  <route>
+    <from uri="pgevent:localhost:5432/postgres/orders?user={{pg.user}}&amp;
+               pass={{pg.password}}"/>
+    <log message="New order: ${body}"/>
+  </route>
+</routes>
 ```
 
-Jump to: [Endpoint Options](#_generated_endpoint) (15) | [Component Options](#_generated_component) (3) | [Message Headers](#_generated_headers) (1) | [Message Body](#_generated_body)
-
-The port can be left out (`pgevent://host/database/channel`) and is then 5432. With only the database and the channel (`pgevent:database/channel`), the host is localhost and the port 5432. With the `datasource` option, the connection comes from the data source, and the host and port are not used.
-
-## Usage
-
-### Listening and notifying
-
-The consumer listens on a channel (`LISTEN`), and the message body is the payload of each notification. The producer sends the message body as the payload of a notification on the channel (`NOTIFY`):
+**YAML**
 
 ```yaml
 - route:
     from:
-      uri: pgevent://localhost:5432/mydb/orders
-      parameters:
-        user: postgres
-        pass: "{{pg.password}}"
-      steps:
-        - log:
-            message: "Notification on channel orders: ${body}"
-- route:
-    from:
-      uri: timer:notify
-      parameters:
-        period: 5000
+      uri: platform-http:/order/{id}
       steps:
         - setBody:
             expression:
               simple:
-                expression: "new order at ${date:now:HH:mm:ss}"
+                expression: "${header.id}"
         - to:
-            uri: pgevent://localhost:5432/mydb/orders
+            uri: pgevent:localhost:5432/postgres/orders
             parameters:
-              user: postgres
+              user: "{{pg.user}}"
               pass: "{{pg.password}}"
+
+- route:
+    from:
+      uri: pgevent:localhost:5432/postgres/orders
+      parameters:
+        user: "{{pg.user}}"
+        pass: "{{pg.password}}"
+      steps:
+        - log:
+            message: "New order: ${body}"
 ```
 
-### Common problems
+```properties
+pg.user = test
+pg.password = test
+```
 
-#### Unable to connect to PostgreSQL database using DataSource
+```bash
+camel infra run postgres --background
+curl http://localhost:8080/order/4711
+```
 
-Using the driver provided by PostgreSQL itself (`jdbc:postgresql:/...`) when using a DataSource to connect to a PostgreSQL database does not work.
+-   `postgres` is the database, and `orders` is the channel. You do not have to create the channel
+    
+-   Every application that listens gets the message. Small and large letters in the name of the channel are different
+    
 
-Please use the pgjdbc-ng driver (`jdbc:pgsql:/...`) instead.
+## Hear About Changes of a Table
+
+The database itself can send the message, whoever changes the table:
+
+```sql
+CREATE FUNCTION order_changed() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  PERFORM pg_notify('orders', NEW.id::text);
+  RETURN NEW;
+END $$;
+
+CREATE TRIGGER order_changed AFTER INSERT OR UPDATE ON orders
+  FOR EACH ROW EXECUTE FUNCTION order_changed();
+```
+
+The route gets the id after the commit, and can then read the row with [SQL](sql-component.md).
+
+## What It Cannot Do
+
+> **Caution**
+> PostgreSQL does not keep the messages. What comes while your application is not connected is lost.
+
+-   So use it as a sign that there is something to do, and look into the table at the start too
+    
+-   To get every change, also later, use [PostgreSQL Replication Slot](pg-replication-slot-component.md) or [Debezium](debezium-postgres-component.md)
+    
+-   A message can have up to 8,000 bytes. Send an id, and not the whole order
+    
+-   When the connection is lost, Camel connects again by itself, after one second and then every 5 seconds (`reconnectDelay`)
+    
+-   When your route fails, the message does not come again
+    
+
+## With a DataSource
+
+With `datasource`, the address is only `pgevent:///postgres/orders?datasource=#eventDb`. It must be one of the driver `pgjdbc-ng`, which comes with this component:
+
+```properties
+camel.beans.eventDb = #class:com.impossibl.postgres.jdbc.PGDataSource
+camel.beans.eventDb.serverName = localhost
+camel.beans.eventDb.databaseName = postgres
+camel.beans.eventDb.user = test
+camel.beans.eventDb.password = test
+```
+
+The usual driver of PostgreSQL does not work here. The route then does not start, with `Cannot obtain PGConnection`. This is also so for the `DataSource` that Spring Boot or Quarkus makes for `jdbc:postgresql`.
+
+## The exact rules
+
+The rest of the page is for looking up.
+
+## Address and Threads
+
+-   Without a host, it is `localhost`, and without a port, 5432. So `pgevent:postgres/orders` is the same as in the example
+    
+-   For `from`, the name of the channel can only have letters, digits and underscores, and does not begin with a digit
+    
+-   One thread handles the messages, so they stay in order. `workerPoolCoreSize` sets more
+    
+
+## URI format
+
+```
+pgevent:host:port/database/channel[?options]
+```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (15) | [Component Options](#_generated_component) (3) | [Message Headers](#_generated_headers) (1) | [Message Body](#_generated_body)
 
 ## Configuring Options
 

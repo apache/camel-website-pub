@@ -2,7 +2,7 @@
 
 > For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
 
-The JOOQ component enables you to store and retrieve Java objects from persistent storage using JOOQ library.
+Write SQL as Java code with [jOOQ](https://www.jooq.org/). The Java compiler then finds a wrong name of a table or a column.
 
 > **Tip**
 > Is this the right one? See [Which one should I use](../../manual/choosing.md#_relational_databases) for relational databases.
@@ -49,50 +49,166 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-Jump to: [Endpoint Options](#_generated_endpoint) (26) | [Component Options](#_generated_component) (10) | [Message Body](#_generated_body)
+## Example
 
-## Usage
-
-JOOQ provides DSL to create queries. There are two types of queries:
-
-1.  `org.jooq.Query`: can be executed
-    
-2.  `org.jooq.ResultQuery`: can return results
-    
-
-For example:
-
-_Java-only: JOOQ DSL API for creating Query and ResultQuery objects_
-
-```java
-// Create a Query object and execute it:
-Query query = create.query("DELETE FROM BOOK");
-query.execute();
-
-// Create a ResultQuery object and execute it, fetching results:
-ResultQuery<Record> resultQuery = create.resultQuery("SELECT * FROM BOOK");
-Result<Record> result = resultQuery.fetch();
-```
-
-### Plain SQL
-
-SQL could be executed using JOOQ’s objects "Query" or "ResultQuery". Also, the SQL query could be specified inside URI:
+The first route stores an order. The second one takes each order from the table:
 
 **Java**
 
 ```java
-from("direct:start")
-    .to("jooq://org.apache.camel.component.jooq.db.tables.records.BookStoreRecord?operation=fetch&query=select * from book_store x where x.name = 'test'")
-    .to("bean:myBusinessLogic");
+from("platform-http:/order/{customer}")
+    .to("bean:orderQueries?method=newOrder")
+    .to("jooq:com.shop.db.tables.records.OrdersRecord")
+    .setBody(simple("stored: ${body.total} for ${body.customer}"));
+
+from("jooq:com.shop.db.tables.records.OrdersRecord")
+    .log("Order ${body.id} of ${body.customer}");
+```
+
+**XML**
+
+```xml
+<routes>
+  <route>
+    <from uri="platform-http:/order/{customer}"/>
+    <to uri="bean:orderQueries?method=newOrder"/>
+    <to uri="jooq:com.shop.db.tables.records.OrdersRecord"/>
+    <setBody>
+      <simple>stored: ${body.total} for ${body.customer}</simple>
+    </setBody>
+  </route>
+  <route>
+    <from uri="jooq:com.shop.db.tables.records.OrdersRecord"/>
+    <log message="Order ${body.id} of ${body.customer}"/>
+  </route>
+</routes>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: platform-http:/order/{customer}
+      steps:
+        - to:
+            uri: bean:orderQueries
+            parameters:
+              method: newOrder
+        - to:
+            uri: jooq:com.shop.db.tables.records.OrdersRecord
+        - setBody:
+            expression:
+              simple:
+                expression: "stored: ${body.total} for ${body.customer}"
+
+- route:
+    from:
+      uri: jooq:com.shop.db.tables.records.OrdersRecord
+      steps:
+        - log:
+            message: "Order ${body.id} of ${body.customer}"
+```
+
+jOOQ makes the class `OrdersRecord` from the table `orders`, with its [Maven plugin](https://www.jooq.org/doc/latest/manual/code-generation/codegen-maven/). The bean uses it:
+
+_Java-only: the SQL of the application_
+
+```java
+package com.shop;
+
+import com.shop.db.tables.records.OrdersRecord;
+import org.apache.camel.BindToRegistry;
+import org.apache.camel.Header;
+import org.jooq.Query;
+import org.jooq.ResultQuery;
+import org.jooq.impl.DSL;
+import static com.shop.db.Tables.ORDERS;
+
+@BindToRegistry("orderQueries")
+public class OrderQueries {
+
+    public OrdersRecord newOrder(
+            @Header("customer") String customer, @Header("total") int total) {
+        OrdersRecord order = new OrdersRecord();
+        order.setCustomer(customer);
+        order.setTotal(total);
+        return order;
+    }
+
+    public ResultQuery<OrdersRecord> ordersOf(@Header("customer") String customer) {
+        return DSL.selectFrom(ORDERS).where(ORDERS.CUSTOMER.eq(customer));
+    }
+
+    public Query cancel(@Header("id") int id) {
+        return DSL.update(ORDERS).set(ORDERS.STATUS, "CANCELLED")
+                .where(ORDERS.ID.eq(id));
+    }
+}
+```
+
+```bash
+curl 'http://localhost:8080/order/anna?total=25'
+```
+
+> **Caution**
+> The consumer deletes each row after the route. Set `consumeDelete=false` to keep the rows, but then you get all of them again with each poll. [SQL](sql-component.md) can mark a row as done.
+
+## Set It Up
+
+jOOQ needs to know your database and its kind:
+
+```properties
+camel.beans.shopDb = #class:org.postgresql.ds.PGSimpleDataSource
+camel.beans.shopDb.url = jdbc:postgresql://localhost:5432/postgres
+camel.beans.shopDb.user = test
+camel.beans.shopDb.password = test
+camel.beans.jooqConfig = #class:org.jooq.impl.DefaultConfiguration
+camel.beans.jooqConfig.dataSource = #bean:shopDb
+camel.beans.jooqConfig.SQLDialect = POSTGRES
+camel.component.jooq.database-configuration = #bean:jooqConfig
+```
+
+-   With Spring Boot, `spring-boot-starter-jooq` does this from `spring.datasource`. Then you need none of these lines
+    
+-   For a connection pool, see [Connections](others/sql-connections.md)
+    
+-   With the Camel CLI, add `--dep=camel:jooq`, as the bean uses jOOQ
+    
+
+## Operations
+
+  
+| operation | The body before it | The body after it |
+| --- | --- | --- |
+| `none` (default) | A record of the class in the address. It is stored as a new row, or changes its row | The record. A new id of the database is not in it |
+| `fetch` | A `ResultQuery`, such as from `DSL.selectFrom` | A `Result`, which is a list of records |
+| `execute` | A `Query`, such as from `DSL.update` or `DSL.delete` | Stays |
+
+This finds the orders of a customer with the bean from above:
+
+**Java**
+
+```java
+from("direct:orders")
+    .to("bean:orderQueries?method=ordersOf")
+    .to("jooq:com.shop.db.tables.records.OrdersRecord?operation=fetch")
+    .split(simple("${body}"))
+        .log("${body.id}: ${body.total}")
+    .end();
 ```
 
 **XML**
 
 ```xml
 <route>
-    <from uri="direct:start"/>
-    <to uri="jooq://org.apache.camel.component.jooq.db.tables.records.BookStoreRecord?operation=fetch&amp;query=select * from book_store x where x.name = 'test'"/>
-    <to uri="bean:myBusinessLogic"/>
+  <from uri="direct:orders"/>
+  <to uri="bean:orderQueries?method=ordersOf"/>
+  <to uri="jooq:com.shop.db.tables.records.OrdersRecord?operation=fetch"/>
+  <split>
+    <simple>${body}</simple>
+    <log message="${body.id}: ${body.total}"/>
+  </split>
 </route>
 ```
 
@@ -101,126 +217,90 @@ from("direct:start")
 ```yaml
 - route:
     from:
-      uri: direct:start
+      uri: direct:orders
       steps:
         - to:
-            uri: jooq://org.apache.camel.component.jooq.db.tables.records.BookStoreRecord
+            uri: bean:orderQueries
+            parameters:
+              method: ordersOf
+        - to:
+            uri: jooq:com.shop.db.tables.records.OrdersRecord
             parameters:
               operation: fetch
-              query: "select * from book_store x where x.name = 'test'"
-        - to:
-            uri: bean:myBusinessLogic
+        - split:
+            expression:
+              simple:
+                expression: "${body}"
+            steps:
+              - log:
+                  message: "${body.id}: ${body.total}"
 ```
 
-See the examples below.
+A message without a body fails.
 
-### Consuming from endpoint
+## Plain SQL
 
-Consuming messages from a JOOQ consumer endpoint removes (or updates) entity beans in the database. This allows you to use a database table as a logical queue: consumers take messages from the queue and then delete/update them to logically remove them from the queue. If you do not wish to delete the entity bean when it has been processed, you can specify consumeDelete=false on the URI. An entity bean is only deleted when its exchange completed successfully: if the exchange failed, the entity stays in the table and is consumed again by the next poll. An entity that always fails is consumed again at every poll; handle the failure in the route (for example with `onException(...).handled(true)`) to delete the entity regardless of the outcome.
+With the option `query`, you need neither a bean nor a generated class:
 
-### Operations
-
-When using jooq as a producer you can use any of the following `JooqOperation` operations:
-
- 
-| Operation | Description |
-| --- | --- |
-| none | Store the entity (the record of the entity type) in the message body (default) |
-| execute | Execute a query (an `org.jooq.Query` in the message body, or the `query` option) with no expected results |
-| fetch | Execute a query (an `org.jooq.ResultQuery` in the message body, or the `query` option) and the `org.jooq.Result` of the query is stored as the new message body |
-
-A message with no body (and no `query` option for `execute` and `fetch`) fails with an `InvalidPayloadException`. The `none` operation does not store an empty record.
-
-## Example
-
-The component needs a jOOQ `Configuration`, with the data source and the SQL dialect. Define it as a bean, together with the routes:
-
-_XML-only: jOOQ configuration, and routes to insert, fetch, execute and consume_
-
-```xml
-<camel>
-  <bean name="dataSource" type="org.h2.jdbcx.JdbcDataSource">
-    <properties>
-      <property key="url" value="{{db.url}}"/>
-      <property key="user" value="{{db.username}}"/>
-      <property key="password" value="{{db.password}}"/>
-    </properties>
-  </bean>
-
-  <bean name="jooqConfig" type="org.jooq.impl.DefaultConfiguration">
-    <properties>
-      <property key="dataSource" value="#bean:dataSource"/>
-      <property key="SQLDialect" value="H2"/>
-    </properties>
-  </bean>
-
-  <bean name="bookBean" type="org.apache.camel.component.jooq.beans.BookStoreRecordBean"/>
-
-  <!-- Create and store entity -->
-  <route id="insert-route">
-    <from uri="direct:insert"/>
-    <transform>
-      <method ref="bookBean" method="generate"/>
-    </transform>
-    <!-- Send entity to endpoint -->
-    <to uri="jooq:org.apache.camel.component.jooq.db.tables.records.BookStoreRecord"/>
-  </route>
-
-  <!-- Create JOOQ ResultQuery and fetch -->
-  <route id="fetch-route">
-    <from uri="direct:fetch"/>
-    <transform>
-      <method ref="bookBean" method="select"/>
-    </transform>
-    <to uri="jooq:org.apache.camel.component.jooq.db.tables.records.BookStoreRecord?operation=fetch"/>
-    <log message="Fetched ${body}"/>
-  </route>
-
-  <!-- Create JOOQ Query and execute -->
-  <route id="execute-route">
-    <from uri="direct:execute"/>
-    <transform>
-      <method ref="bookBean" method="delete"/>
-    </transform>
-    <to uri="jooq:org.apache.camel.component.jooq.db.tables.records.BookStoreRecord?operation=execute"/>
-    <log message="Executed ${body}"/>
-  </route>
-
-  <!-- Consume entity -->
-  <route id="queue-route">
-    <from uri="jooq:org.apache.camel.component.jooq.db.tables.records.BookStoreRecord?consumeDelete=false"/>
-    <log message="Consumed ${body}"/>
-  </route>
-</camel>
-```
-
-Set the configuration on the component in `application.properties`:
-
-```properties
-camel.component.jooq.databaseConfiguration = #bean:jooqConfig
-```
-
-With Spring Boot, `spring-boot-starter-jooq` creates the `Configuration` from the `spring.datasource.*` properties, so neither the beans nor this property are needed.
-
-_Java-only: JOOQ bean with Query and ResultQuery factory methods_
+**Java**
 
 ```java
-public class BookStoreRecordBean {
-    private String name = "test";
-
-    public BookStoreRecord generate() {
-        return new BookStoreRecord(name);
-    }
-
-    public ResultQuery select() {
-        return DSL.selectFrom(BOOK_STORE).where(BOOK_STORE.NAME.eq(name));
-    }
-
-    public Query delete() {
-        return DSL.delete(BOOK_STORE).where(BOOK_STORE.NAME.eq(name));
-    }
-}
+from("direct:count")
+    .to("jooq:org.jooq.UpdatableRecord?operation=fetch"
+        + "&query=SELECT customer, count(*) AS n FROM orders GROUP BY customer")
+    .split(simple("${body}"))
+        .log("${body.intoMap}")
+    .end();
 ```
+
+**XML**
+
+```xml
+<route>
+  <from uri="direct:count"/>
+  <to uri="jooq:org.jooq.UpdatableRecord?operation=fetch&amp;
+           query=SELECT customer, count(*) AS n FROM orders GROUP BY customer"/>
+  <split>
+    <simple>${body}</simple>
+    <log message="${body.intoMap}"/>
+  </split>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:count
+      steps:
+        - to:
+            uri: jooq:org.jooq.UpdatableRecord
+            parameters:
+              operation: fetch
+              query: SELECT customer, count(*) AS n FROM orders GROUP BY customer
+        - split:
+            expression:
+              simple:
+                expression: "${body}"
+            steps:
+              - log:
+                  message: "${body.intoMap}"
+```
+
+It cannot take values from the message. For this, [SQL](sql-component.md) is the better choice.
+
+## When the Route Fails
+
+A row is deleted only when the route was successful. After an error, the row stays, and comes again with the next poll. A row that always fails comes again and again. To stop this, handle the error, such as with `onException` and `handled(true)`. The row is then deleted.
+
+## URI format
+
+```
+jooq:entityType[?options]
+```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (26) | [Component Options](#_generated_component) (10) | [Message Body](#_generated_body)
 
 ## Configuring Options
 

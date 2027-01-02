@@ -97,7 +97,13 @@ from("ignite-messaging:prices")
               method: clear
 ```
 
-The route needs an Ignite node that you start yourself. See [One Node for Several Components](ignite-summary.md#_one_node_for_several_components) for the code.
+One line in `application.properties` starts the Ignite node:
+
+```properties
+camel.component.ignite-messaging.ignite-configuration = #class:org.apache.ignite.configuration.IgniteConfiguration
+```
+
+Java needs some `--add-opens` options for it, see [Start Ignite](ignite-summary.md#_start_ignite). When you use more than one Ignite component, see [One Node for Several Components](ignite-summary.md#_one_node_for_several_components).
 
 -   Each node that listens gets each message, also the one that has sent it
     

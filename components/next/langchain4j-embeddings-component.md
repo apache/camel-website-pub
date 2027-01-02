@@ -182,8 +182,6 @@ LangChain4j also has [models that run inside your application](https://docs.lang
 camel.beans.miniLm = #class:dev.langchain4j.model.embedding.onnx.allminilml6v2.AllMiniLmL6V2EmbeddingModel
 ```
 
-This does not work with `camel run` yet, see [CAMEL-29155](https://issues.apache.org/jira/browse/CAMEL-29155).
-
 ## What You Can Send, and What You Get
 
  

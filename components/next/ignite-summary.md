@@ -69,7 +69,7 @@ Some features of Ignite need more of them, see its [list](https://ignite.apache.
 
 ## One Node for Several Components
 
-Each component starts a node of its own. With two of them, you see `Default Ignite instance has already been started`. So start the node yourself, and give it to each component that you use. Do this also for one component alone, when your route begins with `ignite-messaging` or `ignite-events`:
+Each component starts a node of its own. With two of them, you see `Default Ignite instance has already been started`. So start the node yourself, and give it to each component that you use:
 
 _Java-only: one node for two components_
 

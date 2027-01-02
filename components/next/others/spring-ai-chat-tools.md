@@ -276,6 +276,7 @@ from("direct:local")
 | `transportType` | `streamableHttp` connects to a URL, and `stdio` starts a program. `sse` is for old servers only, and deprecated. You must set it |
 | `url` | The address, with its path. Without a path, it is `/mcp`, or `/sse` for `sse` |
 | `command`, `args` | The program, and its parameters with commas between them |
+| `protocolVersion` | The version of the protocol, for an older server. Without it, Camel uses the newest one |
 | `oauthProfile` | Logs in with OAuth. [See below](#_oauth_authentication_for_mcp_servers) |
 
 -   Each one begins with `mcpServer.` and the name of the server. With several names, the model gets the tools of all of them
@@ -286,7 +287,7 @@ from("direct:local")
     
 -   `camel-openai` uses another version of the MCP library than Spring AI. Do not use MCP with both in the same application
     
--   Older servers with Streamable HTTP can refuse the newest version of the protocol, and the route does not start. There is no option for this yet, see [CAMEL-29166](https://issues.apache.org/jira/browse/CAMEL-29166)
+-   Older servers can refuse the newest version of the protocol, and the route does not start. Set `protocolVersion=2025-06-18` for them
     
 
 ### Log in with OAuth

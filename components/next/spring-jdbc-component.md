@@ -2,10 +2,7 @@
 
 > For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
 
-The Spring JDBC component is an extension of the JDBC component with one additional feature to integrate with Spring Transaction Manager.
-
-> **Note**
-> For general use of this component, see the [JDBC Component](jdbc-component.md).
+Run the SQL that is in the body of the message, in a transaction of Spring. It is the same as [JDBC](jdbc-component.md), and all of that page is also true here. The only difference is the transaction.
 
 > **Tip**
 > Is this the right one? See [Which one should I use](../../manual/choosing.md#_relational_databases) for relational databases.
@@ -41,26 +38,93 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-Jump to: [Endpoint Options](#_generated_endpoint) (15) | [Component Options](#_generated_component) (4) | [Message Headers](#_generated_headers) (8) | [Message Body](#_generated_body)
+## Example
 
-## Usage
+Move money from one account to another one. Either both steps are stored, or none:
 
-The message body is the SQL to run, as with the [JDBC](jdbc-component.md) component. The component gets its connections through Spring’s `DataSourceUtils`, so it uses the connection of a Spring-managed transaction. The connection of a transaction is then committed or rolled back by the transaction manager only: the component does not change its auto-commit mode, and gives it back with `DataSourceUtils.releaseConnection` instead of closing it, whatever the value of `resetAutoCommit`.
+**Java**
+
+```java
+from("direct:transfer")
+    .transacted()
+    .setBody(constant("UPDATE account SET amount = amount - 10 WHERE id = 1"))
+    .to("spring-jdbc:shopDb")
+    .setBody(constant("UPDATE account SET amount = amount + 10 WHERE id = 2"))
+    .to("spring-jdbc:shopDb");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="direct:transfer"/>
+  <transacted/>
+  <setBody>
+    <constant>UPDATE account SET amount = amount - 10 WHERE id = 1</constant>
+  </setBody>
+  <to uri="spring-jdbc:shopDb"/>
+  <setBody>
+    <constant>UPDATE account SET amount = amount + 10 WHERE id = 2</constant>
+  </setBody>
+  <to uri="spring-jdbc:shopDb"/>
+</route>
+```
+
+**YAML**
 
 ```yaml
 - route:
     from:
-      uri: direct:orders
+      uri: direct:transfer
       steps:
+        - transacted: {}
         - setBody:
             expression:
               constant:
-                expression: "select id, item, amount from orders where amount > 100"
+                expression: UPDATE account SET amount = amount - 10 WHERE id = 1
         - to:
-            uri: spring-jdbc:myDataSource
-        - log:
-            message: "Found ${body.size} orders: ${body}"
+            uri: spring-jdbc:shopDb
+        - setBody:
+            expression:
+              constant:
+                expression: UPDATE account SET amount = amount + 10 WHERE id = 2
+        - to:
+            uri: spring-jdbc:shopDb
 ```
+
+With `jdbc` in place of `spring-jdbc`, each step would be stored on its own.
+
+The transaction needs a transaction manager. Spring Boot has one when you use `spring-boot-starter-jdbc`. For Camel Main and the Camel CLI, add it to `application.properties`:
+
+```properties
+camel.beans.shopDb = #class:org.postgresql.ds.PGSimpleDataSource
+camel.beans.shopDb.url = jdbc:postgresql://localhost:5432/postgres
+camel.beans.shopDb.user = test
+camel.beans.shopDb.password = test
+camel.beans.txManager = #class:org.springframework.jdbc.datasource.DataSourceTransactionManager
+camel.beans.txManager.dataSource = #bean:shopDb
+```
+
+With the Camel CLI, also add `--dep=camel:spring` and `--dep=camel:spring-jdbc`.
+
+-   The transaction manager and the address must use the same `DataSource`
+    
+-   When the route fails, the transaction is undone. When the route has handled the error, see [Transactional Client](eips/transactional-client.md)
+    
+-   Without `transacted`, it works like JDBC
+    
+-   In a transaction, only Spring does the commit. `resetAutoCommit` has no effect then
+    
+
+The [SQL](sql-component.md) component also takes part in such a transaction.
+
+## URI format
+
+```
+spring-jdbc:dataSourceName[?options]
+```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (15) | [Component Options](#_generated_component) (4) | [Message Headers](#_generated_headers) (8) | [Message Body](#_generated_body)
 
 ## Configuring Options
 

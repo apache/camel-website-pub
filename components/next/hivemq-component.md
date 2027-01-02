@@ -289,9 +289,6 @@ from("hivemq:orders?clientId=shop-orders&cleanStart=false"
 -   When the route fails, the message does **not** come again, because the client has already told the broker that it arrived. Use an [error handler](../../manual/error-handler.md) for this, or [Paho MQTT 5](paho-mqtt5-component.md) with `manualAcksEnabled`
     
 
-> **Note**
-> At the moment, the consumer does not get the messages that came while it was stopped. This is a bug, see [CAMEL-29173](https://issues.apache.org/jira/browse/CAMEL-29173).
-
 To make the broker forget the application, connect once with the same `clientId` and without `cleanStart=false`.
 
 ## Connect and Log In

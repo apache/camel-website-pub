@@ -191,7 +191,7 @@ public class AuditPolicyFactory implements RoutePolicyFactory {
  
 | Runtime | How to add the factory |
 | --- | --- |
-| Camel Main, Camel CLI | In Java, `context.addRoutePolicyFactory(new AuditPolicyFactory())` in a class that implements [CamelConfiguration](camelcontext.md). In XML and YAML, as a bean. `@BindToRegistry` on the class is not enough. |
+| Camel Main, Camel CLI | `@BindToRegistry` on the class. In XML and YAML, as a bean. Or in Java, `context.addRoutePolicyFactory(new AuditPolicyFactory())` in a class that implements [CamelConfiguration](camelcontext.md). |
 | Spring Boot | `@Component` on the class |
 | Quarkus | `@ApplicationScoped` on the class |
 

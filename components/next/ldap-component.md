@@ -2,9 +2,9 @@
 
 > For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
 
-The LDAP component allows you to perform searches in LDAP servers using filters as the message payload.
+Search in a directory server, such as OpenLDAP or Active Directory: who is this user, and in which groups are they?
 
-This component uses standard JNDI (`javax.naming` package) to access the server.
+To add and change entries, use [LDIF](ldif-component.md).
 
 -   **Category**: Database, Security
 -   **Use it as**: Producer only (`to`)
@@ -46,23 +46,212 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## URI format
+## Example
 
+Find people by their name, and give their name and mail address back as JSON:
+
+**Java**
+
+```java
+from("platform-http:/people/{name}")
+    .setBody().groovy("""
+        import org.apache.camel.component.ldap.LdapHelper
+        '(cn=*' + LdapHelper.escapeFilter(headers.name) + '*)'""")
+    .to("ldap:directory?base=ou=people,dc=example,dc=org"
+        + "&returnedAttributes=cn,mail")
+    .transformDataType("ldap:application-json");
 ```
-ldap:ldapServerBean[?options]
+
+**XML**
+
+```xml
+<route>
+  <from uri="platform-http:/people/{name}"/>
+  <setBody>
+    <groovy>
+      import org.apache.camel.component.ldap.LdapHelper
+      '(cn=*' + LdapHelper.escapeFilter(headers.name) + '*)'
+    </groovy>
+  </setBody>
+  <to uri="ldap:directory?base=ou=people,dc=example,dc=org&amp;
+           returnedAttributes=cn,mail"/>
+  <transformDataType toType="ldap:application-json"/>
+</route>
 ```
 
-Jump to: [Endpoint Options](#_generated_endpoint) (6) | [Component Options](#_generated_component) (2) | [Message Body](#_generated_body)
+**YAML**
 
-The _ldapServerBean_ portion of the URI refers to a [DirContext](https://docs.oracle.com/en/java/javase/21/docs/api/java.naming/javax/naming/directory/DirContext.html) bean in the registry. The LDAP component only supports producer endpoints, which means that an `ldap` URI cannot appear in the `from` at the start of a route.
+```yaml
+- route:
+    from:
+      uri: platform-http:/people/{name}
+      steps:
+        - setBody:
+            expression:
+              groovy:
+                expression: |-
+                  import org.apache.camel.component.ldap.LdapHelper
+                  '(cn=*' + LdapHelper.escapeFilter(headers.name) + '*)'
+        - to:
+            uri: ldap:directory
+            parameters:
+              base: ou=people,dc=example,dc=org
+              returnedAttributes: cn,mail
+        - transformDataType:
+            toType: ldap:application-json
+```
 
-## Usage
+`directory` is the address of the server and the login. Put it into `application.properties`:
 
-### Result
+```properties
+camel.beans.directory = #class:java.util.Hashtable
+camel.beans.directory[java.naming.factory.initial] = com.sun.jndi.ldap.LdapCtxFactory
+camel.beans.directory[java.naming.provider.url] = ldap://localhost:389
+camel.beans.directory[java.naming.security.authentication] = simple
+camel.beans.directory[java.naming.security.principal] = cn=admin,dc=example,dc=org
+camel.beans.directory[java.naming.security.credentials] = {{env:LDAP_PASSWORD}}
+```
 
-The result is returned to Out body as a `List<javax.naming.directory.SearchResult>` object.
+For a first test, start a server, and put some people into it with the [example of LDIF](ldif-component.md#_example):
 
-### JSON data type transformer
+```bash
+camel infra run openldap --background
+export LDAP_PASSWORD=admin
+```
+
+```bash
+curl http://localhost:8080/people/anna
+```
+
+```json
+[{"dn":"uid=anna,ou=people,dc=example,dc=org","cn":"Anna Berg","mail":"anna@example.org"}]
+```
+
+-   The body of the message is the filter. This one finds all entries with the text in their `cn`, which is the full name
+    
+-   `base` is where the search starts. Always set it: the default `ou=system` is right only for ApacheDS
+    
+-   `returnedAttributes` are the values that you want. Without it, you get all, which can include `userPassword`
+    
+-   Nobody found is not an error. The result is then an empty list
+    
+
+## Filters
+
+ 
+| Filter | It finds |
+| --- | --- |
+| `(uid=anna)` | The entry with this `uid` |
+| `(cn=An*)` | All whose name begins with `An`. `(cn=*)` finds all that have a name |
+| `(&(ou=sales)(mail=*))` | Both must be true: in sales, and with a mail address |
+| `(|(uid=anna)(uid=bob))` | One of them must be true |
+| `(!(ou=sales))` | All that are not in sales |
+| `(member=uid=anna,ou=people,dc=example,dc=org)` | The groups of Anna |
+
+## Text from Users Needs a Helper
+
+> **Important**
+> When a part of the filter comes from a user, always send it through `LdapHelper.escapeFilter`, as in the example. Without this, a user can change what the filter means, and find entries that they may not see. This is called [LDAP injection](https://cheatsheetseries.owasp.org/cheatsheets/LDAP_Injection_Prevention_Cheat_Sheet.html).
+
+It changes the signs `*`, `(`, `)` and `\` to codes, so they are only text.
+
+## Read the Result
+
+The body is a list of `javax.naming.directory.SearchResult`. To take one value from it:
+
+**Java**
+
+```java
+from("direct:mail")
+    .setBody(constant("(uid=anna)"))
+    .to("ldap:directory?base=ou=people,dc=example,dc=org")
+    .filter(simple("${body.size} > 0"))
+        .log("Mail: ${body[0].attributes.get('mail').get()}")
+    .end();
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="direct:mail"/>
+  <setBody>
+    <constant>(uid=anna)</constant>
+  </setBody>
+  <to uri="ldap:directory?base=ou=people,dc=example,dc=org"/>
+  <filter>
+    <simple>${body.size} > 0</simple>
+    <log message="Mail: ${body[0].attributes.get('mail').get()}"/>
+  </filter>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:mail
+      steps:
+        - setBody:
+            expression:
+              constant:
+                expression: "(uid=anna)"
+        - to:
+            uri: ldap:directory
+            parameters:
+              base: ou=people,dc=example,dc=org
+        - filter:
+            expression:
+              simple:
+                expression: "${body.size} > 0"
+            steps:
+              - log:
+                  message: "Mail: ${body[0].attributes.get('mail').get()}"
+```
+
+When the entry has no such value, this fails. `ldap:application-json` is easier, as you can then look at it as JSON.
+
+## Login, Large Results and Scope
+
+ 
+| You want | What to do |
+| --- | --- |
+| No login | `java.naming.security.authentication = none`, without the two lines after it |
+| Log in to Active Directory | As `java.naming.security.principal`, the name `anna@example.org` works too |
+| More than 1,000 entries | Servers often give only the first 1,000. With `pageSize=500`, Camel asks again until it has all of them. They are all in the memory |
+| Only the level below `base` | `scope=onelevel`. With `object`, only the entry `base` itself |
+
+## TLS
+
+Use `ldaps` and its port in the address:
+
+```properties
+camel.beans.directory[java.naming.provider.url] = ldaps://ldap.example.org:636
+```
+
+When the certificate is from your own company, tell Java about it. Put it into a trust store, and start Java with it:
+
+```bash
+keytool -importcert -alias ca -file ca.crt \
+  -keystore trust.p12 -storetype PKCS12 -storepass changeit
+export JAVA_TOOL_OPTIONS="-Djavax.net.ssl.trustStore=trust.p12 \
+  -Djavax.net.ssl.trustStorePassword=changeit"
+```
+
+The name in the address must be the one in the certificate. With `simple bind failed`, one of these two is not right.
+
+When only LDAP should use this trust store, write a `javax.net.ssl.SSLSocketFactory` with a static method `getDefault`, and give its class name:
+
+```properties
+camel.beans.directory[java.naming.ldap.factory.socket] = com.example.MySocketFactory
+```
+
+## The exact rules
+
+The rest of the page is for looking up.
+
+## JSON
 
 The `ldap:application-json` data type transformer converts LDAP search results to JSON strings. It accepts:
 
@@ -89,396 +278,68 @@ Which attributes the JNDI provider returns as `byte[]` depends on the provider. 
 
 The transformer sets the `Content-Type` header to `application/json` when it converts a body.
 
-```yaml
-- route:
-    from:
-      uri: direct:search
-      steps:
-        - to:
-            uri: ldap:ldapserver
-            parameters:
-              base: ou=system
-              returnedAttributes: uid,cn,ou
-        - transformDataType:
-            toType: ldap:application-json
-        - log:
-            message: "JSON result: ${body}"
-```
+## A DirContext of Your Own
 
-For example, with the LDAP filter `(uid=tcruise)` as the message body, the route produces:
-
-```json
-[{"dn":"uid=tcruise,ou=actors,ou=system","uid":"tcruise","cn":"Tom Cruise","ou":["drama","adventure"]}]
-```
-
-### DirContext
-
-The URI, `ldap:ldapserver`, references a bean with the ID `ldapserver`. The `ldapserver` bean may be defined as follows:
-
-**Java (Quarkus)**
-
-```java
-public class LdapServerProducer {
-
-    @Produces
-    @Dependent
-    @Named("ldapserver")
-    public DirContext createLdapServer() throws Exception {
-        Hashtable<String, String> env = new Hashtable<>();
-        env.put(Context.INITIAL_CONTEXT_FACTORY, "com.sun.jndi.ldap.LdapCtxFactory");
-        env.put(Context.PROVIDER_URL, "ldap://localhost:10389");
-        env.put(Context.SECURITY_AUTHENTICATION, "none");
-
-        return new InitialDirContext(env);
-    }
-}
-```
+With a `Hashtable` or a `Map`, as in the example, Camel opens a new connection for each message, and closes it. This is right for most applications. The bean can also be in the route file:
 
 **XML**
 
-In XML and YAML, the bean is the environment of the context, as a `Hashtable`. The component then creates a new `DirContext` for each message.
-
 ```xml
-<bean name="ldapserver" type="java.util.Hashtable">
-  <properties>
-    <property key="[java.naming.factory.initial]" value="com.sun.jndi.ldap.LdapCtxFactory"/>
-    <property key="[java.naming.provider.url]" value="ldap://localhost:10389"/>
-    <property key="[java.naming.security.authentication]" value="none"/>
-  </properties>
-</bean>
+<camel>
+  <bean name="directory" type="java.util.Hashtable">
+    <properties>
+      <property key="[java.naming.factory.initial]" value="com.sun.jndi.ldap.LdapCtxFactory"/>
+      <property key="[java.naming.provider.url]" value="ldap://localhost:389"/>
+      <property key="[java.naming.security.authentication]" value="none"/>
+    </properties>
+  </bean>
+</camel>
 ```
 
 **YAML**
 
 ```yaml
 - beans:
-    - name: ldapserver
+    - name: directory
       type: java.util.Hashtable
       properties:
         "[java.naming.factory.initial]": com.sun.jndi.ldap.LdapCtxFactory
-        "[java.naming.provider.url]": ldap://localhost:10389
+        "[java.naming.provider.url]": ldap://localhost:389
         "[java.naming.security.authentication]": none
 ```
 
-The preceding example declares a regular Sun-based LDAP `DirContext` that connects anonymously to a locally hosted LDAP server.
+You can also make the `DirContext` yourself, such as for Quarkus:
 
-The producer closes the `DirContext` after each search. A `DirContext` bean must therefore be prototype scoped (`scope="prototype"` in Spring, `@Dependent` in Quarkus), so the registry gives a new instance for each message. A singleton `InitialDirContext` bean works for the first message only; the next message fails with an `IllegalStateException` that says the bean was closed. To share one bean, bind a `Hashtable` or `Map` with the environment of the `DirContext` instead, as in the XML and YAML examples, and the component creates and closes a new `DirContext` for each message.
-
-If no bean is found in the registry for the name in the URI, the message fails with a `NoSuchBeanException`.
-
-> **Note**
-> `DirContext` objects are **not** required to support concurrency by contract. It is therefore important to manage the directory context’s lifecycle appropriately. In the Spring framework, `prototype` scoped objects are instantiated each time they are looked up to ensure concurrency and avoid sharing the same context between multiple threads.
->
-> For Camel Quarkus applications, you can achieve similar behavior by using the `@Dependent` annotation. When you annotate a component or bean with `@Dependent`, a new instance of the component is created for each injection point or usage, which effectively provides the same concurrency guarantees as Spring’s `prototype` scope. This ensures that each part of your application interacts with a separate and isolated `DirContext` instance, preventing unintended thread interference.
-
-### Security concerns related to LDAP injection
-
-> **Important**
-> The camel-ldap component uses the message body to filter the search results. Therefore, the message body should be protected from LDAP injection. To assist with this, you can use `org.apache.camel.component.ldap.LdapHelper` utility class that has method(s) to escape string values to be LDAP injection safe.
-
-See the following link for information about [LDAP Injection](https://cheatsheetseries.owasp.org/cheatsheets/LDAP_Injection_Prevention_Cheat_Sheet.html).
-
-## Examples
-
-Following on from the configuration above, the code sample below sends an LDAP request to filter search a group for a member. The Common Name is then extracted from the response.
-
-_Java-only: Java test API (ProducerTemplate)_
-
-```java
-ProducerTemplate template = exchange.getContext().createProducerTemplate();
-
-Collection<SearchResult> results = template.requestBody(
-    "ldap:ldapserver?base=ou=mygroup,ou=groups,ou=system",
-    "(member=uid=huntc,ou=users,ou=system)", Collection.class);
-
-if (results.size() > 0) {
-  // Extract what we need from the device's profile
-
-  Iterator<SearchResult> resultIter = results.iterator();
-  SearchResult searchResult = (SearchResult) resultIter.next();
-  Attributes attributes = searchResult.getAttributes();
-  Attribute deviceCNAttr = attributes.get("cn");
-  String deviceCN = (String) deviceCNAttr.get();
-  // ...
-}
-```
-
-In a YAML route, the filter is the message body, and the result is a list of `SearchResult`:
-
-```yaml
-- route:
-    from:
-      uri: direct:findGroups
-      steps:
-        - setBody:
-            expression:
-              constant:
-                expression: "(member=uid=huntc,ou=users,ou=system)"
-        - to:
-            uri: ldap:ldapserver
-            parameters:
-              base: ou=mygroup,ou=groups,ou=system
-              returnedAttributes: cn
-        - filter:
-            expression:
-              simple:
-                expression: "${body.size} > 0"
-            steps:
-              - log:
-                  message: "Common Name: ${body[0].attributes.get('cn').get()}"
-```
-
-If no specific filter is required (for example, you need to look up a single entry), specify a wildcard filter expression. If the LDAP entry has a Common Name, use a filter expression like:
-
-```
-(cn=*)
-```
-
-### Binding using credentials
-
-A Camel end user donated this sample code he used to bind to the ldap server using credentials.
-
-_Java-only: Java programmatic CamelContext and LDAP context setup_
-
-```java
-Properties props = new Properties();
-props.setProperty(Context.INITIAL_CONTEXT_FACTORY, "com.sun.jndi.ldap.LdapCtxFactory");
-props.setProperty(Context.PROVIDER_URL, "ldap://localhost:389");
-props.setProperty(Context.URL_PKG_PREFIXES, "com.sun.jndi.url");
-props.setProperty(Context.REFERRAL, "ignore");
-props.setProperty(Context.SECURITY_AUTHENTICATION, "simple");
-props.setProperty(Context.SECURITY_PRINCIPAL, "cn=Manager");
-props.setProperty(Context.SECURITY_CREDENTIALS, "secret");
-
-// bind the environment (a Properties is a Hashtable), so a new DirContext is created for each message
-DefaultRegistry reg = new DefaultRegistry();
-reg.bind("myldap", props);
-
-from("direct:start").to("ldap:myldap?base=ou=test");
-```
-
-## Configuring SSL
-
-All that is required is to create a custom socket factory and reference it in the `InitialDirContext` bean. See the sample below.
-
-**SSL Configuration**
-
-**Java (Quarkus)**
+_Java-only: a DirContext for each message, in Quarkus_
 
 ```java
 public class LdapServerProducer {
 
     @Produces
     @Dependent
-    @Named("ldapserver")
-    public DirContext createLdapServer() throws Exception {
+    @Named("directory")
+    public DirContext directory() throws Exception {
         Hashtable<String, String> env = new Hashtable<>();
         env.put(Context.INITIAL_CONTEXT_FACTORY, "com.sun.jndi.ldap.LdapCtxFactory");
-        env.put(Context.PROVIDER_URL, "ldaps://" + InetAddress.getLocalHost().getCanonicalHostName() + ":10636");
+        env.put(Context.PROVIDER_URL, "ldap://localhost:389");
         env.put(Context.SECURITY_AUTHENTICATION, "none");
-        env.put("java.naming.ldap.factory.socket", CustomSSLSocketFactory.class.getName());
 
         return new InitialDirContext(env);
     }
 }
 ```
 
-**XML**
+Camel closes the `DirContext` after each search. So the registry must give a new one for each message: use `@Dependent` in Quarkus, and `@Scope("prototype")` in Spring. With only one `DirContext`, the first message works, and the next one fails with an `IllegalStateException`, which says that the bean was closed.
 
-```xml
-<bean name="ldapserver" type="java.util.Hashtable">
-  <properties>
-    <property key="[java.naming.factory.initial]" value="com.sun.jndi.ldap.LdapCtxFactory"/>
-    <property key="[java.naming.provider.url]" value="ldaps://127.0.0.1:10636"/>
-    <property key="[java.naming.security.protocol]" value="ssl"/>
-    <property key="[java.naming.security.authentication]" value="none"/>
-    <property key="[java.naming.ldap.factory.socket]" value="com.example.ldap.CustomSocketFactory"/>
-  </properties>
-</bean>
+Without a bean of this name, the message fails with a `NoSuchBeanException`.
+
+## URI format
+
+```
+ldap:dirContextName[?options]
 ```
 
-**Custom Socket Factory**
-
-**Java (Quarkus)**
-
-```java
-import java.io.FileInputStream;
-import java.io.IOException;
-import java.io.InputStream;
-import java.net.InetAddress;
-import java.net.Socket;
-import java.net.UnknownHostException;
-import java.security.KeyStore;
-
-import javax.net.SocketFactory;
-import javax.net.ssl.SSLContext;
-import javax.net.ssl.SSLSocketFactory;
-import javax.net.ssl.TrustManagerFactory;
-
-import org.eclipse.microprofile.config.ConfigProvider;
-
-public class CustomSSLSocketFactory extends SSLSocketFactory {
-
-    private SSLSocketFactory delegate;
-
-    public CustomSSLSocketFactory() throws Exception {
-        String trustStoreFilename = ConfigProvider.getConfig().getValue("ldap.trustStore", String.class);
-        String trustStorePassword = ConfigProvider.getConfig().getValue("ldap.trustStorePassword", String.class);
-        KeyStore keyStore = KeyStore.getInstance(KeyStore.getDefaultType());
-        try (InputStream in = new FileInputStream(trustStoreFilename)) {
-            keyStore.load(in, trustStorePassword.toCharArray());
-        }
-        TrustManagerFactory tmf = TrustManagerFactory.getInstance("SunX509");
-        tmf.init(keyStore);
-        SSLContext ctx = SSLContext.getInstance("TLS");
-        ctx.init(null, tmf.getTrustManagers(), null);
-        delegate = ctx.getSocketFactory();
-    }
-
-    public static SocketFactory getDefault() {
-        try {
-            return new CustomSSLSocketFactory();
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            return null;
-        }
-    }
-
-    @Override
-    public Socket createSocket(Socket s, String host, int port, boolean autoClose) throws IOException {
-        return delegate.createSocket(s, host, port, autoClose);
-    }
-
-    @Override
-    public String[] getDefaultCipherSuites() {
-        return delegate.getDefaultCipherSuites();
-    }
-
-    @Override
-    public String[] getSupportedCipherSuites() {
-        return delegate.getSupportedCipherSuites();
-    }
-
-    @Override
-    public Socket createSocket(String host, int port) throws IOException, UnknownHostException {
-        return delegate.createSocket(host, port);
-    }
-
-    @Override
-    public Socket createSocket(InetAddress address, int port) throws IOException {
-        return delegate.createSocket(address, port);
-    }
-
-    @Override
-    public Socket createSocket(String host, int port, InetAddress localAddress, int localPort)
-            throws IOException, UnknownHostException {
-        return delegate.createSocket(host, port, localAddress, localPort);
-    }
-
-    @Override
-    public Socket createSocket(InetAddress address, int port, InetAddress localAddress, int localPort)
-            throws IOException {
-        return delegate.createSocket(address, port, localAddress, localPort);
-    }
-}
-```
-
-The constructor uses the `ConfigProvider` to read the `ldap.trustStore` and `ldap.trustStorePassword` configuration properties, which could be specified in the `application.properties` file as follows:
-
-```properties
-ldap.trustStore=/path/to/truststore.jks
-ldap.trustStorePassword=secret
-```
-
-**XML (Spring)**
-
-```java
-package com.example.ldap;
-
-import java.io.IOException;
-import java.net.InetAddress;
-import java.net.Socket;
-import java.security.KeyStore;
-
-import javax.net.SocketFactory;
-import javax.net.ssl.SSLContext;
-import javax.net.ssl.SSLSocketFactory;
-import javax.net.ssl.TrustManagerFactory;
-
-import org.apache.camel.support.jsse.SSLContextParameters;
-
-/**
- * The CustomSocketFactory. Loads the KeyStore and creates an instance of SSLSocketFactory
- */
-public class CustomSocketFactory extends SSLSocketFactory {
-
-    private static SSLSocketFactory socketFactory;
-
-    /**
-     * Called by the getDefault() method.
-     */
-    public CustomSocketFactory() {
-    }
-
-    /**
-     * Called by Spring Boot DI to initialize an instance of SocketFactory
-     */
-    public CustomSocketFactory(SSLContextParameters sslContextParameters) {
-        try {
-            KeyStore keyStore = sslContextParameters.getKeyManagers().getKeyStore().createKeyStore();
-            TrustManagerFactory tmf = TrustManagerFactory.getInstance("SunX509");
-            tmf.init(keyStore);
-            SSLContext ctx = SSLContext.getInstance("TLS");
-            ctx.init(null, tmf.getTrustManagers(), null);
-            socketFactory = ctx.getSocketFactory();
-        } catch (Exception ex) {
-            ex.printStackTrace(System.err);
-        }
-    }
-
-    /**
-     * Getter for the SocketFactory
-     */
-    public static SocketFactory getDefault() {
-        return new CustomSocketFactory();
-    }
-
-    @Override
-    public String[] getDefaultCipherSuites() {
-        return socketFactory.getDefaultCipherSuites();
-    }
-
-    @Override
-    public String[] getSupportedCipherSuites() {
-        return socketFactory.getSupportedCipherSuites();
-    }
-
-    @Override
-    public Socket createSocket(Socket socket, String string, int i, boolean bln) throws IOException {
-        return socketFactory.createSocket(socket, string, i, bln);
-    }
-
-    @Override
-    public Socket createSocket(String string, int i) throws IOException {
-        return socketFactory.createSocket(string, i);
-    }
-
-    @Override
-    public Socket createSocket(String string, int i, InetAddress ia, int i1) throws IOException {
-        return socketFactory.createSocket(string, i, ia, i1);
-    }
-
-    @Override
-    public Socket createSocket(InetAddress ia, int i) throws IOException {
-        return socketFactory.createSocket(ia, i);
-    }
-
-    @Override
-    public Socket createSocket(InetAddress ia, int i, InetAddress ia1, int i1) throws IOException {
-        return socketFactory.createSocket(ia, i, ia1, i1);
-    }
-}
-```
+Jump to: [Endpoint Options](#_generated_endpoint) (6) | [Component Options](#_generated_component) (2) | [Message Body](#_generated_body)
 
 ## Configuring Options
 

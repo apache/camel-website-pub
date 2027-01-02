@@ -54,16 +54,11 @@ context.addService(reload);
 
 Camel watches files, and cannot watch the classpath. So set the directory of the **source** files, such as `src/main/resources/camel`. Set this only in the configuration for development, such as in `application-dev.properties`.
 
-### Java Routes and Gradle
+### Routes in Java Classes
 
-By default, a reload first removes all routes, and then loads the files again. With `camel run --dev`, this is no problem. In a Maven or Gradle project, it has two consequences:
+By default, a reload first removes all routes, and then loads the files again. With `camel run --dev`, this is no problem. In a Maven or Gradle project, **the routes of your `RouteBuilder` classes are gone after the first reload**, because there is no file to load them from. Camel then logs a `WARN` with the ids of these routes.
 
--   **The routes of your `RouteBuilder` classes are gone after the first reload**, because there is no file to load them from.
-    
--   In a Gradle project, the reload fails with `duplicate route id detected`. Camel knows that `src/main/resources` and `target/classes` of Maven have the same files, but does not know the folders of Gradle.
-    
-
-In both cases, let Camel replace only the routes of the file that you have saved:
+To keep them, let Camel replace only the routes of the file that you have saved:
 
 ```properties
 camel.main.routes-reload-remove-all-routes = false

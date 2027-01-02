@@ -78,14 +78,20 @@ from("ignite-events:nodes"
             message: "${body.shortDisplay}"
 ```
 
-The route needs an Ignite node that you start yourself. See [One Node for Several Components](ignite-summary.md#_one_node_for_several_components) for the code.
+One line in `application.properties` starts the Ignite node:
 
-The name after `ignite-events:` has no meaning. The body is the event, an object of Ignite. The names of all events are in its [EventType](https://ignite.apache.org/releases/latest/javadoc/org/apache/ignite/events/EventType.html) class. Write them with a comma and without a space.
+```properties
+camel.component.ignite-events.ignite-configuration = #class:org.apache.ignite.configuration.IgniteConfiguration
+```
+
+Java needs some `--add-opens` options for it, see [Start Ignite](ignite-summary.md#_start_ignite). When you use more than one Ignite component, see [One Node for Several Components](ignite-summary.md#_one_node_for_several_components).
+
+The name after `ignite-events:` has no meaning. The body is the event, an object of Ignite. The names of all events are in its [EventType](https://ignite.apache.org/releases/latest/javadoc/org/apache/ignite/events/EventType.html) class. Put a comma between them. A group such as `EVTS_CACHE` also works. When a name is wrong, the route does not start.
 
 ## Events of a Cache
 
 > **Important**
-> Most events are off in Ignite, as they cost time. Then your route gets nothing, and there is no error. Turn on the ones that you need, in the code that starts the node:
+> Most events are off in Ignite, as they cost time. Then your route gets nothing, and there is no error. Only the events about nodes, and a few others, are always on. Turn on the ones that you need, in the code that starts the node:
 
 _Java-only: turn on two events_
 

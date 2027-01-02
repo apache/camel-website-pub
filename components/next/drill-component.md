@@ -2,9 +2,7 @@
 
 > For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
 
-The Drill component gives you the ability to query the [Apache Drill Cluster](https://drill.apache.org/).
-
-Drill is an Apache open-source SQL query engine for Big Data exploration. Drill is designed from the ground up to support high-performance analysis on the semi-structured and rapidly evolving data coming from modern Big Data applications, while still providing the familiarity and ecosystem of ANSI SQL, the industry-standard query language
+Run SQL on files and on other databases with [Apache Drill](https://drill.apache.org/): on JSON, CSV and Parquet files, on folders full of them, and in the cloud. The files need no table.
 
 -   **Category**: Database, Big Data
 -   **Use it as**: Producer only (`to`)
@@ -46,23 +44,39 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## URI format
+## Example
 
+This reads a file that comes with Drill:
+
+**Java**
+
+```java
+from("timer:report?repeatCount=1")
+    .setHeader("CamelDrillQuery",
+        constant("SELECT full_name, position_title FROM cp.`employee.json` LIMIT 2"))
+    .to("drill:localhost?mode=DRILLBIT&port=31010")
+    .split(simple("${body}"))
+        .log("${body[full_name]} is ${body[position_title]}")
+    .end();
 ```
-drill://host[?options]
+
+**XML**
+
+```xml
+<route>
+  <from uri="timer:report?repeatCount=1"/>
+  <setHeader name="CamelDrillQuery">
+    <constant>SELECT full_name, position_title FROM cp.`employee.json` LIMIT 2</constant>
+  </setHeader>
+  <to uri="drill:localhost?mode=DRILLBIT&amp;port=31010"/>
+  <split>
+    <simple>${body}</simple>
+    <log message="${body[full_name]} is ${body[position_title]}"/>
+  </split>
+</route>
 ```
 
-Jump to: [Endpoint Options](#_generated_endpoint) (6) | [Component Options](#_generated_component) (2) | [Message Headers](#_generated_headers) (1) | [Message Body](#_generated_body)
-
-## Options
-
-## Usage
-
-### Drill Producer
-
-The producer executes a query using the **CamelDrillQuery** header and puts the results into the body.
-
-For example, the following route queries the sample data that comes with Drill, through a Drillbit on the local machine:
+**YAML**
 
 ```yaml
 - route:
@@ -75,15 +89,64 @@ For example, the following route queries the sample data that comes with Drill, 
             name: CamelDrillQuery
             expression:
               constant:
-                expression: "SELECT full_name, position_title FROM cp.`employee.json` LIMIT 5"
+                expression: "SELECT full_name, position_title FROM cp.`employee.json` LIMIT 2"
         - to:
             uri: drill:localhost
             parameters:
               mode: DRILLBIT
               port: 31010
-        - log:
-            message: "${body}"
+        - split:
+            expression:
+              simple:
+                expression: "${body}"
+            steps:
+              - log:
+                  message: "${body[full_name]} is ${body[position_title]}"
 ```
+
+```bash
+docker run -dit -p 31010:31010 apache/drill:1.21.2
+```
+
+It writes `Sheri Nowmer is President` and a second line.
+
+-   The SQL is in the header `CamelDrillQuery`, and not in the body
+    
+-   The body after it is a list, with a `Map` for each row. All rows are in the memory, so use `LIMIT`
+    
+-   Your own files are in the schema `dfs`, such as `` dfs.`/data/orders.json` ``. The path is one on the Drill server
+    
+-   Drill must run when the route starts. Otherwise, the route does not start
+    
+
+## Where It Runs
+
+ 
+| You use | What you need |
+| --- | --- |
+| The Camel CLI | It does not work with `camel run`, which ends with `IllegalAccessError`. Use `camel export`, and start the application with Maven |
+| Java 21 | Nothing |
+| A newer Java, such as 27 | Start Java with `-Dio.netty.noUnsafe=false`. Without it, the route ends with `PooledDirectByteBuf cannot be cast` |
+
+The reason is the driver of Drill, which changes the inside of the network library Netty.
+
+## One Server or a Cluster
+
+  
+| mode | port | Who answers |
+| --- | --- | --- |
+| `DRILLBIT` | `31010` | The server in the address |
+| `ZK` (default) | `2181` | The address is the one of ZooKeeper, which knows all the servers. When yours do not use the default names, set `directory` and `clusterId` too |
+> **Caution**
+> Put no text from outside into the SQL. The component has no parameters for values. Whoever can set the header `CamelDrillQuery` can run any SQL.
+
+## URI format
+
+```
+drill:host[?options]
+```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (6) | [Component Options](#_generated_component) (2) | [Message Headers](#_generated_headers) (1) | [Message Body](#_generated_body)
 
 ## Configuring Options
 

@@ -28,7 +28,7 @@ This page is for advanced users: library and platform authors, and authors of te
 | `Injector` | Choose how Camel creates objects from a class | `camelContext.setInjector(...)` |
 | `ClassResolver` and other resolvers | Load classes and resources in another way | See [Class and resource resolvers](#_class_and_resource_resolvers) |
 > **Note**
-> With Camel Main and Camel CLI, `@BindToRegistry` on the class is not enough for an `InterceptStrategy`, a `LifecycleStrategy` or a `RoutePolicyFactory`. Camel does not use it, and there is no message. Add it in a `CamelConfiguration` class with the method of the table.
+> With Camel Main and Camel CLI, `@BindToRegistry` on the class is enough for most of these types, such as an `InterceptStrategy`, a `LifecycleStrategy` or a `RoutePolicyFactory`. For the exceptions, see [When the Bean Is Not Used](camelcontext-autoconfigure.md#_when_the_bean_is_not_used).
 
 ## ContextServicePlugin
 

@@ -2,9 +2,9 @@
 
 > For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
 
-This component allows you to interact with [InfluxDB](https://influxdata.com/time-series-platform/influxdb/) 2.x, a time series database. The native body type for this component is `Point` (the native InfluxDB class). However, it can also accept `Map<String, Object>` as message body, and it will get converted to `Point.class`, please note that the map must contain an element with `CamelInfluxDB2MeasurementName` as key. The other entries of the map are the fields of the point; the map itself is not changed, so it can be immutable.
+Write measured values with their time, such as temperatures or the load of a server, to [InfluxDB](https://www.influxdata.com/) 2.
 
-Additionally, you may register your own Converters to your data type to `Point`, or use the (un)marshalling tools provided by Camel.
+For InfluxDB 1, use [InfluxDB](influxdb-component.md).
 
 -   **Category**: Database
 -   **Use it as**: Producer only (`to`)
@@ -37,33 +37,32 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## URI format
-
-```
-influxdb2://connectionBean?[options]
-```
-
-Jump to: [Endpoint Options](#_generated_endpoint) (9) | [Component Options](#_generated_component) (3) | [Message Headers](#_generated_headers) (5) | [Message Body](#_generated_body)
-
-The producer allows sending messages to an InfluxDB configured in the registry, using the native java driver.
-
 ## Example
 
-Below is an example route that stores a point into the db (taking the db name from the URI) specific key:
+Store the temperature of the kitchen every ten seconds:
 
 **Java**
 
 ```java
-from("direct:start")
-        .to("influxdb2://connectionBean?org=myOrg&bucket=myBucket");
+from("timer:measure?period=10000")
+    .setBody().groovy("""
+        ['CamelInfluxDB2MeasurementName': 'kitchen',
+         temperature: 20 + Math.random() * 5d]""")
+    .to("influxdb2:influx?org=shop&bucket=sensors");
 ```
 
 **XML**
 
 ```xml
 <route>
-  <from uri="direct:start"/>
-  <to uri="influxdb2://connectionBean?org=myOrg&amp;bucket=myBucket"/>
+  <from uri="timer:measure?period=10000"/>
+  <setBody>
+    <groovy>
+      ['CamelInfluxDB2MeasurementName': 'kitchen',
+       temperature: 20 + Math.random() * 5d]
+    </groovy>
+  </setBody>
+  <to uri="influxdb2:influx?org=shop&amp;bucket=sensors"/>
 </route>
 ```
 
@@ -72,28 +71,128 @@ from("direct:start")
 ```yaml
 - route:
     from:
-      uri: direct:start
+      uri: timer:measure
+      parameters:
+        period: 10000
       steps:
+        - setBody:
+            expression:
+              groovy:
+                expression: |-
+                  ['CamelInfluxDB2MeasurementName': 'kitchen',
+                   temperature: 20 + Math.random() * 5d]
         - to:
-            uri: influxdb2://connectionBean
+            uri: influxdb2:influx
             parameters:
-              org: myOrg
-              bucket: myBucket
+              org: shop
+              bucket: sensors
 ```
 
-## Writes are synchronous
+`influx` is the client, which knows the address and the login:
 
-The producer writes with the synchronous write API of the InfluxDB client (`WriteApiBlocking`): the exchange continues when InfluxDB has answered the write request. A write that InfluxDB rejects (for example, a line it cannot parse, an unknown bucket or a token that is not authorized), or a request that cannot be sent, fails the exchange with a `CamelInfluxDb2Exception` whose cause is the `InfluxException` of the client, so the error handler of the route can redeliver it or move it to a dead letter channel.
+```properties
+camel.beans.influx = #class:com.influxdb.client.InfluxDBClientFactory#create('http://localhost:8086', '{{env:INFLUX_TOKEN}}')
+```
 
-Each exchange is one write request. To write many points with one request, send a `Points`, `Measurements` or `Records` body, for example, from an [Aggregate](eips/aggregate-eip.md) EIP.
+-   `CamelInfluxDB2MeasurementName` is the name of the measurement. All other entries are values
+    
+-   InfluxDB adds the time when it gets the value
+    
+-   When `shop` or `sensors` does not exist, Camel makes it at the start. The token needs the right for this
+    
 
-InfluxDB needs at least one field in a point, and the client skips a point without a field that has a value (no field at all, or only fields whose value is `null`, NaN or infinite) instead of writing it. Such a `Point`, also one converted from a `Map` or one of the points of a `Points` body, fails the exchange with a `CamelInfluxDb2Exception`, and nothing is written.
+## Tags, Times and Many Values
 
-## Organization and bucket at startup
+A `Map` only has values. To add tags, which you can search for, or your own time, send a line in the [line protocol](https://docs.influxdata.com/influxdb/v2/reference/syntax/line-protocol/) of InfluxDB:
 
-When `autoCreateOrg` is `true` (the default), the endpoint looks the organization up when it starts and creates it when it does not exist. When `autoCreateBucket` is `true` (the default), it does the same for the bucket, in the organization of the endpoint. With `autoCreateOrg=false`, a missing bucket is created only when that organization exists, and otherwise the endpoint fails to start.
+**Java**
 
-A write names the organization and the bucket, so the endpoint does not need them to be looked up: with `autoCreateOrg=false` and `autoCreateBucket=false` it does not call InfluxDB when it starts, and the route starts while InfluxDB is down. An organization or a bucket that does not exist then fails the write, and so the exchange.
+```java
+from("direct:measure")
+    .setBody().groovy("""
+        import org.apache.camel.component.influxdb2.data.Record
+        Record.fromString("temperature,room=${headers.room} value=${headers.value}")""")
+    .to("influxdb2:influx?org=shop&bucket=sensors&writePrecision=s");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="direct:measure"/>
+  <setBody>
+    <groovy>
+      import org.apache.camel.component.influxdb2.data.Record
+      Record.fromString("temperature,room=${headers.room} value=${headers.value}")
+    </groovy>
+  </setBody>
+  <to uri="influxdb2:influx?org=shop&amp;bucket=sensors&amp;
+           writePrecision=s"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:measure
+      steps:
+        - setBody:
+            expression:
+              groovy:
+                expression: |-
+                  import org.apache.camel.component.influxdb2.data.Record
+                  Record.fromString("temperature,room=${headers.room} value=${headers.value}")
+        - to:
+            uri: influxdb2:influx
+            parameters:
+              org: shop
+              bucket: sensors
+              writePrecision: s
+```
+
+`temperature` is the measurement, `room` is a tag, and `value` is a value. A time comes at the end, after a space. `writePrecision=s` says that it is in seconds.
+
+Each message is one request. For many values, collect them first, such as with the [Aggregate](eips/aggregate-eip.md) EIP, and send one of these:
+
+ 
+| Body | What is in it |
+| --- | --- |
+| `Record`, `Records` | One or many lines of text |
+| `Point`, `Points` | One or many objects of the Java client, with tags and a time |
+| `Measurement`, `Measurements` | One or many objects of your own class, with the annotations of the Java client |
+
+## When a Write Fails
+
+The route waits until InfluxDB has answered. When InfluxDB does not take the value, or cannot be reached, the route fails with a `CamelInfluxDb2Exception`, and your [error handler](../../manual/error-handler.md) can try again.
+
+A value of `null`, `NaN` or infinite is left out. When nothing else is in the message, the route fails.
+
+## The exact rules
+
+The rest of the page is for looking up.
+
+## What Happens at the Start
+
+-   With `autoCreateOrg=true` and `autoCreateBucket=true`, which are the defaults, Camel looks for the organization and the bucket, and makes what is missing. InfluxDB must run at this time
+    
+-   With only `autoCreateOrg=false`, the organization must exist. Otherwise, the route does not start
+    
+-   With both set to `false`, Camel does not ask InfluxDB at the start. The route starts while InfluxDB is down, and a wrong name fails the write
+    
+
+## Look if the Server Works
+
+With `operation=ping`, the body is `true` or `false`.
+
+## URI format
+
+```
+influxdb2:connectionBean[?options]
+```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (9) | [Component Options](#_generated_component) (3) | [Message Headers](#_generated_headers) (5) | [Message Body](#_generated_body)
 
 ## Configuring Options
 

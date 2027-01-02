@@ -72,12 +72,16 @@ On Quarkus, use a CDI bean, see [Camel Quarkus](/camel-quarkus/latest/).
 
 ### When the Bean Is Not Used
 
-Camel does not log anything in these cases:
+With Camel Main and the Camel CLI, a bean from `@BindToRegistry` or `camel.beans` is used too, but Camel creates it later than the ones above. Camel logs a WARN with the name of the bean when it is not used:
 
--   **`@BindToRegistry` and `camel.beans` with Camel Main and the Camel CLI.** Camel looks for the services before it creates these beans. Only the types `RoutePolicyFactory`, `EventNotifier`, `InterceptStrategy`, `LifecycleStrategy` and `ModelLifecycleStrategy` are found later too, and [type converters](type-converter.md#_writing_your_own_type_converters) with the annotation `@Converter` on the class. For the others, use one of the ways above, or set the service in a [`CamelConfiguration`](camelcontext.md#_how_to_configure_it) class.
+-   **The bean comes too late.** With `@BindToRegistry` and `camel.beans`, Camel has already used or set up these services when it creates the bean: `ClassResolver`, `DevConsoleRegistry`, `ExecutorServiceManager`, `FactoryFinderResolver`, `GlobalSSLContextParametersSupplier`, `HealthCheckRegistry`, `ManagementStrategy`, `PropertiesComponent`, `RouteController`, `StartupStepRecorder`, `VariableRepositoryFactory` and the vault configurations. Use `main.bind`, or declare the bean in a YAML or XML file. With `camel run`, a `CliConnectorFactory` bean is always too late.
     
--   **Two beans of a type that allows only one**, such as two `UuidGenerator` beans. Camel then uses none of them, and keeps the default.
+-   **The service is already set**, in a `CamelConfiguration` class or with an option such as `camel.context.uuidGenerator` or `camel.threadpool.maxPoolSize`. This wins over the bean.
     
+-   **Two beans of a type that allows only one**, such as two `UuidGenerator` beans, also on Spring Boot and Quarkus. Camel then uses none of them, and keeps the service it has. But when one is from `main.bind` and the other one comes later, Camel keeps the first.
+    
+
+Camel does not use a bean that is created lazily, and logs nothing about it, such as with `@BindToRegistry(lazy = true)` or `camel run --lazy-bean`.
 
 ## Services with One Bean
 

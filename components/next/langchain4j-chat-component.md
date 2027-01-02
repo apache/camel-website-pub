@@ -602,7 +602,7 @@ The model gets the question, and then the texts after the line `Answer using the
 
 -   The second route can find the texts in any way, such as with a database or a web service. [LangChain4j Embedding Store](langchain4j-embeddingstore-component.md) shows how to store and search texts by their meaning
     
--   **The second route must return a `List` of texts.** A single text is ignored without a warning, so make a list of it: `${list(${body})}`. A list of rows from a database fails. Take the text out of each row first
+-   The second route can return one text, a `List` of texts, or other objects, such as the rows of a database. Camel makes a text of each one
     
 -   Use `enrich` more than once to search in more than one place
     

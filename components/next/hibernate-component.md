@@ -149,34 +149,11 @@ It writes `Order 1 of anna`.
 
 ## Set It Up
 
-Hibernate must know your classes. This works for routes in Java, XML and YAML:
-
-_Java-only: the component with its classes_
-
-```java
-package com.shop;
-
-import org.apache.camel.BindToRegistry;
-import org.apache.camel.Configuration;
-import org.apache.camel.component.hibernate.HibernateComponent;
-
-@Configuration
-public class HibernateSetup {
-
-    @BindToRegistry
-    public HibernateComponent hibernate() {
-        HibernateComponent hibernate = new HibernateComponent();
-        hibernate.setDataSource("shopDb");
-        hibernate.setEntityClasses(new Class[] { ShopOrder.class });
-        hibernate.setSchemaAction("update");
-        return hibernate;
-    }
-}
-```
-
-`shopDb` is the name of a `DataSource`:
+Hibernate must know your classes and your database. Put both into `application.properties`:
 
 ```properties
+camel.component.hibernate.entity-classes = com.shop.ShopOrder
+camel.component.hibernate.schema-action = update
 camel.beans.shopDb = #class:org.postgresql.ds.PGSimpleDataSource
 camel.beans.shopDb.url = jdbc:postgresql://localhost:5432/postgres
 camel.beans.shopDb.user = test
@@ -185,11 +162,15 @@ camel.beans.shopDb.password = test
 
 -   For a connection pool, see [Connections](others/sql-connections.md)
     
--   With the Camel CLI, add `--dep=camel:hibernate`, as the class uses Hibernate
+-   Write a comma between several classes
     
--   `schemaAction=update` makes the tables and adds new columns. This is for development. In production, use `validate`, which looks if the tables fit, or `none`, which is the default. `create`, `create-drop` and `drop` delete the tables with all data
+-   With more than one `DataSource`, also set `camel.component.hibernate.data-source` to the name of the right one
     
--   To set properties of Hibernate, such as `hibernate.show_sql`, call `setHibernateProperties` with a `Map`
+-   With the Camel CLI, add `--dep=camel:hibernate`, as your class uses annotations that come with it
+    
+-   `schema-action = update` makes the tables and adds new columns. This is for development. In production, use `validate`, which looks if the tables fit, or `none`, which is the default. `create`, `create-drop` and `drop` delete the tables with all data
+    
+-   Properties of Hibernate itself go into `hibernate-properties`, such as `camel.component.hibernate.hibernate-properties[hibernate.show_sql] = true`, which writes each SQL statement to the log
     
 
 ### With Your Own SessionFactory
@@ -530,7 +511,7 @@ hibernate:com.shop.ShopOrder?selectionQuery=from ShopOrder&filter.country.code=D
 
 ## What Is Not Possible
 
--   Camel does not search for your classes. Name each one in `setEntityClasses`
+-   Camel does not search for your classes. Name each one in `entity-classes`
     
 -   Objects must be of a class. A `Map` in place of a class (`EntityMode.MAP`) does not work
     

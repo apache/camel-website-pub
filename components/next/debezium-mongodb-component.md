@@ -96,8 +96,7 @@ camel.component.debezium-mongodb.mongodb-password = {{env:DB_PASSWORD}}
 camel.component.debezium-mongodb.topic-prefix = shop
 ```
 
-> **Note**
-> You always need a user and a password, also when your MongoDB works without them.
+When your MongoDB works without a login, leave out the user and the password.
 
 ## Read the Document
 

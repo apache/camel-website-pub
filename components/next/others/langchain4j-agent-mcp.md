@@ -84,7 +84,7 @@ from("direct:local")
 ```
 
 > **Note**
-> Some older servers stop when the client asks for the newest version of the protocol, and the route does not start. The error message tells you to set the protocol version. Do this with [a bean](#_configuring_mcp_clients), as the endpoint has no option for it yet. See [CAMEL-29159](https://issues.apache.org/jira/browse/CAMEL-29159).
+> Some older servers stop when the client asks for the newest version of the protocol, and the route does not start. One of them is the image `mcp/time`. Set the version yourself then, with `mcpServer.demo.protocolVersion=2025-11-25`.
 
 > **Caution**
 > The program has the rights of your application. Only use servers that you trust.

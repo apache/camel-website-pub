@@ -2,7 +2,9 @@
 
 > For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
 
-This is a component for Apache Camel that allows consuming from PostgreSQL replication slots. The component works with PostgreSQL 10 or later.
+Get every change of the tables in a PostgreSQL database: each new, changed and deleted row. PostgreSQL remembers how far you have read, so you also get what has changed while your application was stopped.
+
+[Debezium](debezium-postgres-component.md) does the same with more comfort: it gives the values as a structure, and can begin with the rows that are there already. This component is small, and gives the text of PostgreSQL.
 
 -   **Category**: Database
 -   **Use it as**: Consumer only (`from`)
@@ -48,53 +50,32 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## URI format
-
-The pg-replication-slot component uses the following two styles of endpoint URI notation:
-
-```
-pg-replication-slot://host:port/database/slot:plugin[?parameters]
-```
-
-Jump to: [Endpoint Options](#_generated_endpoint) (35) | [Component Options](#_generated_component) (4) | [Message Headers](#_generated_headers) (1) | [Message Body](#_generated_body)
-
-## Usage
-
-### Tips
-
-PostgreSQL can generate a huge number of empty transactions on certain operations (e.g. `VACUUM`). These transactions can congest your route. Using `greedy=true` query parameter can help with this problem. It will help your route filter out empty transactions quickly without waiting for the `delay`\*`timeUnit` parameter between each exchange.
-
-The order of the messages is guaranteed, but the same message might come more than once. So, for example, if you’re using this component to sync data from PostgreSQL to another database, make sure your operations are idempotent (e.g., use `UPSERT` instead of `INSERT`, etc). This will make sure repeated messages won’t affect your system negatively.
-
-The log sequence number (LSN) of a message is in the `CamelPgReplicationSlotLsn` header. It is not unique: several messages can have the same LSN, for example the `BEGIN` and the first change of a transaction with `test_decoding`.
-
-### TLS
-
-The `sslMode` option sets how the connection uses TLS. When it is not set, the default of the PostgreSQL JDBC driver applies, which is `prefer`: TLS when the server offers it, without checking the server certificate, and a plain connection otherwise. To require TLS and check the server, use `verify-full` (certificate and host name) or `verify-ca` (certificate only), with the root certificates of the server in `sslRootCert`:
-
-```text
-pg-replication-slot:db.example.com:5432/mydb/myslot:test_decoding?user=replicator&password=RAW(secret)&sslMode=verify-full&sslRootCert=/etc/certs/root.crt
-```
-
-For a server that checks client certificates, set `sslCert` and `sslKey` (and `sslPassword` when the key has a password). The PostgreSQL JDBC driver accepts the key as PKCS-8 in DER format, as PKCS-8 in PEM format (a `.pem` file, or a file that starts with `-----BEGIN PRIVATE KEY-----`), or as a PKCS-12 file (`.p12` or `.pfx`) that holds the certificate and the key.
-
-## Examples
-
-Example route
+## Example
 
 **Java**
 
 ```java
-from("pg-replication-slot://localhost:5432/finance/sync_slot:test_decoding?user={{username}}&password={{password}}&slotOptions.skip-empty-xacts=true&slotOptions.include-xids=false")
-    .to("mock:result");
+from("pg-replication-slot:localhost:5432/postgres/shop_slot:test_decoding"
+    + "?user={{pg.user}}&password={{pg.password}}&greedy=true"
+    + "&slotOptions.skip-empty-xacts=true"
+    + "&slotOptions.include-xids=false")
+    .filter(simple("${body} startsWith 'table'"))
+        .log("${body}")
+    .end();
 ```
 
 **XML**
 
 ```xml
 <route>
-  <from uri="pg-replication-slot://localhost:5432/finance/sync_slot:test_decoding?user={{username}}&amp;password={{password}}&amp;slotOptions.skip-empty-xacts=true&amp;slotOptions.include-xids=false"/>
-  <to uri="mock:result"/>
+  <from uri="pg-replication-slot:localhost:5432/postgres/shop_slot:test_decoding?user={{pg.user}}&amp;
+             password={{pg.password}}&amp;greedy=true&amp;
+             slotOptions.skip-empty-xacts=true&amp;
+             slotOptions.include-xids=false"/>
+  <filter>
+    <simple>${body} startsWith 'table'</simple>
+    <log message="${body}"/>
+  </filter>
 </route>
 ```
 
@@ -103,16 +84,136 @@ from("pg-replication-slot://localhost:5432/finance/sync_slot:test_decoding?user=
 ```yaml
 - route:
     from:
-      uri: pg-replication-slot://localhost:5432/finance/sync_slot:test_decoding
+      uri: pg-replication-slot:localhost:5432/postgres/shop_slot:test_decoding
       parameters:
-        user: "{{username}}"
-        password: "{{password}}"
+        user: "{{pg.user}}"
+        password: "{{pg.password}}"
+        greedy: true
         slotOptions.skip-empty-xacts: true
         slotOptions.include-xids: false
       steps:
-        - to:
-            uri: mock:result
+        - filter:
+            expression:
+              simple:
+                expression: "${body} startsWith 'table'"
+            steps:
+              - log:
+                  message: "${body}"
 ```
+
+PostgreSQL must run with `wal_level=logical`. This is a setting of the server, and needs a restart. To try it on your machine:
+
+```bash
+docker run -d --name shop-db -p 5432:5432 -e POSTGRES_PASSWORD=secret postgres:18 -c wal_level=logical
+docker exec shop-db psql -U postgres -c "CREATE TABLE tasks (id SERIAL PRIMARY KEY, name TEXT)"
+```
+
+```properties
+pg.user = postgres
+pg.password = secret
+```
+
+Start the route, and then add a row:
+
+```bash
+docker exec shop-db psql -U postgres -c "INSERT INTO tasks (name) VALUES ('wash')"
+```
+
+It writes:
+
+```text
+table public.tasks: INSERT: id[integer]:1 name[text]:'wash'
+```
+
+-   `shop_slot` is the name of the slot, where PostgreSQL remembers the position. Camel makes it at the first start
+    
+-   `test_decoding` is the plugin that makes the text. It comes with PostgreSQL. Others are `pgoutput` (a binary format) and `wal2json` (JSON, which you have to install)
+    
+-   Each transaction also gives a message `BEGIN` and a message `COMMIT`, so the example has a filter
+    
+-   Options of the plugin begin with `slotOptions.`
+    
+-   The user needs the right `REPLICATION`
+    
+
+## Set greedy=true
+
+Without `greedy`, Camel reads one change, and then waits 500 milliseconds. So you get only two changes each second. With `greedy=true`, it waits only when there is nothing more to read.
+
+## A Slot Can Fill the Disk
+
+> **Caution**
+> PostgreSQL keeps all changes that you have not read, also when your application no longer runs. In the end, the disk is full. When you no longer need a slot, remove it. Camel never does this.
+
+```sql
+SELECT slot_name, active, pg_size_pretty(pg_wal_lsn_diff(pg_current_wal_lsn(), restart_lsn))
+  FROM pg_replication_slots;
+SELECT pg_drop_replication_slot('shop_slot');
+```
+
+## The Same Change Twice
+
+The changes come in their order, but after an error or a restart, one can come again. So write in a way that is right also the second time, such as with an `UPSERT` in place of an `INSERT`.
+
+The header `CamelPgReplicationSlotLsn` has the position in the log of PostgreSQL. Several messages can have the same one, so it is not good as an id.
+
+When the connection is lost, Camel connects again with the next poll.
+
+## TLS
+
+By default, the connection uses TLS when the server can do it, but nobody checks who the server is. In production, check it:
+
+**Java**
+
+```java
+from("pg-replication-slot:db.example.com:5432/postgres/shop_slot:test_decoding"
+    + "?user={{pg.user}}&password={{pg.password}}&greedy=true"
+    + "&sslMode=verify-full&sslRootCert=/etc/certs/root.crt")
+    .to("direct:change");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="pg-replication-slot:db.example.com:5432/postgres/shop_slot:test_decoding?user={{pg.user}}&amp;
+             password={{pg.password}}&amp;greedy=true&amp;
+             sslMode=verify-full&amp;sslRootCert=/etc/certs/root.crt"/>
+  <to uri="direct:change"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: pg-replication-slot:db.example.com:5432/postgres/shop_slot:test_decoding
+      parameters:
+        user: "{{pg.user}}"
+        password: "{{pg.password}}"
+        greedy: true
+        sslMode: verify-full
+        sslRootCert: /etc/certs/root.crt
+      steps:
+        - to:
+            uri: direct:change
+```
+
+-   `verify-full` checks the certificate and the name of the server. `verify-ca` checks only the certificate
+    
+-   When the server wants a certificate from you, set `sslCert` and `sslKey`, and `sslPassword` when the key has a password
+    
+-   The key is a PKCS-8 file (`.pk8` in DER format, or `.pem`), or a PKCS-12 file (`.p12` or `.pfx`) that has both the key and the certificate
+    
+
+## URI format
+
+```
+pg-replication-slot:host:port/database/slot:outputPlugin[?options]
+```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (35) | [Component Options](#_generated_component) (4) | [Message Headers](#_generated_headers) (1) | [Message Body](#_generated_body)
 
 ## Configuring Options
 

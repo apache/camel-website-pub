@@ -2,7 +2,7 @@
 
 > For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
 
-The **couchbase:** component allows you to treat [Couchbase](https://www.couchbase.com/) instances as a producer or consumer of messages.
+Store JSON documents in [Couchbase](https://www.couchbase.com/), read them by their id, and get documents with a query.
 
 -   **Category**: Database
 -   **Use it as**: Consumer (`from`) and producer (`to`)
@@ -49,55 +49,179 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## URI format
+## Example
 
-```
-couchbase:url
-```
-
-Jump to: [Endpoint Options](#_generated_endpoint) (53) | [Component Options](#_generated_component) (5) | [Message Headers](#_generated_headers) (6) | [Message Body](#_generated_body)
-
-## Secure connection (TLS)
-
-When the `connectionString` option is not set, the scheme of the endpoint address selects the transport. A secure scheme connects to the cluster with TLS, a plain scheme without:
-
- 
-| Scheme | Connection |
-| --- | --- |
-| `couchbase` or `http` | Plain, without TLS |
-| `couchbases` or `https` | TLS |
-
-For example, `couchbase:couchbases://localhost?bucket=myBucket&username=user&password=pass` connects with TLS, while `couchbase:couchbase://localhost?bucket=myBucket&username=user&password=pass` connects without.
-
-For full control of the connection, including a non-default port, set the `connectionString` option to a Couchbase SDK connection string (such as `couchbases://host1,host2`). It is then used instead of the scheme, `hostname`, `port` and `additionalHosts` options.
-
-## Consuming documents
-
-The consumer supports two query modes for polling documents from Couchbase:
-
-### SQL++ queries (recommended, default)
-
-Since Couchbase Server 7.0, the recommended way to query documents is using SQL++ (formerly N1QL). MapReduce Views are deprecated since Couchbase 7.0 and do not work with the Magma storage backend (default since Couchbase 8.0).
-
-By default, the consumer uses SQL++ queries. You can either provide an explicit `statement` or let the consumer auto-generate one from the endpoint options.
-
-#### Auto-generated queries
-
-The simplest way to consume documents is to just use the existing endpoint options. The consumer auto-generates a SQL++ query from `bucket`, `collection`, `limit`, `skip`, `descending`, `rangeStartKey`, and `rangeEndKey`:
+The first route stores an order, and the second one gives it back:
 
 **Java**
 
 ```java
-from("couchbase:http://localhost?bucket=myBucket&username=user&password=pass&limit=10&descending=true")
-    .to("direct:result");
+from("platform-http:/orders/{id}?httpMethodRestrict=PUT")
+    .setHeader("CamelCouchbaseId", simple("${header.id}"))
+    .to("couchbase:couchbase://localhost?bucket=shop"
+        + "&username={{couchbase.username}}"
+        + "&password={{couchbase.password}}")
+    .setBody(simple("stored"));
+
+from("platform-http:/orders/{id}?httpMethodRestrict=GET")
+    .setHeader("CamelCouchbaseId", simple("${header.id}"))
+    .to("couchbase:couchbase://localhost?bucket=shop"
+        + "&username={{couchbase.username}}"
+        + "&password={{couchbase.password}}&operation=CCB_GET")
+    .setBody(simple("${body.contentAsObject.toString}"));
+```
+
+**XML**
+
+```xml
+<routes>
+  <route>
+    <from uri="platform-http:/orders/{id}?httpMethodRestrict=PUT"/>
+    <setHeader name="CamelCouchbaseId">
+      <simple>${header.id}</simple>
+    </setHeader>
+    <to uri="couchbase:couchbase://localhost?bucket=shop&amp;
+             username={{couchbase.username}}&amp;
+             password={{couchbase.password}}"/>
+    <setBody>
+      <simple>stored</simple>
+    </setBody>
+  </route>
+  <route>
+    <from uri="platform-http:/orders/{id}?httpMethodRestrict=GET"/>
+    <setHeader name="CamelCouchbaseId">
+      <simple>${header.id}</simple>
+    </setHeader>
+    <to uri="couchbase:couchbase://localhost?bucket=shop&amp;
+             username={{couchbase.username}}&amp;
+             password={{couchbase.password}}&amp;operation=CCB_GET"/>
+    <setBody>
+      <simple>${body.contentAsObject.toString}</simple>
+    </setBody>
+  </route>
+</routes>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: platform-http:/orders/{id}
+      parameters:
+        httpMethodRestrict: PUT
+      steps:
+        - setHeader:
+            name: CamelCouchbaseId
+            expression:
+              simple:
+                expression: "${header.id}"
+        - to:
+            uri: couchbase:couchbase://localhost
+            parameters:
+              bucket: shop
+              username: "{{couchbase.username}}"
+              password: "{{couchbase.password}}"
+        - setBody:
+            expression:
+              simple:
+                expression: stored
+
+- route:
+    from:
+      uri: platform-http:/orders/{id}
+      parameters:
+        httpMethodRestrict: GET
+      steps:
+        - setHeader:
+            name: CamelCouchbaseId
+            expression:
+              simple:
+                expression: "${header.id}"
+        - to:
+            uri: couchbase:couchbase://localhost
+            parameters:
+              bucket: shop
+              username: "{{couchbase.username}}"
+              password: "{{couchbase.password}}"
+              operation: CCB_GET
+        - setBody:
+            expression:
+              simple:
+                expression: "${body.contentAsObject.toString}"
+```
+
+```properties
+couchbase.username = Administrator
+couchbase.password = {{env:COUCHBASE_PASSWORD}}
+```
+
+```bash
+curl -X PUT -H 'Content-Type: application/json' http://localhost:8080/orders/4711 \
+  -d '{"customer": "anna", "total": 25}'
+curl http://localhost:8080/orders/4711
+```
+
+-   `shop` is the bucket. It must exist. To try it on your machine, see below
+    
+-   The id comes from the header `CamelCouchbaseId`, or from the option `key`. Without both, the route fails
+    
+-   `CCB_GET` gives an object of the Java client, so the route takes the JSON out of it
+    
+
+## Couchbase on Your Machine
+
+```bash
+camel infra run couchbase --background
+curl -u Administrator:password http://localhost:8091/pools/default/buckets \
+  -d name=shop -d ramQuota=100 -d replicaNumber=0
+```
+
+The first start takes some minutes, as the image is large. You find the web console at `[http://localhost:8091](http://localhost:8091)`.
+
+## Operations
+
+  
+| operation | What it does | The body after it |
+| --- | --- | --- |
+| `CCB_PUT` (default) | Stores the body, also when there is a document with this id. The header `CamelCouchbaseTtl` says after how many seconds it goes away | `true` |
+| `CCB_GET` | Reads the document | A `GetResult` of the Java client |
+| `CCB_DEL` | Removes the document | A text of the Java client |
+
+This is what `CCB_PUT` stores:
+
+ 
+| The body | Stored as |
+| --- | --- |
+| A text, bytes or a stream with a JSON object or array | This JSON |
+| Another text | A JSON text, in quotes |
+| Other bytes | A binary document |
+| A `Map`, a `List` or a Java object | JSON |
+
+## Receive Documents
+
+This route takes each order out of the collection `inbox`:
+
+**Java**
+
+```java
+from("couchbase:couchbase://localhost?bucket=shop"
+    + "&username={{couchbase.username}}"
+    + "&password={{couchbase.password}}&scope=_default"
+    + "&collection=inbox&limit=100&consumerProcessedStrategy=delete")
+    .log("${header.CamelCouchbaseId}: ${body.contentAsObject}");
 ```
 
 **XML**
 
 ```xml
 <route>
-  <from uri="couchbase:http://localhost?bucket=myBucket&amp;username=user&amp;password=pass&amp;limit=10&amp;descending=true"/>
-  <to uri="direct:result"/>
+  <from uri="couchbase:couchbase://localhost?bucket=shop&amp;
+             username={{couchbase.username}}&amp;
+             password={{couchbase.password}}&amp;scope=_default&amp;
+             collection=inbox&amp;limit=100&amp;
+             consumerProcessedStrategy=delete"/>
+  <log message="${header.CamelCouchbaseId}: ${body.contentAsObject}"/>
 </route>
 ```
 
@@ -106,133 +230,122 @@ from("couchbase:http://localhost?bucket=myBucket&username=user&password=pass&lim
 ```yaml
 - route:
     from:
-      uri: couchbase:http://localhost
+      uri: couchbase:couchbase://localhost
       parameters:
-        bucket: myBucket
-        username: user
-        password: pass
-        limit: 10
-        descending: true
+        bucket: shop
+        username: "{{couchbase.username}}"
+        password: "{{couchbase.password}}"
+        scope: _default
+        collection: inbox
+        limit: 100
+        consumerProcessedStrategy: delete
       steps:
-        - to:
-            uri: direct:result
+        - log:
+            message: "${header.CamelCouchbaseId}: ${body.contentAsObject}"
 ```
 
-This generates: ``SELECT META().id AS \__id, * FROM \`myBucket\``.\`\_default\\\`.\`\_default\\\` AS \`myBucket\\\` ORDER BY META().id DESC LIMIT 10\`
+-   Couchbase needs an index for this: `CREATE PRIMARY INDEX ON shop._default.inbox`
+    
+-   Without `consumerProcessedStrategy=delete`, the documents stay, and you get all of them again with each poll
+    
+-   A document whose route has failed stays, and comes again
+    
+-   `rangeStartKey` and `rangeEndKey` take only ids from and to a value. `descending=true` begins with the highest id
+    
+-   When you set `scope`, set `collection` too
+    
 
-The query runs on the scope of the endpoint (the default scope when `scope` is not set). With the `collection` option, the query reads that collection of the scope (`` FROM \`myCollection\` ``). Without it, the query reads the default collection of the bucket, which is the collection the consumer fetches the documents from. When `scope` is set, set `collection` as well: a consumer that reads the documents (`fullDocument=true`, the default) or removes them (`consumerProcessedStrategy=delete`) fails to start with `scope` but without `collection`, and so does a producer.
+## Your Own Query
 
-#### Explicit SQL++ statements
+Set `statement` to a query in [SQL++](https://docs.couchbase.com/server/current/n1ql/n1ql-language-reference/index.html):
 
-For complex queries (filters, joins, aggregations), set the `statement` option directly:
-
-_Java-only: string concatenation in endpoint URI_
+**Java**
 
 ```java
-from("couchbase:http://localhost?bucket=myBucket&username=user&password=pass"
-    + "&statement=SELECT META().id AS __id, * FROM `_default` WHERE type = 'order' LIMIT 100")
-    .to("direct:result");
+from("couchbase:couchbase://localhost?bucket=shop"
+    + "&username={{couchbase.username}}"
+    + "&password={{couchbase.password}}&delay=60000&fullDocument=false"
+    + "&statement=SELECT META().id AS __id, customer, total FROM orders WHERE total > 100")
+    .log("A large order: ${body}");
 ```
 
-The query must include `META().id AS \__id` in the SELECT clause so the consumer can identify each document.
+**XML**
 
-The statement runs on the scope of the endpoint (the default scope when `scope` is not set), so a single name in `FROM` is a collection of that scope: in the default scope, `` FROM \`_default` `` is the default collection of the bucket, and the bucket name alone fails with "Keyspace not found". Use the full path ``\`bucket\``.\`scope\\\`.\`collection\\\`\` for a collection of another scope.
-
-When `fullDocument` is `true` (the default), the consumer fetches the document from the KV store by its id, and the message body is the `GetResult` of the Couchbase SDK, with the id in the `CamelCouchbaseId` header: `contentAsObject()` gives the JSON document. When `false`, the message body is the query result row as JSON text, or with views the value the view emits.
-
-> **Note**
-> SQL++ queries require a primary index or appropriate secondary index on the bucket/collection. Create one with: `` CREATE PRIMARY INDEX ON \`myBucket\` `` or via the Couchbase SDK.
-
-### MapReduce Views (deprecated)
-
-The consumer can also poll documents using MapReduce Views by setting `useView=true` with the `designDocumentName` and `viewName` endpoint options. This mode is deprecated and will be removed in a future release.
-
-_Java-only: string concatenation in endpoint URI_
-
-```java
-from("couchbase:http://localhost?bucket=myBucket&username=user&password=pass"
-    + "&useView=true&designDocumentName=myDoc&viewName=myView&limit=10")
-    .to("direct:result");
+```xml
+<route>
+  <from uri="couchbase:couchbase://localhost?bucket=shop&amp;
+             username={{couchbase.username}}&amp;
+             password={{couchbase.password}}&amp;delay=60000&amp;
+             fullDocument=false&amp;
+             statement=SELECT META().id AS __id, customer, total FROM orders WHERE total > 100"/>
+  <log message="A large order: ${body}"/>
+</route>
 ```
 
-Reduce views and compound keys work in view mode too. A row of a reduce view has no document ID: its value is the message body, with or without `fullDocument`, and the `CamelCouchbaseId` header is not set. A key that is not a string, such as the compound key `[2024, "orders"]`, is set in the `CamelCouchbaseKey` header as its JSON text.
+**YAML**
 
-### Migrating from Views to SQL++
+```yaml
+- route:
+    from:
+      uri: couchbase:couchbase://localhost
+      parameters:
+        bucket: shop
+        username: "{{couchbase.username}}"
+        password: "{{couchbase.password}}"
+        delay: 60000
+        fullDocument: false
+        statement: SELECT META().id AS __id, customer, total FROM orders WHERE total > 100
+      steps:
+        - log:
+            message: "A large order: ${body}"
+```
 
-To migrate from MapReduce Views to SQL, simply remove \`designDocumentName\` and \`viewName\` from your endpoint URI. The \`limit\`, \`skip\`, \`descending\`, \`rangeStartKey\`, and \`rangeEndKey\` options are automatically translated to SQL clauses:
+-   Each row must have the id with the name `__id`. A row without it is left out
+    
+-   `orders` is a collection of the scope. For the default collection of the bucket, write `FROM _default`
+    
+-   With `fullDocument=false`, the body is the row as JSON. Otherwise, Camel reads the whole document by its id, and the body is a `GetResult`
+    
+
+## The exact rules
+
+The rest of the page is for looking up.
+
+## Connection and TLS
+
+-   `couchbase:couchbases://` uses TLS, and `couchbase:couchbase://` does not. Of `https` and `http`, the same is true
+    
+-   The port in the address has no effect. For another port, or for several hosts, set `connectionString`, such as `couchbases://host1,host2`
+    
+
+## Versions of Couchbase
+
+Scopes and collections need Couchbase 7 or newer. See the [versions that work](https://docs.couchbase.com/java-sdk/current/project-docs/compatibility.html) with the Java client 3.
+
+## Views (deprecated)
+
+Older versions of Couchbase had views in place of SQL++. They do not work with the storage that is the default since Couchbase 8. In Camel, `useView=true` with `designDocumentName` and `viewName` uses them. This will be removed.
+
+To change to SQL++, remove these three options. The others keep their meaning:
 
  
-| View option | SQL++ equivalent |
+| Option | In the SQL++ query |
 | --- | --- |
-| `designDocumentName` + `viewName` | Removed (or replaced by `statement` for custom queries) |
 | `limit=10` | `LIMIT 10` |
 | `skip=5` | `OFFSET 5` |
 | `descending=true` | `ORDER BY META().id DESC` |
-| `rangeStartKey=A` / `rangeEndKey=Z` | `WHERE META().id >= 'A' AND META().id <= 'Z'` |
-| `fullDocument=true` | Works the same way in both modes |
+| `rangeStartKey=A` | `WHERE META().id >= 'A'` |
+| `rangeEndKey=Z` | `WHERE META().id <= 'Z'` |
 
-For example, a view-based consumer:
+With a view, the header `CamelCouchbaseKey` has the key of the row. A view that counts or adds has no id, and its value is the body.
 
-_Java-only: string concatenation in endpoint URI_
+## URI format
 
-```java
-from("couchbase:http://localhost?bucket=myBucket&username=user&password=pass"
-    + "&useView=true&designDocumentName=myDoc&viewName=myView&limit=10&descending=true")
+```
+couchbase:protocol://hostname?bucket=name[&options]
 ```
 
-Can be migrated by simply removing the view-specific options:
-
-_Java-only: string concatenation in endpoint URI_
-
-```java
-from("couchbase:http://localhost?bucket=myBucket&username=user&password=pass"
-    + "&limit=10&descending=true")
-```
-
-Or with an explicit SQL++ statement for more control:
-
-_Java-only: string concatenation in endpoint URI_
-
-```java
-from("couchbase:http://localhost?bucket=myBucket&username=user&password=pass"
-    + "&statement=SELECT META().id AS __id, * FROM `_default` ORDER BY META().id DESC LIMIT 10")
-```
-
-## Producing documents
-
-The producer works on one document per message. The document id is the `CamelCouchbaseId` header, or the `key` option when the message has no such header. The call fails when neither gives an id, unless `autoStartIdForInserts` is enabled, which gives every document the next number as id. The producer leaves the `CamelCouchbaseId` header on the message, so a `CCB_GET` after a `CCB_PUT` in the same route reads the document the `CCB_PUT` stored.
-
-The `operation` option is one of the following; any other value fails when the producer starts:
-
-  
-| Operation | What it does | Message body afterwards |
-| --- | --- | --- |
-| `CCB_PUT` (default) | Stores the message body as the document (an upsert), with the expiry of the `CamelCouchbaseTtl` header | `true` |
-| `CCB_GET` | Reads the document | The `GetResult` of the SDK, for example `getBody(GetResult.class).contentAsObject()` |
-| `CCB_DEL` | Removes the document | The text of the `MutationResult` of the SDK |
-
-`CCB_PUT` stores the message body as follows:
-
- 
-| Message body | Stored as |
-| --- | --- |
-| Text (`String`) holding a JSON object or array | That JSON document, as it is (`RawJsonTranscoder`) |
-| Other text | A JSON string |
-| `byte[]` holding a JSON object or array | That JSON document, as it is (`RawJsonTranscoder`) |
-| Other `byte[]` | A binary document (`RawBinaryTranscoder`); read it with `contentAsBytes()` |
-| A stream (`InputStream` or stream cache) | Read as bytes, and then stored as a `byte[]` body is |
-| A `Map`, a `List`, a `JsonObject`, a `JsonArray` or a POJO | A JSON document, serialized by the SDK |
-
-## Couchbase SDK compatibility
-
-Using collections and scopes is supported only for Couchbase Server 7.0 and later.
-
-This component is currently using Java SDK 3.x, so it might be not compatible with older Couchbase servers anymore. Check the compatibility [page](https://docs.couchbase.com/java-sdk/current/project-docs/compatibility.html) for details.
-
--   The value formerly interpreted as a bucket-name is now interpreted as a username. The username must correspond to a user defined on the cluster that is being accessed.
-    
--   The value formerly interpreted as a bucket-password is now interpreted as the password of the defined user.
-    
+Jump to: [Endpoint Options](#_generated_endpoint) (53) | [Component Options](#_generated_component) (5) | [Message Headers](#_generated_headers) (6) | [Message Body](#_generated_body)
 
 ## Configuring Options
 
