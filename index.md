@@ -71,10 +71,16 @@ The same route, in your choice of syntax. To run it you need a Kafka broker, a d
 ### Java
 
 ```java
-from("kafka:orders")
-    .unmarshal().json()
-    .to("sql:INSERT INTO orders (id, amount) "
-      + "VALUES (:#id, :#amount)");
+import org.apache.camel.builder.RouteBuilder;
+
+public class KafkaToDb extends RouteBuilder {
+  public void configure() {
+    from("kafka:orders")
+      .unmarshal().json()
+      .to("sql:INSERT INTO orders (id, total) "
+        + "VALUES (:#id, :#total)");
+  }
+}
 ```
 
 Run it with `camel run KafkaToDb.java`.
@@ -91,8 +97,8 @@ Run it with `camel run KafkaToDb.java`.
             json: {}
         - to:
             uri: >-
-              sql:INSERT INTO orders (id, amount)
-              VALUES (:#id, :#amount)
+              sql:INSERT INTO orders (id, total)
+              VALUES (:#id, :#total)
 ```
 
 Run it with `camel run kafka-to-db.yaml`.
@@ -103,12 +109,14 @@ Run it with `camel run kafka-to-db.yaml`.
 <route>
   <from uri="kafka:orders"/>
   <unmarshal><json/></unmarshal>
-  <to uri="sql:INSERT INTO orders (id, amount)
-           VALUES (:#id, :#amount)"/>
+  <to uri="sql:INSERT INTO orders (id, total)
+           VALUES (:#id, :#total)"/>
 </route>
 ```
 
 Run it with `camel run kafka-to-db.xml`.
+
+[Run it yourself, step by step](https://camel.apache.org/manual/kafka-to-database.md)
 
 ## Build routes with AI. Give AI agents tools you control.
 

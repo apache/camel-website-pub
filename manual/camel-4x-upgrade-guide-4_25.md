@@ -7,10 +7,10 @@ This document is for helping you upgrade your Apache Camel application from Came
 > **Note**
 > [The Camel Upgrade Recipes project](https://github.com/apache/camel-upgrade-recipes/) provides automated assistance for some common migration tasks. Note that manual migration is still required. See the [documentation](camel-upgrade-recipes-tool.md) page for details.
 
-585 entries in this guide:
+587 entries in this guide:
 
--   207 Breaking
--   337 Behavior change
+-   208 Breaking
+-   338 Behavior change
 -   23 Deprecation
 -   18 Good to know
 
@@ -605,6 +605,12 @@ So a route can no longer remove the `breadcrumbId` header to let the exchanges t
 The exchange property is listed with the other exchange properties, for example in a trace, and it is one more MDC key with `camel.mdc.customExchangeProperties=*`.
 
 None of this applies when breadcrumbs are disabled, which is the default: the breadcrumb is then only the header, as before.
+
+### camel-core - the dead letter producer is shared by the steps of a route
+
+Behavior change
+
+With a `deadLetterChannel`, a route now starts one producer to the dead letter endpoint. Before, it started one for each step of the route, so a route with 20 steps had 20 producers, each with its own connection or client in many components. Two routes with the same dead letter endpoint still have a producer each.
 
 ### camel-core - the next step is not called when stream caching of the message body fails
 
@@ -2633,6 +2639,21 @@ The exception is an `IOHelper.EncodingInputStream`, which the type converter can
 It takes the charset of the exchange from the `CamelCharsetName` header, or else from the exchange property with this name. With neither, it is the charset of the `org.apache.camel.default.charset` system property, or else UTF-8. So the unmarshal can give other characters than before, when this charset differs from the default charset of the JVM. If the body has another charset than the exchange names, set the header to the charset of the body. If the JVM does not know the charset of the exchange, the unmarshal fails for every stream but the exception.
 
 A route can convert the file of a `file` endpoint with `charset` to an `InputStream` before the unmarshal. Stream caching is on by default, and it can then replace the stream with a copy. The copy is no exception. So the unmarshal of this route can now give wrong characters. Remove the conversion, or convert the file to a `String` instead.
+
+### camel-hazelcast - an unknown hazelcastInstanceName fails, poolSize of the queue consumer is used, and other option fixes
+
+Breaking
+
+-   An endpoint with a `hazelcastInstanceName` that no running Hazelcast instance has now fails to be created. Before, it used the instance of the component, or started a new member or client with the default configuration. When the endpoint also has `hazelcastConfig` or `hazelcastConfigUri`, Camel still starts the instance from that configuration.
+    
+-   `pollingTimeout` of `hazelcast-queue` and `pollTimeout` of `hazelcast-seda` must be greater than 0. With 0 or less, the consumer polled the cluster without a pause.
+    
+-   The `hazelcast-queue` consumer in poll mode now polls with `poolSize` threads. Before, it used a single thread whatever the value was. With a `poolSize` above 1, the items are now routed concurrently, and not always in the order of the queue. Remove the option to route them one at a time as before.
+    
+-   The `put` and `putIfAbsent` operations of `hazelcast-map` now fail with an `IllegalArgumentException` when only one of the `CamelHazelcastObjectTtlValue` and `CamelHazelcastObjectTtlUnit` headers is set, and the operations on a key of `hazelcast-map`, `hazelcast-multimap` and `hazelcast-replicatedmap` when the `CamelHazelcastObjectId` header is missing. Before, both failed with a `NullPointerException`.
+    
+-   The Endpoint DSL header builders of `hazelcast-list`, `hazelcast-queue`, `hazelcast-set` and `hazelcast-topic` no longer have the `hazelcastObjectId` method, as these components do not use the `CamelHazelcastObjectId` header.
+    
 
 ### camel-hazelcast - upgraded Hazelcast from 5.4.0 to 5.7.0
 

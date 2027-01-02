@@ -45,7 +45,7 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-Jump to: [Endpoint Options](#_generated_endpoint) (12) | [Component Options](#_generated_component) (5) | [Message Headers](#_generated_headers) (7) | [Message Body](#_generated_body)
+Jump to: [Endpoint Options](#_generated_endpoint) (12) | [Component Options](#_generated_component) (5) | [Message Headers](#_generated_headers) (6) | [Message Body](#_generated_body)
 
 ## Queue producer – to(“hazelcast-queue:foo”)
 
@@ -578,6 +578,8 @@ from("hazelcast-queue:foo?queueConsumerMode=Poll")
 
 In this way, the consumer will poll the queue and return the head of the queue or null after a timeout.
 
+By default, one thread polls the queue, so the items are routed one at a time, in the order of the queue. Set `poolSize` to a higher value to poll with that many threads: the items are then routed concurrently, and the order is not kept.
+
 In Listen mode instead, the consumer will listen for events on queue.
 
 The queue consumer in Listen mode provides 2 operations: \* add \* remove
@@ -770,9 +772,9 @@ Enum values:
  |  | HazelcastOperation |
 | **hazelcastConfigUri** (common) | The location of a Hazelcast XML configuration file (a client configuration when hazelcastMode is client), from which Camel starts a Hazelcast instance for the endpoint. A member configuration that sets an instance name reuses the running member of that name. The file is on the classpath by default; use the file: prefix for a file. Used only when neither hazelcastInstance nor hazelcastInstanceName gives an instance, and when hazelcastConfig is not set. |  | String |
 | **hazelcastInstance** (common) | The Hazelcast instance to use. It takes precedence over hazelcastInstanceName, hazelcastConfig, hazelcastConfigUri and the hazelcastInstance option of the component. Camel does not shut it down. |  | HazelcastInstance |
-| **hazelcastInstanceName** (common) | The name of a Hazelcast instance that is already running in this JVM: a member, or a client when hazelcastMode is client. It takes precedence over hazelcastConfig and hazelcastConfigUri. When no instance has this name, the endpoint gets its instance as if this option was not set. |  | String |
-| **pollingTimeout** (consumer) | Milliseconds that a poll of the consumer in poll mode waits for an item, at most 1000: a longer value has the effect of 1000. When no item arrives, the consumer polls again. After a poll fails, the consumer waits this long, and at least 1 second, before it polls again. | 10000 | long |
-| **poolSize** (consumer) | The number of threads of the thread pool of the consumer in poll mode. The consumer polls the queue with a single task, so it uses one thread. | 1 | int |
+| **hazelcastInstanceName** (common) | The name of a Hazelcast instance that is already running in this JVM: a member, or a client when hazelcastMode is client. It takes precedence over hazelcastConfig and hazelcastConfigUri. When no instance has this name, Camel starts one from hazelcastConfig or hazelcastConfigUri, and the endpoint fails when neither is set. |  | String |
+| **pollingTimeout** (consumer) | Milliseconds that a poll of the consumer in poll mode waits for an item, at most 1000: a longer value has the effect of 1000. When no item arrives, the consumer polls again. After a poll fails, the consumer waits this long, and at least 1 second, before it polls again. The value must be greater than 0. | 10000 | long |
+| **poolSize** (consumer) | The number of threads of the consumer in poll mode. Each thread polls the queue and routes its items one at a time, so with more than 1 thread the items are routed concurrently, and not always in the order of the queue. | 1 | int |
 | **queueConsumerMode** (consumer) | 
 
 How the consumer receives the items. listen registers an item listener: the consumer receives an event for each item added to or removed from the queue, and the items stay on the queue. poll takes the items off the queue, one at a time.
@@ -831,7 +833,6 @@ The Hazelcast Queue component supports the following message header(s), which is
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelHazelcastObjectId** (common) Constant: [`OBJECT_ID`](https://javadoc.io/doc/org.apache.camel/camel-hazelcast/latest/org/apache/camel/component/hazelcast/HazelcastConstants.html#OBJECT_ID) | The key of the entry: the producer of a map, multimap or replicated map uses it for the operations on a key (a Set of keys for the getAll operation of a map) and removes the header afterwards, and their consumers set it to the key of the entry of the event. |  | String |
 | **CamelHazelcastDrainToCollection** (producer) Constant: [`DRAIN_TO_COLLECTION`](https://javadoc.io/doc/org.apache.camel/camel-hazelcast/latest/org/apache/camel/component/hazelcast/HazelcastConstants.html#DRAIN_TO_COLLECTION) | The Collection that the drainTo operation moves all items of the queue into. drainTo needs it. |  | Collection |
 | **CamelHazelcastListenerAction** (consumer) Constant: [`LISTENER_ACTION`](https://javadoc.io/doc/org.apache.camel/camel-hazelcast/latest/org/apache/camel/component/hazelcast/HazelcastConstants.html#LISTENER_ACTION) | The kind of event: added, removed, updated, evicted or expired for an entry of a map, multimap or replicated map, added or removed for an item of a list, set or queue and for a member of the cluster (hazelcast-instance), and received for a message of a topic. |  | String |
 | **CamelHazelcastListenerType** (consumer) Constant: [`LISTENER_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-hazelcast/latest/org/apache/camel/component/hazelcast/HazelcastConstants.html#LISTENER_TYPE) | The type of listener that received the event: instancelistener for hazelcast-instance, and cachelistener for the other consumers. |  | String |

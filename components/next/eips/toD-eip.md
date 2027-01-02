@@ -161,7 +161,9 @@ Each different URI is an endpoint of its own, with its own producer and maybe it
 
 Nothing needs to be configured. The name of the component must be written in the route, or come from a [property placeholder](../../../manual/using-propertyplaceholder.md), so Camel knows it when the route starts.
 
-For all other components, the best way is a fixed endpoint with [To](to-eip.md), and the values in headers, when the component has headers for them. Otherwise, `toD` keeps the last 1000 producers. Set another number with `cacheSize`, or `-1` for no cache.
+Camel does not optimize an HTTP component or `camel-dynamic-router` with a name of its own, as in [Two connections with the same component](../../../manual/component.md#_two_connections_with_the_same_component).
+
+For these and all other components, the best way is a fixed endpoint with [To](to-eip.md), and the values in headers, when the component has headers for them. Otherwise, `toD` keeps the last 1000 producers. Set another number with `cacheSize`, or `-1` for no cache.
 
 ## What Is Different with One Endpoint
 

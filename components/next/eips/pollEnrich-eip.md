@@ -169,7 +169,7 @@ Until then, no other `pollEnrich` gets this file, also not a second one for the 
 | `${body}`, `${header.id}`, `${variable.name}` | The message that you have |
 | `${file:onlyname.noext}`, `${date:file:yyyyMMdd}` and other file functions | Each file that Camel finds, to see if it is the right one |
 
-Camel uses one endpoint for all these files. To have one for each name, set `allowOptimisedComponents` to `false`.
+Camel uses one endpoint for all these files.
 
 > **Note**
 > Before Camel 4.24, `${body}` was the file. With an older version, put the value in a header or a variable first.
