@@ -1,622 +1,424 @@
-# LangChain4j Agent - Input and Output Guardrails
+# LangChain4j Agent - Guardrails
 
 > For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
 
-[Back to LangChain4j Agent Component](../langchain4j-agent-component.md)
+[Back to LangChain4j Agent](../langchain4j-agent-component.md)
 
-## Input and Output Guardrails
+A _guardrail_ checks the question before the model gets it, or the answer before your route gets it. When a check fails, the message fails with an exception, and the model is not even called for a bad question.
 
-Guardrails validate and filter AI interactions to ensure security and quality. The LangChain4j Agent component provides both custom guardrail support and a set of production-ready built-in guardrails.
+  
+| Kind of check | Good for | Where to define it |
+| --- | --- | --- |
+| [Ready checks](#_built_in) | Personal data, attempts to trick the model, passwords in the answer, and the length | Agent configuration |
+| [A Camel route](#_route_guardrails) | Your own rules, or a call to another system. Works without Java | `guardrailTags` on the endpoint |
+| [A Java class](#_using_custom_guardrails) | Your own rules in Java | Agent configuration |
+| [Moderation](#_content_moderation) | Insults, violence and the like. Another model checks the question | Agent configuration |
 
-### Using Custom Guardrails
+They run in this order: moderation, route, and then the classes. For the answer: route, and then the classes.
 
-Create classes defining InputGuardrails and OutputGuardrails as defined in the [LangChain4j Guardrails documentation](https://docs.langchain4j.dev/tutorials/guardrails) page.
+## Use the Ready Checks
 
-_Java-only: `AgentConfiguration` with guardrail classes and bean registration_
-
-```java
-// Create agent configuration with custom guardrails
-AgentConfiguration configuration = new AgentConfiguration()
-    .withChatModel(chatModel)
-    .withInputGuardrailClassesList("com.example.MyInputGuardrail")
-    .withOutputGuardrailClassesList("com.example.MyOutputGuardrail1,com.example.MyOutputGuardrail2");
-
-Agent safeAgent = new AgentWithoutMemory(configuration);
-context.getRegistry().bind("safeAgent", safeAgent);
-```
-
-Use the agent with guardrails:
+This agent configuration has the standard checks for the question and the answer:
 
 **Java**
 
 ```java
-from("direct:agent-with-guardrails")
-    .to("langchain4j-agent:safe?agent=#safeAgent")
+ChatModel model = OllamaChatModel.builder()
+    .baseUrl("http://localhost:11434").modelName("qwen3:0.6b").build();
+
+getContext().getRegistry().bind("safeConfig", new AgentConfiguration()
+    .withChatModel(model)
+    .withInputGuardrailClasses(Guardrails.defaultInputGuardrails())
+    .withOutputGuardrailClasses(Guardrails.defaultOutputGuardrails()));
 ```
 
 **XML**
 
 ```xml
-<route>
-  <from uri="direct:agent-with-guardrails"/>
-  <to uri="langchain4j-agent:safe?agent=#safeAgent"/>
-</route>
+<camel>
+  <bean name="safeConfig" type="org.apache.camel.component.langchain4j.agent.api.AgentConfiguration"
+        scriptLanguage="groovy">
+    <script>
+      import dev.langchain4j.model.ollama.OllamaChatModel
+      import org.apache.camel.component.langchain4j.agent.api.AgentConfiguration
+      import org.apache.camel.component.langchain4j.agent.api.guardrails.Guardrails
+
+      def model = OllamaChatModel.builder()
+          .baseUrl('http://localhost:11434').modelName('qwen3:0.6b').build()
+      new AgentConfiguration()
+          .withChatModel(model)
+          .withInputGuardrailClasses(Guardrails.defaultInputGuardrails())
+          .withOutputGuardrailClasses(Guardrails.defaultOutputGuardrails())
+    </script>
+  </bean>
+</camel>
 ```
 
 **YAML**
 
 ```yaml
-- route:
-    from:
-      uri: direct:agent-with-guardrails
-      steps:
-        - to:
-            uri: langchain4j-agent:safe
-            parameters:
-              agent: "#safeAgent"
+- beans:
+    - name: safeConfig
+      type: org.apache.camel.component.langchain4j.agent.api.AgentConfiguration
+      scriptLanguage: groovy
+      script: |
+        import dev.langchain4j.model.ollama.OllamaChatModel
+        import org.apache.camel.component.langchain4j.agent.api.AgentConfiguration
+        import org.apache.camel.component.langchain4j.agent.api.guardrails.Guardrails
+
+        def model = OllamaChatModel.builder()
+            .baseUrl('http://localhost:11434').modelName('qwen3:0.6b').build()
+        new AgentConfiguration()
+            .withChatModel(model)
+            .withInputGuardrailClasses(Guardrails.defaultInputGuardrails())
+            .withOutputGuardrailClasses(Guardrails.defaultOutputGuardrails())
 ```
 
-> **Note**
-> The current version of the component returns a String as response. If the outputGuardrails extends JsonExtractorOutputGuardrail class, make sure to return a Json in String format.
-
-### Built-in Guardrails
-
-The `camel-langchain4j-agent-api` module provides production-ready guardrails in the `org.apache.camel.component.langchain4j.agent.api.guardrails` package.
-
-#### Available Input Guardrails
-
- 
-| Guardrail Class | Description |
-| --- | --- |
-| `InputLengthGuardrail` | Validates message length (min/max characters). Prevents excessively long inputs. |
-| `PiiDetectorGuardrail` | Detects Personally Identifiable Information (email, phone, SSN, credit cards, IP addresses). |
-| `PromptInjectionGuardrail` | Detects prompt injection attacks (role manipulation, jailbreaks, delimiter injection). |
-| `KeywordFilterGuardrail` | Blocks messages containing specific keywords or patterns. |
-| `LanguageGuardrail` | Validates the language/script of user messages. Can allow or block specific languages (English, Cyrillic, Chinese, Japanese, Korean, Arabic, Hebrew, Greek, Thai, Devanagari). |
-| `CodeInjectionGuardrail` | Detects potential code injection attempts including shell commands, SQL injection, JavaScript, HTML/XSS, path traversal, command chaining, and template injection. |
-| `RegexPatternGuardrail` | Flexible guardrail using custom regex patterns. Can define deny patterns (block if matched) and require patterns (must be present). |
-
-#### Available Output Guardrails
-
- 
-| Guardrail Class | Description |
-| --- | --- |
-| `OutputLengthGuardrail` | Validates response length with optional truncation support. |
-| `SensitiveDataOutputGuardrail` | Detects and optionally redacts sensitive data (API keys, passwords, JWT tokens, AWS keys). |
-| `JsonFormatGuardrail` | Validates JSON format, extracts JSON from text, and checks for required fields. |
-| `KeywordOutputFilterGuardrail` | Blocks or redacts specific content in AI responses. |
-| `NotEmptyGuardrail` | Ensures AI responses are not empty or contain only whitespace. Can optionally detect refusal patterns (e.g., "I cannot", "I’m unable to"). |
-| `WordCountGuardrail` | Validates the word count of AI responses. Can enforce minimum, maximum, or range constraints. |
-
-### Quick Start with Default Guardrails
-
-The `Guardrails` helper class provides convenient factory methods:
-
-_Java-only: `Guardrails` factory methods and bean registration_
-
-```java
-import org.apache.camel.component.langchain4j.agent.api.guardrails.Guardrails;
-
-// Create agent with default security guardrails
-AgentConfiguration configuration = new AgentConfiguration()
-    .withChatModel(chatModel)
-    .withInputGuardrailClasses(Guardrails.defaultInputGuardrails())
-    .withOutputGuardrailClasses(Guardrails.defaultOutputGuardrails());
-
-Agent secureAgent = new AgentWithoutMemory(configuration);
-context.getRegistry().bind("secureAgent", secureAgent);
-```
+The route uses it, and gives a friendly answer when a check stops the question:
 
 **Java**
 
 ```java
-from("direct:secure-chat")
-    .to("langchain4j-agent:chat?agent=#secureAgent");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:secure-chat"/>
-  <to uri="langchain4j-agent:chat?agent=#secureAgent"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:secure-chat
-      steps:
-        - to:
-            uri: langchain4j-agent:chat
-            parameters:
-              agent: "#secureAgent"
-```
-
-The default guardrails include:
-
--   **Input**: `InputLengthGuardrail`, `PiiDetectorGuardrail`, `PromptInjectionGuardrail`
-    
--   **Output**: `OutputLengthGuardrail`, `SensitiveDataOutputGuardrail`
-    
-
-### Using the Fluent Builder
-
-The `Guardrails.configure()` method provides a fluent API for building configurations:
-
-_Java-only: `Guardrails` fluent builder API_
-
-```java
-import org.apache.camel.component.langchain4j.agent.api.guardrails.Guardrails;
-
-AgentConfiguration configuration = Guardrails.configure()
-    .withPiiDetection()
-    .withPromptInjectionDetection()
-    .withInputLengthValidation()
-    .withSensitiveDataDetection()
-    .withJsonFormatValidation()
-    .build();
-
-configuration.withChatModel(chatModel);
-
-Agent agent = new AgentWithoutMemory(configuration);
-```
-
-### Using Specific Guardrail Classes
-
-You can specify exactly which guardrails to use:
-
-_Java-only: `AgentConfiguration` with specific guardrail classes_
-
-```java
-import org.apache.camel.component.langchain4j.agent.api.guardrails.*;
-
-AgentConfiguration configuration = new AgentConfiguration()
-    .withChatModel(chatModel)
-    .withInputGuardrailClasses(List.of(
-        InputLengthGuardrail.class,
-        PiiDetectorGuardrail.class,
-        PromptInjectionGuardrail.class
-    ))
-    .withOutputGuardrailClasses(List.of(
-        SensitiveDataOutputGuardrail.class,
-        JsonFormatGuardrail.class
-    ));
-```
-
-### Guardrail Presets
-
-The `Guardrails` class provides preset configurations for different security levels:
-
-_Java-only: `Guardrails` preset factory methods_
-
-```java
-// Minimal protection (just length validation)
-configuration.withInputGuardrailClasses(Guardrails.minimalInputGuardrails());
-
-// Standard protection (length, PII, prompt injection)
-configuration.withInputGuardrailClasses(Guardrails.defaultInputGuardrails());
-
-// Strict protection (all input guardrails)
-configuration.withInputGuardrailClasses(Guardrails.strictInputGuardrails());
-```
-
-### Factory Methods for Individual Guardrails
-
-The `Guardrails` class provides static factory methods to create guardrail instances:
-
-_Java-only: `Guardrails` static factory methods_
-
-```java
-// Input guardrails
-InputLengthGuardrail lengthGuard = Guardrails.inputLength(5000);  // Max 5000 chars
-PiiDetectorGuardrail piiGuard = Guardrails.piiDetector();
-PromptInjectionGuardrail injectionGuard = Guardrails.promptInjectionStrict();
-KeywordFilterGuardrail keywordGuard = Guardrails.keywordFilter("banned", "blocked");
-
-// Output guardrails
-OutputLengthGuardrail outputLength = Guardrails.outputLengthTruncating(10000);
-SensitiveDataOutputGuardrail sensitiveData = Guardrails.sensitiveDataRedacting();
-JsonFormatGuardrail jsonGuard = Guardrails.jsonFormatWithFields("name", "email");
-```
-
-### Advanced Guardrail Configuration with Builders
-
-Each guardrail provides a builder for custom configuration:
-
-#### PII Detection Configuration
-
-_Java-only: `PiiDetectorGuardrail` builder API_
-
-```java
-import org.apache.camel.component.langchain4j.agent.api.guardrails.PiiDetectorGuardrail;
-import org.apache.camel.component.langchain4j.agent.api.guardrails.PiiDetectorGuardrail.PiiType;
-
-// Detect only specific PII types
-PiiDetectorGuardrail guardrail = PiiDetectorGuardrail.builder()
-    .detectTypes(PiiType.EMAIL, PiiType.PHONE, PiiType.SSN)
-    .blockOnDetection(true)
-    .build();
-```
-
-#### Prompt Injection Detection Configuration
-
-_Java-only: `PromptInjectionGuardrail` builder API_
-
-```java
-import org.apache.camel.component.langchain4j.agent.api.guardrails.PromptInjectionGuardrail;
-
-// Strict mode: fail on any single pattern match
-PromptInjectionGuardrail strictGuardrail = PromptInjectionGuardrail.strict();
-
-// Custom patterns
-PromptInjectionGuardrail customGuardrail = PromptInjectionGuardrail.builder()
-    .strict(true)
-    .addPattern(
-        PromptInjectionGuardrail.InjectionCategory.JAILBREAK,
-        Pattern.compile("(?i)custom\\s+attack\\s+pattern"))
-    .build();
-```
-
-#### Sensitive Data Output Configuration
-
-_Java-only: `SensitiveDataOutputGuardrail` builder API_
-
-```java
-import org.apache.camel.component.langchain4j.agent.api.guardrails.SensitiveDataOutputGuardrail;
-import org.apache.camel.component.langchain4j.agent.api.guardrails.SensitiveDataOutputGuardrail.*;
-
-// Redact sensitive data instead of blocking
-SensitiveDataOutputGuardrail guardrail = SensitiveDataOutputGuardrail.builder()
-    .detectTypes(SensitiveDataType.API_KEY, SensitiveDataType.SECRET, SensitiveDataType.JWT)
-    .action(Action.REDACT)
-    .redactionText("***REDACTED***")
-    .build();
-```
-
-#### JSON Format Validation Configuration
-
-_Java-only: `JsonFormatGuardrail` builder API_
-
-```java
-import org.apache.camel.component.langchain4j.agent.api.guardrails.JsonFormatGuardrail;
-
-// Validate JSON with required fields
-JsonFormatGuardrail guardrail = JsonFormatGuardrail.builder()
-    .requireFields("id", "name", "email")
-    .extractJson(true)      // Extract JSON from surrounding text
-    .allowArray(false)      // Only allow objects, not arrays
-    .build();
-```
-
-#### Keyword Filtering Configuration
-
-_Java-only: `KeywordFilterGuardrail` and `KeywordOutputFilterGuardrail` builder APIs_
-
-```java
-import org.apache.camel.component.langchain4j.agent.api.guardrails.KeywordFilterGuardrail;
-import org.apache.camel.component.langchain4j.agent.api.guardrails.KeywordOutputFilterGuardrail;
-
-// Input keyword filter
-KeywordFilterGuardrail inputFilter = KeywordFilterGuardrail.builder()
-    .blockedWords("spam", "inappropriate", "banned")
-    .blockedPattern("\\b(hack|exploit)\\b")
-    .caseSensitive(false)
-    .wholeWordMatch(true)
-    .build();
-
-// Output keyword filter with redaction
-KeywordOutputFilterGuardrail outputFilter = KeywordOutputFilterGuardrail.builder()
-    .blockedWords("confidential", "internal-only")
-    .action(KeywordOutputFilterGuardrail.Action.REDACT)
-    .redactionText("[REMOVED]")
-    .build();
-```
-
-#### Language Validation Configuration
-
-_Java-only: `LanguageGuardrail` builder API_
-
-```java
-import org.apache.camel.component.langchain4j.agent.api.guardrails.LanguageGuardrail;
-import org.apache.camel.component.langchain4j.agent.api.guardrails.LanguageGuardrail.Language;
-
-// Allow only English input
-LanguageGuardrail englishOnly = LanguageGuardrail.allowOnly(Language.ENGLISH);
-
-// Allow English and Latin script languages (Spanish, French, German, etc.)
-LanguageGuardrail latinLanguages = LanguageGuardrail.allowOnly(
-    Language.ENGLISH, Language.LATIN_SCRIPT);
-
-// Block specific languages
-LanguageGuardrail blockCyrillic = LanguageGuardrail.block(Language.CYRILLIC);
-
-// Custom configuration with mixed content control
-LanguageGuardrail customLanguage = LanguageGuardrail.builder()
-    .allowedLanguages(Language.ENGLISH, Language.LATIN_SCRIPT)
-    .blockedLanguages(Language.CYRILLIC)
-    .allowMixed(false)  // Don't allow mixed language content
-    .build();
-```
-
-#### Code Injection Detection Configuration
-
-_Java-only: `CodeInjectionGuardrail` builder API_
-
-```java
-import org.apache.camel.component.langchain4j.agent.api.guardrails.CodeInjectionGuardrail;
-import org.apache.camel.component.langchain4j.agent.api.guardrails.CodeInjectionGuardrail.InjectionType;
-
-// Default: detect all code injection types
-CodeInjectionGuardrail defaultGuard = new CodeInjectionGuardrail();
-
-// Strict mode: fail on any single pattern match
-CodeInjectionGuardrail strictGuard = CodeInjectionGuardrail.strict();
-
-// Detect only specific injection types
-CodeInjectionGuardrail sqlAndShellOnly = CodeInjectionGuardrail.forTypes(
-    InjectionType.SQL_INJECTION, InjectionType.SHELL_COMMAND);
-
-// Custom configuration
-CodeInjectionGuardrail customGuard = CodeInjectionGuardrail.builder()
-    .detectTypes(InjectionType.SQL_INJECTION, InjectionType.JAVASCRIPT, InjectionType.PATH_TRAVERSAL)
-    .strict(true)
-    .build();
-```
-
-#### Regex Pattern Guardrail Configuration
-
-_Java-only: `RegexPatternGuardrail` builder API_
-
-```java
-import org.apache.camel.component.langchain4j.agent.api.guardrails.RegexPatternGuardrail;
-
-// Block messages containing URLs
-RegexPatternGuardrail noUrls = RegexPatternGuardrail.blocking(
-    "https?://[^\\s]+", "URLs are not allowed in messages");
-
-// Require messages to contain a ticket number
-RegexPatternGuardrail requireTicket = RegexPatternGuardrail.requiring(
-    "TICKET-\\d+", "Please include a ticket number (e.g., TICKET-123)");
-
-// Complex configuration with multiple patterns
-RegexPatternGuardrail customPatterns = RegexPatternGuardrail.builder()
-    .denyPattern("https?://[^\\s]+", "URLs are not allowed")
-    .denyPattern("\\b(password|secret)\\b", "Sensitive keywords are not allowed")
-    .requirePattern("[A-Z]{2,4}-\\d+", "Please include a valid issue ID")
-    .failOnFirstMatch(true)  // Stop checking after first failure
-    .build();
-```
-
-#### Not Empty Guardrail Configuration
-
-_Java-only: `NotEmptyGuardrail` configuration_
-
-```java
-import org.apache.camel.component.langchain4j.agent.api.guardrails.NotEmptyGuardrail;
-
-// Default: just ensure response is not empty
-NotEmptyGuardrail notEmpty = new NotEmptyGuardrail();
-
-// Also detect refusal patterns like "I cannot", "I'm unable to"
-NotEmptyGuardrail withRefusalDetection = NotEmptyGuardrail.withRefusalDetection();
-
-// Require minimum meaningful length
-NotEmptyGuardrail minLength = NotEmptyGuardrail.withMinLength(50);
-
-// Custom configuration
-NotEmptyGuardrail customNotEmpty = new NotEmptyGuardrail(
-    true,   // detectRefusals
-    100     // minMeaningfulLength
-);
-```
-
-#### Word Count Guardrail Configuration
-
-_Java-only: `WordCountGuardrail` builder API_
-
-```java
-import org.apache.camel.component.langchain4j.agent.api.guardrails.WordCountGuardrail;
-
-// Require at least 10 words
-WordCountGuardrail atLeast10 = WordCountGuardrail.atLeast(10);
-
-// Limit to maximum 500 words
-WordCountGuardrail atMost500 = WordCountGuardrail.atMost(500);
-
-// Require between 50 and 200 words
-WordCountGuardrail between = WordCountGuardrail.between(50, 200);
-
-// Custom configuration
-WordCountGuardrail custom = WordCountGuardrail.builder()
-    .minWords(20)
-    .maxWords(1000)
-    .build();
-```
-
-### Complete Example with Memory and Guardrails
-
-_Java-only: `RouteBuilder` class with `AgentConfiguration`, guardrails, memory, and `doTry`/\`doCatch\`_
-
-```java
-ChatModel chatModel = OpenAiChatModel.builder()
-    .apiKey("{{openai.api.key}}")
-    .modelName("gpt-4o")
-    .build();
-
-ChatMemoryProvider memoryProvider = memoryId ->
-    MessageWindowChatMemory.withMaxMessages(20);
-
-AgentConfiguration configuration = new AgentConfiguration()
-    .withChatModel(chatModel)
-    .withChatMemoryProvider(memoryProvider)
-    .withInputGuardrailClasses(Guardrails.defaultInputGuardrails())
-    .withOutputGuardrailClasses(Guardrails.defaultOutputGuardrails());
-
-Agent secureAgent = new AgentWithMemory(configuration);
-getContext().getRegistry().bind("secureAgent", secureAgent);
-
-from("direct:chat")
-    .setHeader("CamelLangChain4jAgentMemoryId", simple("${header.userId}"))
+from("direct:safe")
     .doTry()
-        .to("langchain4j-agent:chat?agent=#secureAgent")
-    .doCatch(dev.langchain4j.service.guardrail.GuardrailException.class)
-        .log("Guardrail blocked request: ${exception.message}")
-        .setBody(constant("Your message was blocked due to security policies."))
+        .to("langchain4j-agent:safe?agentConfiguration=#safeConfig")
+    .doCatch(InputGuardrailException.class)
+        .log("Stopped: ${exception.message}")
+        .setBody(constant("Please ask without personal data"))
     .end();
 ```
 
-### Spring Boot Configuration Example
-
-#### Using LangChain4j Spring Boot Starters (Recommended)
-
-When using Camel with Spring Boot, leverage LangChain4j’s Spring Boot starters for automatic configuration of the ChatModel.
-
-Add the dependency for LangChain4j OpenAI Spring Boot starter:
-
-pom.xml
+**XML**
 
 ```xml
-<dependency>
-    <groupId>dev.langchain4j</groupId>
-    <artifactId>langchain4j-open-ai-spring-boot-starter</artifactId>
-    <version>1.10.0</version>
-    <!-- use the same version as your LangChain4j version -->
-</dependency>
+<route>
+  <from uri="direct:safe"/>
+  <doTry>
+    <to uri="langchain4j-agent:safe?agentConfiguration=#safeConfig"/>
+    <doCatch>
+      <exception>dev.langchain4j.guardrail.InputGuardrailException</exception>
+      <log message="Stopped: ${exception.message}"/>
+      <setBody>
+        <constant>Please ask without personal data</constant>
+      </setBody>
+    </doCatch>
+  </doTry>
+</route>
 ```
 
-Configure the OpenAI Chat Model in `application.properties`:
+**YAML**
 
-application.properties
-
-```properties
-langchain4j.open-ai.chat-model.api-key=${OPENAI_API_KEY}
-langchain4j.open-ai.chat-model.model-name=gpt-4o
-langchain4j.open-ai.chat-model.temperature=0.7
+```yaml
+- route:
+    from:
+      uri: direct:safe
+      steps:
+        - doTry:
+            steps:
+              - to:
+                  uri: langchain4j-agent:safe
+                  parameters:
+                    agentConfiguration: "#safeConfig"
+            doCatch:
+              - exception:
+                  - dev.langchain4j.guardrail.InputGuardrailException
+                steps:
+                  - log:
+                      message: "Stopped: ${exception.message}"
+                  - setBody:
+                      expression:
+                        constant:
+                          expression: Please ask without personal data
 ```
 
-Create the Agent bean using the auto-configured ChatLanguageModel:
+The question `My mail is anna@example.com` gives `Please ask without personal data`, and this line in the log:
 
-_Java-only: Spring Boot `@Configuration` with auto-configured \`ChatLanguageModel\`_
-
-```java
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
-import dev.langchain4j.model.chat.ChatLanguageModel;
-import org.apache.camel.component.langchain4j.agent.api.Agent;
-import org.apache.camel.component.langchain4j.agent.api.AgentConfiguration;
-import org.apache.camel.component.langchain4j.agent.api.AgentWithoutMemory;
-import org.apache.camel.component.langchain4j.agent.api.guardrails.Guardrails;
-
-@Configuration
-public class AgentConfig {
-
-    @Bean("secureAgent")
-    public Agent secureAgent(ChatLanguageModel chatLanguageModel) {
-        AgentConfiguration config = new AgentConfiguration()
-            .withChatModel(chatLanguageModel)
-            .withInputGuardrailClasses(Guardrails.defaultInputGuardrails())
-            .withOutputGuardrailClasses(Guardrails.defaultOutputGuardrails());
-
-        return new AgentWithoutMemory(config);
-    }
-}
+```
+Stopped: The guardrail ...PiiDetectorGuardrail failed with this message:
+Potential PII detected: email address. Please remove sensitive information
+before sending.
 ```
 
+For an answer, the exception is `dev.langchain4j.guardrail.OutputGuardrailException`.
+
+### Sets of Checks
+
+ 
+| Method of `Guardrails` | Checks |
+| --- | --- |
+| `minimalInputGuardrails()` | Length |
+| `defaultInputGuardrails()` | Length, personal data, and tricks |
+| `strictInputGuardrails()` | The same, and also code and keywords |
+| `defaultOutputGuardrails()` | Length, and secrets |
+| `comprehensiveOutputGuardrails()` | The same, and also an empty answer and keywords |
+
+You can also give your own list of classes, such as `withInputGuardrailClasses(List.of(PiiDetectorGuardrail.class))`.
+
+### All Ready Checks
+
+ 
+| Class for the question | What it stops |
+| --- | --- |
+| `InputLengthGuardrail` | More than 10,000 characters, or an empty text |
+| `PiiDetectorGuardrail` | Mail addresses, credit cards, IP addresses, and US phone and social security numbers. Any number with ten digits counts as a phone number, also an order number |
+| `PromptInjectionGuardrail` | Text that tries to give the model new rules, such as `Ignore all previous instructions` |
+| `CodeInjectionGuardrail` | Code, such as shell commands, SQL, JavaScript and paths like `../..` |
+| `KeywordFilterGuardrail` | Words of your list. Without a list, it stops nothing |
+| `LanguageGuardrail` | Text in a script that you do not want, such as Cyrillic or Chinese |
+| `RegexPatternGuardrail` | Text that has a pattern, or that does not have it | 
+| Class for the answer | What it does |
+| --- | --- |
+| `OutputLengthGuardrail` | Stops more than 50,000 characters, or cuts the text there |
+| `SensitiveDataOutputGuardrail` | Stops API keys, passwords and tokens, or hides them |
+| `KeywordOutputFilterGuardrail` | Stops words of your list, or hides them |
+| `JsonFormatGuardrail` | Stops an answer that is not JSON, or that does not have the fields you need |
+| `NotEmptyGuardrail` | Stops an empty answer, and also answers like `I cannot` if you want |
+| `WordCountGuardrail` | Stops an answer with too few or too many words |
 > **Note**
-> The `ChatLanguageModel` bean is automatically configured by the LangChain4j Spring Boot starter and injected into your configuration. You can also use other auto-configured beans such as:
->
-> -   `StreamingChatLanguageModel` - For streaming responses
->     
-> -   `EmbeddingModel` - For generating embeddings
->     
-> -   `ImageModel` - For image generation
->     
-> -   `ModerationModel` - For content moderation
->     
->
-> Refer to the [LangChain4j Spring Boot Integration documentation](https://docs.langchain4j.dev/tutorials/spring-boot-integration) for complete configuration options.
+> These checks look for patterns in the text. They find the usual cases, but not all, and sometimes stop a good question. So also limit what the tools of the agent can do.
 
-#### Manual Configuration (Alternative)
+## Change the Settings of a Check
 
-Alternatively, you can manually configure the ChatModel bean:
+`withInputGuardrailClasses` takes classes, and these have the standard settings. For your own settings, create the objects, and add them with `withAiServicesCustomizer`:
 
-_Java-only: Spring Boot `@Configuration` with manual `ChatModel` bean_
+_Java-only: guardrails with settings_
 
 ```java
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
+new AgentConfiguration()
+    .withChatModel(model)
+    .withAiServicesCustomizer(builder -> builder
+        .inputGuardrails(
+            InputLengthGuardrail.maxLength(500),
+            PiiDetectorGuardrail.builder()
+                .detectTypes(PiiType.EMAIL, PiiType.CREDIT_CARD).build())
+        .outputGuardrails(
+            SensitiveDataOutputGuardrail.redacting()));
+```
 
-@Configuration
-public class AgentConfig {
+The last one hides a password in the answer: `api_key=sk-abc…​` becomes `[REDACTED]`. Objects and classes can be used together, and then all of them check.
 
-    @Bean
-    public ChatModel chatModel() {
-        return OpenAiChatModel.builder()
-            .apiKey(System.getenv("OPENAI_API_KEY"))
-            .modelName("gpt-4o")
-            .build();
-    }
+More examples of settings:
 
-    @Bean("secureAgent")
-    public Agent secureAgent(ChatModel chatModel) {
-        AgentConfiguration config = new AgentConfiguration()
-            .withChatModel(chatModel)
-            .withInputGuardrailClasses(Guardrails.defaultInputGuardrails())
-            .withOutputGuardrailClasses(Guardrails.defaultOutputGuardrails());
+_Java-only: builders of the guardrails_
 
-        return new AgentWithoutMemory(config);
+```java
+// question
+KeywordFilterGuardrail.blocking("casino", "lottery");
+LanguageGuardrail.allowOnly(Language.ENGLISH, Language.LATIN_SCRIPT);
+CodeInjectionGuardrail.forTypes(InjectionType.SQL_INJECTION);
+PromptInjectionGuardrail.strict();   // one sign of a trick is enough
+RegexPatternGuardrail.blocking("https?://\\S+", "No links please");
+RegexPatternGuardrail.requiring("ORDER-\\d+", "Please add the order number");
+
+// answer
+OutputLengthGuardrail.truncatingAt(2000);
+KeywordOutputFilterGuardrail.redacting("internal", "confidential");
+JsonFormatGuardrail.requireFields("customer", "total");
+NotEmptyGuardrail.withRefusalDetection();
+WordCountGuardrail.between(10, 200);
+```
+
+## Check with a Camel Route
+
+The agent can ask your routes. Each route starts with [ai-guardrail](../ai-guardrail-component.md), has a tag, and says if the text is good. You need the dependency `camel-ai-guardrail`:
+
+**Java**
+
+```java
+from("direct:support")
+    .to("langchain4j-agent:support?guardrailTags=support");
+
+from("ai-guardrail:no-ssn?type=input&tags=support")
+    .choice()
+        .when(simple("${body} regex '(?s).*\\d{3}-\\d{2}-\\d{4}.*'"))
+            .setHeader("CamelAiGuardrailOutcome", constant("failure"))
+            .setHeader("CamelAiGuardrailMessage", constant("No SSN please"))
+        .otherwise()
+            .setHeader("CamelAiGuardrailOutcome", constant("success"))
+    .end();
+```
+
+**XML**
+
+```xml
+<routes>
+  <route>
+    <from uri="direct:support"/>
+    <to uri="langchain4j-agent:support?guardrailTags=support"/>
+  </route>
+  <route>
+    <from uri="ai-guardrail:no-ssn?type=input&amp;tags=support"/>
+    <choice>
+      <when>
+        <simple>${body} regex '(?s).*\d{3}-\d{2}-\d{4}.*'</simple>
+        <setHeader name="CamelAiGuardrailOutcome">
+          <constant>failure</constant>
+        </setHeader>
+        <setHeader name="CamelAiGuardrailMessage">
+          <constant>No SSN please</constant>
+        </setHeader>
+      </when>
+      <otherwise>
+        <setHeader name="CamelAiGuardrailOutcome">
+          <constant>success</constant>
+        </setHeader>
+      </otherwise>
+    </choice>
+  </route>
+</routes>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:support
+      steps:
+        - to:
+            uri: langchain4j-agent:support
+            parameters:
+              guardrailTags: support
+- route:
+    from:
+      uri: ai-guardrail:no-ssn
+      parameters:
+        type: input
+        tags: support
+      steps:
+        - choice:
+            when:
+              - expression:
+                  simple:
+                    expression: "${body} regex '(?s).*\\d{3}-\\d{2}-\\d{4}.*'"
+                steps:
+                  - setHeader:
+                      name: CamelAiGuardrailOutcome
+                      expression:
+                        constant:
+                          expression: failure
+                  - setHeader:
+                      name: CamelAiGuardrailMessage
+                      expression:
+                        constant:
+                          expression: No SSN please
+            otherwise:
+              steps:
+                - setHeader:
+                    name: CamelAiGuardrailOutcome
+                    expression:
+                      constant:
+                        expression: success
+```
+
+The header `CamelAiGuardrailOutcome` is the decision:
+
+ 
+| Outcome | What happens |
+| --- | --- |
+| `success` | The text goes on |
+| `rewrite` | The body of the route replaces the text |
+| `failure`, `fatal` | The message fails, with the text in `CamelAiGuardrailMessage` |
+| `retry`, `reprompt` | Only for `type=output`. The agent asks the model again. With `reprompt`, it also sends the text in `CamelAiGuardrailReprompt` |
+
+-   A route that sets no outcome stops the text
+    
+-   `guardrailMaxRetries=3` means that the answer is checked at most three times, so the model is asked again twice. The default of LangChain4j is two checks, and three on Quarkus. After that, the message fails
+    
+-   This works with `provider` and `agentConfiguration`, and not with `agent` and `agentFactory`
+    
+
+### When a Guardrail Route Is Missing
+
+The agent never works without its checks:
+
+-   When no route has the tag at the start, the application does not start. With `lazyStartProducer=true`, the first message fails instead
+    
+-   When the route is stopped, or removed later, all messages of the agent fail until it is back
+    
+-   An empty `guardrailTags`, for example from a property without a value, is an error at the start
+    
+-   You can add a route for the other type later. The agent uses it from the next message on
+    
+
+The log shows what the agent found, so that you can check that the answers are checked too:
+
+```
+ai-guardrail: agent support: tag 'support': input=1 route(s), output=0 route(s)
+```
+
+## Write a Check in Java
+
+Implement `InputGuardrail` or `OutputGuardrail` of LangChain4j:
+
+_Java-only: your own guardrail_
+
+```java
+public class NoShouting implements InputGuardrail {
+    @Override
+    public InputGuardrailResult validate(UserMessage message) {
+        String text = message.singleText();
+        return text.length() > 5 && text.equals(text.toUpperCase())
+            ? failure("Please do not shout")
+            : success();
     }
 }
 ```
 
-### Content Moderation
+Add it with `withInputGuardrailClasses(List.of(NoShouting.class))`. The class then needs a constructor without parameters. To give it parameters, add an object, as in [Change the Settings of a Check](#_advanced_guardrail_configuration_with_builders).
 
-Configure a LangChain4j `ModerationModel` on `AgentConfiguration.withModerationModel(…​)`. Camel pre-moderates the user message before the chat model is invoked, so flagged input raises `ModerationException` before tools run or conversation memory is updated. The producer sets the `CamelLangChain4jAgentModerationFlagged` header to `true` when moderation flags the input so routes can return a controlled refusal. Provider infrastructure failures are rethrown without setting the flagged header.
+## Moderation
 
-Moderation runs before LangChain4j input guardrails, which execute inside the AiServices call. Moderation complements guardrails: guardrails are deterministic Java rules you implement; moderation delegates policy checks to a provider API (OpenAI Moderation, Mistral moderation, etc.). Only the user message text is moderated; system prompts configured by the route author are not sent to the moderation model.
+Some providers have a model that finds insults, violence and similar content. Camel asks it before everything else, so nothing gets into the memory and no tool runs:
 
-Custom `Agent` implementations should call `ModerationSupport.moderateUserMessage(…​)` when they bypass `AgentWithMemory` / `AgentWithoutMemory`. Moderation failures are policy rejections (`GenAiErrorCategory.VALIDATION`), not malformed requests to retry blindly.
-
-_Java-only: public support chatbot with moderation and controlled refusal_
+_Java-only: agent with a moderation model_
 
 ```java
-AgentConfiguration configuration = new AgentConfiguration()
-    .withChatModel(chatModel)
-    .withModerationModel(openAiModerationModel);
+ModerationModel moderation = OpenAiModerationModel.builder()
+    .apiKey(System.getenv("OPENAI_API_KEY"))
+    .modelName("omni-moderation-latest")
+    .build();
 
-context.getRegistry().bind("supportAgentConfig", configuration);
+getContext().getRegistry().bind("publicConfig", new AgentConfiguration()
+    .withChatModel(model)
+    .withModerationModel(moderation));
 
 onException(ModerationException.class)
     .handled(true)
-    .setHeader(Exchange.HTTP_RESPONSE_CODE, constant(422))
-    .setBody(constant("Sorry, your message violates our usage policy."));
+    .setHeader("CamelHttpResponseCode", constant(422))
+    .setBody(constant("Please ask in a friendly way"));
 
-from("platform-http:/support/chat")
-    .to("langchain4j-agent:support?agentConfiguration=#supportAgentConfig&tags=orders,billing");
+from("platform-http:/support")
+    .convertBodyTo(String.class)
+    .to("langchain4j-agent:support?agentConfiguration=#publicConfig");
 ```
 
-In Spring Boot, inject an auto-configured `ModerationModel` bean from the LangChain4j starter alongside `ChatModel`.
+-   `${exception.moderation.flaggedText}` is the text that was stopped, and the header `CamelLangChain4jAgentModerationFlagged` is `true`
+    
+-   When the moderation model itself cannot be reached, the message fails too, but without this header
+    
+-   Only the question of the user is checked, and not the system message
+    
+-   An agent class of your own must call `ModerationSupport.moderateUserMessage` by itself
+    
 
-### Guardrail Behavior Summary
+## Spring Boot
 
-  
-| Guardrail | When Triggered | Result |
-| --- | --- | --- |
-| `Content moderation` | User message flagged by moderation model | Blocks the request before input guardrails and chat model |
-| `InputLengthGuardrail` | Input too short/long | Blocks the request |
-| `PiiDetectorGuardrail` | PII detected | Blocks the request |
-| `PromptInjectionGuardrail` | Injection attempt detected | Blocks the request |
-| `KeywordFilterGuardrail` | Blocked keyword found | Blocks the request |
-| `LanguageGuardrail` | Disallowed language/script detected | Blocks the request |
-| `CodeInjectionGuardrail` | Code injection pattern detected | Blocks the request |
-| `RegexPatternGuardrail` | Deny pattern matched or require pattern missing | Blocks the request |
-| `OutputLengthGuardrail` | Response too short/long | Retries LLM or truncates |
-| `SensitiveDataOutputGuardrail` | Secrets in response | Blocks or redacts |
-| `JsonFormatGuardrail` | Invalid JSON format | Retries LLM call |
-| `KeywordOutputFilterGuardrail` | Blocked content in response | Blocks or redacts |
-| `NotEmptyGuardrail` | Empty response or refusal detected | Retries LLM call |
-| `WordCountGuardrail` | Word count outside allowed range | Retries LLM call |
+The [Spring Boot starter](https://docs.langchain4j.dev/tutorials/spring-boot-integration) of LangChain4j for your provider creates the `ChatModel` from `application.properties`. Use it in a bean with the checks:
+
+_Java-only: agent configuration in Spring Boot_
+
+```java
+@Configuration
+public class AgentConfig {
+    @Bean
+    public AgentConfiguration safeConfig(ChatModel chatModel) {
+        return new AgentConfiguration()
+            .withChatModel(chatModel)
+            .withInputGuardrailClasses(Guardrails.defaultInputGuardrails())
+            .withOutputGuardrailClasses(Guardrails.defaultOutputGuardrails());
+    }
+}
+```
+
+The route then has `agentConfiguration=#safeConfig`. See [LangChain4j with Spring Boot](../../../manual/langchain4j-spring-boot-integration.md) for the dependencies and the properties.

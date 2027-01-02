@@ -80,7 +80,7 @@ Starting with Camel 4.12, the code defaults to using segment sizes for determini
 from("direct:start")
     .tokenize(tokenizer()
             .byParagraph()
-                .maxTokens(1024, "gpt-4o-mini")
+                .maxTokens(1024, "gpt-6-luna")
                 .maxOverlap(10)
                 .using(LangChain4jTokenizerDefinition.TokenizerType.OPEN_AI)
                 .end())
@@ -94,7 +94,7 @@ from("direct:start")
 <route>
     <from uri="direct:start"/>
     <tokenizer>
-        <langChain4jParagraphTokenizer maxTokens="1024" modelName="gpt-4o-mini" maxOverlap="10" tokenizerType="OPEN_AI"/>
+        <langChain4jParagraphTokenizer maxTokens="1024" modelName="gpt-6-luna" maxOverlap="10" tokenizerType="OPEN_AI"/>
     </tokenizer>
     <split>
         <simple>${body}</simple>
@@ -113,7 +113,7 @@ from("direct:start")
         - tokenizer:
             langChain4jParagraphTokenizer:
               maxTokens: 1024
-              modelName: gpt-4o-mini
+              modelName: gpt-6-luna
               maxOverlap: 10
               tokenizerType: OPEN_AI
         - split:

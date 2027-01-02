@@ -2,7 +2,7 @@
 
 > For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
 
-The Tika component provides the ability to detect and parse documents with Apache Tika. This component uses [Apache Tika](https://tika.apache.org/) as the underlying library to work with documents.
+Find out what kind of file you have, or get the text out of a document, such as a PDF or a Word file. This uses [Apache Tika](https://tika.apache.org/).
 
 -   **Category**: Document, Transformation
 -   **Use it as**: Producer only (`to`)
@@ -46,25 +46,25 @@ The version comes from the BOM of your runtime, see [Adding Camel to an existing
 
 Jump to: [Endpoint Options](#_generated_endpoint) (6) | [Component Options](#_generated_component) (2) | [Message Body](#_generated_body)
 
-## Usage
+## Example
 
-### To Detect a file’s MIME Type
-
-The body is the document: text, bytes, a stream or a file. After `detect`, the body is the MIME type as text, such as `text/html`.
+This route takes the text out of each document in the folder `inbox`:
 
 **Java**
 
 ```java
-from("direct:start")
-        .to("tika:detect");
+from("file:inbox")
+    .to("tika:parse?tikaParseOutputFormat=text")
+    .log("${file:name}: ${body}");
 ```
 
 **XML**
 
 ```xml
 <route>
-  <from uri="direct:start"/>
-  <to uri="tika:detect"/>
+  <from uri="file:inbox"/>
+  <to uri="tika:parse?tikaParseOutputFormat=text"/>
+  <log message="${file:name}: ${body}"/>
 </route>
 ```
 
@@ -73,50 +73,166 @@ from("direct:start")
 ```yaml
 - route:
     from:
-      uri: direct:start
-      steps:
-        - to:
-            uri: tika:detect
-```
-
-### To Parse a File
-
-The body is the document: text, bytes, a stream or a file. After `parse`, the body is a `ByteArrayOutputStream` with the content as XHTML, or as HTML or plain text with `tikaParseOutputFormat`, which converts to a `String`, and the metadata of the document are headers, such as `dc:title`. The component has the Tika parsers of HTML and text: other types need their Tika parser module, such as `org.apache.tika:tika-parser-pdf-module` for PDF, or the content is empty.
-
-The body of `detect` and `parse` must convert to an `InputStream`, such as a `java.io.File`, a `byte[]`, a `String` or a stream. A missing body or a body that does not convert, such as a `Map`, fails with an `InvalidPayloadException`.
-
-The `parse` operation writes its output in the `tikaParseOutputEncoding` and sets that encoding as the charset of the exchange (the `CamelCharsetName` exchange property), so converting the output to a `String` decodes it right.
-
-**Java**
-
-```java
-from("direct:start")
-        .to("tika:parse");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:start"/>
-  <to uri="tika:parse"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:start
+      uri: file:inbox
       steps:
         - to:
             uri: tika:parse
+            parameters:
+              tikaParseOutputFormat: text
+        - log:
+            message: "${file:name}: ${body}"
 ```
 
-### Tika configuration
+For a PDF or an Office file, you need one more dependency. See [Add a Parser](#_add_a_parser).
 
-Without `tikaLoader` and `tikaConfigFile`, the endpoints use the Tika parsers and detectors found on the classpath. Loading them takes some time, as Tika reads the models of its encoding detectors, so all these endpoints of a component share one default Tika loader, which the first of them loads. An endpoint with `tikaConfigFile` loads its own configuration, and one with `tikaLoader` uses that loader.
+## Add a Parser
+
+The component itself only reads HTML and text. For other files, add the module of Tika that knows them, with the same version as `tika-core`:
+
+ 
+| Files | Dependency |
+| --- | --- |
+| PDF | `org.apache.tika:tika-parser-pdf-module` |
+| Word, Excel, PowerPoint, Outlook | `org.apache.tika:tika-parser-microsoft-module` |
+| OpenDocument | `org.apache.tika:tika-parser-miscoffice-module` |
+| E-mail | `org.apache.tika:tika-parser-mail-module` |
+| ZIP and other archives | `org.apache.tika:tika-parser-pkg-module` |
+
+With the Camel CLI, it is an option:
+
+```bash
+camel run documents.camel.yaml --dep=mvn:org.apache.tika:tika-parser-pdf-module:4.3.0
+```
+
+> **Caution**
+> Without the module, **the body is empty, and there is no error**. Check for an empty text when your route gets files from others.
+
+## What You Get
+
+The body is the content of the document:
+
+ 
+| Format | The body |
+| --- | --- |
+| `xml` | XHTML, with the metadata in the `head`. This is the default |
+| `html` | HTML |
+| `text` | Only the text |
+
+Set it with `tikaParseOutputFormat`. The body is a `ByteArrayOutputStream`, and Camel converts it to a `String` when you need one. It is in the encoding of `tikaParseOutputEncoding`, which is UTF-8 by default.
+
+What Tika knows about the document comes as headers, such as `dc:title`, `dc:creator` or `xmpTPg:NPages`. Which ones you get depends on the document. Read such a header with `${header[dc:title]}`.
+
+> **Caution**
+> The header `Content-Type` is replaced with the type of the document. When your route answers an HTTP request, or calls a service after this, set it again. And as the names come from the document, remove the headers that you do not need, with [Remove Headers](eips/removeHeaders-eip.md).
+
+## Find Out the Type
+
+With `detect`, Tika looks at the content, and not at the name of the file. The body is then the type, such as `application/pdf`, and no longer the document. So keep the document in a variable:
+
+**Java**
+
+```java
+from("file:inbox")
+    .setVariable("document", body())
+    .to("tika:detect")
+    .setVariable("type", body())
+    .setBody(variable("document"))
+    .choice()
+        .when(simple("${variable.type} == 'application/pdf'"))
+            .to("direct:pdf")
+        .when(simple("${variable.type} startsWith 'image/'"))
+            .to("direct:image")
+        .otherwise()
+            .log("Not supported: ${file:name} is ${variable.type}")
+    .end();
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="file:inbox"/>
+  <setVariable name="document">
+    <simple>${body}</simple>
+  </setVariable>
+  <to uri="tika:detect"/>
+  <setVariable name="type">
+    <simple>${body}</simple>
+  </setVariable>
+  <setBody>
+    <variable>document</variable>
+  </setBody>
+  <choice>
+    <when>
+      <simple>${variable.type} == 'application/pdf'</simple>
+      <to uri="direct:pdf"/>
+    </when>
+    <when>
+      <simple>${variable.type} startsWith 'image/'</simple>
+      <to uri="direct:image"/>
+    </when>
+    <otherwise>
+      <log message="Not supported: ${file:name} is ${variable.type}"/>
+    </otherwise>
+  </choice>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: file:inbox
+      steps:
+        - setVariable:
+            name: document
+            expression:
+              simple:
+                expression: "${body}"
+        - to:
+            uri: tika:detect
+        - setVariable:
+            name: type
+            expression:
+              simple:
+                expression: "${body}"
+        - setBody:
+            expression:
+              variable:
+                expression: document
+        - choice:
+            when:
+              - expression:
+                  simple:
+                    expression: "${variable.type} == 'application/pdf'"
+                steps:
+                  - to:
+                      uri: direct:pdf
+              - expression:
+                  simple:
+                    expression: "${variable.type} startsWith 'image/'"
+                steps:
+                  - to:
+                      uri: direct:image
+            otherwise:
+              steps:
+                - log:
+                    message: "Not supported: ${file:name} is ${variable.type}"
+```
+
+Some types are only found with the module from the table above. Without `tika-parser-microsoft-module`, a Word file is `application/x-tika-ooxml`, as all new Office files are. A CSV file is `text/plain`, as it is not possible to see the difference from the content.
+
+## Settings of Tika
+
+-   `tikaConfigFile` is the path of a JSON file with settings for Tika, such as which parsers to use.
+    
+-   `tikaLoader` is a bean of the type `org.apache.tika.config.loader.TikaLoader`, when you need to do it in Java.
+    
+
+Without them, all endpoints share the default settings. Tika needs a moment to load them at the start.
+
+The body can be a file, a stream, a `byte[]` or a `String`. Something else, or no body, fails with an `InvalidPayloadException`.
 
 ## Configuring Options
 

@@ -2,18 +2,7 @@
 
 > For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
 
-The Debezium PostgreSQL component is wrapper around [Debezium](https://debezium.io/) using [Debezium Engine](https://debezium.io/documentation/reference/1.9/development/engine.html), which enables Change Data Capture from PostgreSQL database using Debezium without the need for Kafka or Kafka Connect.
-
-> **Note**
-> **Note on handling failures:** per [Debezium Embedded Engine](https://debezium.io/documentation/reference/1.9/development/engine.html#_handling_failures) documentation, the engines are actively recording source offsets and periodically flush these offsets to a persistent storage. Therefore, when the application is restarted or crashed, the engine will resume from the last recorded offset. This means that, at normal operation, your downstream routes will receive each event exactly once. However, in case of an application crash (not having a graceful shutdown), the application will resume from the last recorded offset, which may result in receiving duplicate events immediately after the restart. Therefore, your downstream routes should be tolerant enough of such a case and deduplicate events if needed.
->
-> Before the engine starts polling, the consumer health check reports the configured initial state (`DOWN` by default). It reports `UP` once the connector tasks have started and the engine enters its polling phase, even if no change events have arrived. This does not indicate that an initial snapshot has completed.
->
-> The consumer starts when the engine has started the connector tasks, which is before an initial snapshot is done, so a long snapshot does not delay the start. If the engine fails while it starts, for example because the connector cannot reach the database, the database is not set up for change data capture, or the offset store cannot be read, the consumer fails to start, and so does the route, with the error of Debezium as the cause. Debezium gives each task `internal.task.management.timeout.ms` (40 seconds by default, set with `additionalProperties.internal.task.management.timeout.ms`) to start, and the start waits that long for each task and once more for the connector; if the engine has not reported back by then, the route starts anyway, with a `WARN` in the log.
->
-> If the embedded engine stops with an error later, it is not restarted by default: the route stays started but receives no further events. The failure is reported to the consumer exception handler (with `bridgeErrorHandler=true`, to the error handler of the route) and turns the route health check `DOWN`, so it can be picked up by a readiness probe.
->
-> Set `restartOnFailure=true` to start a new engine `restartDelay` (10 seconds by default) after such a failure. It continues from the stored offsets, so events since the last saved offset are received again. It is tried again after each failure until it runs, or the route is stopped. Each failure is reported to the exception handler, and the health check stays `DOWN` until the new engine polls. An error while the route starts still fails the start.
+Your route gets a message for each row that is added, changed or deleted in a PostgreSQL database. Debezium reads the write-ahead log (WAL) of PostgreSQL for this.
 
 -   **Category**: Database
 -   **Use it as**: Consumer only (`from`)
@@ -57,68 +46,32 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## URI format
-
-```
-debezium-postgres:name[?options]
-```
-
 Jump to: [Endpoint Options](#_generated_endpoint) (152) | [Component Options](#_generated_component) (151) | [Message Headers](#_generated_headers) (7) | [Message Body](#_generated_body)
 
-For more information about configuration: [https://debezium.io/documentation/reference/0.10/operations/embedded.html#engine-properties](https://debezium.io/documentation/reference/0.10/operations/embedded.html#engine-properties) [https://debezium.io/documentation/reference/0.10/connectors/postgresql.html#connector-properties](https://debezium.io/documentation/reference/0.10/connectors/postgresql.html#connector-properties)
+> **Tip**
+> The page [Debezium](debezium-summary.md) is the same for all databases: what is in the message, how to get JSON, where the position is saved, and what happens when something goes wrong. Read it first.
 
-## Usage
+## Example
 
-### Message body
-
-If the message body is not `null` (in case of tombstones), it contains the state of the row after the event occurred. It is one of two formats:
-
--   `Struct`
-    
--   `Map` (if you use the included Type Converter from `Struct` to `Map`)
-    
-
-With the Debezium `ExtractNewRecordState` single message transformation (`additionalProperties.transforms=unwrap` and `additionalProperties.transforms.unwrap.type=io.debezium.transforms.ExtractNewRecordState`), the event is flattened to the row, and the body is that row as a `Struct`. The `CamelDebeziumOperation` header is then set only when the transformation adds the operation, with `additionalProperties.transforms.unwrap.add.fields=op` or `additionalProperties.transforms.unwrap.add.headers=op` (with the default `__` prefix).
-
-See below for more details.
-
-## Where the position is saved
-
-Debezium saves how far the connector got, so that after a restart it goes on from there. With the default `offsetStorage` (`org.apache.kafka.connect.storage.FileOffsetBackingStore`), the position is saved to the file of `offsetStorageFileName`. The file is created when it does not exist, but its folder must exist and be writable: the consumer fails when it starts otherwise, as without it nothing is saved and a restart sends everything again, the snapshot included. A relative name is in the folder the integration runs in, such as `data/offset-file-1.dat`.
-
-To save the position in a Kafka topic instead, such as for an integration that has no lasting disk, set `offsetStorage` to `org.apache.kafka.connect.storage.KafkaOffsetBackingStore`, with `offsetStorageTopic`, `offsetStoragePartitions`, `offsetStorageReplicationFactor` and the Kafka brokers as `additionalProperties.bootstrap.servers`. The Kafka clients of the offset store take their other settings from `additionalProperties` too, such as `additionalProperties.security.protocol=SASL_SSL`, `additionalProperties.sasl.mechanism=PLAIN` and `additionalProperties.sasl.jaas.config=…​` for a broker that requires authentication. The options of the [Kafka](kafka-component.md) component (`camel.component.kafka.*`) do not apply to Debezium.
-
-## Examples
-
-### Consuming events
-
-Here is a basic route that you can use to listen to Debezium events from PostgreSQL connector.
+This route writes each change of the table `orders` into the log:
 
 **Java**
 
 ```java
-from("debezium-postgres:dbz-test-1?offsetStorageFileName=data/offset-file-1.dat&databaseHostname=localhost&databaseUser=debezium&databasePassword=dbz&topicPrefix=my-app-connector&schemaHistoryInternalFileFilename=data/history-file-1.dat")
-    .log("Event received from Debezium : ${body}")
-    .log("    with this identifier ${headers.CamelDebeziumIdentifier}")
-    .log("    with these source metadata ${headers.CamelDebeziumSourceMetadata}")
-    .log("    the event occurred upon this operation '${headers.CamelDebeziumOperation}'")
-    .log("    on this database '${headers.CamelDebeziumSourceMetadata[db]}' and this table '${headers.CamelDebeziumSourceMetadata[table]}'")
-    .log("    with the key ${headers.CamelDebeziumKey}")
-    .log("    the previous value is ${headers.CamelDebeziumBefore}");
+from("debezium-postgres:orders?tableIncludeList=public.orders"
+    + "&slotName=orders"
+    + "&offsetStorageFileName=data/orders.dat")
+    .log("${header.CamelDebeziumOperation}: ${body}");
 ```
 
 **XML**
 
 ```xml
 <route>
-  <from uri="debezium-postgres:dbz-test-1?offsetStorageFileName=data/offset-file-1.dat&amp;databaseHostname=localhost&amp;databaseUser=debezium&amp;databasePassword=dbz&amp;topicPrefix=my-app-connector&amp;schemaHistoryInternalFileFilename=data/history-file-1.dat"/>
-  <log message="Event received from Debezium : ${body}"/>
-  <log message="    with this identifier ${headers.CamelDebeziumIdentifier}"/>
-  <log message="    with these source metadata ${headers.CamelDebeziumSourceMetadata}"/>
-  <log message="    the event occurred upon this operation '${headers.CamelDebeziumOperation}'"/>
-  <log message="    on this database '${headers.CamelDebeziumSourceMetadata[db]}' and this table '${headers.CamelDebeziumSourceMetadata[table]}'"/>
-  <log message="    with the key ${headers.CamelDebeziumKey}"/>
-  <log message="    the previous value is ${headers.CamelDebeziumBefore}"/>
+  <from uri="debezium-postgres:orders?tableIncludeList=public.orders&amp;
+             slotName=orders&amp;
+             offsetStorageFileName=data/orders.dat"/>
+  <log message="${header.CamelDebeziumOperation}: ${body}"/>
 </route>
 ```
 
@@ -127,52 +80,110 @@ from("debezium-postgres:dbz-test-1?offsetStorageFileName=data/offset-file-1.dat&
 ```yaml
 - route:
     from:
-      uri: debezium-postgres:dbz-test-1
+      uri: debezium-postgres:orders
       parameters:
-        offsetStorageFileName: data/offset-file-1.dat
-        databaseHostname: localhost
-        databaseUser: debezium
-        databasePassword: dbz
-        topicPrefix: my-app-connector
-        schemaHistoryInternalFileFilename: data/history-file-1.dat
+        tableIncludeList: public.orders
+        slotName: orders
+        offsetStorageFileName: data/orders.dat
       steps:
         - log:
-            message: "Event received from Debezium : ${body}"
-        - log:
-            message: "    with this identifier ${headers.CamelDebeziumIdentifier}"
-        - log:
-            message: "    with these source metadata ${headers.CamelDebeziumSourceMetadata}"
-        - log:
-            message: "    the event occurred upon this operation '${headers.CamelDebeziumOperation}'"
-        - log:
-            message: "    on this database '${headers.CamelDebeziumSourceMetadata[db]}' and this table '${headers.CamelDebeziumSourceMetadata[table]}'"
-        - log:
-            message: "    with the key ${headers.CamelDebeziumKey}"
-        - log:
-            message: "    the previous value is ${headers.CamelDebeziumBefore}"
+            message: "${header.CamelDebeziumOperation}: ${body}"
 ```
 
-By default, the component will emit the events in the body and `CamelDebeziumBefore` header as [`Struct`](https://kafka.apache.org/22/javadoc/org/apache/kafka/connect/data/Struct.html) data type, the reasoning behind this, is to perceive the schema information in case is needed. However, the component as well contains a [Type Converter](../../manual/type-converter.md) that converts from default output type of [`Struct`](https://kafka.apache.org/22/javadoc/org/apache/kafka/connect/data/Struct.html) to `Map` in order to leverage Camel’s rich [Data Format](../../manual/data-format.md) types which many of them work out of box with `Map` data type. To use it, you can either add `Map.class` type when you access the message (e.g., `exchange.getIn().getBody(Map.class)`), or you can convert the body always to `Map` from the route builder by adding `.convertBodyTo(Map.class)` to your Camel Route DSL after `from` statement.
+How to connect goes into `application.properties`:
 
-We mentioned above the schema, which can be used in case you need to perform advance data transformation and the schema is needed for that. If you choose not to convert your body to `Map`, you can obtain the schema information as [`Schema`](https://kafka.apache.org/22/javadoc/org/apache/kafka/connect/data/Schema.html) type from `Struct` like this:
-
-_Java-only: accessing the Struct schema from a processor_
-
-```java
-from("debezium-postgres:dbz-test")
-    .process(exchange -> {
-        final Struct bodyValue = exchange.getIn().getBody(Struct.class);
-        final Schema schemaValue = bodyValue.schema();
-
-        log.info("Body value is : {}", bodyValue);
-        log.info("With Schema : {}", schemaValue);
-        log.info("And fields of : {}", schemaValue.fields());
-        log.info("Field name has `{}` type", schemaValue.field("name").schema());
-    });
+```properties
+camel.component.debezium-postgres.database-hostname = localhost
+camel.component.debezium-postgres.database-port = 5432
+camel.component.debezium-postgres.database-dbname = shop
+camel.component.debezium-postgres.database-user = debezium
+camel.component.debezium-postgres.database-password = {{env:DB_PASSWORD}}
+camel.component.debezium-postgres.plugin-name = pgoutput
+camel.component.debezium-postgres.publication-name = orders_pub
+camel.component.debezium-postgres.topic-prefix = shop
 ```
 
 > **Important**
-> This component is a thin wrapper around Debezium Engine as mentioned. Therefore, before using this component in production, you need to understand how Debezium works and how configurations can reflect the expected behavior. This is especially true in regard to [handling failures](https://debezium.io/documentation/reference/1.9/operations/embedded.html#_handling_failures).
+> Always set `pluginName=pgoutput`. The default of Debezium is `decoderbufs`, which a normal PostgreSQL does not have. The route then fails with `library "decoderbufs" may not be used as an output plugin`.
+
+## Prepare the Database
+
+First, tell PostgreSQL to write enough into its log. This needs a restart of the server:
+
+```sql
+ALTER SYSTEM SET wal_level = 'logical';
+```
+
+Then create a user, and a _publication_ with the tables that you want to watch:
+
+```sql
+CREATE USER debezium WITH REPLICATION PASSWORD 'secret';
+GRANT SELECT ON orders TO debezium;
+CREATE PUBLICATION orders_pub FOR TABLE orders;
+```
+
+When something is missing, the route does not start, and the log has one of these errors:
+
+ 
+| Error | What is missing |
+| --- | --- |
+| `logical decoding requires "wal_level" >= "logical"` | The setting, or the restart of the server |
+| `permission denied for database` | The publication. Debezium then tries to make one for all tables, which only an administrator may do |
+| `library "decoderbufs" may not be used as an output plugin` | `pluginName=pgoutput` |
+
+## Replication Slots and the Disk
+
+At the first start, Debezium makes a _replication slot_ with the name from `slotName`. It tells PostgreSQL to keep the log until you have read it. So no change is lost while your application is stopped.
+
+> **Warning**
+> PostgreSQL keeps the log for a slot without a limit by default, and the disk gets full. When you no longer need the route, delete its slot.
+
+```sql
+SELECT slot_name, active, pg_size_pretty(
+  pg_wal_lsn_diff(pg_current_wal_lsn(), restart_lsn)) AS waiting
+FROM pg_replication_slots;
+
+SELECT pg_drop_replication_slot('orders');
+```
+
+-   Each route needs its own `slotName`. The default is `debezium` for all. When two use the same one, the second one waits and gets no changes, without an error.
+    
+-   When other tables change a lot, and yours does not, the log grows too, as the slot does not move on. Set `heartbeatIntervalMs=60000` then.
+    
+
+## The Row Before the Change
+
+By default, PostgreSQL does not write the old row into its log. So `CamelDebeziumBefore` is empty for a changed row, and has only the primary key for a deleted one. To get the whole row, run this for the table:
+
+```sql
+ALTER TABLE orders REPLICA IDENTITY FULL;
+```
+
+This makes the log bigger.
+
+## The File
+
+Debezium saves its position in the file of `offsetStorageFileName`. Keep it, also in a container. The folder must exist before you start. See [Where the Position Is Saved](debezium-summary.md#_where_the_position_is_saved) for what happens when it is lost, and for how to use Kafka instead.
+
+## Try It
+
+Start PostgreSQL on your machine with the right setting:
+
+```bash
+docker run -d --name postgres -p 5432:5432 \
+  -e POSTGRES_PASSWORD=root -e POSTGRES_DB=shop postgres:17 -c wal_level=logical
+
+docker exec -it postgres psql -U postgres shop
+```
+
+```sql
+CREATE TABLE orders (id SERIAL PRIMARY KEY, product VARCHAR(50), amount INT);
+INSERT INTO orders (product, amount) VALUES ('bike', 1);
+```
+
+Create the user and the publication from above, and the folder `data`, and run the route. You see the row with the operation `r`. Then change something, and it comes at once.
+
+Debezium explains all the details, such as the type of each column, on its page for [PostgreSQL](https://debezium.io/documentation/reference/3.8/connectors/postgresql.html).
 
 ## Configuring Options
 

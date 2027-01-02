@@ -1,0 +1,148 @@
+# OpenAI - Images
+
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
+[Back to OpenAI](../openai-component.md)
+
+Make a picture from a description, or change a picture that you have.
+
+## Make a Picture
+
+**Java**
+
+```java
+from("direct:picture")
+    .to("openai:image-generation?imageModel=gpt-image-2.6-flare"
+        + "&imageSize=1024x1024")
+    .to("file:pictures?fileName=lamp.png");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="direct:picture"/>
+  <to uri="openai:image-generation?imageModel=gpt-image-2.6-flare&amp;
+           imageSize=1024x1024"/>
+  <to uri="file:pictures?fileName=lamp.png"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:picture
+      steps:
+        - to:
+            uri: openai:image-generation
+            parameters:
+              imageModel: gpt-image-2.6-flare
+              imageSize: 1024x1024
+        - to:
+            uri: file:pictures
+            parameters:
+              fileName: lamp.png
+```
+
+Send, for example, `Photo of a red desk lamp on a white background`. The body is then the picture, as bytes.
+
+ 
+| Option | What it does |
+| --- | --- |
+| `imageModel` | `gpt-image-2.6-flare` is fast. `gpt-image-2.6-sunburst` takes longer, and is better for small details and for text in the picture |
+| `imageSize` | `1024x1024`, `1536x1024`, `1024x1536` or `auto` |
+| `imageQuality` | `low`, `medium`, `high` or `auto`. A better one costs more |
+| `imageOutputFormat` | `png`, `jpeg` or `webp`. For the last two, `imageOutputCompression` makes the file smaller |
+| `imageBackground` | `transparent` or `opaque`. For `transparent`, take `png` or `webp` |
+| `imageCount` | Up to 10 pictures. With more than one, the body is a `List` |
+
+-   When the body has something else, put the description into the option `imagePrompt` or the header `CamelOpenAIImagePrompt`
+    
+-   A picture takes many seconds, and a good one takes longer
+    
+-   The header `CamelOpenAIImageTotalTokens` tells what it costs
+    
+
+## Change a Picture
+
+The body is the picture, so the description is an option or a header:
+
+**Java**
+
+```java
+from("file:products")
+    .to("openai:image-edit?imageModel=gpt-image-2.6-sunburst"
+        + "&imagePrompt=Put a red banner with the word SALE on top")
+    .to("file:sale");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="file:products"/>
+  <to uri="openai:image-edit?imageModel=gpt-image-2.6-sunburst&amp;
+           imagePrompt=Put a red banner with the word SALE on top"/>
+  <to uri="file:sale"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: file:products
+      steps:
+        - to:
+            uri: openai:image-edit
+            parameters:
+              imageModel: gpt-image-2.6-sunburst
+              imagePrompt: Put a red banner with the word SALE on top
+        - to:
+            uri: file:sale
+```
+
+-   Send a `List` to use up to 16 pictures, for example to put a product into a room
+    
+-   To change only a part, send a mask in the header `CamelOpenAIImageMask`. It is a `png` of the same size, and transparent where the picture may change
+    
+-   The picture must be `png`, `jpeg` or `webp`. Camel sees this by the name of the file or its content type. **Bytes without both are sent as `png`**, so set the header `CamelOpenAIMediaType`, such as `image/jpeg`
+    
+
+## Other Servers
+
+Some options are only for other servers with the API of OpenAI, set with `baseUrl`. OpenAI refuses or ignores them: `imageResponseFormat`, `imageStyle`, `imageInputFidelity`, and `hd` and `standard` for `imageQuality`.
+
+With `imageResponseFormat=url`, such a server sends an address and not the picture. The body is then this address, as a text.
+
+## The exact rules
+
+The rest of the page is for looking up.
+
+## How the Type of a Picture Is Found
+
+The API validates the upload on the content type of the multipart part and accepts only `image/png`, `image/jpeg` and `image/webp`. That content type is resolved in this order:
+
+1.  the MIME type detected as described in [the component MIME type detection](../openai-component.md) — the `CamelOpenAIMediaType` header, then the content type headers set by the object storage components, then `Content-Type`, then `CamelFileContentType`, then the file name;
+    
+2.  the extension of the body, when the body is a `File` or `Path`;
+    
+3.  `image/png`.
+    
+
+Anything that resolves to a type the API does not accept, such as the `text/plain` that a bare `byte[]` body would otherwise be sent as, falls back to `image/png` rather than being passed through.
+
+The multipart file name is kept consistent with that content type: the `CamelFileNameOnly` header when it has an extension, otherwise the name of a `File` or `Path` body, otherwise `image.<ext>`.
+
+That means an image arriving from `file:` or from an object storage component needs no extra configuration. A `byte[]` body of a JPEG or WebP image needs either `CamelFileNameOnly`, `Content-Type` or the `CamelOpenAIMediaType` header, or it will be uploaded as PNG.
+
+## The Answer
+
+A single image becomes the message body directly, and several images become a `List`, so the common case does not force routes to unwrap a one-element list. Images returned as base64 are decoded into `byte[]`, and images returned as URLs stay as `String`.
+
+Set `storeFullResponse=true` to keep the complete SDK response in the `CamelOpenAIImageResponse` exchange property.
+
+The `Content-Type` header is only set when the body is bytes. It comes from the answer, else from `imageOutputFormat`, else it is `image/png`.

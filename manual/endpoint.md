@@ -231,6 +231,16 @@ With only `&`, the file is not valid XML, and the error is:
 The reference to entity "delay" must end with the ';' delimiter.
 ```
 
+A long URI can have several lines. Start the new line **after** the `&amp;`:
+
+```xml
+<from uri="file:data/inbox?delete=true&amp;
+           delay=5000&amp;
+           include=.*[.]csv"/>
+```
+
+When the `&amp;` is at the start of the next line, the spaces before it become a part of the value, and the option gets a wrong value, such as `true` with spaces after it.
+
 ## Many different endpoints
 
 Camel creates an endpoint once, and uses it again for each message. The endpoints of the routes stay until the application stops. For addresses that depend on the message, such as with `toD`, Camel keeps the last 1000. To change this:

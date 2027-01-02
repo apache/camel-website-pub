@@ -2,9 +2,7 @@
 
 > For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
 
-The AI Resource component exposes Camel routes as read-only resources that an AI client can fetch by uri. Where [AI Tool](ai-tool-component.md) models an action the model decides to invoke, a resource models content the client reads: a configuration file, a report on S3, a document on an FTP server.
-
-Today the only adapter reading this registry is [camel-mcp-server](others/mcp-server.md), which publishes the selected resources over MCP `resources/list` and `resources/read`.
+Give AI applications something to read, such as a price list, a report or a configuration. They find it through the [MCP Server](others/mcp-server.md), and the user or the application decides to open it. When the _model_ should decide, or when something is done, use an [AI Tool](ai-tool-component.md).
 
 -   **Category**: AI
 -   **Use it as**: Consumer only (`from`)
@@ -46,44 +44,28 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## URI format
-
-```
-ai-resource:resourceName?resourceUri=uri[&options]
-```
-
 Jump to: [Endpoint Options](#_generated_endpoint) (10) | [Component Options](#_generated_component) (9) | [Message Headers](#_generated_headers) (2) | [Message Body](#_generated_body)
 
-Where **resourceName** is the human-readable label shown in resource listings, and **resourceUri** is the address clients use to read the resource. The uri must be unique within each tag, or within the default pool for a resource without tags. For a family of resources, use `uriTemplate` instead of `resourceUri`; the two options are mutually exclusive.
+## Example
 
-A `uriTemplate` follows RFC 6570 level 1: each variable must occupy an entire path segment, for example `crm://customers/{id}`. Variables do not match across `/` separators. A concrete variable must use RFC 3986 `pchar` characters (including well-formed percent-encoded octets); raw query/fragment characters, controls and malformed percent escapes do not match. Nor does a value that, once percent-decoded, is a `.` or `..` dot segment or contains one between `/` or `\` separators, such as `..`, `%2e%2e` or `..%2F..%2Fetc%2Fpasswd`. A segment counts up to its first `;`, because servers such as Tomcat drop path parameters before resolving dot segments, so `..;x` and `%2e%2e%3b` do not match either. The route still receives the value verbatim, percent-encoding included. Fixed resources take precedence over a matching template when the same concrete URI is read. Tagged templates in one CamelContext must not overlap, even when they belong to different tags; a conflicting route fails startup rather than depending on registration order. A fixed `resourceUri` must not contain raw `{` or `}`; use `uriTemplate` for variable paths.
-
-## Usage
-
-A resource read carries no arguments: the route is invoked with an empty message body (see [Caller identity](#_caller_identity) for the exchange properties that identify the caller) and its message body is the content returned to the client. Retrieval therefore uses whatever Camel already offers for reading on demand: a producer with a read operation (`aws2-s3` with `operation=getObject`), or `pollEnrich` for the polling components (`file`, `ftp`, `sftp`), whose producers write rather than read.
-
-Always give `pollEnrich` an explicit `timeout` - it is a parameter of the EIP, not an endpoint option. It defaults to `-1`, which waits until a message is available and parks the route thread for good when the file is not there. The client is still answered - the read returns a timeout error after `camel.server.mcp-resource-timeout` - but the route stays blocked. Note also that `noop=true` implies `idempotent=true`, so `idempotent=false` is what keeps the same file readable on every request.
-
-### Textual resource
+This route gives the file `prices.json` to clients:
 
 **Java**
 
 ```java
-from("ai-resource:app_config"
-    + "?resourceUri=camel:///config/app.json"
-    + "&tags=crm"
-    + "&description=Current application configuration"
-    + "&mimeType=application/json")
-    .pollEnrich("file:config?fileName=app.json&noop=true&idempotent=false", 5000);
+from("ai-resource:prices?tags=shop&resourceUri=shop:///prices"
+    + "&mimeType=application/json&description=The price list")
+    .pollEnrich("file:data?fileName=prices.json&noop=true&idempotent=false", 5000);
 ```
 
 **XML**
 
 ```xml
 <route>
-  <from uri="ai-resource:app_config?resourceUri=camel:///config/app.json&amp;tags=crm&amp;description=Current application configuration&amp;mimeType=application/json"/>
+  <from uri="ai-resource:prices?tags=shop&amp;resourceUri=shop:///prices&amp;
+             mimeType=application/json&amp;description=The price list"/>
   <pollEnrich timeout="5000">
-    <constant>file:config?fileName=app.json&amp;noop=true&amp;idempotent=false</constant>
+    <constant>file:data?fileName=prices.json&amp;noop=true&amp;idempotent=false</constant>
   </pollEnrich>
 </route>
 ```
@@ -93,61 +75,168 @@ from("ai-resource:app_config"
 ```yaml
 - route:
     from:
-      uri: ai-resource:app_config
+      uri: ai-resource:prices
       parameters:
-        resourceUri: "camel:///config/app.json"
-        tags: crm
-        description: "Current application configuration"
+        tags: shop
+        resourceUri: shop:///prices
         mimeType: application/json
+        description: The price list
       steps:
         - pollEnrich:
-            timeout: "5000"
+            timeout: 5000
             expression:
               constant:
-                expression: "file:config?fileName=app.json&noop=true&idempotent=false"
+                expression: "file:data?fileName=prices.json&noop=true&idempotent=false"
 ```
 
-### Templated resource
+```properties
+camel.server.mcp-enabled = true
+camel.server.mcp-tags = shop
+```
 
-Use `uriTemplate` when one route serves a family of client-addressable resources. The example below exposes `crm://customers/{id}` and makes the concrete URI and captured variable available to the route:
+-   The route runs each time that a client reads, and its body is the content
+    
+-   You choose the address in `resourceUri`. It does not need to exist anywhere, but must be unique
+    
+-   **Always set a `timeout` for `pollEnrich`**. Without it, the route waits forever when the file is missing
+    
+-   `idempotent=false` is needed to read the same file again
+    
+-   A resource without `tags` is never shown to clients
+    
+
+## One Route for Many Addresses
+
+With `uriTemplate`, a part of the address is free. Here, a client can read `shop:///orders/42`:
+
+**Java**
 
 ```java
-from("ai-resource:customer?uriTemplate=crm://customers/{id}&tags=crm")
-    .process(exchange -> {
-        String customerId = exchange.getMessage().getHeader(
-            "CamelAiResourceTemplateVariable.id", String.class);
-        String requestedUri = exchange.getMessage().getHeader("CamelAiResourceUri", String.class);
-        // Validate customerId against the application's identifier rules before using it.
-        exchange.getMessage().setBody("Customer " + customerId + " requested as " + requestedUri);
-    });
+from("ai-resource:order?tags=shop&uriTemplate=shop:///orders/{id}"
+    + "&mimeType=text/plain")
+    .choice()
+        .when(simple("${header[CamelAiResourceTemplateVariable.id]} regex '[0-9]{1,8}'"))
+            .setBody(simple("Order ${header[CamelAiResourceTemplateVariable.id]} is on its way"))
+        .otherwise()
+            .setBody(constant("There is no such order"))
+    .end();
 ```
 
-For each template read, Camel sets `CamelAiResourceUri` to the concrete URI sent by the client and sets one header per variable using the prefix `CamelAiResourceTemplateVariable.` followed by the variable name. Variable values are passed as raw strings; percent-encoding is retained. These values are untrusted client input. Validate them against an allowlist or strict format before using them to build file paths, database queries or downstream URIs. Do not treat them as Camel property placeholders or evaluate them as expressions.
+**XML**
 
-### Binary resource
+```xml
+<route>
+  <from uri="ai-resource:order?tags=shop&amp;
+             uriTemplate=shop:///orders/{id}&amp;mimeType=text/plain"/>
+  <choice>
+    <when>
+      <simple>${header[CamelAiResourceTemplateVariable.id]} regex '[0-9]{1,8}'</simple>
+      <setBody>
+        <simple>Order ${header[CamelAiResourceTemplateVariable.id]} is on its way</simple>
+      </setBody>
+    </when>
+    <otherwise>
+      <setBody>
+        <constant>There is no such order</constant>
+      </setBody>
+    </otherwise>
+  </choice>
+</route>
+```
 
-The `mimeType` decides how the route body is read. Types denoting text are converted to a string: any `text` subtype, a `+json`, `+xml` or `+yaml` suffix, and `application/json`, `xml`, `yaml`, `x-yaml`, `javascript`, `ecmascript`, `sql`, `graphql` and `x-www-form-urlencoded`. Every other type is read as `byte[]` and delivered to the client as a Base64 blob.
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: ai-resource:order
+      parameters:
+        tags: shop
+        uriTemplate: shop:///orders/{id}
+        mimeType: text/plain
+      steps:
+        - choice:
+            when:
+              - expression:
+                  simple:
+                    expression: "${header[CamelAiResourceTemplateVariable.id]} regex '[0-9]{1,8}'"
+                steps:
+                  - setBody:
+                      expression:
+                        simple:
+                          expression: "Order ${header[CamelAiResourceTemplateVariable.id]} is on its way"
+            otherwise:
+              steps:
+                - setBody:
+                    expression:
+                      constant:
+                        expression: There is no such order
+```
+
+-   **The value is what the client sent.** Check it, as in the example, before you use it for a file name, a query or an address
+    
+-   It is not decoded, so a space is `%20`. The whole address is in the header `CamelAiResourceUri`
+    
+-   A variable stands for a whole part between two `/`. A value with `..` does not match
+    
+-   When a fixed `resourceUri` fits too, it wins. Two templates that fit to the same address stop the start
+    
+
+## Pictures, PDF and Other Files
+
+The `mimeType` says what the content is. Text types, such as `text/plain`, JSON, XML and YAML, go as text. All others go as bytes:
+
+**Java**
 
 ```java
-from("ai-resource:latest_report"
-    + "?resourceUri=s3://reports/latest.pdf"
-    + "&tags=crm"
-    + "&description=Latest sales report"
-    + "&mimeType=application/pdf")
-    .to("aws2-s3://reports?keyName=latest.pdf&operation=getObject");
+from("ai-resource:report?tags=shop&resourceUri=shop:///report"
+    + "&mimeType=application/pdf"
+    + "&description=The sales report of this month")
+    .to("aws2-s3:reports?keyName=latest.pdf&operation=getObject");
 ```
 
-## Tags and exposure
+**XML**
 
-Tags group resources so that an adapter can select which ones to expose. A resource without tags goes into a default pool that `camel-mcp-server` never exposes: crossing the boundary to a remote client is an explicit per-route opt-in. See the [MCP server](others/mcp-server.md) documentation for how the tag patterns are configured.
+```xml
+<route>
+  <from uri="ai-resource:report?tags=shop&amp;resourceUri=shop:///report&amp;
+             mimeType=application/pdf&amp;
+             description=The sales report of this month"/>
+  <to uri="aws2-s3:reports?keyName=latest.pdf&amp;operation=getObject"/>
+</route>
+```
 
-## Caller identity
+**YAML**
 
-When the [MCP server](others/mcp-server.md) of Camel Main or Camel JBang serves a resource to an authenticated MCP client, the route receives the caller as exchange properties, as an `ai-tool` route does: `CamelAiToolSecurityPrincipalName` (the caller name), `CamelAiToolSecurityPrincipalRoles` (the caller roles, when the token carries them), `CamelMcpSecurityPrincipal` (the raw principal) and, with OAuth, `CamelMcpOAuthSubject`, `CamelMcpOAuthScopes` and `CamelMcpOAuthClaims` of the validated token. A route that serves data per caller, such as `crm://customers/{id}`, checks these properties before it reads, and throws an exception to refuse; the client then receives a generic read error. Take the caller from these properties only, never from the URI or the template variables, which come from the client. Without an authenticated caller, as over stdio, the properties are not set. The resource has no `allowedRoles` or `authorizationPolicy` option.
+```yaml
+- route:
+    from:
+      uri: ai-resource:report
+      parameters:
+        tags: shop
+        resourceUri: shop:///report
+        mimeType: application/pdf
+        description: The sales report of this month
+      steps:
+        - to:
+            uri: aws2-s3:reports
+            parameters:
+              keyName: latest.pdf
+              operation: getObject
+```
 
-## Lifecycle
+## Good to Know
 
-A resource is registered when its route starts or resumes and deregistered when the route stops or suspends. Adapters that support it turn those events into `notifications/resources/list_changed`, so clients see the resource list follow the routes.
+-   When the client has logged in, the exchange properties `CamelAiToolSecurityPrincipalName` and `CamelAiToolSecurityPrincipalRoles` tell who it is. Look only there, and never at a value of the client. To refuse, throw an exception. See [Who Is the Caller](others/mcp-server-security.md#_who_is_the_caller)
+    
+-   When the route fails, the client gets a general error. The reason is in your log
+    
+-   After 20 seconds, the client gets an error. Change it with `camel.server.mcp-resource-timeout`
+    
+-   When the route starts or stops, connected clients are told that the list has changed
+    
+-   The content goes to the model. Text from outside can try to give the model orders
+    
 
 ## Configuring Options
 

@@ -2,7 +2,7 @@
 
 > For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
 
-The Neo4j component provides support for Neo4j graph database.
+Store, find and delete nodes in a [Neo4j](https://neo4j.com) graph database, run Cypher queries, and use Neo4j as a vector database for AI.
 
 -   **Category**: Database, AI
 -   **Use it as**: Producer only (`to`)
@@ -38,17 +38,85 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## URI format
-
-```
-neo4j:name[?options]
-```
-
 Jump to: [Endpoint Options](#_generated_endpoint) (19) | [Component Options](#_generated_component) (20) | [Message Headers](#_generated_headers) (12) | [Message Body](#_generated_body)
 
-Where **name** is the database name.
+## Example
 
-The `operation` option of the endpoint, or the `CamelNeo4jOperation` header, selects the operation, such as `neo4j:test?operation=RETRIEVE_NODES`. The header, when set, wins over the option, so one endpoint can also run several operations. Without either, the producer fails.
+The first route stores a user, and the second one finds it by its name:
+
+**Java**
+
+```java
+from("direct:create")
+    .to("neo4j:neo4j?operation=CREATE_NODE&label=User&alias=u");
+
+from("direct:find")
+    .setHeader("CamelNeo4jMatchProperties")
+        .groovy("groovy.json.JsonOutput.toJson([name: body])")
+    .to("neo4j:neo4j?operation=RETRIEVE_NODES&label=User&alias=u")
+    .log("Found ${body}");
+```
+
+**XML**
+
+```xml
+<routes>
+  <route>
+    <from uri="direct:create"/>
+    <to uri="neo4j:neo4j?operation=CREATE_NODE&amp;label=User&amp;alias=u"/>
+  </route>
+  <route>
+    <from uri="direct:find"/>
+    <setHeader name="CamelNeo4jMatchProperties">
+      <groovy>groovy.json.JsonOutput.toJson([name: body])</groovy>
+    </setHeader>
+    <to uri="neo4j:neo4j?operation=RETRIEVE_NODES&amp;label=User&amp;alias=u"/>
+    <log message="Found ${body}"/>
+  </route>
+</routes>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:create
+      steps:
+        - to:
+            uri: neo4j:neo4j
+            parameters:
+              operation: CREATE_NODE
+              label: User
+              alias: u
+
+- route:
+    from:
+      uri: direct:find
+      steps:
+        - setHeader:
+            name: CamelNeo4jMatchProperties
+            expression:
+              groovy:
+                expression: "groovy.json.JsonOutput.toJson([name: body])"
+        - to:
+            uri: neo4j:neo4j
+            parameters:
+              operation: RETRIEVE_NODES
+              label: User
+              alias: u
+        - log:
+            message: "Found ${body}"
+```
+
+Send the JSON `{"name": "Alice", "age": 30}` to the first route, and then `Alice` to the second one. The log shows `Found [{name=Alice, age=30}]`.
+
+-   The name after `neo4j:` is the database. `neo4j` is the one that a new server has
+    
+-   `label` is the kind of node, here `User`. `alias` is only the name of the variable in the query that Camel makes, so any letter will do
+    
+-   `groovy` makes correct JSON, also when a name has quotes in it. It needs the dependency `camel-groovy`
+    
 
 ## Connect and log in
 
@@ -60,264 +128,63 @@ camel.component.neo4j.username = neo4j
 camel.component.neo4j.password = {{env:NEO4J_PASSWORD}}
 ```
 
-For TLS, use `neo4j+s://` in the address.
-
-There are two other ways to log in: `token` for single sign-on, and `kerberosAuthTicket`. When several are set, `kerberosAuthTicket` wins, then `token`.
-
-With a wrong password, the route starts, and the first message fails: `The client is unauthorized due to authentication failure`.
-
-## Graph database usage - simple operations
-
-### Create a Node
-
-To create a node in a database named `test`, define the body as a string containing the JSON body. Use the operation `CREATE_NODE`. The URI endpoint should contain also specify the label and the alias. A message without a body fails with an `InvalidPayloadException`.
-
-_Java-only: ProducerTemplate test API_
-
-```java
-var body = "{\"name\": \"Alice\", \"email\": \"alice@example.com\", \"age\": 30}";
-
-Exchange result = fluentTemplate.to("neo4j:test?alias=u1&label=User")
-        .withBodyAs(body, String.class)
-        .withHeader("CamelNeo4jOperation", Neo4Operation.CREATE_NODE)
-        .request(Exchange.class);
-```
-
-### Create a Node with properties
-
-To create a node in a database named `test` with properties, define the body as a Map containing the properties and values. Use the operation `CREATE_NODE`. The URI endpoint should contain also specify the label and the alias.
-
-_Java-only: ProducerTemplate test API with \`Map.of()\`_
-
-```java
-Map<String, Object> params = Map.of(
-        "name", "Bob",
-        "email", "bob@example.com",
-        "age", 25);
-
-Exchange result = fluentTemplate.to("neo4j:test?alias=u2&label=User")
-        .withBodyAs(params, Map.class)
-        .withHeader("CamelNeo4jOperation", Neo4Operation.CREATE_NODE)
-        .request(Exchange.class);
-```
-
-### Retrieve Node
-
-To retrieve a node in a database named `test`. Define the header `CamelNeo4jMatchProperties` as a JSON object with the properties to match. Use the operation `RETRIEVE_NODES`. The URI endpoint should also specify the label and the alias. The response is a List of Map<String, Object>. Each map represents the list of properties of a single node.
-
-_Java-only: ProducerTemplate test API_
-
-```java
-Exchange result = fluentTemplate.to("neo4j:test?alias=u&label=User")
-        .withHeader("CamelNeo4jOperation", Neo4Operation.RETRIEVE_NODES)
-        .withHeader("CamelNeo4jMatchProperties", "{\"name\": \"Alice\"}")
-        .request(Exchange.class);
-```
-
-To retrieve all nodes with label=`User`, use the same request without specifying any `CamelNeo4jMatchProperties`.
-
-_Java-only: ProducerTemplate test API_
-
-```java
-Exchange result = fluentTemplate.to("neo4j:test?alias=u&label=User")
-        .withHeader("CamelNeo4jOperation", Neo4Operation.RETRIEVE_NODES)
-        .request(Exchange.class);
-```
-
-### Delete Node
-
-To delete a node in a database named `test`. Define the header `CamelNeo4jMatchProperties` as a JSON object with the properties to match. Use the operation `DELETE_NODE`. The URI endpoint should also specify the label and the alias.
-
-_Java-only: ProducerTemplate test API_
-
-```java
-Exchange result = fluentTemplate.to("neo4j:test?alias=u&label=User")
-        .withHeader("CamelNeo4jOperation", Neo4Operation.DELETE_NODE)
-        .withHeader("CamelNeo4jMatchProperties", "{\"name\": \"Alice\"}")
-        .request(Exchange.class);
-```
-
-### Delete Node with relationships
-
-If a node has relationships, it won’t be deleted unless we either delete the relationships or delete it with detached relationships. To delete a node with detached relationships, set the option `detachRelationship` to `true`.
-
-_Java-only: ProducerTemplate test API_
-
-```java
-Exchange result = fluentTemplate.to("neo4j:test?alias=u&label=User&detachRelationship=true")
-        .withHeader("CamelNeo4jOperation", Neo4Operation.DELETE_NODE)
-        .withHeader("CamelNeo4jMatchProperties", "{\"name\": \"Alice\"}")
-        .request(Exchange.class);
-```
-
-### The operations in a route
-
-In a route, the `operation` option or the `CamelNeo4jOperation` header selects the operation. The first route below creates a node from a JSON body, and the second finds the nodes whose `name` is the message body:
-
-```yaml
-- route:
-    from:
-      uri: direct:createUser
-      steps:
-        - setHeader:
-            name: CamelNeo4jOperation
-            expression:
-              constant:
-                expression: CREATE_NODE
-        - to:
-            uri: neo4j:test
-            parameters:
-              alias: u1
-              label: User
-- route:
-    from:
-      uri: direct:findUser
-      steps:
-        - setHeader:
-            name: CamelNeo4jOperation
-            expression:
-              constant:
-                expression: RETRIEVE_NODES
-        - setHeader:
-            name: CamelNeo4jMatchProperties
-            expression:
-              simple:
-                expression: '{"name": "${body}"}'
-        - to:
-            uri: neo4j:test
-            parameters:
-              alias: u
-              label: User
-        - log:
-            message: "Found: ${body}"
-```
-
-## Graph database usage - use Cypher Queries
-
-### Create / Delete Nodes with a Cypher query
-
-To create or delete nodes with a Cypher query in a database named `test`, set the Cypher query in the body. Use the operation `ADD_OR_DELETE_NODE_WITH_CYPHER_QUERY`. The operation can be used too to create multiple nodes and relationships between nodes.
-
-_Java-only: ProducerTemplate test API_
-
-```java
-var cypherQuery = "CREATE (u3:User {name: 'Charlie', email: 'charlie@example.com', age: 35})";
-Exchange result = fluentTemplate.to("neo4j:test")
-        .withHeader("CamelNeo4jOperation", Neo4Operation.ADD_OR_DELETE_NODE_WITH_CYPHER_QUERY)
-        .withBodyAs(cypherQuery, String.class)
-        .request(Exchange.class);
-```
-
-_Java-only: ProducerTemplate test API_
-
-```java
-var cypherQuery = "MATCH (u:User {name: 'Bob'}) DELETE u";
-Exchange result = fluentTemplate.to("neo4j:test")
-        .withHeader("CamelNeo4jOperation", Neo4Operation.ADD_OR_DELETE_NODE_WITH_CYPHER_QUERY)
-        .withBodyAs(cypherQuery, String.class)
-        .request(Exchange.class);
-```
-
-### Retrieve / Update nodes with a Cypher query
-
-To retrieve or update nodes with Cypher Query in a database named `test`, set the Cypher query in the body. Use the operation `RETRIEVE_NODES_AND_UPDATE_WITH_CYPHER_QUERY`.
-
-The operation is the same as `ADD_OR_DELETE_NODE_WITH_CYPHER_QUERY`, except that it returns a list of retrieved or updated nodes represented as `Map<String, Object>`.
-
-When the first column that the query returns is a node, each `Map` holds the properties of that node. Otherwise, such as for `MATCH (u:User) RETURN u.name AS name, u.age AS age` or a `count(*)`, each `Map` holds the columns of one record by name, such as `{name=Ethan, age=41}`. The `CamelNeo4jQueryResultListNeo4jNodes` header has the records of the Neo4j driver, with all their columns.
-
-_Java-only: ProducerTemplate test API with string concatenation_
-
-```java
-var cypherQuery = "MATCH "
-        + "(u:User {name: 'Ethan'})"
-        + "SET u.age=41 "
-        + "RETURN u";
-
-Exchange result = fluentTemplate.to("neo4j:test")
-        .withBodyAs(cypherQuery, String.class)
-        .withHeader("CamelNeo4jOperation", Neo4Operation.RETRIEVE_NODES_AND_UPDATE_WITH_CYPHER_QUERY)
-        .request(Exchange.class);
-```
-
-## Vector database embeddings usage
-
-### Create a vector index
-
-To use Neo4j as a Vector database, we must create first a vector index for a label.
-
-To create a vector index in a database named `test`, use the operation `CREATE_VECTOR_INDEX`. The URI endpoint should also specify the label, the alias, the vector index name and the dimension of embeddings.
-
-_Java-only: ProducerTemplate test API_
-
-```java
-Exchange result = fluentTemplate.to("neo4j:test?vectorIndexName=movieIdx&alias=m&label=Movie&dimension=2")
-        .withHeader("CamelNeo4jOperation", Neo4Operation.CREATE_VECTOR_INDEX)
-        .request(Exchange.class);
-```
-
-### Drop a vector index
-
-To drop a vector index in a database named `test`, use the operation `DROP_VECTOR_INDEX`. The URI endpoint should contain also specify the vector index name.
-
-_Java-only: ProducerTemplate test API_
-
-```java
-Exchange result = fluentTemplate.to("neo4j:test?vectorIndexName=movieIdx")
-        .withHeader("CamelNeo4jOperation", Neo4Operation.DROP_VECTOR_INDEX)
-        .request(Exchange.class);
-```
-
-### Create a vector
-
-To create a vector in a database named `test`, use the operation `CREATE_VECTOR`. The URI endpoint should also specify the label, the alias and the vector index name. Put the vector array in the `CamelLangChain4jEmbeddingsVector` header, and the corresponding text in the body. The `id` can be generated by Camel Neo4j.
-
-Camel Neo4j will create the node and store the vector as an `embedding` property, the text as `text` property and the ``id`as `id`` property.
-
-_Java-only: ProducerTemplate test API with `float[]` vector_
-
-```java
-Exchange result = fluentTemplate.to("neo4j:test?vectorIndexName=myIndex&label=Test&alias=t")
-        .withHeader("CamelNeo4jOperation", Neo4Operation.CREATE_VECTOR)
-        .withHeader("CamelNeo4jVectorEmbeddingId", "1")
-        .withHeader("CamelLangChain4jEmbeddingsVector", new float[] { 10.8f, 10.6f })
-        .withBody("Hello World!")
-        .request(Exchange.class);
-```
-
-### Similarity search
-
-To perform a similarity search using vectors in a database named `test`, use the operation `VECTOR_SIMILARITY_SEARCH`. The URI endpoint should also specify the label, the alias and the vector index name.
-
-The body is the vector to search for: a `Neo4jEmbedding`, a `float[]`, or a `List` or an array of numbers, such as a `List<Double>`. Another body, such as text, or a message without a body, fails with an `InvalidPayloadException`.
-
-The result is a List of `Map<String, Object>`: the properties of each node found, and its similarity score as a `Double` under the `score` key (it replaces a property of the node named `score`). The `CamelNeo4jQueryResultListNeo4jNodes` header has the records of the Neo4j driver, with the `node` and `score` columns.
-
-_Java-only: ProducerTemplate test API with `List.of()` vector_
-
-```java
-Exchange result = fluentTemplate.to("neo4j:test?vectorIndexName=myIndex&label=Test&alias=t")
-        .withHeader("CamelNeo4jOperation", Neo4Operation.VECTOR_SIMILARITY_SEARCH)
-        .withBody(List.of(0.75f, 0.65f))
-        .request(Exchange.class);
-```
-
-## Generate Embeddings with Langchain4j-embeddings
-
-You can generate embeddings with an Embedding Models using the camel Lancghain4j Embeddings components. Camel Neo4j introduces a DataType `neo4j:embeddings` that automates the transformations of the Lancghain4j embeddings to Neo4j vectors.
-
-The `label` option sets the label of the nodes that `CREATE_VECTOR` creates (`Embedding` when it is not set). The deprecated `CamelNeo4jLabel` header is not used.
-
-Example of a camel Route that create embeddings with Camel Langchain4j Embeddings, and ingest them into Neo4j database.
+-   To try it out, start a server with `camel infra run neo4j`, and use the address that it shows
+    
+-   For TLS, use `neo4j+s://` in the address
+    
+-   There are two other ways to log in: `token` for single sign-on, and `kerberosAuthTicket`. When several are set, `kerberosAuthTicket` wins, then `token`
+    
+-   With a wrong password, the route starts, and the first message fails: `The client is unauthorized due to authentication failure`
+    
+
+## Operations
+
+Set the operation with the option `operation`, or with the header `CamelNeo4jOperation`, which wins. Without one, the message fails.
+
+  
+| Operation | Message | What you get |
+| --- | --- | --- |
+| `CREATE_NODE` | The properties, as a `Map` or JSON | The body stays. `CamelNeo4jQueryResultNodesCreated` |
+| `RETRIEVE_NODES` | `CamelNeo4jMatchProperties`, or nothing for all nodes of the label | A `List` of `Map`, one for each node |
+| `DELETE_NODE` | `CamelNeo4jMatchProperties` | The body stays. `CamelNeo4jQueryResultNodesDeleted` |
+| `RETRIEVE_NODES_AND_UPDATE_WITH_CYPHER_QUERY` | A Cypher query | A `List` of `Map` |
+| `ADD_OR_DELETE_NODE_WITH_CYPHER_QUERY` | A Cypher query | The body stays. Headers with the number of nodes and relationships |
+| `CREATE_VECTOR_INDEX`, `DROP_VECTOR_INDEX` | The name is in `vectorIndexName` | The body stays |
+| `CREATE_VECTOR` | A text, and its vector in a header | The body stays |
+| `VECTOR_SIMILARITY_SEARCH` | A vector | A `List` of `Map`, with the `score` |
+
+`RETRIEVE_NODES` also sets the header `CamelNeo4jQueryResultRetrieveSize` to the number of nodes.
+
+## Delete Nodes
 
 **Java**
 
 ```java
-from("direct:in")
-    .to("langchain4j-embeddings:test")
-    .setHeader("CamelNeo4jOperation").constant(Neo4Operation.CREATE_VECTOR)
-    .transformDataType(new DataType("neo4j:embeddings"))
-    .to("neo4j:neo4j?vectorIndexName=myIndex&label=Test");
+from("direct:delete")
+    .filter(simple("${body} != null && ${body} != ''"))
+        .setHeader("CamelNeo4jMatchProperties")
+            .groovy("groovy.json.JsonOutput.toJson([name: body])")
+        .to("neo4j:neo4j?operation=DELETE_NODE&label=User&alias=u"
+            + "&detachRelationship=true")
+        .log("${header.CamelNeo4jQueryResultNodesDeleted} deleted")
+    .end();
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="direct:delete"/>
+  <filter>
+    <simple>${body} != null &amp;&amp; ${body} != ''</simple>
+    <setHeader name="CamelNeo4jMatchProperties">
+      <groovy>groovy.json.JsonOutput.toJson([name: body])</groovy>
+    </setHeader>
+    <to uri="neo4j:neo4j?operation=DELETE_NODE&amp;label=User&amp;alias=u&amp;
+             detachRelationship=true"/>
+    <log message="${header.CamelNeo4jQueryResultNodesDeleted} deleted"/>
+  </filter>
+</route>
 ```
 
 **YAML**
@@ -325,72 +192,312 @@ from("direct:in")
 ```yaml
 - route:
     from:
-      uri: direct:in
+      uri: direct:delete
       steps:
-        - to:
-            uri: langchain4j-embeddings:test
-        - setHeader:
-            name: CamelNeo4jOperation
+        - filter:
+            expression:
+              simple:
+                expression: "${body} != null && ${body} != ''"
+            steps:
+              - setHeader:
+                  name: CamelNeo4jMatchProperties
+                  expression:
+                    groovy:
+                      expression: "groovy.json.JsonOutput.toJson([name: body])"
+              - to:
+                  uri: neo4j:neo4j
+                  parameters:
+                    operation: DELETE_NODE
+                    label: User
+                    alias: u
+                    detachRelationship: true
+              - log:
+                  message: "${header.CamelNeo4jQueryResultNodesDeleted} deleted"
+```
+
+> **Caution**
+> Without the header `CamelNeo4jMatchProperties`, or with an empty `{}`, `DELETE_NODE` deletes **all** nodes with this label.
+
+-   A node that has relationships is not deleted, and the message fails: `Cannot delete node<0>, because it still has relationships`. With `detachRelationship=true`, Neo4j deletes the relationships too
+    
+-   A node must have all the given properties with exactly these values. For other conditions, write a Cypher query
+    
+
+## Your Own Cypher Queries
+
+Relationships and all other things need a query in Cypher, the language of Neo4j. The body is the query. This route lists who knows whom:
+
+**Java**
+
+```java
+from("direct:friends")
+    .setBody(constant("MATCH (a:User)-[:KNOWS]->(b:User) RETURN a.name AS who, b.name AS knows"))
+    .to("neo4j:neo4j?operation=RETRIEVE_NODES_AND_UPDATE_WITH_CYPHER_QUERY")
+    .split(body())
+        .log("${body[who]} knows ${body[knows]}")
+    .end();
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="direct:friends"/>
+  <setBody>
+    <constant>MATCH (a:User)-[:KNOWS]->(b:User) RETURN a.name AS who, b.name AS knows</constant>
+  </setBody>
+  <to uri="neo4j:neo4j?operation=RETRIEVE_NODES_AND_UPDATE_WITH_CYPHER_QUERY"/>
+  <split>
+    <simple>${body}</simple>
+    <log message="${body[who]} knows ${body[knows]}"/>
+  </split>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:friends
+      steps:
+        - setBody:
             expression:
               constant:
-                expression: CREATE_VECTOR
-        - transformDataType:
-            toType: neo4j:embeddings
+                expression: "MATCH (a:User)-[:KNOWS]->(b:User) RETURN a.name AS who, b.name AS knows"
         - to:
             uri: neo4j:neo4j
             parameters:
-              vectorIndexName: myIndex
-              label: Test
+              operation: RETRIEVE_NODES_AND_UPDATE_WITH_CYPHER_QUERY
+        - split:
+            expression:
+              simple:
+                expression: "${body}"
+            steps:
+              - log:
+                  message: "${body[who]} knows ${body[knows]}"
 ```
 
-## Similarity Search for LangChain4j RAG
+-   Each `Map` has the columns of the query by name, here `who` and `knows`. When the first column is a whole node, as in `RETURN a`, the `Map` has the properties of this node, and the other columns are only in the header `CamelNeo4jQueryResultListNeo4jNodes`
+    
+-   To write, use the same operation or `ADD_OR_DELETE_NODE_WITH_CYPHER_QUERY`. The second one does not return any rows, and sets headers with the numbers, such as `CamelNeo4jQueryResultRelationshipsCreated`
+    
 
-You can enhance the Camel LangChain4j chat RAG experience by integrating Neo4j similarity search with Camel Neo4j DataTypes.
+> **Caution**
+> These two operations have no parameters. Do not put a value from a message into the query, as its sender could then change the query (Cypher injection). The other operations send values as parameters, and are safe. For a query with values, use the Neo4j driver in a [bean](bean-component.md).
 
-To achieve this, use the `neo4j:embeddings` DataType to generate embeddings from the prompt. These embeddings will then be utilized for the similarity search operation.
+## Store Texts for AI, and Search by Meaning
 
-Next, use the `neo4j:rag` DataType to convert the retrieved embeddings into a List<String> for RAG. This list can be directly used with the `LangChain4jRagAggregatorStrategy` from the LangChain4j chat component. Each element is the `text` property of a node: a value of another type, such as a number, is converted to a String, and a node without the property gives an empty String.
-
-> **Note**
-> The retrieved embeddings must be ingested in Neo4j as LangChain4j embeddings.
-
-Example of a camel Route that performs a similarity search in the Vector index, using a string and returning a list of strings
+A vector is a list of numbers for the meaning of a text. [LangChain4j Embeddings](langchain4j-embeddings-component.md) makes it with a model. The first route stores a text with its vector, and the second one finds the texts that are close to a question:
 
 **Java**
 
 ```java
+from("direct:store")
+    .to("langchain4j-embeddings:docs")
+    .to("neo4j:neo4j?operation=CREATE_VECTOR&label=Doc");
+
 from("direct:search")
-    .to("langchain4j-embeddings:test")
-    .transformDataType(new DataType("neo4j:embeddings"))
-    .setHeader("CamelNeo4jOperation", constant(Neo4Operation.VECTOR_SIMILARITY_SEARCH))
-    .to("neo4j:neo4j?vectorIndexName=myIndex&label=Test")
-    .transformDataType(new DataType("neo4j:rag"));
+    .to("langchain4j-embeddings:docs")
+    .transformDataType("neo4j:embeddings")
+    .to("neo4j:neo4j?operation=VECTOR_SIMILARITY_SEARCH"
+        + "&vectorIndexName=docs&minScore=0.7")
+    .split(body())
+        .log("${body[score]}: ${body[text]}")
+    .end();
+```
+
+**XML**
+
+```xml
+<routes>
+  <route>
+    <from uri="direct:store"/>
+    <to uri="langchain4j-embeddings:docs"/>
+    <to uri="neo4j:neo4j?operation=CREATE_VECTOR&amp;label=Doc"/>
+  </route>
+  <route>
+    <from uri="direct:search"/>
+    <to uri="langchain4j-embeddings:docs"/>
+    <transformDataType toType="neo4j:embeddings"/>
+    <to uri="neo4j:neo4j?operation=VECTOR_SIMILARITY_SEARCH&amp;
+             vectorIndexName=docs&amp;minScore=0.7"/>
+    <split>
+      <simple>${body}</simple>
+      <log message="${body[score]}: ${body[text]}"/>
+    </split>
+  </route>
+</routes>
 ```
 
 **YAML**
 
 ```yaml
+- route:
+    from:
+      uri: direct:store
+      steps:
+        - to:
+            uri: langchain4j-embeddings:docs
+        - to:
+            uri: neo4j:neo4j
+            parameters:
+              operation: CREATE_VECTOR
+              label: Doc
+
 - route:
     from:
       uri: direct:search
       steps:
         - to:
-            uri: langchain4j-embeddings:test
+            uri: langchain4j-embeddings:docs
         - transformDataType:
             toType: neo4j:embeddings
-        - setHeader:
-            name: CamelNeo4jOperation
-            expression:
-              constant:
-                expression: VECTOR_SIMILARITY_SEARCH
         - to:
             uri: neo4j:neo4j
             parameters:
-              vectorIndexName: myIndex
-              label: Test
+              operation: VECTOR_SIMILARITY_SEARCH
+              vectorIndexName: docs
+              minScore: 0.7
+        - split:
+            expression:
+              simple:
+                expression: "${body}"
+            steps:
+              - log:
+                  message: "${body[score]}: ${body[text]}"
+```
+
+-   The node has the properties `id`, `text` and `embedding`. Camel makes a new ID each time. Set the header `CamelNeo4jVectorEmbeddingId` to choose it: a text with the same ID replaces the old one
+    
+-   The search takes a vector and no text. `transformDataType` puts the vector into the body
+    
+-   You get at most 3 texts. Set `maxResults` to change this
+    
+-   **Set `minScore`.** Without it, you get the closest texts, also when none of them fits to the question. Texts that have nothing to do with each other have about 0.5
+    
+-   Neo4j needs a moment to add a new text to the index, so a search right after can miss it
+    
+
+### Create the Index
+
+The search needs an index for the label. This route creates it at the start, and does nothing when there is one already:
+
+**Java**
+
+```java
+from("timer:index?repeatCount=1")
+    .to("neo4j:neo4j?operation=CREATE_VECTOR_INDEX"
+        + "&vectorIndexName=docs&label=Doc&alias=d&dimension=384");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="timer:index?repeatCount=1"/>
+  <to uri="neo4j:neo4j?operation=CREATE_VECTOR_INDEX&amp;
+           vectorIndexName=docs&amp;label=Doc&amp;alias=d&amp;
+           dimension=384"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: timer:index
+      parameters:
+        repeatCount: 1
+      steps:
+        - to:
+            uri: neo4j:neo4j
+            parameters:
+              operation: CREATE_VECTOR_INDEX
+              vectorIndexName: docs
+              label: Doc
+              alias: d
+              dimension: 384
+```
+
+`dimension` is how many numbers the model makes: 384 for `all-minilm`. To change to a model with another number, drop the index with `DROP_VECTOR_INDEX`, create it again, and store all texts again.
+
+## Let a Model Answer from Your Texts
+
+With _retrieval-augmented generation_ (RAG), the route sends the texts that it found along with the question. The data type `neo4j:rag` makes the list of texts for it:
+
+**Java**
+
+```java
+from("direct:ask")
+    .enrich("direct:find-texts", new LangChain4jRagAggregatorStrategy())
+    .to("langchain4j-chat:docs");
+
+from("direct:find-texts")
+    .to("langchain4j-embeddings:docs")
+    .transformDataType("neo4j:embeddings")
+    .to("neo4j:neo4j?operation=VECTOR_SIMILARITY_SEARCH"
+        + "&vectorIndexName=docs&minScore=0.7")
+    .transformDataType("neo4j:rag");
+```
+
+**XML**
+
+```xml
+<routes>
+  <route>
+    <from uri="direct:ask"/>
+    <enrich aggregationStrategy="#class:org.apache.camel.component.langchain4j.chat.rag.LangChain4jRagAggregatorStrategy">
+      <constant>direct:find-texts</constant>
+    </enrich>
+    <to uri="langchain4j-chat:docs"/>
+  </route>
+  <route>
+    <from uri="direct:find-texts"/>
+    <to uri="langchain4j-embeddings:docs"/>
+    <transformDataType toType="neo4j:embeddings"/>
+    <to uri="neo4j:neo4j?operation=VECTOR_SIMILARITY_SEARCH&amp;
+             vectorIndexName=docs&amp;minScore=0.7"/>
+    <transformDataType toType="neo4j:rag"/>
+  </route>
+</routes>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:ask
+      steps:
+        - enrich:
+            aggregationStrategy: "#class:org.apache.camel.component.langchain4j.chat.rag.LangChain4jRagAggregatorStrategy"
+            expression:
+              constant:
+                expression: "direct:find-texts"
+        - to:
+            uri: langchain4j-chat:docs
+
+- route:
+    from:
+      uri: direct:find-texts
+      steps:
+        - to:
+            uri: langchain4j-embeddings:docs
+        - transformDataType:
+            toType: neo4j:embeddings
+        - to:
+            uri: neo4j:neo4j
+            parameters:
+              operation: VECTOR_SIMILARITY_SEARCH
+              vectorIndexName: docs
+              minScore: 0.7
         - transformDataType:
             toType: neo4j:rag
 ```
+
+See [LangChain4j Chat](langchain4j-chat-component.md#_retrieval_augmented_generation_rag) for how it works.
 
 ## Configuring Options
 

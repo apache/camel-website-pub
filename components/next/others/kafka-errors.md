@@ -45,9 +45,13 @@ So your route must accept that a record comes twice, such as with an [Idempotent
 
 -   A partition without any commit goes back to the first record of the poll. So `autoOffsetReset=latest` does not skip it. When the failed record is in a batch that began in an earlier poll, it goes back to the first record of this batch.
     
+-   With `seekTo=BEGINNING` or `seekTo=END`, the committed offset can be one that an earlier run left. It is then used only when this run committed it, for example in the error handler, or when it is neither behind the first record that must be read again nor past the records that were processed. Otherwise the partition goes back as one without any commit. So the failed record is read again, and `seekTo=END` does not read again the records it skipped.
+    
+-   Camel knows the commits that go through its commit manager, as those of the built-in manual commit factories do. When a custom `KafkaManualCommitFactory` commits on the Kafka consumer itself, Camel only sees that the committed offset changed while the records of the poll were processed. So with `seekTo`, such a commit is not used when it was made before the poll and is behind it, or when it does not change the committed offset. In the last case the failed record is read again, also when the error handler committed it.
+    
 -   With `offsetRepository` or a resume strategy, the offset that is stored there is used.
     
--   If Camel cannot find the position, it connects again and starts from the committed offset, or else from `autoOffsetReset`.
+-   If Camel cannot find the position, it connects again and starts from the committed offset, or else from `autoOffsetReset`. `seekTo` is not applied again, so the consumer can then start from a committed offset that an earlier run left, and skip the failed record.
     
 
 ## When Camel Cannot Read

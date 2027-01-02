@@ -208,12 +208,12 @@ from("direct:rome")
   <setBody>
     <constant>{ "username":"oscerd", "city":"Rome"}</constant>
   </setBody>
-  <to uri="kamelet:postgresql-sink?serverName={{secret:mydb/myhost}}
-           &amp;serverPort={{secret:mydb/myport}}
-           &amp;username={{secret:mydb/myuser}}
-           &amp;password={{secret:mydb/mypass}}
-           &amp;databaseName=cities
-           &amp;query=INSERT INTO accounts (username,city) VALUES (:#username,:#city)"/>
+  <to uri="kamelet:postgresql-sink?serverName={{secret:mydb/myhost}}&amp;
+           serverPort={{secret:mydb/myport}}&amp;
+           username={{secret:mydb/myuser}}&amp;
+           password={{secret:mydb/mypass}}&amp;
+           databaseName=cities&amp;
+           query=INSERT INTO accounts (username,city) VALUES (:#username,:#city)"/>
 </route>
 ```
 
@@ -267,8 +267,8 @@ from("direct:rome")
   <setBody>
     <constant>{ "username":"oscerd", "city":"Rome"}</constant>
   </setBody>
-  <to uri="kamelet:postgresql-sink?databaseName=cities
-           &amp;query=INSERT INTO accounts (username,city) VALUES (:#username,:#city)"/>
+  <to uri="kamelet:postgresql-sink?databaseName=cities&amp;
+           query=INSERT INTO accounts (username,city) VALUES (:#username,:#city)"/>
 </route>
 ```
 

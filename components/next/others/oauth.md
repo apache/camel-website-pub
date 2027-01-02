@@ -114,7 +114,7 @@ Components reference a profile by name via the `oauthProfile` parameter:
         - to:
             uri: "openai:chat-completion"
             parameters:
-              model: "gpt-4"
+              model: "gpt-6-luna"
               oauthProfile: "azure"
 ```
 

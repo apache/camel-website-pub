@@ -2,9 +2,7 @@
 
 > For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
 
-The Printer component provides a way to direct payloads on a route to a printer. The payload has to be a formatted piece of payload in order for the component to appropriately print it. The goal is to be able to direct specific payloads as jobs to a line printer in a camel flow.
-
-The functionality allows for the payload to be printed on a default printer, named local, remote or wireless linked printer using the javax printing API under the covers.
+Print the body on a printer that is installed on the machine where Camel runs.
 
 -   **Category**: Document
 -   **Use it as**: Producer only (`to`)
@@ -46,48 +44,26 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## URI format
-
-Since the URI scheme for a printer has not been standardized (the nearest thing to a standard being the IETF print standard), and therefore not uniformly applied by vendors, we have chosen **"lpr"** as the scheme.
-
-```
-lpr://localhost/default[?options]
-lpr://remotehost:port/path/to/printer[?options]
-```
-
 Jump to: [Endpoint Options](#_generated_endpoint) (14) | [Component Options](#_generated_component) (2) | [Message Headers](#_generated_headers) (1) | [Message Body](#_generated_body)
 
-## Usage
+## Example
 
-### Sending Messages to a Printer
-
-#### Printer Producer
-
-Sending data to the printer is very straightforward and involves creating a producer endpoint that can be sent message exchanges on in route.
-
-The document is printed in the doc flavor of the `flavor` and `mimeType` options. When the print service does not support that doc flavor, the exchange fails with a `javax.print.PrintException` that names the doc flavor and the print service, and no print job is created. This also applies with `sendToPrinter=false`.
-
-## Examples
-
-Usage samples.
-
-### Printing text-based payloads
-
-Printing text-based payloads on a Default printer using letter stationary and one-sided mode
+This route prints each PDF in the folder `inbox`, two times, on the default printer:
 
 **Java**
 
 ```java
-from("file://inputdir/?delete=true")
-    .to("lpr://localhost/default?copies=2&flavor=DocFlavor.INPUT_STREAM&mimeType=AUTOSENSE&mediaSize=NA_LETTER&sides=one-sided");
+from("file:inbox?include=.*[.]pdf")
+    .to("lpr:localhost/default?mimeType=PDF&mediaSize=iso-a4&copies=2");
 ```
 
 **XML**
 
 ```xml
 <route>
-  <from uri="file://inputdir/?delete=true"/>
-  <to uri="lpr://localhost/default?copies=2&amp;flavor=DocFlavor.INPUT_STREAM&amp;mimeType=AUTOSENSE&amp;mediaSize=NA_LETTER&amp;sides=one-sided"/>
+  <from uri="file:inbox?include=.*[.]pdf"/>
+  <to uri="lpr:localhost/default?mimeType=PDF&amp;mediaSize=iso-a4&amp;
+           copies=2"/>
 </route>
 ```
 
@@ -96,97 +72,61 @@ from("file://inputdir/?delete=true")
 ```yaml
 - route:
     from:
-      uri: file://inputdir/
+      uri: file:inbox
       parameters:
-        delete: true
+        include: .*[.]pdf
       steps:
         - to:
-            uri: lpr://localhost/default
+            uri: lpr:localhost/default
             parameters:
+              mimeType: PDF
+              mediaSize: iso-a4
               copies: 2
-              flavor: DocFlavor.INPUT_STREAM
-              mimeType: AUTOSENSE
-              mediaSize: NA_LETTER
-              sides: one-sided
 ```
 
-### Printing GIF-based payloads
+-   The paper is `na-letter` by default, so set `mediaSize` in most countries.
+    
+-   Java hands the document to the printer system, and does not wait until it is printed. So you get an error when there is no such printer, but not when it has no paper.
+    
 
-Printing GIF-based payloads on a remote printer using A4 stationary and one-sided mode
+## Choose the Printer
 
-**Java**
+After `localhost/`, write the name of the printer, such as `lpr:localhost/label_printer`, or `default`. To see the names, use `lpstat -e` on Linux and macOS, or look into the settings of Windows.
 
-```java
-from("file://inputdir/?delete=true")
-    .to("lpr://remotehost/sales/salesprinter?copies=2&sides=one-sided&mimeType=GIF&mediaSize=ISO_A4&flavor=DocFlavor.INPUT_STREAM");
-```
+-   **A printer in the network** must be installed on this machine too. Camel does not connect to `host:port`. It looks for an installed printer with the name `host/printer`, as Windows has for a shared printer. When only the end of the name is the same, it takes this one.
+    
+-   **No such printer?** The route does not start, and the error is `No printer found with name`.
+    
+-   **On Linux**, Java uses the command `lpr`. A small container image often does not have it. Install the package `cups-bsd`, and set up the printer in CUPS.
+    
 
-**XML**
+## Say What You Print
 
-```xml
-<route>
-  <from uri="file://inputdir/?delete=true"/>
-  <to uri="lpr://remotehost/sales/salesprinter?copies=2&amp;sides=one-sided&amp;mimeType=GIF&amp;mediaSize=ISO_A4&amp;flavor=DocFlavor.INPUT_STREAM"/>
-</route>
-```
+The option `mimeType` tells the printer what it gets:
 
-**YAML**
+ 
+| Value | The body |
+| --- | --- |
+| `AUTOSENSE` | The printer finds out by itself. This is the default, and works for plain text with most printers |
+| `PDF`, `POSTSCRIPT` | A document |
+| `GIF`, `JPEG`, `PNG` | A picture |
+| `PCL` | Commands for the printer |
 
-```yaml
-- route:
-    from:
-      uri: file://inputdir/
-      parameters:
-        delete: true
-      steps:
-        - to:
-            uri: lpr://remotehost/sales/salesprinter
-            parameters:
-              copies: 2
-              sides: one-sided
-              mimeType: GIF
-              mediaSize: ISO_A4
-              flavor: DocFlavor.INPUT_STREAM
-```
+The printer, or its driver, must know this type. When it does not, the message fails with a `javax.print.PrintException`, and nothing is printed. An Office document does not work, so turn it into a PDF first.
 
-### Printing JPEG-based payloads
+## Settings
 
-Printing JPEG-based payloads on a remote printer using Japanese Postcard stationary and one-sided mode
+ 
+| Name | What it does |
+| --- | --- |
+| `copies` | How often to print it |
+| `mediaSize` | The paper, such as `iso-a4`, `na-letter` or `na-legal` |
+| `mediaTray` | Where the paper is, such as `top` or `manual` |
+| `orientation` | `portrait` or `landscape` |
+| `sides` | `one-sided`, `duplex` or `tumble`, which is for turning the page over at the short side |
+| Header `PrinterJobName` | The name that you see in the list of print jobs |
 
-**Java**
-
-```java
-from("file://inputdir/?delete=true")
-    .to("lpr://remotehost/sales/salesprinter?copies=2&sides=one-sided&mimeType=JPEG&mediaSize=JAPANESE_POSTCARD&flavor=DocFlavor.INPUT_STREAM");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="file://inputdir/?delete=true"/>
-  <to uri="lpr://remotehost/sales/salesprinter?copies=2&amp;sides=one-sided&amp;mimeType=JPEG&amp;mediaSize=JAPANESE_POSTCARD&amp;flavor=DocFlavor.INPUT_STREAM"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: file://inputdir/
-      parameters:
-        delete: true
-      steps:
-        - to:
-            uri: lpr://remotehost/sales/salesprinter
-            parameters:
-              copies: 2
-              sides: one-sided
-              mimeType: JPEG
-              mediaSize: JAPANESE_POSTCARD
-              flavor: DocFlavor.INPUT_STREAM
-```
+To try your route without paper, set `sendToPrinter=false`. Camel then writes what it would print into a file in the folder `target`. The printer must still exist.
 
 ## Configuring Options
 

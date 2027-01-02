@@ -2,7 +2,7 @@
 
 > For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
 
-The RSS component is used for polling RSS feeds. By default, Camel will poll the feed every 500 milliseconds (the `delay` option).
+Your route gets a message for each entry of an RSS feed, such as the news of a website.
 
 -   **Category**: Document
 -   **Use it as**: Consumer only (`from`)
@@ -45,50 +45,32 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-> **Note**
-> The component currently only supports consuming feeds.
-
-## URI format
-
-```
-rss:feedUri
-```
-
 Jump to: [Endpoint Options](#_generated_endpoint) (27) | [Component Options](#_generated_component) (2) | [Message Headers](#_generated_headers) (1) | [Message Body](#_generated_body)
-
-Where `feedUri` is the URI of the RSS feed to poll.
-
-## Usage
-
-### Exchange data types
-
-Camel initializes the In body on the Exchange with a ROME `SyndFeed`. Depending on the value of the `splitEntries` flag, Camel returns either a `SyndFeed` with one `SyndEntry` or the whole `SyndFeed` with all its `SyndEntrys`.
-
-  
-| Option | Value | Behavior |
-| --- | --- | --- |
-| `splitEntries` | `true` | A single entry from the current feed is set in the exchange. |
-| `splitEntries` | `false` | The entire list of entries from the current feed is set in the exchange. |
-
-With `splitEntries=true`, Camel copies the feed (with ROME’s `clone`) to hold the one entry. If the feed cannot be copied, the exchange fails with a `RuntimeCamelException` (caused by the `CloneNotSupportedException`) and the `SyndEntry` as the body, so the route’s error handler, such as a dead letter channel, receives the entry.
 
 ## Example
 
-If the URL for the RSS feed uses query parameters, this component will resolve them. For example, if the feed uses `alt=rss`, then the following example will be resolved:
+This route reads a feed once an hour, and logs each entry that it has not seen before:
 
 **Java**
 
 ```java
-from("rss:http://someserver.com/feeds/posts/default?alt=rss&splitEntries=false&delay=1000")
-    .to("bean:rss");
+from("rss:https://example.com/news.xml?delay=1h&throttleEntries=false")
+    .idempotentConsumer(simple("${body.entries[0].uri}"))
+        .idempotentRepository("seen")
+        .log("New: ${body.entries[0].title}")
+    .end();
 ```
 
 **XML**
 
 ```xml
 <route>
-  <from uri="rss:http://someserver.com/feeds/posts/default?alt=rss&amp;splitEntries=false&amp;delay=1000"/>
-  <to uri="bean:rss"/>
+  <from uri="rss:https://example.com/news.xml?delay=1h&amp;
+             throttleEntries=false"/>
+  <idempotentConsumer idempotentRepository="seen">
+    <simple>${body.entries[0].uri}</simple>
+    <log message="New: ${body.entries[0].title}"/>
+  </idempotentConsumer>
 </route>
 ```
 
@@ -97,32 +79,88 @@ from("rss:http://someserver.com/feeds/posts/default?alt=rss&splitEntries=false&d
 ```yaml
 - route:
     from:
-      uri: "rss:http://someserver.com/feeds/posts/default?alt=rss&splitEntries=false&delay=1000"
+      uri: rss:https://example.com/news.xml
+      parameters:
+        delay: 1h
+        throttleEntries: false
       steps:
-        - to:
-            uri: bean:rss
+        - idempotentConsumer:
+            idempotentRepository: seen
+            expression:
+              simple:
+                expression: "${body.entries[0].uri}"
+            steps:
+              - log:
+                  message: "New: ${body.entries[0].title}"
 ```
 
-### Filtering entries
+It needs a place to remember the entries. This bean keeps them in a file, so that they are still known after a restart:
 
-You can filter out entries with the Filter EIP. You can also exploit Camel’s Bean Integration to implement your own conditions, for instance:
+```yaml
+- beans:
+    - name: seen
+      type: org.apache.camel.support.processor.idempotent.FileIdempotentRepository
+      properties:
+        fileName: data/seen.dat
+```
+
+Three things are different from what you may expect:
+
+-   **All entries come again.** A feed has the last 10 or 20 entries, and the component does not remember which ones you already have. So use an [Idempotent Consumer](eips/idempotentConsumer-eip.md), as in this example.
+    
+-   **The default is twice a second.** Set `delay`, and be kind to the server.
+    
+-   **You get one entry for each `delay`.** With `delay=1h`, that is one entry per hour. Set `throttleEntries=false` to get all of them at once.
+    
+
+> **Tip**
+> The [Atom](atom-component.md) component reads RSS feeds too, and remembers the entries while your application runs.
+
+## What You Get
+
+The body is a `SyndFeed` of the library [ROME](https://rometools.github.io/rome/). It is a copy of the feed with only one entry:
+
+ 
+| Simple | What it is |
+| --- | --- |
+| `${body.entries[0].title}` | The title of the entry |
+| `${body.entries[0].link}` | The address of its page |
+| `${body.entries[0].uri}` | Its ID, which is the `guid` in the feed |
+| `${body.entries[0].description.value}` | The text, often as HTML. Empty when the feed has none, so write `${body.entries[0].description?.value}` |
+| `${body.entries[0].publishedDate}` | When it was published |
+| `${body.title}` | The title of the whole feed |
+
+The header `CamelRssFeed` has the whole feed, with all entries. Turn it off with `feedHeader=false`.
+
+-   With `splitEntries=false`, you get one message for the whole feed.
+    
+-   The last entry of the feed comes first. This is normally the oldest one. Set `sortEntries=true` when the feed has another order.
+    
+-   To work with the feed as XML, or to make a feed, use the [RSS data format](dataformats/rss-dataformat.md).
+    
+
+### Choose Entries
+
+This route only takes the entries with _Camel_ in the title:
 
 **Java**
 
 ```java
-from("rss:file:src/test/data/rss20.xml?splitEntries=true&delay=100")
-    .filter().method("myFilterBean", "titleContainsCamel")
-        .to("mock:result");
+from("rss:https://example.com/news.xml?delay=1h&throttleEntries=false")
+    .filter(simple("${body.entries[0].title} contains 'Camel'"))
+        .to("seda:camelNews")
+    .end();
 ```
 
 **XML**
 
 ```xml
 <route>
-  <from uri="rss:file:src/test/data/rss20.xml?splitEntries=true&amp;delay=100"/>
+  <from uri="rss:https://example.com/news.xml?delay=1h&amp;
+             throttleEntries=false"/>
   <filter>
-    <method ref="myFilterBean" method="titleContainsCamel"/>
-    <to uri="mock:result"/>
+    <simple>${body.entries[0].title} contains 'Camel'</simple>
+    <to uri="seda:camelNews"/>
   </filter>
 </route>
 ```
@@ -132,87 +170,84 @@ from("rss:file:src/test/data/rss20.xml?splitEntries=true&delay=100")
 ```yaml
 - route:
     from:
-      uri: rss:file:src/test/data/rss20.xml
+      uri: rss:https://example.com/news.xml
       parameters:
-        splitEntries: true
-        delay: 100
+        delay: 1h
+        throttleEntries: false
       steps:
         - filter:
             expression:
-              method:
-                ref: myFilterBean
-                method: titleContainsCamel
+              simple:
+                expression: "${body.entries[0].title} contains 'Camel'"
             steps:
               - to:
-                  uri: mock:result
+                  uri: seda:camelNews
 ```
 
-The custom bean for this would be:
+## When Something Goes Wrong
 
-_Java-only: bean class definition with annotations and type casts_
+-   **The server does not answer.** Camel logs a warning, and tries again after the next `delay`. Your route gets nothing. With `bridgeErrorHandler=true`, the error goes to the error handler of your route.
+    
+-   **The route fails for an entry.** In the example, the idempotent consumer then forgets this entry, so it comes again at the next poll.
+    
+-   **The address has parameters of its own**, such as `?category=java`. Write them in the same way as the options. What the component does not know goes to the server.
+    
+
+## Use a Proxy
+
+Both the RSS and the Atom component use the proxy of the Java settings:
+
+```bash
+java -Dhttps.proxyHost=proxy.example.com -Dhttps.proxyPort=3128 -jar app.jar
+```
+
+The http component has more settings, such as a login for the proxy. Read the feed with it, and then turn it into a `SyndFeed`. The body then has all entries:
+
+**Java**
 
 ```java
-public static class FilterBean {
-
-    public boolean titleContainsCamel(@Body SyndFeed feed) {
-        SyndEntry firstEntry = (SyndEntry) feed.getEntries().get(0);
-        return firstEntry.getTitle().contains("Camel");
-    }
-}
+from("timer:news?period=1h")
+    .to("https:example.com/news.xml?proxyHost=proxy.example.com"
+        + "&proxyPort=3128")
+    .unmarshal().rss()
+    .log("${body.entries.size} entries");
 ```
 
-## Proxy Support in Camel RSS Component
+**XML**
 
-The Camel RSS component does not natively support proxy configuration. However, you can work around this limitation by using the Camel HTTP component with a proxy and then processing the raw RSS feed using RSS dataformat.
-
-Alternative Approach: Using the HTTP Component with Proxy Instead of directly using `from("rss:…​")`, you can configure an HTTP client with proxy settings and fetch the RSS feed via the HTTP component. Then, zhe RSS dataformat can be used to parse the raw response into a structured RSS feed.
-
-### Configuring Proxy for HTTP Component and Processing RSS
-
-Below is an example that sets up an HTTP client with a proxy (including authentication support) and uses it to retrieve and process an RSS feed:
-
-_Java-only: programmatic proxy configuration with HttpClientConfigurer, registry binding, and RouteBuilder class_
-
-```java
-protected RoutesBuilder createRouteBuilder() throws Exception {
-    String proxyHost = "myProxyHost";
-    Integer proxyPort = 8888;
-    String proxyUserName = "username";
-    String proxyPassword = "password";
-
-    context().getRegistry().bind("myHttpClientConfigurer", new HttpClientConfigurer() {
-        @Override
-        public void configureHttpClient(HttpClientBuilder clientBuilder) {
-            var routePlanner = new DefaultProxyRoutePlanner(new HttpHost(proxyHost, proxyPort)) {
-                @Override
-                protected HttpHost determineProxy(HttpHost host, HttpContext context) throws HttpException {
-                    // Custom logic for filtering specific hosts
-                    return super.determineProxy(host, context);
-                }
-            };
-            clientBuilder.setRoutePlanner(routePlanner);
-            clientBuilder.setProxyAuthenticationStrategy(new DefaultAuthenticationStrategy());
-
-            var credentials = new UsernamePasswordCredentials(
-                    proxyUserName,
-                    proxyPassword.toCharArray()
-            );
-
-            var credentialsProvider = new BasicCredentialsProvider();
-            credentialsProvider.setCredentials(
-                    new AuthScope(proxyHost, proxyPort),
-                    credentials
-            );
-            clientBuilder.setDefaultCredentialsProvider(credentialsProvider);
-        }
-    });
-
-    from("timer://mytimer?fixedRate=false&period=60&synchronous=true")
-        .to("http://feeds.aps.org/rss/recent/prstper.xml?httpClientConfigurer=#myHttpClientConfigurer")
-        .unmarshal(new RssDataFormat())
-        .to("mock:result");
-}
+```xml
+<route>
+  <from uri="timer:news?period=1h"/>
+  <to uri="https:example.com/news.xml?proxyHost=proxy.example.com&amp;
+           proxyPort=3128"/>
+  <unmarshal>
+    <rss/>
+  </unmarshal>
+  <log message="${body.entries.size} entries"/>
+</route>
 ```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: timer:news
+      parameters:
+        period: 1h
+      steps:
+        - to:
+            uri: https:example.com/news.xml
+            parameters:
+              proxyHost: proxy.example.com
+              proxyPort: 3128
+        - unmarshal:
+            rss: {}
+        - log:
+            message: "${body.entries.size} entries"
+```
+
+See [HTTP](http-component.md) for the login of the proxy.
 
 ## Configuring Options
 

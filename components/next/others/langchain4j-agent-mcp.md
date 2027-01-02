@@ -1,105 +1,32 @@
-# LangChain4j Agent - MCP Tools Integration
+# LangChain4j Agent - MCP Servers as Tools
 
 > For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
 
-[Back to LangChain4j Agent Component](../langchain4j-agent-component.md)
+[Back to LangChain4j Agent](../langchain4j-agent-component.md)
 
-## MCP (Model Context Protocol) Tools
+An [MCP](https://modelcontextprotocol.io) server offers tools that any AI application can use, for example to search files or to read a calendar. An agent can use these tools together with your Camel routes.
 
-The LangChain4j Agent component supports integration with MCP (Model Context Protocol) tools, allowing agents to interact with external systems and services through standardized protocols.
+## Example
 
-### Configuring MCP Clients
-
-To use MCP tools with your agent, you need to configure MCP clients in your `AgentConfiguration`:
-
-_Java-only: LangChain4j MCP transport and client configuration_
-
-```java
-// Create MCP transport for filesystem server
-McpTransport filesystemTransport = new StdioMcpTransport.Builder()
-    .command(Arrays.asList("npx", "-y", "@modelcontextprotocol/server-filesystem", "/path/to/directory"))
-    .logEvents(true)
-    .build();
-
-// Create MCP client
-McpClient filesystemClient = new DefaultMcpClient.Builder()
-    .transport(filesystemTransport)
-    .build();
-
-// Create agent configuration with MCP clients
-AgentConfiguration config = new AgentConfiguration()
-    .withChatModel(chatModel)
-    .withMcpClients(Arrays.asList(filesystemClient));
-
-// Create agent
-Agent agent = new AgentWithoutMemory(config);
-```
-
-### MCP Tool Filtering
-
-You can apply filters to control which MCP tools are available to your agent:
-
-_Java-only: `BiPredicate` filter with LangChain4j \`ToolSpecification\`_
-
-```java
-// Create security filter to only allow read operations
-BiPredicate<McpClient, ToolSpecification> securityFilter = (client, toolSpec) -> {
-    String toolName = toolSpec.name().toLowerCase();
-    // Only allow read operations for safety
-    return toolName.contains("read") || toolName.contains("list") || toolName.contains("get");
-};
-
-AgentConfiguration config = new AgentConfiguration()
-    .withChatModel(chatModel)
-    .withMcpClients(Arrays.asList(filesystemClient))
-    .withMcpToolProviderFilter(securityFilter);
-```
-
-### Complete MCP Example
-
-Here’s a complete example showing how to use MCP tools with an agent:
-
-_Java-only: LangChain4j MCP client setup and bean registration_
-
-```java
-// Create MCP client for filesystem access
-McpTransport transport = new StdioMcpTransport.Builder()
-    .command(Arrays.asList("npx", "-y", "@modelcontextprotocol/server-filesystem", "/tmp"))
-    .logEvents(true)
-    .build();
-
-McpClient mcpClient = new DefaultMcpClient.Builder()
-    .transport(transport)
-    .build();
-
-// Create agent with MCP tools
-AgentConfiguration config = new AgentConfiguration()
-    .withChatModel(chatModel)
-    .withMcpClient(mcpClient);
-
-Agent agent = new AgentWithoutMemory(config);
-
-// Register agent in Camel context
-context.getRegistry().bind("mcpAgent", agent);
-```
-
-### Route Configuration with MCP Tools
+This agent uses the tools of a server at `localhost:3001`. You choose the name, here `demo`:
 
 **Java**
 
 ```java
-from("direct:chat")
-    .to("langchain4j-agent:assistant?agent=#mcpAgent")
-    .to("mock:agent-response");
+from("direct:ask")
+    .to("langchain4j-agent:helper?mcpServer.demo.transportType=http"
+        + "&mcpServer.demo.url=http://localhost:3001/mcp")
+    .log("${body}");
 ```
 
 **XML**
 
 ```xml
 <route>
-  <from uri="direct:chat"/>
-  <to uri="langchain4j-agent:assistant?agent=#mcpAgent"/>
-  <to uri="mock:agent-response"/>
+  <from uri="direct:ask"/>
+  <to uri="langchain4j-agent:helper?mcpServer.demo.transportType=http&amp;
+           mcpServer.demo.url=http://localhost:3001/mcp"/>
+  <log message="${body}"/>
 </route>
 ```
 
@@ -108,61 +35,38 @@ from("direct:chat")
 ```yaml
 - route:
     from:
-      uri: direct:chat
+      uri: direct:ask
       steps:
         - to:
-            uri: langchain4j-agent:assistant
+            uri: langchain4j-agent:helper
             parameters:
-              agent: "#mcpAgent"
-        - to:
-            uri: mock:agent-response
+              mcpServer.demo.transportType: http
+              mcpServer.demo.url: http://localhost:3001/mcp
+        - log:
+            message: "${body}"
 ```
 
-### Usage Example with MCP Tools
+`camel infra run mcp-everything` starts a server to play with. It has an `echo` and an `add` tool, for example. Ask `Use the add tool for 17 and 25`.
 
-_Java-only: ProducerTemplate test API_
+The model itself comes from `application.properties`, see [Choose the Model](../langchain4j-agent-component.md#_configuring_the_model_by_provider). When Camel starts, it connects to the server. If the server is down, the route does not start.
 
-```java
-String response = template.requestBody("direct:chat",
-    "Can you list the files in the current directory and read the content of file.txt?", String.class);
-```
+## Start a Program as the Server
 
-### Endpoint-Level MCP Configuration
-
-MCP servers can also be configured directly on the endpoint, without setting them on the `AgentConfiguration`. This is useful for declarative route definitions and allows MCP tools to coexist with Camel route tools (via `tags`).
-
-#### Bean References
-
-Register pre-built `McpClient` beans and reference them via the `mcpClients` endpoint parameter:
-
-_Java-only: LangChain4j `McpClient` bean registration_
-
-```java
-// Register MCP clients as beans
-McpClient timeClient = new DefaultMcpClient.Builder()
-    .key("time")
-    .transport(new StdioMcpTransport.Builder()
-        .command(Arrays.asList("docker", "run", "-i", "--rm", "mcp/time"))
-        .build())
-    .build();
-context.getRegistry().bind("timeMcpClient", timeClient);
-```
+Many servers are a program that runs on the same machine. Camel starts it, and talks to it over its input and output. The command has commas instead of spaces:
 
 **Java**
 
 ```java
-from("direct:chat")
-    .to("langchain4j-agent:assistant?agent=#myAgent&tags=users&mcpClients=#timeMcpClient")
-    .to("mock:response");
+from("direct:local")
+    .to("langchain4j-agent:helper?mcpServer.demo.command=docker,run,-i,--rm,tzolov/mcp-everything-server:v3");
 ```
 
 **XML**
 
 ```xml
 <route>
-  <from uri="direct:chat"/>
-  <to uri="langchain4j-agent:assistant?agent=#myAgent&amp;tags=users&amp;mcpClients=#timeMcpClient"/>
-  <to uri="mock:response"/>
+  <from uri="direct:local"/>
+  <to uri="langchain4j-agent:helper?mcpServer.demo.command=docker,run,-i,--rm,tzolov/mcp-everything-server:v3"/>
 </route>
 ```
 
@@ -171,123 +75,81 @@ from("direct:chat")
 ```yaml
 - route:
     from:
-      uri: direct:chat
+      uri: direct:local
       steps:
         - to:
-            uri: langchain4j-agent:assistant
+            uri: langchain4j-agent:helper
             parameters:
-              agent: "#myAgent"
-              tags: users
-              mcpClients: "#timeMcpClient"
-        - to:
-            uri: mock:response
+              mcpServer.demo.command: docker,run,-i,--rm,tzolov/mcp-everything-server:v3
 ```
 
-#### Inline URI Configuration
+> **Note**
+> Some older servers stop when the client asks for the newest version of the protocol, and the route does not start. The error message tells you to set the protocol version. Do this with [a bean](#_configuring_mcp_clients), as the endpoint has no option for it yet. See [CAMEL-29159](https://issues.apache.org/jira/browse/CAMEL-29159).
 
-MCP servers can be defined inline on the endpoint URI using the `mcpServer.<name>.<property>` pattern. The component creates and manages the MCP client lifecycle automatically.
+> **Caution**
+> The program has the rights of your application. Only use servers that you trust.
 
-Supported properties:
+## Settings of a Server
+
+Each one begins with `mcpServer.` and the name of the server:
 
   
-| Property | Default | Description |
+| Property | Default | What it does |
 | --- | --- | --- |
-| `transportType` | `stdio` | Transport type: `stdio`, `http` or `streamableHttp` (Streamable HTTP) |
-| `command` |  | Comma-separated command for stdio transport (e.g., `docker,run,-i,--rm,mcp/time`) |
-| `url` |  | Server URL for `http` or `streamableHttp` transport |
-| `environment.<key>` |  | Environment variables for stdio transport |
-| `timeout` | `60` | Timeout in seconds |
-| `logRequests` | `false` | Log requests sent to the MCP server |
-| `logResponses` | `false` | Log responses from the MCP server |
-| `oauthProfile` |  | OAuth profile name for HTTP transport auth (Client Credentials grant, requires `camel-oauth`) |
+| `transportType` | `stdio` | `stdio` starts a program. `http` and `streamableHttp` both connect to a URL with Streamable HTTP. Always set it for a URL |
+| `command` |  | The program and its parameters, with commas between them |
+| `environment.NAME` |  | An environment variable for the program |
+| `url` |  | The address of the server |
+| `timeout` | `60` | How many seconds to wait for an answer |
+| `oauthProfile` |  | Logs in with OAuth. [See below](#_oauth) |
+| `logRequests`, `logResponses` | `false` | Writes the messages to the log, which helps to find a problem |
 
-Example with two MCP servers configured inline:
+## Use Only Some of the Tools
+
+A server can have tools that the model should not call, such as one that deletes files. A filter decides for each tool:
+
+_Java-only: filter for the tools of MCP servers_
+
+```java
+getContext().getRegistry().bind("readOnly", new AgentConfiguration()
+    .withChatModel(model)
+    .withMcpToolProviderFilter((client, tool) ->
+        tool.name().startsWith("read_") || tool.name().startsWith("list_")));
+
+from("direct:files")
+    .to("langchain4j-agent:files?agentConfiguration=#readOnly"
+        + "&mcpServer.files.command=npx,-y,"
+        + "@modelcontextprotocol/server-filesystem,/data/docs");
+```
+
+The filter works for all servers of the agent, no matter where you define them. Prefer a list of the tools that you allow, as a new version of a server can bring new tools.
+
+To leave out a whole server for one message, name it in a header:
 
 **Java**
 
 ```java
-from("direct:chat")
-    .to("langchain4j-agent:assistant?agent=#myAgent&tags=users&mcpServer.everything.transportType=http&mcpServer.everything.url=http://localhost:3001/mcp&mcpServer.time.transportType=stdio&mcpServer.time.command=docker,run,-i,--rm,mcp/time")
-    .to("mock:response");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:chat"/>
-  <to uri="langchain4j-agent:assistant?agent=#myAgent&amp;tags=users&amp;mcpServer.everything.transportType=http&amp;mcpServer.everything.url=http://localhost:3001/mcp&amp;mcpServer.time.transportType=stdio&amp;mcpServer.time.command=docker,run,-i,--rm,mcp/time"/>
-  <to uri="mock:response"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:chat
-      steps:
-        - to:
-            uri: langchain4j-agent:assistant
-            parameters:
-              agent: "#myAgent"
-              tags: users
-              mcpServer.everything.transportType: http
-              mcpServer.everything.url: "http://localhost:3001/mcp"
-              mcpServer.time.transportType: stdio
-              mcpServer.time.command: "docker,run,-i,--rm,mcp/time"
-        - to:
-            uri: mock:response
-```
-
-Both `mcpClients` (bean references) and `mcpServer` (inline) can be used together on the same endpoint. All tool sources — Camel route tools, endpoint-level MCP tools, and agent-level MCP tools — are automatically composed into a single tool provider.
-
-When MCP clients are configured at the endpoint level, the same `withMcpToolProviderFilter(…​)` predicate configured on the endpoint’s `agentConfiguration` (or on a registry `AbstractAgent` bean) is applied to those clients as well. This keeps filtering behavior consistent regardless of whether MCP clients are declared on the agent or on the endpoint URI.
-
-### Dynamic Tool Exclusion via Headers
-
-Tools can be dynamically excluded on a per-message basis using Camel headers. This allows routes to control which tools are available based on business logic, user roles, or message content.
-
- 
-| Header | Description |
-| --- | --- |
-| `CamelLangChain4jAgentExcludeTags` | Comma-separated list of Camel tool tags to exclude |
-| `CamelLangChain4jAgentExcludeMcpServers` | Comma-separated list of MCP server names (keys) to exclude |
-
-Example — exclude specific tools based on a condition:
-
-**Java**
-
-```java
-from("direct:chat")
-    .choice()
-        .when(header("userRole").isEqualTo("readonly"))
-            .setHeader("CamelLangChain4jAgentExcludeTags", constant("admin-tools"))
-            .setHeader("CamelLangChain4jAgentExcludeMcpServers", constant("filesystem"))
+from("direct:guest")
+    .filter(simple("${exchangeProperty.role} == 'guest'"))
+        .setHeader("CamelLangChain4jAgentExcludeMcpServers", constant("demo"))
     .end()
-    .to("langchain4j-agent:assistant?agent=#myAgent&tags=users,admin-tools&mcpClients=#fsMcpClient,#timeMcpClient")
-    .to("mock:response");
+    .to("langchain4j-agent:helper?mcpServer.demo.transportType=http"
+        + "&mcpServer.demo.url=http://localhost:3001/mcp");
 ```
 
 **XML**
 
 ```xml
 <route>
-  <from uri="direct:chat"/>
-  <choice>
-    <when>
-      <simple>${header.userRole} == 'readonly'</simple>
-      <setHeader name="CamelLangChain4jAgentExcludeTags">
-        <constant>admin-tools</constant>
-      </setHeader>
-      <setHeader name="CamelLangChain4jAgentExcludeMcpServers">
-        <constant>filesystem</constant>
-      </setHeader>
-    </when>
-  </choice>
-  <to uri="langchain4j-agent:assistant?agent=#myAgent&amp;tags=users,admin-tools&amp;mcpClients=#fsMcpClient,#timeMcpClient"/>
-  <to uri="mock:response"/>
+  <from uri="direct:guest"/>
+  <filter>
+    <simple>${exchangeProperty.role} == 'guest'</simple>
+    <setHeader name="CamelLangChain4jAgentExcludeMcpServers">
+      <constant>demo</constant>
+    </setHeader>
+  </filter>
+  <to uri="langchain4j-agent:helper?mcpServer.demo.transportType=http&amp;
+           mcpServer.demo.url=http://localhost:3001/mcp"/>
 </route>
 ```
 
@@ -296,32 +158,94 @@ from("direct:chat")
 ```yaml
 - route:
     from:
-      uri: direct:chat
+      uri: direct:guest
       steps:
-        - choice:
-            when:
-              - expression:
-                  simple:
-                    expression: "${header.userRole} == 'readonly'"
-                steps:
-                  - setHeader:
-                      name: CamelLangChain4jAgentExcludeTags
-                      expression:
-                        constant:
-                          expression: admin-tools
-                  - setHeader:
-                      name: CamelLangChain4jAgentExcludeMcpServers
-                      expression:
-                        constant:
-                          expression: filesystem
+        - filter:
+            expression:
+              simple:
+                expression: "${exchangeProperty.role} == 'guest'"
+            steps:
+              - setHeader:
+                  name: CamelLangChain4jAgentExcludeMcpServers
+                  expression:
+                    constant:
+                      expression: demo
         - to:
-            uri: langchain4j-agent:assistant
+            uri: langchain4j-agent:helper
             parameters:
-              agent: "#myAgent"
-              tags: users,admin-tools
-              mcpClients: "#fsMcpClient,#timeMcpClient"
-        - to:
-            uri: mock:response
+              mcpServer.demo.transportType: http
+              mcpServer.demo.url: http://localhost:3001/mcp
 ```
 
-MCP servers are matched by their key, which is set via `DefaultMcpClient.Builder.key(name)` or automatically from the server name in inline `mcpServer.<name>` configuration. MCP clients without a key are never excluded.
+`CamelLangChain4jAgentExcludeTags` does the same for the Camel routes with a tag. Both take a list with commas.
+
+## Use a Bean
+
+When you need more settings, build the client in Java. Camel does not close this client, so close it when the application stops:
+
+_Java-only: MCP client as a bean_
+
+```java
+McpClient time = DefaultMcpClient.builder()
+    .key("time")
+    .protocolVersion("2025-11-25")
+    .transport(StdioMcpTransport.builder()
+        .command(List.of("docker", "run", "-i", "--rm", "mcp/time"))
+        .build())
+    .build();
+getContext().getRegistry().bind("timeClient", time);
+
+from("direct:time")
+    .to("langchain4j-agent:helper?mcpClients=#timeClient");
+```
+
+The image `mcp/time` is one of the older servers, so it needs `protocolVersion`. The `key` is the name for the header above. You can also add the client to the agent configuration, with `withMcpClients`.
+
+## Log In with OAuth
+
+With `oauthProfile`, Camel gets a token and sends it to the server. You need the dependency `camel-oauth`:
+
+**Java**
+
+```java
+from("direct:tools")
+    .to("langchain4j-agent:helper?mcpServer.tools.transportType=http"
+        + "&mcpServer.tools.url=https://mcp.example.com/mcp"
+        + "&mcpServer.tools.oauthProfile=keycloak");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="direct:tools"/>
+  <to uri="langchain4j-agent:helper?mcpServer.tools.transportType=http&amp;
+           mcpServer.tools.url=https://mcp.example.com/mcp&amp;
+           mcpServer.tools.oauthProfile=keycloak"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:tools
+      steps:
+        - to:
+            uri: langchain4j-agent:helper
+            parameters:
+              mcpServer.tools.transportType: http
+              mcpServer.tools.url: https://mcp.example.com/mcp
+              mcpServer.tools.oauthProfile: keycloak
+```
+
+```properties
+camel.oauth.keycloak.client-id = camel-client
+camel.oauth.keycloak.client-secret = {{env:CLIENT_SECRET}}
+camel.oauth.keycloak.token-endpoint = https://keycloak.example.com/realms/camel/protocol/openid-connect/token
+```
+
+This is a login of your application, and the same for all users. On Quarkus, the extension [quarkus-langchain4j-oidc-mcp-auth-provider](https://docs.quarkiverse.io/quarkus-langchain4j/dev/mcp.html) can send the token of the user instead. Define the clients with `quarkus.langchain4j.mcp.*` there, and name them in `mcpClients`.
+
+To offer your own routes as an MCP server, see [AI Tool](../ai-tool-component.md).

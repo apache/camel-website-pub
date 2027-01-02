@@ -54,8 +54,7 @@ Configure the model in `application.properties`. Keep the key in an environment 
 
 ```properties
 langchain4j.open-ai.chat-model.api-key = ${OPENAI_API_KEY}
-langchain4j.open-ai.chat-model.model-name = gpt-4o-mini
-langchain4j.open-ai.chat-model.temperature = 0.7
+langchain4j.open-ai.chat-model.model-name = gpt-6-luna
 langchain4j.open-ai.chat-model.timeout = 60s
 ```
 
@@ -170,8 +169,7 @@ public class ModelConfiguration {
     public ChatModel supportModel() {
         return OpenAiChatModel.builder()
             .apiKey(System.getenv("OPENAI_API_KEY"))
-            .modelName("gpt-4o-mini")
-            .temperature(0.2)
+            .modelName("gpt-6-luna")
             .build();
     }
 }

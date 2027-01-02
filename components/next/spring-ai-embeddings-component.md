@@ -2,21 +2,10 @@
 
 > For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
 
-The Spring AI Embeddings component provides support for computing embeddings using [Spring AI embedding models](https://docs.spring.io/spring-ai/reference/api/embeddings.html).
-
-Embeddings are numerical vector representations of text that capture semantic relationships between inputs. They are useful for:
-
--   Semantic similarity search
-    
--   Text clustering and classification
-    
--   Retrieval-Augmented Generation (RAG)
-    
--   Recommendation systems
-    
+Turn a text into a _vector_, a list of numbers that stands for its meaning. Texts with a similar meaning have similar vectors. This is the base for a search by meaning, for finding duplicates, and for sorting texts into groups.
 
 > **Note**
-> This is a low-level component for direct embedding computation. For most use cases, you can use the `camel-spring-ai-chat` component with appropriate configuration for RAG scenarios, or the `camel-spring-ai-vector-store` component which can handle embeddings automatically without requiring this component directly.
+> To store and search texts, you do not need this component. [Spring AI Vector Store](spring-ai-vector-store-component.md) computes the vectors itself.
 
 -   **Category**: AI
 -   **Use it as**: Producer only (`to`)
@@ -50,48 +39,27 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## URI format
-
-```
-spring-ai-embeddings:embeddingId[?options]
-```
-
 Jump to: [Endpoint Options](#_generated_endpoint) (3) | [Component Options](#_generated_component) (4) | [Message Headers](#_generated_headers) (6) | [Message Body](#_generated_body)
 
-Where **embeddingId** can be any string to uniquely identify the endpoint
+## Example
 
-## Usage
-
-The component accepts two types of input:
-
--   **Single text**: A String containing the text to embed
-    
--   **Batch processing**: A List<String> containing multiple texts to embed at once
-    
-
-Bytes, a stream, a `Reader` or a file is read as text, and so is any other value Camel converts to its text, such as a `char[]`, a `ByteBuffer`, a Netty `ByteBuf`, a number or a type with its own type converter to `String`. A `UUID`, a `URI`, a `URL`, a `java.time` value or a `Date` is embedded as its `toString()`, which is its text, and a Spring AI `Document` as its text. This holds for the body and for each element of a List.
-
-Any other body or List element, such as a `Map` or a POJO, fails the exchange with an `InvalidPayloadException` instead of being embedded as its `toString()`, since that is all Camel reads of it. The rule is the text itself: a value fails when the text Camel gives for it is no more than its `toString()`. Marshal such a body first, to JSON, say, or, when its `toString()` is the text to embed, convert it with `convertBodyTo(String.class)`. No body, or a `null` element in a List, fails the exchange with an `IllegalArgumentException`.
-
-The embedding vectors are returned in the message body, with additional metadata available in headers.
-
-### Single Text Example
+This route computes the vector of a text:
 
 **Java**
 
 ```java
-from("direct:start")
-    .to("spring-ai-embeddings:myEmbedding")
-    .log("Embedding vector: ${body}");
+from("direct:embed")
+    .to("spring-ai-embeddings:texts")
+    .log("The vector has ${body.length} numbers");
 ```
 
 **XML**
 
 ```xml
 <route>
-  <from uri="direct:start"/>
-  <to uri="spring-ai-embeddings:myEmbedding"/>
-  <log message="Embedding vector: ${body}"/>
+  <from uri="direct:embed"/>
+  <to uri="spring-ai-embeddings:texts"/>
+  <log message="The vector has ${body.length} numbers"/>
 </route>
 ```
 
@@ -100,51 +68,99 @@ from("direct:start")
 ```yaml
 - route:
     from:
-      uri: direct:start
+      uri: direct:embed
       steps:
         - to:
-            uri: spring-ai-embeddings:myEmbedding
+            uri: spring-ai-embeddings:texts
         - log:
-            message: "Embedding vector: ${body}"
+            message: "The vector has ${body.length} numbers"
 ```
 
-When processing a single String, the component returns:
+With the model `all-minilm`, the log shows `The vector has 384 numbers`. Each model has its own number.
 
--   **Message Body**: The embedding vector as `float[]`
-    
--   **Headers**:
-    
-    -   `CamelSpringAiEmbedding` - The Embedding object
-        
-    -   `CamelSpringAiEmbeddingIndex` - The index (0 for single embeddings)
-        
-    -   `CamelSpringAiEmbeddingInputText` - The original input text
-        
-    -   `CamelSpringAiEmbeddingMetadata` - Response metadata
-        
-    
+In Spring Boot, a model starter makes the `EmbeddingModel`, such as `org.springframework.ai:spring-ai-starter-model-ollama`:
 
-### Batch Processing Example
+```properties
+spring.ai.ollama.embedding.model = all-minilm
+```
+
+Without Spring Boot, create it as a bean. This needs the dependencies `org.springframework.ai:spring-ai-ollama` and, for XML and YAML, `camel-groovy`:
 
 **Java**
 
 ```java
-from("direct:batch")
-    .setBody(constant(List.of("text 1", "text 2", "text 3")))
-    .to("spring-ai-embeddings:myEmbedding")
-    .log("Number of embeddings: ${body.size()}");
+@BindToRegistry("embeddingModel")
+public EmbeddingModel embeddingModel() {
+    return OllamaEmbeddingModel.builder()
+        .ollamaApi(OllamaApi.builder()
+            .baseUrl("http://localhost:11434").build())
+        .options(OllamaEmbeddingOptions.builder()
+            .model("all-minilm").build())
+        .build();
+}
+```
+
+**XML**
+
+```xml
+<camel>
+  <bean name="embeddingModel" type="org.springframework.ai.embedding.EmbeddingModel"
+        scriptLanguage="groovy">
+    <script>
+      import org.springframework.ai.ollama.OllamaEmbeddingModel
+      import org.springframework.ai.ollama.api.*
+
+      OllamaEmbeddingModel.builder()
+        .ollamaApi(OllamaApi.builder().baseUrl('http://localhost:11434').build())
+        .options(OllamaEmbeddingOptions.builder().model('all-minilm').build())
+        .build()
+    </script>
+  </bean>
+</camel>
+```
+
+**YAML**
+
+```yaml
+- beans:
+    - name: embeddingModel
+      type: org.springframework.ai.embedding.EmbeddingModel
+      scriptLanguage: groovy
+      script: |
+        import org.springframework.ai.ollama.OllamaEmbeddingModel
+        import org.springframework.ai.ollama.api.*
+
+        OllamaEmbeddingModel.builder()
+          .ollamaApi(OllamaApi.builder().baseUrl('http://localhost:11434').build())
+          .options(OllamaEmbeddingOptions.builder().model('all-minilm').build())
+          .build()
+```
+
+The name after `spring-ai-embeddings:` is free. When there are several models, name one with `embeddingModel=#name`. Vectors of different models cannot be compared.
+
+## Many Texts in One Call
+
+With a `List` of texts, the model gets all of them in one call. This is much faster than one call for each:
+
+**Java**
+
+```java
+from("direct:many")
+    .setBody(simple("${list('a red lamp','a lamp in red','an old car')}"))
+    .to("spring-ai-embeddings:texts")
+    .log("${body.size()} vectors");
 ```
 
 **XML**
 
 ```xml
 <route>
-  <from uri="direct:batch"/>
+  <from uri="direct:many"/>
   <setBody>
-    <simple>${list(text 1,text 2,text 3)}</simple>
+    <simple>${list('a red lamp','a lamp in red','an old car')}</simple>
   </setBody>
-  <to uri="spring-ai-embeddings:myEmbedding"/>
-  <log message="Number of embeddings: ${body.size()}"/>
+  <to uri="spring-ai-embeddings:texts"/>
+  <log message="${body.size()} vectors"/>
 </route>
 ```
 
@@ -153,30 +169,33 @@ from("direct:batch")
 ```yaml
 - route:
     from:
-      uri: direct:batch
+      uri: direct:many
       steps:
         - setBody:
             expression:
               simple:
-                expression: "${list(text 1,text 2,text 3)}"
+                expression: "${list('a red lamp','a lamp in red','an old car')}"
         - to:
-            uri: spring-ai-embeddings:myEmbedding
+            uri: spring-ai-embeddings:texts
         - log:
-            message: "Number of embeddings: ${body.size()}"
+            message: "${body.size()} vectors"
 ```
 
-When processing a List<String>, the component returns the following, also for a List with a single text. An empty List gives an empty List, without calling the embedding model.
+  
+|  | One text | A `List` of texts |
+| --- | --- | --- |
+| Body | `float[]` | `List` of `float[]`, in the same order |
+| The texts | Header `CamelSpringAiEmbeddingInputText` | Header `CamelSpringAiEmbeddingInputTexts` |
+| Objects of Spring AI | Header `CamelSpringAiEmbedding` | Header `CamelSpringAiEmbeddings` |
+| About the call, such as the tokens | Header `CamelSpringAiEmbeddingMetadata` | The same |
 
--   **Message Body**: List of embedding vectors as `List<float[]>`
+-   An empty `List` gives an empty `List`, and the model is not called
     
--   **Headers**:
+-   A file, a stream or a number is read as its text. A `Map` or an object of your own fails, so make a text or JSON of it first
     
-    -   `CamelSpringAiEmbeddings` - List of Embedding objects
-        
-    -   `CamelSpringAiEmbeddingInputTexts` - The original input texts as List<String>
-        
-    -   `CamelSpringAiEmbeddingMetadata` - Response metadata
-        
+-   No body fails too
+    
+-   Most models only read the first part of a long text, or fail. Split it first
     
 
 ## Configuring Options

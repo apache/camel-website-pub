@@ -1,85 +1,35 @@
-# LangChain4j Agent - Multimodal Content Support
+# LangChain4j Agent - Files, Pictures and Audio
 
 > For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
 
-[Back to LangChain4j Agent Component](../langchain4j-agent-component.md)
+[Back to LangChain4j Agent](../langchain4j-agent-component.md)
 
-## Multimodal Content Support
+Ask the model about a picture, a PDF document, a sound or a text file. Your route gives the file to the agent, and Camel sends it in the right way.
 
-The LangChain4j Agent component supports multimodal content, allowing you to send images, PDFs, audio, video, and text files to AI models that support vision and document understanding capabilities.
+## Example
 
-### Sending Multimodal Content via AiAgentBody
-
-You can explicitly create an `AiAgentBody` with multimodal content:
-
-_Java-only: `AiAgentBody` with `ImageContent`, `Files.readAllBytes()`, and ProducerTemplate test API_
-
-```java
-// Load an image and create ImageContent
-byte[] imageBytes = Files.readAllBytes(Path.of("image.png"));
-String base64Image = Base64.getEncoder().encodeToString(imageBytes);
-Image image = Image.builder()
-    .base64Data(base64Image)
-    .mimeType("image/png")
-    .build();
-ImageContent imageContent = ImageContent.from(image);
-
-// Create request body with image content
-AiAgentBody<ImageContent> body = new AiAgentBody<ImageContent>()
-    .withUserMessage("What do you see in this image?")
-    .withContent(imageContent);
-
-String response = template.requestBody("direct:chat", body, String.class);
-```
-
-### Automatic File Conversion from Camel Components
-
-The agent component automatically converts files from various Camel components to multimodal content. This enables seamless integration with file-based sources.
-
-#### Supported Input Types
-
-  
-| Input Type | Source Components | MIME Type Detection |
-| --- | --- | --- |
-| `WrappedFile` | `file:`, `ftp:`, `sftp:`, `smb:` | From file extension or headers |
-| `byte[]` | `aws2-s3:`, `azure-storage-blob:`, `google-storage:` | From content type headers (required) |
-| `InputStream` | Various streaming components | From content type headers (required) |
-| `java.io.File`, `java.nio.file.Path` | A local file set as the message body | From file extension or headers |
-
-The MIME type selects the content sent to the model:
-
--   `image/*`, `audio/*` and `video/*` are sent as an image, audio or video content.
-    
--   `application/pdf` is sent as a PDF content.
-    
--   `text/*`, `application/json`, `application/xml`, `application/yaml` and types with a `+json` or `+xml` suffix are sent as a text content (read as UTF-8).
-    
-
-Any other MIME type fails.
-
-The text of the `CamelLangChain4jAgentUserMessage` header is sent before the content in the same user message. Without that header (or when it is blank), the user message holds only the content.
-
-#### Example: Processing Images from File Component
+This route asks about each picture in the folder `photos`. The header is the question:
 
 **Java**
 
 ```java
-from("file:inbox/images?noop=true&include=.*\\.png")
-    .setHeader("CamelLangChain4jAgentUserMessage", constant("Describe this image"))
-    .to("langchain4j-agent:vision?agent=#visionAgent")
-    .to("log:response");
+from("file:photos?noop=true")
+    .setHeader("CamelLangChain4jAgentUserMessage",
+        constant("What is the headline in this picture?"))
+    .to("langchain4j-agent:viewer")
+    .log("${header.CamelFileName}: ${body}");
 ```
 
 **XML**
 
 ```xml
 <route>
-  <from uri="file:inbox/images?noop=true&amp;include=.*\.png"/>
+  <from uri="file:photos?noop=true"/>
   <setHeader name="CamelLangChain4jAgentUserMessage">
-    <constant>Describe this image</constant>
+    <constant>What is the headline in this picture?</constant>
   </setHeader>
-  <to uri="langchain4j-agent:vision?agent=#visionAgent"/>
-  <to uri="log:response"/>
+  <to uri="langchain4j-agent:viewer"/>
+  <log message="${header.CamelFileName}: ${body}"/>
 </route>
 ```
 
@@ -88,105 +38,83 @@ from("file:inbox/images?noop=true&include=.*\\.png")
 ```yaml
 - route:
     from:
-      uri: file:inbox/images
+      uri: file:photos
       parameters:
         noop: true
-        include: ".*\\.png"
       steps:
         - setHeader:
             name: CamelLangChain4jAgentUserMessage
             expression:
               constant:
-                expression: Describe this image
+                expression: "What is the headline in this picture?"
         - to:
-            uri: langchain4j-agent:vision
-            parameters:
-              agent: "#visionAgent"
-        - to:
-            uri: log:response
+            uri: langchain4j-agent:viewer
+        - log:
+            message: "${header.CamelFileName}: ${body}"
 ```
 
-#### Example: Processing Files from AWS S3
+The model must be able to see, such as `qwen3-vl:2b` of Ollama:
+
+```properties
+camel.component.langchain4j-agent.provider = ollama
+camel.component.langchain4j-agent.model-name = qwen3-vl:2b
+camel.component.langchain4j-agent.base-url = http://localhost:11434
+camel.component.langchain4j-agent.timeout = 5m
+```
+
+Without the header, the model only gets the picture, and has to guess what you want to know.
+
+## Which Files Work
+
+ 
+| Type of the file | What the model gets |
+| --- | --- |
+| `image/*`, `audio/*`, `video/*` | The picture, sound or video |
+| `application/pdf` | The PDF document |
+| `text/*`, JSON, XML and YAML | The text. This works with all models |
+| All others, such as Word and Excel | The message fails. Turn the file into text first, with [Docling](../docling-component.md) or [Tika](../tika-component.md) |
+
+Each model knows only some of them. LangChain4j has [a list](https://docs.langchain4j.dev/integrations/language-models/). For example, the models of Ollama take pictures, but no PDF documents.
+
+## How Camel Knows the Type
+
+Camel takes the first one that it finds:
+
+1.  The header `CamelLangChain4jAgentMediaType`
+    
+2.  The content type of S3, Azure Storage Blob or Google Storage, and the header `Content-Type`
+    
+3.  The header `CamelFileContentType`
+    
+4.  The end of the file name, such as `.png`
+    
+
+So a file from a folder, or from S3, works without another step. For bytes without any of these headers, set the type:
 
 **Java**
 
 ```java
-from("aws2-s3://my-bucket?prefix=images/&includeBody=true")
-    .setHeader("CamelLangChain4jAgentUserMessage", constant("What do you see in this image?"))
-    .to("langchain4j-agent:vision?agent=#visionAgent")
-    .to("log:response");
+from("platform-http:/receipt")
+    .convertBodyTo(byte[].class)
+    .setHeader("CamelLangChain4jAgentMediaType", constant("image/png"))
+    .setHeader("CamelLangChain4jAgentUserMessage",
+        constant("What is the total on this receipt?"))
+    .to("langchain4j-agent:viewer");
 ```
 
 **XML**
 
 ```xml
 <route>
-  <from uri="aws2-s3://my-bucket?prefix=images/&amp;includeBody=true"/>
-  <setHeader name="CamelLangChain4jAgentUserMessage">
-    <constant>What do you see in this image?</constant>
-  </setHeader>
-  <to uri="langchain4j-agent:vision?agent=#visionAgent"/>
-  <to uri="log:response"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: aws2-s3://my-bucket
-      parameters:
-        prefix: images/
-        includeBody: true
-      steps:
-        - setHeader:
-            name: CamelLangChain4jAgentUserMessage
-            expression:
-              constant:
-                expression: "What do you see in this image?"
-        - to:
-            uri: langchain4j-agent:vision
-            parameters:
-              agent: "#visionAgent"
-        - to:
-            uri: log:response
-```
-
-> **Note**
-> When using `byte[]` or `InputStream` inputs, a MIME type header is required since the type cannot be auto-detected from the content. The component checks for MIME type in this priority order:
->
-> 1.  `CamelLangChain4jAgentMediaType` header (highest priority - explicit override)
->     
-> 2.  `CamelAwsS3ContentType` header (from AWS S3)
->     
-> 3.  `Content-Type` header
->     
-> 4.  `CamelFileContentType` header (from file components)
-
-#### Example: Overriding MIME Type
-
-**Java**
-
-```java
-from("direct:process-file")
-    .setHeader("CamelLangChain4jAgentUserMessage", constant("Analyze this document"))
-    .setHeader("CamelLangChain4jAgentMediaType", constant("application/pdf"))
-    .to("langchain4j-agent:analyzer?agent=#analyzerAgent");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:process-file"/>
-  <setHeader name="CamelLangChain4jAgentUserMessage">
-    <constant>Analyze this document</constant>
-  </setHeader>
+  <from uri="platform-http:/receipt"/>
+  <convertBodyTo type="byte[]"/>
   <setHeader name="CamelLangChain4jAgentMediaType">
-    <constant>application/pdf</constant>
+    <constant>image/png</constant>
   </setHeader>
-  <to uri="langchain4j-agent:analyzer?agent=#analyzerAgent"/>
+  <setHeader name="CamelLangChain4jAgentUserMessage">
+    <constant>What is the total on this receipt?</constant>
+  </setHeader>
+  <to uri="langchain4j-agent:viewer"/>
 </route>
 ```
 
@@ -195,93 +123,40 @@ from("direct:process-file")
 ```yaml
 - route:
     from:
-      uri: direct:process-file
+      uri: platform-http:/receipt
       steps:
-        - setHeader:
-            name: CamelLangChain4jAgentUserMessage
-            expression:
-              constant:
-                expression: Analyze this document
+        - convertBodyTo:
+            type: byte[]
         - setHeader:
             name: CamelLangChain4jAgentMediaType
             expression:
               constant:
-                expression: application/pdf
-        - to:
-            uri: langchain4j-agent:analyzer
-            parameters:
-              agent: "#analyzerAgent"
-```
-
-### Complete Multimodal Route Example
-
-Here’s a complete example showing how to process images from a file system and send them to an AI agent for analysis:
-
-_Java-only: `ChatModel` and `AgentConfiguration` bean registration_
-
-```java
-// Create a vision-capable chat model
-ChatModel chatModel = OpenAiChatModel.builder()
-    .apiKey(apiKey)
-    .modelName("gpt-4o")  // Vision-capable model
-    .build();
-
-// Create agent configuration
-AgentConfiguration configuration = new AgentConfiguration()
-    .withChatModel(chatModel);
-
-Agent visionAgent = new AgentWithoutMemory(configuration);
-context.getRegistry().bind("visionAgent", visionAgent);
-```
-
-Route to process images:
-
-**Java**
-
-```java
-from("file:inbox/images?noop=true&include=.*\\.(png|jpg|jpeg)")
-    .setHeader("CamelLangChain4jAgentUserMessage",
-        constant("Describe what you see in this image. Be detailed but concise."))
-    .to("langchain4j-agent:vision?agent=#visionAgent")
-    .log("AI Response: ${body}")
-    .to("file:outbox/descriptions");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="file:inbox/images?noop=true&amp;include=.*\.(png|jpg|jpeg)"/>
-  <setHeader name="CamelLangChain4jAgentUserMessage">
-    <constant>Describe what you see in this image. Be detailed but concise.</constant>
-  </setHeader>
-  <to uri="langchain4j-agent:vision?agent=#visionAgent"/>
-  <log message="AI Response: ${body}"/>
-  <to uri="file:outbox/descriptions"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: file:inbox/images
-      parameters:
-        noop: true
-        include: ".*\\.(png|jpg|jpeg)"
-      steps:
+                expression: image/png
         - setHeader:
             name: CamelLangChain4jAgentUserMessage
             expression:
               constant:
-                expression: "Describe what you see in this image. Be detailed but concise."
+                expression: "What is the total on this receipt?"
         - to:
-            uri: langchain4j-agent:vision
-            parameters:
-              agent: "#visionAgent"
-        - log:
-            message: "AI Response: ${body}"
-        - to:
-            uri: file:outbox/descriptions
+            uri: langchain4j-agent:viewer
 ```
+
+## Build the Message in Java
+
+`AiAgentBody` has everything in one object. For example, the model can also load a picture from a URL:
+
+_Java-only: message with a picture from a URL_
+
+```java
+from("direct:picture")
+    .process(e -> e.getMessage().setBody(new AiAgentBody<ImageContent>()
+        .withSystemMessage("Answer in one sentence")
+        .withUserMessage("What is in this picture?")
+        .withContent(new ImageContent("https://example.com/lamp.png"))))
+    .to("langchain4j-agent:viewer");
+```
+
+The headers for the question, the system message and the memory are not used then.
+
+> **Note**
+> Not every model can load a URL. Ollama, for example, cannot, as of this version.

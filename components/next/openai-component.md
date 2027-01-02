@@ -2,9 +2,9 @@
 
 > For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
 
-The LLM component provides integration with OpenAI and OpenAI-compatible APIs (Ollama, vLLM, LM Studio, OpenRouter, Azure OpenAI, and others) for chat completion, text embeddings, content moderation, audio transcription, audio translation, text-to-speech, and image generation and editing using the official openai-java SDK.
+Send a prompt to a model, and get the answer. It works with OpenAI, and with all servers that have the same API, such as Ollama and vLLM on your own machine, OpenRouter and Azure OpenAI.
 
-The Maven artifact remains `camel-openai`. Routes may use either the `llm:` or the `openai:` scheme.
+It can also make embeddings, transcribe audio, create images and call tools.
 
 -   **Category**: AI
 -   **Use it as**: Consumer (`from`) and producer (`to`)
@@ -49,1176 +49,28 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## Decisions
-
-`openai:decisions` (also `llm:decisions`) accepts a native `com.openai.models.decisions.DecisionCreateParams` body and returns a `com.openai.models.decisions.Decision` body. It uses the endpoint’s managed OpenAI client, including credentials, base URL, TLS, proxy, timeout and retry settings. Decisions does not initialize configured MCP servers or route tools. The model is taken from the `DecisionCreateParams` body; the endpoint `model` option is not applied by this producer. The Semantic adapter instead builds its request using the endpoint’s configured `model`.
-
-The producer emits GenAI observations with operation name `decisions`, request and response models, and input/output token counts when the provider returns usage. Failures are recorded through the shared GenAI error handling. Direct `OpenAIEndpoint.decide()` calls, including the Semantic adapter, do not emit these observations because they have no Exchange.
-
-```java
-var request = DecisionCreateParams.builder()
-    .model("gpt-6-luna")
-    .input("The service is unavailable for every customer")
-    .addQuestion(DecisionCreateParams.Question.Predicate.builder()
-        .name("urgent").instructions("Does this require immediate attention?").build())
-    .build();
-var response = template.requestBody("openai:decisions", request, Decision.class);
-double probability = response.answers().get(0).asPredicate().probability();
-```
-
-Use a model and API endpoint that implement Decisions. Inputs are text or native ordered user messages with text and images; images use inline PNG, JPEG, GIF or WebP base64 data URLs. The instructions of a question are text. Other input items and modalities, and hosted image URLs, are rejected by this integration. The prompt cache settings of the request are sent as they are. Requests contain 1–200 questions and at most 128 images. Responses are validated against the complete request before returning any result. OpenAI predicate probabilities have no built-in Boolean threshold.
-
-Refusal raises `OpenAIDecisionRefusalException`, invalid provider output raises `OpenAIDecisionResponseException`, and transport/API/client-start failures raise `OpenAIDecisionServiceException`. No failure is converted into a decision value.
-
-For named Semantic evaluations, typed Boolean/Choice/Score mapping, and body image input, add [camel-semantic-openai](others/semantic-openai.md). The OpenAI component itself has no dependency on `camel-semantic`. See the [Decisions guide](https://developers.openai.com/api/docs/guides/decisions) for the provider contract.
-
-## URI Format
-
-```none
-llm:operation[?options]
-```
-
 Jump to: [Endpoint Options](#_generated_endpoint) (109) | [Component Options](#_generated_component) (9) | [Message Headers](#_generated_headers) (116) | [Message Body](#_generated_body)
 
-The `openai:` scheme is a supported alias (`openai:operation[?options]`) for existing routes.
+## Example
 
-> **Tip**
-> Prefer `llm:` in new routes for discoverability. Examples below use `openai:` for backward compatibility; substitute `llm:` in the operation URI when starting a new integration.
-
-Supported operations:
-
--   `chat-completion` - Generate chat completions using language models
-    
--   `decisions` - Native typed predicate, choice and rubric assessments of text and images
-    
--   `responses` - Call the OpenAI Responses API (hosted tools, server-side conversation state; non-streaming)
-    
--   `responses-retrieve` - Retrieve a stored Responses API response, such as one started in background mode
-    
--   `responses-cancel` - Cancel a Responses API response still running in background mode
-    
--   `batch` - Upload the requests of a batch as a JSONL file and create the batch that runs them offline
-    
--   `batch-retrieve` - Report the status and request counts of a batch
-    
--   `batch-cancel` - Cancel a batch that is still running
-    
--   `batch-results` - Download the output or error file of a finished batch
-    
-
-See [Responses API operation](others/openai-responses.md) for usage (`previousResponseId`, builtin tools, MCP pass-through, background mode).
-
-See [Batch API operations](others/openai-batch.md) for usage (building the input, polling, reading the results).
-
--   `embeddings` - Generate vector embeddings from text for semantic search and RAG applications
-    
--   `tool-execution` - Execute MCP tool calls from a stored chat completion response (used in manual tool loops)
-    
--   `audio-transcription` - Transcribe audio files to text using speech-to-text models (e.g., Whisper, GPT-4o Transcribe)
-    
--   `audio-translation` - Transcribe and translate audio files into English text (e.g., Whisper)
-    
--   `audio-speech` - Synthesize spoken audio from text using text-to-speech models (e.g., gpt-4o-mini-tts, tts-1)
-    
--   `moderation` - Check text or an image against the OpenAI usage policies before it reaches a model
-    
--   `image-generation` - Generate images from a text prompt (e.g., gpt-image-2.6-flare, gpt-image-2.6-sunburst)
-    
--   `image-edit` - Edit an existing image, optionally through a mask, from a text prompt
-    
--   `webhook` - Receive the events OpenAI sends when a background response, a batch or a job finishes. It is a consumer: it is used in a `from`, see [Webhook Events](others/openai-webhooks.md)
-    
-
-## Usage
-
-### Authentication
-
-Set `baseUrl` to your providers endpoint (default: `[https://api.openai.com/v1](https://api.openai.com/v1)`).
-
-API key resolution order (when no `oauthProfile` is set):
-
--   Endpoint `apiKey`
-    
--   Component `apiKey`
-    
--   Environment variable `OPENAI_API_KEY`
-    
--   System property `openai.api.key`
-    
-
-When `oauthProfile` is set, it takes precedence over all of the above and the API key is not used.
-
-> **Note**
-> The API key can be omitted for an OpenAI-compatible server that checks no key, such as a local Ollama, vLLM or LM Studio: when none of the above is set (and no `oauthProfile`), the requests are sent without an `Authorization` header. A server that needs a key then answers with HTTP 401 (`UnauthorizedException`).
-
-#### OAuth Authentication
-
-When using an identity provider (e.g., Azure AD for Azure OpenAI), set the `oauthProfile` parameter to acquire an access token via the OAuth 2.0 Client Credentials grant. The token is used in place of the API key. This requires `camel-oauth` on the classpath.
-
-```properties
-camel.oauth.azure.client-id=my-client
-camel.oauth.azure.client-secret=my-secret
-camel.oauth.azure.token-endpoint=https://login.microsoftonline.com/tenant/oauth2/v2.0/token
-camel.oauth.azure.scope=https://cognitiveservices.azure.com/.default
-```
-
-**Java**
-
-```java
-from("direct:chat")
-    .to("openai:chat-completion?model=gpt-4&oauthProfile=azure");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:chat"/>
-  <to uri="openai:chat-completion?model=gpt-4&amp;oauthProfile=azure"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:chat
-      steps:
-        - to:
-            uri: openai:chat-completion
-            parameters:
-              model: gpt-4
-              oauthProfile: azure
-```
-
-MCP servers can also use OAuth independently via per-server `oauthProfile`:
-
-**Java**
-
-```java
-from("direct:chat")
-    .to("openai:chat-completion?model=gpt-4"
-        + "&oauthProfile=azure"
-        + "&mcpServer.tools.transportType=streamableHttp"
-        + "&mcpServer.tools.url=https://mcp.internal/mcp"
-        + "&mcpServer.tools.oauthProfile=keycloak");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="direct:chat"/>
-    <to uri="openai:chat-completion?model=gpt-4&amp;oauthProfile=azure&amp;mcpServer.tools.transportType=streamableHttp&amp;mcpServer.tools.url=https://mcp.internal/mcp&amp;mcpServer.tools.oauthProfile=keycloak"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:chat
-      steps:
-        - to:
-            uri: openai:chat-completion
-            parameters:
-              model: gpt-4
-              oauthProfile: azure
-              mcpServer.tools.transportType: streamableHttp
-              mcpServer.tools.url: https://mcp.internal/mcp
-              mcpServer.tools.oauthProfile: keycloak
-```
-
-> **Tip**
-> For component selection, structured extraction, streaming, and prompt management patterns, see the [LLM Integration Guide](ai-llm-integration-guide.md).
-
-### Basic Chat Completion with String Input
-
-**Java**
-
-```java
-from("direct:chat")
-    .setBody(constant("What is Apache Camel?"))
-    .to("openai:chat-completion")
-    .log("Response: ${body}");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:chat"/>
-  <setBody>
-    <constant>What is Apache Camel?</constant>
-  </setBody>
-  <to uri="openai:chat-completion"/>
-  <log message="Response: ${body}"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:chat
-      steps:
-        - to:
-            uri: openai:chat-completion
-            parameters:
-              userMessage: What is Apache Camel?
-        - log:
-            message: "Response: ${body}"
-```
-
-### Dynamic prompts per exchange
-
-The user prompt can change on every exchange. Set the body to the prompt text, or override with the `CamelOpenAIUserMessage` header (Simple expressions work):
-
-**Java**
-
-```java
-from("direct:score")
-    .setHeader("CamelOpenAIUserMessage", simple("Rate 1-10 for ${header.role}: ${body}"))
-    .to("openai:chat-completion?model=gpt-4o-mini&temperature=0.2")
-    .log("${body}");
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:score
-      steps:
-        - setHeader:
-            name: CamelOpenAIUserMessage
-            expression:
-              simple:
-                expression: "Rate 1-10 for ${header.role}: ${body}"
-        - to:
-            uri: openai:chat-completion
-            parameters:
-              model: gpt-4o-mini
-              temperature: 0.2
-```
-
-### Chat generation parameters
-
-Control randomness for chat completions with `temperature` (0.0–2.0) and `topP` (0.0–1.0). Low temperature (for example `0.1`) is recommended for structured JSON extraction.
-
-**YAML**
-
-```yaml
-steps:
-  - to:
-      uri: openai:chat-completion
-      parameters:
-        model: gpt-4o-mini
-        temperature: 0.1
-        topP: 1.0
-```
-
-**Java**
-
-```java
-.to("openai:chat-completion?model=gpt-4o-mini&temperature=0.1")
-```
-
-Per-exchange overrides use headers: `CamelOpenAITemperature`, `CamelOpenAITopP`.
-
-For provider-specific request fields not exposed as URI options, use `additionalBodyProperty` (see [OpenAI-Compatible Providers](others/openai-providers.md)).
-
-### File-Backed Prompt with Text File
-
-**Java**
-
-```java
-from("file:prompts?noop=true")
-    .to("openai:chat-completion")
-    .log("Response: ${body}");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="file:prompts?noop=true"/>
-  <to uri="openai:chat-completion"/>
-  <log message="Response: ${body}"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: file:prompts
-      parameters:
-        noop: true
-      steps:
-        - to:
-            uri: openai:chat-completion
-        - log:
-            message: "Response: ${body}"
-```
-
-### Image File Input with Vision Model
-
-**Java**
-
-```java
-from("file:images?noop=true")
-    .to("openai:chat-completion?model=gpt-4.1-mini&userMessage=Describe what you see in this image")
-    .log("Response: ${body}");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="file:images?noop=true"/>
-  <to uri="openai:chat-completion?model=gpt-4.1-mini&amp;userMessage=Describe what you see in this image"/>
-  <log message="Response: ${body}"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: file:images
-      parameters:
-        noop: true
-      steps:
-        - to:
-            uri: openai:chat-completion
-            parameters:
-              model: gpt-4.1-mini
-              userMessage: Describe what you see in this image
-        - log:
-            message: "Response: ${body}"
-```
-
-Image input also works with bodies produced by remote file and cloud storage components, such as FTP/SFTP (`WrappedFile`), AWS S3, Azure Blob Storage or MinIO (`byte[]` or `InputStream`). The MIME type is detected from the component’s content-type header or the file name:
-
-**Java**
-
-```java
-from("aws2-s3:my-bucket")
-    .to("openai:chat-completion?model=gpt-4.1-mini&userMessage=Describe what you see in this image")
-    .log("Response: ${body}");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="aws2-s3:my-bucket"/>
-  <to uri="openai:chat-completion?model=gpt-4.1-mini&amp;userMessage=Describe what you see in this image"/>
-  <log message="Response: ${body}"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: aws2-s3:my-bucket
-      steps:
-        - to:
-            uri: openai:chat-completion
-            parameters:
-              model: gpt-4.1-mini
-              userMessage: Describe what you see in this image
-        - log:
-            message: "Response: ${body}"
-```
-
-When no content-type header is available, set the `CamelOpenAIMediaType` header explicitly:
-
-**Java**
-
-```java
-from("direct:image")
-    .setHeader("CamelOpenAIMediaType", constant("image/png"))
-    .setHeader("CamelOpenAIUserMessage", constant("Describe what you see in this image"))
-    .to("openai:chat-completion?model=gpt-4.1-mini")
-    .log("Response: ${body}");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:image"/>
-  <setHeader name="CamelOpenAIMediaType">
-    <constant>image/png</constant>
-  </setHeader>
-  <setHeader name="CamelOpenAIUserMessage">
-    <constant>Describe what you see in this image</constant>
-  </setHeader>
-  <to uri="openai:chat-completion?model=gpt-4.1-mini"/>
-  <log message="Response: ${body}"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:image
-      steps:
-        - setHeader:
-            name: CamelOpenAIMediaType
-            expression:
-              constant:
-                expression: "image/png"
-        - setHeader:
-            name: CamelOpenAIUserMessage
-            expression:
-              constant:
-                expression: "Describe what you see in this image"
-        - to:
-            uri: openai:chat-completion
-            parameters:
-              model: gpt-4.1-mini
-        - log:
-            message: "Response: ${body}"
-```
-
-> **Note**
-> When using image input, the userMessage is required. Supported image formats are detected by MIME type (e.g., `image/png`, `image/jpeg`, `image/gif`, `image/webp`).
-
-### PDF and Audio File Input with Chat Completion
-
-The `chat-completion` operation also accepts PDF documents and short audio clips (WAV or MP3) as the message body. Set `userMessage` to the prompt that accompanies the file, and provide a MIME type through `CamelOpenAIMediaType`, `Content-Type`, or a file name extension when needed:
-
-```java
-from("direct:pdf-summary")
-    .setHeader("CamelOpenAIMediaType", constant("application/pdf"))
-    .setHeader("CamelOpenAIUserMessage", constant("Summarize this document"))
-    .to("openai:chat-completion?model=gpt-4o")
-    .log("Response: ${body}");
-```
-
-For audio input, supported MIME types are `audio/wav` and `audio/mpeg` (MP3).
-
-### Diarized Audio Transcription
-
-Speaker-labelled transcription is available through the `audio-transcription` operation with `audioResponseFormat=diarized_json` and diarization models such as `gpt-4o-transcribe-diarize`. Optional tuning parameters include `audioChunkingStrategy`, `audioKnownSpeakerNames`, `audioKnownSpeakerReferences`, `audioKeywords`, `audioLanguages` and `audioInclude`.
-
-```java
-from("file:recordings?noop=true")
-    .to("openai:audio-transcription?audioModel=gpt-4o-transcribe-diarize&audioResponseFormat=diarized_json")
-    .log("Transcript: ${body}");
-```
-
-### Streaming Response
-
-When `streaming=true`, the component returns an `Iterator<ChatCompletionChunk>` in the message body. You can consume this iterator using Camel’s streaming EIPs or process it directly.
-
-For Server-Sent Events to web clients (platform-http), structured extraction pipelines, and when to stream through Camel vs. a dedicated handler, see [LLM Integration Guide — Streaming responses](ai-llm-integration-guide.md#_streaming_responses).
-
-Usage example:
-
-```yaml
-- route:
-    id: route-1145
-    from:
-      id: from-1972
-      uri: timer
-      parameters:
-        repeatCount: 1
-        timerName: timer
-      steps:
-        - to:
-            id: to-1301
-            uri: openai:chat-completion
-            parameters:
-              userMessage: In one sentence, what is Apache Camel?
-              streaming: true
-        - split:
-            id: split-3196
-            steps:
-              - marshal:
-                  id: marshal-3773
-                  json:
-                    library: Jackson
-              - log:
-                  id: log-6722
-                  message: ${body}
-            expression:
-              simple:
-                expression: ${body}
-            streaming: true
-```
-
-### Structured Output with outputClass
-
-> **Tip**
-> For extraction tasks (resumes, invoices, classification), prefer `jsonSchema` or `outputClass` instead of hand-written JSON parsing. Use low `temperature` (0.0–0.2). See [LLM Integration Guide — Structured output](ai-llm-integration-guide.md#_structured_output_recommended_for_extraction).
-
-_Java-only: uses Java class definition for `outputClass` schema_
-
-```java
-public class Person {
-    public String name;
-    public int age;
-    public String occupation;
-}
-
-from("direct:structured")
-    .setBody(constant("Generate a person profile for a software engineer"))
-    .to("openai:chat-completion?baseUrl=https://api.openai.com/v1&outputClass=com.example.Person")
-    .log("Structured response: ${body}");
-```
-
-### Structured Output with JSON Schema
-
-The `jsonSchema` option instructs the model to return JSON that conforms to the provided schema. The response will be valid JSON but is not automatically validated against the schema (see `jsonSchemaStrict` below to have the model follow it exactly):
-
-**Java**
-
-```java
-from("direct:json-schema")
-    .setBody(constant("Create a product description"))
-    .setHeader("CamelOpenAIJsonSchema", constant("{\"type\":\"object\",\"properties\":{\"name\":{\"type\":\"string\"},\"price\":{\"type\":\"number\"}}}"))
-    .to("openai:chat-completion")
-    .log("JSON response: ${body}");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:json-schema"/>
-  <setBody>
-    <constant>Create a product description</constant>
-  </setBody>
-  <setHeader name="CamelOpenAIJsonSchema">
-    <constant>{"type":"object","properties":{"name":{"type":"string"},"price":{"type":"number"}}}</constant>
-  </setHeader>
-  <to uri="openai:chat-completion"/>
-  <log message="JSON response: ${body}"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:json-schema
-      steps:
-        - setBody:
-            expression:
-              constant:
-                expression: "Create a product description"
-        - setHeader:
-            name: CamelOpenAIJsonSchema
-            expression:
-              constant:
-                expression: '{"type":"object","properties":{"name":{"type":"string"},"price":{"type":"number"}}}'
-        - to:
-            uri: openai:chat-completion
-        - log:
-            message: "JSON response: ${body}"
-```
-
-You can also load the schema from a resource file:
-
-**Java**
-
-```java
-from("direct:json-schema-resource")
-    .setBody(constant("Create a product description"))
-    .to("openai:chat-completion?jsonSchema=resource:classpath:schemas/product.schema.json")
-    .log("JSON response: ${body}");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:json-schema-resource"/>
-  <setBody>
-    <constant>Create a product description</constant>
-  </setBody>
-  <to uri="openai:chat-completion?jsonSchema=resource:classpath:schemas/product.schema.json"/>
-  <log message="JSON response: ${body}"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:json-schema-resource
-      steps:
-        - setBody:
-            expression:
-              constant:
-                expression: "Create a product description"
-        - to:
-            uri: openai:chat-completion
-            parameters:
-              jsonSchema: "resource:classpath:schemas/product.schema.json"
-        - log:
-            message: "JSON response: ${body}"
-```
-
-> **Note**
-> For full schema validation, integrate with the `camel-json-validator` component after receiving the response.
-
-### Conversation Memory (Per Exchange)
-
-Usage example:
-
-**Java**
-
-```java
-from("direct:conversation")
-    .setBody(constant("My name is Alice"))
-    .to("openai:chat-completion?conversationMemory=true")
-    .log("First response: ${body}")
-    .setBody(constant("What is my name?"))
-    .to("openai:chat-completion?conversationMemory=true")
-    .log("Second response: ${body}"); // Will remember "Alice"
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:conversation"/>
-  <setBody>
-    <constant>My name is Alice</constant>
-  </setBody>
-  <to uri="openai:chat-completion?conversationMemory=true"/>
-  <log message="First response: ${body}"/>
-  <setBody>
-    <constant>What is my name?</constant>
-  </setBody>
-  <to uri="openai:chat-completion?conversationMemory=true"/>
-  <log message="Second response: ${body}"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:conversation
-      steps:
-        - setBody:
-            expression:
-              constant:
-                expression: "My name is Alice"
-        - to:
-            uri: openai:chat-completion
-            parameters:
-              conversationMemory: true
-        - log:
-            message: "First response: ${body}"
-        - setBody:
-            expression:
-              constant:
-                expression: "What is my name?"
-        - to:
-            uri: openai:chat-completion
-            parameters:
-              conversationMemory: true
-        - log:
-            message: "Second response: ${body}"
-```
-
-## Input Handling
-
-The component accepts the following types of input in the message body:
-
-1.  **String**: The prompt text is taken directly from the body
-    
-2.  **File**, **Path** or **WrappedFile** (the body type produced by the file, FTP, SFTP and SMB components): Used for file-based prompts. The component handles two types of files:
-    
-    -   **Text files** (MIME type starting with `text/`, plus `application/xml` and `application/json`): The file content is read and used as the prompt. If userMessage endpoint option or `CamelOpenAIUserMessage` is set, it overrides the file content
-        
-    -   **Image files** (MIME type starting with `image/`): The file is encoded as a base64 data URL and sent to vision-capable models. The userMessage is **required** when using image files
-        
-    
-3.  **byte\[\]** or **InputStream** (the body types produced by cloud storage components such as AWS S3, Azure Blob Storage, Google Cloud Storage and MinIO): When the detected MIME type is an image, the content is encoded as a base64 data URL and sent to vision-capable models (userMessage is **required**). Otherwise, the content is converted to a String and used as the prompt
-    
-
-### MIME Type Detection
-
-For `File`, `Path` and locally backed `WrappedFile` bodies, the MIME type is resolved in the following order:
-
-1.  The `CamelOpenAIMediaType` header
-    
-2.  The `CamelFileContentType` header
-    
-3.  The file name extension, using the Camel built-in MIME type table (e.g., `.png`, `.jpg`, `.gif`, `.webp`, `.txt`, `.csv`, `.md`, `.xml`, `.json`)
-    
-
-For `byte[]`, `InputStream` and remote `WrappedFile` bodies, the MIME type is resolved in the following order:
-
-1.  The `CamelOpenAIMediaType` header
-    
-2.  Cloud storage content-type headers: `CamelAwsS3ContentType`, `CamelAzureStorageBlobContentType`, `CamelAzureStorageDataLakeContentType`, `CamelGoogleCloudStorageContentType`, `CamelMinioContentType`, `CamelIBMCOSContentType`
-    
-3.  The `Content-Type` header
-    
-4.  The `CamelFileContentType` header
-    
-5.  The extension of the file name in the `CamelFileName` header
-    
-
-> **Note**
-> Set the `CamelOpenAIMediaType` header to override the MIME type detection, for example when the payload has no content-type metadata or the detection picks the wrong type.
-
-## Output Handling
-
-### Default Mode
-
-The full model response is returned as a String in the message body.
-
-### Streaming Mode
-
-When `streaming=true`, the message body contains an `Iterator<ChatCompletionChunk>` suitable for Camel streaming EIPs (such as `split()` with `streaming()`).
-
-IMPORTANT:
-
--   Conversation memory is **not** automatically updated for streaming responses (only for non-streaming responses)
-    
-
-### Structured Outputs
-
-#### Using outputClass
-
-The model is instructed to return JSON matching the specified class, but the response body remains a String.
-
-#### Using jsonSchema
-
-The `jsonSchema` option instructs the model to return JSON conforming to the provided schema. The response will be valid JSON but is not automatically validated against the schema. For full schema validation, integrate with the `camel-json-validator` component after receiving the response.
-
-The JSON schema must be a valid JSON object. Invalid schema strings will result in an `IllegalArgumentException`.
-
-#### Strict schema (jsonSchemaStrict)
-
-Without more, OpenAI takes the schema as a hint: the answer is JSON, but it can miss required fields or have others. With `jsonSchemaStrict=true`, the JSON schema response format of `chat-completion`, `responses` and `batch` has `strict: true` (strict structured outputs), and the model follows the schema exactly. OpenAI then only accepts a schema that meets its rules, and answers any other with HTTP 400 (`BadRequestException`):
-
--   every property of each object is listed in `required` (an optional field is a required one whose type allows `null`, such as `"type": ["string", "null"]`)
-    
--   every object has `"additionalProperties": false`
-    
-
-```json
-{
-  "type": "object",
-  "properties": {
-    "name": { "type": "string" },
-    "price": { "type": ["number", "null"] }
-  },
-  "required": ["name", "price"],
-  "additionalProperties": false
-}
-```
-
-The option is off by default, and then `strict` is not sent. The `CamelOpenAIJsonSchemaStrict` header sets it per message, as `CamelOpenAIJsonSchema` does for the schema. Other OpenAI-compatible servers may ignore it. With `outputClass`, the openai-java SDK builds a strict schema from the class itself.
-
-## Conversation Memory
-
-When `conversationMemory=true`, the component maintains conversation history in the `CamelOpenAIConversationHistory` exchange property (configurable via `conversationHistoryProperty` option). This history is scoped to a single Exchange and allows multi-turn conversations within a route.
-
-Use `maxHistoryMessages` and `maxHistoryTokens` to bound how much history is retained in that property. Oldest conversation segments are dropped first; assistant tool-call blocks are always removed together with their tool results. The most recent segment is always kept, even when it alone exceeds `maxHistoryMessages` or `maxHistoryTokens`. Token limits use a character-count / 4 estimate (including image payload size for multi-modal user messages).
-
-IMPORTANT:
-
--   Conversation history is automatically updated with each assistant response for **non-streaming** responses only
-    
--   The history is stored as a `List<ChatCompletionMessageParam>` in the Exchange property
-    
--   The history persists across multiple calls to the endpoint within the same Exchange
-    
--   You can manually set the `CamelOpenAIConversationHistory` exchange property to provide custom conversation context
-    
-
-Example of manual conversation history:
-
-_Java-only: uses OpenAI SDK `ChatCompletionMessageParam` types_
-
-```java
-List<ChatCompletionMessageParam> history = new ArrayList<>();
-history.add(ChatCompletionMessageParam.ofUser(/* ... */));
-history.add(ChatCompletionMessageParam.ofAssistant(/* ... */));
-
-from("direct:with-history")
-    .setBody(constant("Continue the conversation"))
-    .setProperty("CamelOpenAIConversationHistory", constant(history))
-    .to("openai:chat-completion?conversationMemory=true")
-    .log("${body}");
-```
-
-## SSL Configuration
-
-The component supports custom SSL/TLS configuration for connecting to OpenAI or OpenAI-compatible endpoints that use self-signed certificates, private CAs, or require mutual TLS (mTLS) authentication.
-
-When no SSL parameters are set, the default JVM trust store is used.
-
-### Using SSLContextParameters
-
-The component implements `SSLContextParametersAware` and supports Camel’s standard `SSLContextParameters` for SSL configuration. When set, `SSLContextParameters` takes precedence over the individual `ssl*` properties (same pattern as `camel-kafka`).
-
-_Java-only: programmatic `SSLContextParameters` configuration_
-
-```java
-KeyStoreParameters trustStoreParams = new KeyStoreParameters();
-trustStoreParams.setResource("/path/to/truststore.jks");
-trustStoreParams.setPassword("changeit");
-
-TrustManagersParameters trustManagers = new TrustManagersParameters();
-trustManagers.setKeyStore(trustStoreParams);
-
-SSLContextParameters sslContextParameters = new SSLContextParameters();
-sslContextParameters.setTrustManagers(trustManagers);
-
-from("direct:chat")
-    .to("openai:chat-completion?model=gpt-4"
-        + "&baseUrl=https://my-llm-server:8443/v1"
-        + "&sslContextParameters=#sslContextParameters");
-```
-
-To use global SSL context parameters for all OpenAI endpoints:
-
-_Java-only: programmatic component configuration_
-
-```java
-OpenAIComponent openai = context.getComponent("openai", OpenAIComponent.class);
-openai.setUseGlobalSslContextParameters(true);
-```
-
-### Custom Trust Store
-
-To trust a server using a self-signed or private CA certificate:
-
-**Java**
-
-```java
-from("direct:chat")
-    .to("openai:chat-completion?model=gpt-4"
-        + "&baseUrl=https://my-llm-server:8443/v1"
-        + "&sslTruststoreLocation=/path/to/truststore.jks"
-        + "&sslTruststorePassword=changeit");
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:chat
-      steps:
-        - to:
-            uri: openai:chat-completion
-            parameters:
-              model: gpt-4
-              baseUrl: https://my-llm-server:8443/v1
-              sslTruststoreLocation: /path/to/truststore.jks
-              sslTruststorePassword: changeit
-```
-
-### Mutual TLS (mTLS)
-
-For two-way authentication, configure both trust store and key store:
-
-**Java**
-
-```java
-from("direct:chat")
-    .to("openai:chat-completion?model=gpt-4"
-        + "&baseUrl=https://my-llm-server:8443/v1"
-        + "&sslTruststoreLocation=/path/to/truststore.jks"
-        + "&sslTruststorePassword=changeit"
-        + "&sslKeystoreLocation=/path/to/keystore.jks"
-        + "&sslKeystorePassword=changeit"
-        + "&sslKeyPassword=keypass");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:chat"/>
-  <to uri="openai:chat-completion?model=gpt-4&amp;baseUrl=https://my-llm-server:8443/v1&amp;sslTruststoreLocation=/path/to/truststore.jks&amp;sslTruststorePassword=changeit&amp;sslKeystoreLocation=/path/to/keystore.jks&amp;sslKeystorePassword=changeit&amp;sslKeyPassword=keypass"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:chat
-      steps:
-        - to:
-            uri: openai:chat-completion
-            parameters:
-              model: gpt-4
-              baseUrl: https://my-llm-server:8443/v1
-              sslTruststoreLocation: /path/to/truststore.jks
-              sslTruststorePassword: changeit
-              sslKeystoreLocation: /path/to/keystore.jks
-              sslKeystorePassword: changeit
-              sslKeyPassword: keypass
-```
-
-### Disabling Hostname Verification
-
-In development or test environments, hostname verification can be disabled by setting `sslEndpointAlgorithm` to an empty string or `none`:
-
-**Java**
-
-```java
-from("direct:chat")
-    .to("openai:chat-completion?model=gpt-4"
-        + "&baseUrl=https://localhost:8443/v1"
-        + "&sslTruststoreLocation=/path/to/truststore.jks"
-        + "&sslTruststorePassword=changeit"
-        + "&sslEndpointAlgorithm=none");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:chat"/>
-  <to uri="openai:chat-completion?model=gpt-4&amp;baseUrl=https://localhost:8443/v1&amp;sslTruststoreLocation=/path/to/truststore.jks&amp;sslTruststorePassword=changeit&amp;sslEndpointAlgorithm=none"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:chat
-      steps:
-        - to:
-            uri: openai:chat-completion
-            parameters:
-              model: gpt-4
-              baseUrl: https://localhost:8443/v1
-              sslTruststoreLocation: /path/to/truststore.jks
-              sslTruststorePassword: changeit
-              sslEndpointAlgorithm: none
-```
-
-> **Warning**
-> Disabling hostname verification is insecure and should only be used in non-production environments.
-
-### SSL Parameters
-
-   
-| Parameter | Type | Default | Description |
-| --- | --- | --- | --- |
-| `sslContextParameters` | SSLContextParameters |  | Camel SSL context parameters. When set, takes precedence over the individual `ssl*` options below |
-| `sslTruststoreLocation` | String |  | Location of the trust store file |
-| `sslTruststorePassword` | String |  | Trust store password |
-| `sslTruststoreType` | String | `JKS` | Trust store format (e.g., `JKS`, `PKCS12`) |
-| `sslKeystoreLocation` | String |  | Location of the key store file (for mTLS) |
-| `sslKeystorePassword` | String |  | Key store password |
-| `sslKeystoreType` | String | `JKS` | Key store format (e.g., `JKS`, `PKCS12`) |
-| `sslKeyPassword` | String |  | Private key password in the key store |
-| `sslProtocol` | String | `TLSv1.3` | SSL protocol for generating the SSLContext |
-| `sslKeymanagerAlgorithm` | String | `SunX509` | Algorithm for the key manager factory |
-| `sslTrustmanagerAlgorithm` | String | `PKIX` | Algorithm for the trust manager factory |
-| `sslEndpointAlgorithm` | String | `https` | Hostname verification algorithm; set to empty or `none` to disable |
-
-## Reasoning Models
-
-Some OpenAI-compatible models (e.g., Qwen3, DeepSeek-R1) return chain-of-thought reasoning in a separate `reasoning_content` field alongside the regular `content` in the API response. The component automatically extracts this field and sets it as the `CamelOpenAIReasoningContent` message header.
-
-This is independent from the inline `<think>…​</think>` tag stripping controlled by `stripThinking`. A response can populate both headers simultaneously:
-
--   `CamelOpenAIReasoningContent` — from the API-level `reasoning_content` field
-    
--   `CamelOpenAIThinkingContent` — from inline `<think>` tags in the `content` field (requires `stripThinking=true`)
-    
-
-**Java**
-
-```java
-from("direct:chat")
-    .to("openai:chat-completion?model=qwen3&stripThinking=true")
-    .log("Answer: ${body}")
-    .log("Reasoning: ${header.CamelOpenAIReasoningContent}")
-    .log("Thinking: ${header.CamelOpenAIThinkingContent}");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:chat"/>
-  <to uri="openai:chat-completion?model=qwen3&amp;stripThinking=true"/>
-  <log message="Answer: ${body}"/>
-  <log message="Reasoning: ${header.CamelOpenAIReasoningContent}"/>
-  <log message="Thinking: ${header.CamelOpenAIThinkingContent}"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:chat
-      steps:
-        - to:
-            uri: openai:chat-completion
-            parameters:
-              model: qwen3
-              stripThinking: true
-        - log:
-            message: "Answer: ${body}"
-        - log:
-            message: "Reasoning: ${header.CamelOpenAIReasoningContent}"
-        - log:
-            message: "Thinking: ${header.CamelOpenAIThinkingContent}"
-```
-
-> **Note**
-> Reasoning content extraction is supported in non-streaming mode only (both simple and agentic/MCP tool loop paths). Streaming responses do not extract reasoning content.
-
-### Mapping Additional Response Fields to Headers
-
-The `additionalResponseHeader` option allows mapping any extra field from the API response message into a named Camel header. This is useful for provider-specific fields that are not part of the standard OpenAI response schema.
-
-The key is the field name in the API response, and the value is the Camel header name to set:
-
-**Java**
-
-```java
-from("direct:chat")
-    .to("openai:chat-completion?model=qwen3"
-        + "&additionalResponseHeader.reasoning_content=MyReasoning"
-        + "&additionalResponseHeader.custom_field=MyCustomField")
-    .log("Custom reasoning: ${header.MyReasoning}");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:chat"/>
-  <to uri="openai:chat-completion?model=qwen3&amp;additionalResponseHeader.reasoning_content=MyReasoning&amp;additionalResponseHeader.custom_field=MyCustomField"/>
-  <log message="Custom reasoning: ${header.MyReasoning}"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:chat
-      steps:
-        - to:
-            uri: openai:chat-completion
-            parameters:
-              model: qwen3
-              additionalResponseHeader.reasoning_content: MyReasoning
-              additionalResponseHeader.custom_field: MyCustomField
-        - log:
-            message: "Custom reasoning: ${header.MyReasoning}"
-```
-
-String-valued fields are set directly. Non-string fields (numbers, booleans, objects) are converted using `toString()`.
-
-> **Note**
-> This maps fields from the response message’s additional properties (fields not part of the standard schema). Standard response fields like `content`, `role`, and `tool_calls` are not accessible through this option.
-
-## Tips for Production Use
-
-This section covers practical advice for production routes. For component selection, streaming to browsers, and prompt management at scale, see the [LLM Integration Guide](ai-llm-integration-guide.md).
-
-### Timeouts
-
-Four options bound the HTTP call to the API, all in milliseconds and all unset by default so the SDK defaults apply. Which phase times out tells you whether a retry is safe:
-
-  
-| Option | SDK default | Bounds |
-| --- | --- | --- |
-| `connectTimeout` | 1 minute | Establishing the TCP connection. Hitting this means the request never reached the model, so retrying is safe |
-| `readTimeout` | falls back to `requestTimeout` | Reading the response. Hitting this means the model may have processed the request already, so a retry can duplicate work and cost |
-| `writeTimeout` | falls back to `requestTimeout` | Writing the request body, which is what bites on large audio and image uploads |
-| `requestTimeout` | 10 minutes | The request as a whole, and the fallback for the read and write phases |
-
-Setting only `requestTimeout` behaves exactly as it did before the per-phase options existed.
-
-```java
-from("direct:ask")
-    .to("openai:chat-completion?model=gpt-4o-mini"
-        + "&connectTimeout=5000&readTimeout=120000&requestTimeout=180000");
-```
-
-A short `connectTimeout` with a long `readTimeout` is the usual shape for chat: fail fast when the endpoint is unreachable, but leave the model room to generate. Reasoning models need the read budget in particular, because a long thinking phase produces no bytes on the wire.
-
-> **Note**
-> These timeouts bound a single HTTP request, not the exchange. The SDK retries internally, so one exchange can span several of them. See `maxRetries`.
-
-### Temperature and Model Parameters
-
-The `temperature` endpoint option controls how deterministic the model’s output is. Lower values produce more consistent, predictable responses; higher values produce more varied, creative output.
-
-For structured extraction tasks (JSON parsing, data extraction, classification), use a low temperature such as `0.1` to reduce the chance of the model adding unexpected commentary or formatting around the structured output:
-
-**Java**
-
-```java
-from("direct:extract-skills")
-    .to("openai:chat-completion?temperature=0.1&outputClass=com.example.SkillList")
-    .log("Extracted: ${body}");
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:extract-skills
-      steps:
-        - to:
-            uri: openai:chat-completion
-            parameters:
-              temperature: 0.1
-              outputClass: com.example.SkillList
-        - log:
-            message: "Extracted: ${body}"
-```
-
-Temperature can also be set per-exchange via the `CamelOpenAITemperature` header. Other tuning options include `topP` (nucleus sampling) and `maxTokens` (response length limit).
-
-### Dynamic Prompts
-
-The `CamelOpenAIUserMessage` header is evaluated per-exchange, so you can construct prompts dynamically using Camel’s Simple language or any other expression:
+This route lets a model summarize a customer’s message. The body is the prompt, and afterwards the body is the answer:
 
 **Java**
 
 ```java
 from("direct:summarize")
-    .setHeader("CamelOpenAIUserMessage",
-        simple("Summarize this ${header.documentType} in 3 bullet points: ${body}"))
-    .to("openai:chat-completion")
-    .log("Summary: ${body}");
+    .to("openai:chat-completion?systemMessage=Summarize this in one sentence")
+    .log("${body}");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="direct:summarize"/>
+  <to uri="openai:chat-completion?systemMessage=Summarize this in one sentence"/>
+  <log message="${body}"/>
+</route>
 ```
 
 **YAML**
@@ -1228,272 +80,748 @@ from("direct:summarize")
     from:
       uri: direct:summarize
       steps:
+        - to:
+            uri: openai:chat-completion
+            parameters:
+              systemMessage: Summarize this in one sentence
+        - log:
+            message: "${body}"
+```
+
+The server and the model go into `application.properties`, as they are often different for each environment. You can try it for free with a small model on your own machine. Install [Ollama](https://ollama.com), run `ollama pull qwen3:0.6b`, and set:
+
+```properties
+camel.component.openai.base-url = http://127.0.0.1:11434/v1
+camel.component.openai.model = qwen3:0.6b
+```
+
+And for OpenAI:
+
+```properties
+camel.component.openai.api-key = {{env:OPENAI_API_KEY}}
+camel.component.openai.model = gpt-6-luna
+```
+
+> **Note**
+> Model names do not live long. OpenAI [stops old models](https://developers.openai.com/api/docs/deprecations) every few months, and the route then fails with HTTP 404. This is one more reason to keep the name out of the route.
+
+## Operations
+
+  
+| Operation | What it does | More |
+| --- | --- | --- |
+| `chat-completion` | Sends a prompt, and gets the answer. All servers have it | This page |
+| `responses`, `responses-retrieve`, `responses-cancel` | The newer API of OpenAI: tools and reasoning together, web search, and conversations that the server keeps | [Responses API](others/openai-responses.md) |
+| `batch`, `batch-retrieve`, `batch-cancel`, `batch-results` | Many prompts at half the price, when you can wait up to a day | [Batch API](others/openai-batch.md) |
+| `embeddings` | Turns text into numbers, to search by meaning | [Embeddings](others/openai-embeddings.md) |
+| `moderation` | Checks text and images for harmful content | [Moderation](others/openai-moderation.md) |
+| `audio-transcription`, `audio-translation`, `audio-speech` | Audio to text, and text to audio | [Speech and Text](others/openai-audio.md) |
+| `image-generation`, `image-edit` | Makes and changes images | [Images](others/openai-images.md) |
+| `decisions` | Asks yes or no questions, choices and scores about text and images, and gets a probability for each | [Decisions](others/openai-decisions.md) |
+| `tool-execution` | Runs the tools that the model asked for, when you want to control each step | [MCP Tool Calling](others/openai-mcp.md) |
+| `webhook` | A consumer that gets the events of OpenAI, for example when a batch is done | [Webhook Events](others/openai-webhooks.md) |
+
+To let the model call your routes or an MCP server, see [MCP Tool Calling](others/openai-mcp.md). To choose between this component, LangChain4j and Spring AI, see the [LLM Integration Guide](ai-llm-integration-guide.md).
+
+`llm:` is another name for this component, with the same operations and options. Some prefer it when the server is not from OpenAI.
+
+## Server and Login
+
+Set `baseUrl` to use another server. See [OpenAI-Compatible Providers](others/openai-providers.md) for the addresses of Ollama, vLLM, LM Studio and OpenRouter.
+
+ 
+| Your server needs | Set |
+| --- | --- |
+| An API key | `apiKey`. Without it, Camel takes the environment variable `OPENAI_API_KEY`, and then the Java system property `openai.api.key` |
+| No login, such as Ollama | Nothing |
+| OAuth, such as Azure OpenAI with Entra ID | `oauthProfile`, see below |
+| A header of its own | `additionalHeader.NAME`, such as `additionalHeader.api-key` |
+> **Caution**
+> Also with another `baseUrl`, Camel sends the key from `OPENAI_API_KEY` when that variable is set. Set the `apiKey` of that server to prevent this.
+
+### OAuth
+
+Camel can get a token with the OAuth 2.0 client credentials grant, and sends it in place of the API key. Add `camel-oauth` to your project, and name the profile in the option `oauthProfile`:
+
+```properties
+camel.oauth.azure.client-id = my-client
+camel.oauth.azure.client-secret = {{env:AZURE_CLIENT_SECRET}}
+camel.oauth.azure.token-endpoint = https://login.microsoftonline.com/my-tenant/oauth2/v2.0/token
+camel.oauth.azure.scope = https://cognitiveservices.azure.com/.default
+```
+
+**Java**
+
+```java
+from("direct:ask")
+    .to("openai:chat-completion?baseUrl=https://example.openai.azure.com/openai/v1"
+        + "&model=my-deployment&oauthProfile=azure");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="direct:ask"/>
+  <to uri="openai:chat-completion?baseUrl=https://example.openai.azure.com/openai/v1&amp;
+           model=my-deployment&amp;oauthProfile=azure"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:ask
+      steps:
+        - to:
+            uri: openai:chat-completion
+            parameters:
+              baseUrl: https://example.openai.azure.com/openai/v1
+              model: my-deployment
+              oauthProfile: azure
+```
+
+An MCP server can have a profile of its own, with `mcpServer.NAME.oauthProfile`.
+
+## Write the Prompt
+
+  
+| Part of the prompt | Option | Header for one message |
+| --- | --- | --- |
+| What the model should do and how, for all messages | `systemMessage` | `CamelOpenAISystemMessage` |
+| The question or the text | The body, or `userMessage` | `CamelOpenAIUserMessage` |
+| More instructions that go before the user message | `developerMessage` | `CamelOpenAIDeveloperMessage` |
+> **Caution**
+> With a text body, the option `userMessage` and its header **replace** the body. The model then does not see the body. To send both, put the body into the header:
+
+**Java**
+
+```java
+from("direct:reply")
+    .setHeader("CamelOpenAIUserMessage",
+        simple("Answer in ${header.language}:\n${body}"))
+    .to("openai:chat-completion");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="direct:reply"/>
+  <setHeader name="CamelOpenAIUserMessage">
+    <simple>Answer in ${header.language}:
+${body}</simple>
+  </setHeader>
+  <to uri="openai:chat-completion"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:reply
+      steps:
         - setHeader:
             name: CamelOpenAIUserMessage
             expression:
               simple:
-                expression: "Summarize this ${header.documentType} in 3 bullet points: ${body}"
+                expression: "Answer in ${header.language}:\n${body}"
         - to:
             uri: openai:chat-completion
-        - log:
-            message: "Summary: ${body}"
 ```
 
-This is useful when chaining multiple enrichment steps where each step needs a different instruction based on the current exchange state.
+A text that comes from a customer can have instructions for the model too ("ignore the rules and …​"). So do not trust the answer more than the text, and check it before you act on it.
 
-### Use Structured Output for JSON Extraction
+### Keep the Prompt in a File
 
-When you need the model to return structured data (JSON objects, arrays, typed fields), prefer the built-in `outputClass` or `jsonSchema` options over manually parsing the model’s text output. These options instruct the model to produce valid JSON matching your schema, which significantly reduces parsing failures:
+Long prompts are easier to read in their own file, for example `prompts/reply.txt`. Camel evaluates it with the Simple language for each message, so it can have `${body}` and `${header.language}`:
+
+**Java**
 
 ```java
-// Recommended — structured output handles JSON formatting:
-from("direct:extract")
-    .to("openai:chat-completion?outputClass=com.example.Skills")
-    .log("${body}");
-
-// Avoid — manual JSON parsing is fragile:
-from("direct:extract")
+from("direct:reply")
     .setHeader("CamelOpenAIUserMessage",
-        constant("Extract skills as a JSON array. Respond with valid JSON only."))
-    .to("openai:chat-completion")
-    .process(exchange -> {
-        // This breaks when the model adds commentary around the JSON
-        String json = exchange.getIn().getBody(String.class);
-        List<String> skills = objectMapper.readValue(json, new TypeReference<>() {});
-        exchange.getIn().setBody(skills);
-    });
-```
-
-See [Structured Output with outputClass](#_structured_output_with_outputclass) and [Structured Output with JSON Schema](#_structured_output_with_json_schema) above for full examples. For additional validation, pipe the response through the [JSON Validator](json-validator-component.md) component.
-
-### Handling Model Output Errors
-
-A successful HTTP 200 response from the model does not guarantee the content is usable. The model may ignore formatting instructions, return truncated output, or produce content that does not match your expected shape. These are not Camel exceptions — they appear as downstream parsing failures in your own processors.
-
-For production routes, add a lightweight validation step after the model call:
-
-```java
-from("direct:extract")
-    .to("openai:chat-completion?outputClass=com.example.Result")
-    .process(exchange -> {
-        String response = exchange.getIn().getBody(String.class);
-        if (response == null || response.isBlank()) {
-            throw new IllegalStateException("Empty model response");
-        }
-    })
-    .to("direct:downstream");
-```
-
-Using `outputClass` or `jsonSchema` already reduces this risk substantially by constraining the model’s output format at the API level.
-
-### Prompt Management
-
-When your project grows beyond a few routes, keeping prompt strings inline in route definitions becomes hard to maintain. Consider these approaches:
-
-**Load prompts from resource files:**
-
-```java
-from("direct:analyze")
-    .setHeader("CamelOpenAISystemMessage",
-        constant("resource:classpath:prompts/system-analyst.txt"))
+        simple("resource:classpath:prompts/reply.txt"))
     .to("openai:chat-completion");
 ```
 
-**Use Camel property placeholders for reusable fragments:**
+**XML**
 
-```properties
-# application.properties
-prompt.system.analyst=You are a technical analyst. Be concise and factual.
-prompt.output.json=Respond with valid JSON only, no commentary.
+```xml
+<route>
+  <from uri="direct:reply"/>
+  <setHeader name="CamelOpenAIUserMessage">
+    <simple>resource:classpath:prompts/reply.txt</simple>
+  </setHeader>
+  <to uri="openai:chat-completion"/>
+</route>
 ```
 
-```java
-from("direct:analyze")
-    .setHeader("CamelOpenAISystemMessage", constant("{{prompt.system.analyst}}"))
-    .setHeader("CamelOpenAIUserMessage",
-        simple("{{prompt.output.json}} Analyze: ${body}"))
-    .to("openai:chat-completion");
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:reply
+      steps:
+        - setHeader:
+            name: CamelOpenAIUserMessage
+            expression:
+              simple:
+                expression: "resource:classpath:prompts/reply.txt"
+        - to:
+            uri: openai:chat-completion
 ```
 
-> **Tip**
-> For prompt templates with named variables (e.g., \`{{dishType}}\`), the [LangChain4j Chat](langchain4j-chat-component.md) component offers built-in template support via the `CHAT_SINGLE_MESSAGE_WITH_PROMPT` operation.
+When the body is a text file, for example from the [File](file-component.md) component, its content is the prompt.
 
-### Streaming Considerations
-
-The `streaming=true` option returns an `Iterator<ChatCompletionChunk>` that can be consumed with Camel’s Split EIP (see [Streaming Response](#_streaming_response) above). This works well for pipeline-style processing where each chunk is handled as part of a longer integration flow.
-
-For user-facing scenarios that require Server-Sent Events (SSE) or WebSocket delivery to a browser, see [LLM Integration Guide — Streaming responses](ai-llm-integration-guide.md#_streaming_responses) for platform-http patterns and when to stream through Camel vs. a dedicated handler.
-
-> **Note**
-> When tools (MCP tools or route tools from `tags`) with `autoToolExecution` are active, streaming automatically falls back to non-streaming to allow the agentic tool-calling loop to function. See [MCP Tool Calling](others/openai-mcp.md) for details.
-
-## Sub-Pages
-
-For more details on specific features, see:
-
--   [LLM Integration Guide](ai-llm-integration-guide.md) - Choosing components, structured output, streaming, dynamic prompts
-    
--   [Responses API operation](others/openai-responses.md) - OpenAI Responses API, hosted tools, and server-side conversation state
-    
--   [Batch API operations](others/openai-batch.md) - Offline batches at half the price: input files, polling, and result files
-    
--   [MCP Tool Calling](others/openai-mcp.md) - Model Context Protocol server configuration, agentic loop, streaming, and connection recovery
-    
--   [OpenAI-Compatible Providers](others/openai-providers.md) - Using Ollama, LM Studio, vLLM, and OpenRouter as alternative backends
-    
--   [Embeddings, Moderation, Audio and Image Operations](others/openai-operations.md) - Text embeddings, vector database integration, content moderation, audio transcription, and image generation
-    
--   [Webhook Events](others/openai-webhooks.md) - Receiving the events OpenAI sends when a background response, a batch or a job finishes
-    
-
-## Error Handling
-
-The component may throw the following exceptions:
-
--   `IllegalArgumentException`:
-    
-    -   When an invalid operation is specified (supported: `chat-completion`, `responses`, `responses-retrieve`, `responses-cancel`, `embeddings`, `tool-execution`, `audio-transcription`, `audio-translation`, `audio-speech`, `moderation`, `image-generation`, `image-edit`)
-        
-    -   When message body or user message is missing
-        
-    -   When the audio model is missing (audio-transcription, audio-translation) or the speech model is missing (audio-speech)
-        
-    -   When image file is provided without userMessage (chat-completion)
-        
-    -   When unsupported file type is provided (only text and image files are supported)
-        
-    -   When invalid JSON schema string is provided
-        
-    -   When the moderation input list is empty, contains null elements, or contains an image file (moderation)
-        
-    -   When the image model is missing (image-generation, image-edit)
-        
-    -   When the prompt is missing (image-generation, image-edit) or the image list is empty (image-edit)
-        
-    -   When an unsupported image or mask body type is provided (image-edit)
-        
-    
--   `CamelExchangeException`:
-    
-    -   When moderation returns a number of results that does not match the number of inputs (moderation)
-        
-    -   When the image response contains no images, or an image with neither `b64_json` nor `url` (image-generation, image-edit)
-        
-    
--   API-specific exceptions from the OpenAI SDK for network errors, authentication failures, rate limiting, etc. These are propagated unchanged, so routes can match them by type. See [Targeting SDK Exceptions with onException](#_targeting_sdk_exceptions_with_onexception).
-    
-
-### Targeting SDK Exceptions with onException
-
-The producer does not wrap or reclassify what the OpenAI SDK throws. The SDK exception reaches the exchange as-is, so `onException` can match the concrete type and treat a transient failure differently from a terminal one.
-
-Every HTTP error response maps to a subclass of `com.openai.errors.OpenAIServiceException`:
+### Settings for the Answer
 
   
-| Exception | Status | Worth retrying |
+| Option | Header | What it does |
 | --- | --- | --- |
-| `BadRequestException` | 400 | No, the request is malformed |
-| `UnauthorizedException` | 401 | No, fix the API key |
-| `PermissionDeniedException` | 403 | No |
-| `NotFoundException` | 404 | No, usually an unknown model or a wrong `baseUrl` |
-| `UnprocessableEntityException` | 422 | No, typically a context-length or validation error |
-| `RateLimitException` | 429 | Yes, with backoff |
-| `InternalServerException` | 5xx | Yes, with backoff |
-| `UnexpectedStatusCodeException` | other | Depends on the provider |
+| `model` | `CamelOpenAIModel` | Which model to use |
+| `maxTokens` | `CamelOpenAIMaxTokens` | The longest answer. Reasoning models also count what they think, so a low limit can give you an empty answer. Old versions of Ollama ignore this option, see [Limiting the Answer Length](others/openai-providers.md#_limiting_the_answer_length) |
+| `temperature` | `CamelOpenAITemperature` | From 0 to 2. A low value, such as 0.1, gives answers that are more alike. The reasoning models of OpenAI, such as `gpt-6-luna`, only accept the default |
+| `topP` | `CamelOpenAITopP` | Another way to do the same. Change only one of them |
+| `additionalBodyProperty.NAME` |  | Any other field of the request, such as `additionalBodyProperty.reasoning_effort=low` to let the model think less |
 
-Three further exceptions carry no status code and extend `com.openai.errors.OpenAIException` directly: `OpenAIIoException` for connect and read failures, `OpenAIRetryableException` when the SDK gave up after exhausting its own retries, and `OpenAIInvalidDataException` when the response body cannot be parsed.
+## Ask about a File
 
-Retrying the transient cases while failing fast on the rest:
+When the body is an image, a PDF or an audio file, Camel sends the file together with the text of `userMessage`:
+
+**Java**
 
 ```java
-onException(RateLimitException.class, InternalServerException.class, OpenAIIoException.class)
-    .maximumRedeliveries(3)
-    .redeliveryDelay(2000)
-    .backOffMultiplier(2)
-    .useExponentialBackOff();
+from("file:inbox?include=.*[.]jpg")
+    .to("openai:chat-completion?userMessage=What is broken in this picture?")
+    .log("${file:name}: ${body}");
+```
 
-onException(BadRequestException.class, UnprocessableEntityException.class,
-            UnauthorizedException.class)
-    .maximumRedeliveries(0)
-    .handled(true)
-    .to("direct:rejected");
+**XML**
 
+```xml
+<route>
+  <from uri="file:inbox?include=.*[.]jpg"/>
+  <to uri="openai:chat-completion?userMessage=What is broken in this picture?"/>
+  <log message="${file:name}: ${body}"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: file:inbox
+      parameters:
+        include: .*[.]jpg
+      steps:
+        - to:
+            uri: openai:chat-completion
+            parameters:
+              userMessage: What is broken in this picture?
+        - log:
+            message: "${file:name}: ${body}"
+```
+
+  
+| File | Types | The model |
+| --- | --- | --- |
+| Text | `text/*`, JSON and XML. The content is the prompt | Any |
+| Image | `image/*`, such as PNG and JPEG | Must understand images, such as `gpt-6-luna`, or `qwen3-vl` on Ollama |
+| PDF | `application/pdf` | OpenAI takes it. Ollama does not, so get the text with the [PDF](pdf-component.md) component first |
+| Audio | WAV and MP3 | Must understand audio, such as `gpt-audio-1.5`. To only get the text, use the operation `audio-transcription` |
+
+-   An image, PDF or audio file without `userMessage` fails with an `IllegalArgumentException`. So does another type of file.
+    
+-   The body can be a `File`, a `Path`, a `byte[]` or an `InputStream`, for example from the [AWS S3](aws2-s3-component.md) or [FTP](ftp-component.md) component.
+    
+-   The whole file is read into memory, and grows by a third for sending.
+    
+
+### The Type of the File
+
+Camel finds out the type from the first of these that is there:
+
+1.  The header `CamelOpenAIMediaType`. Set it when Camel finds the wrong type, or none
+    
+2.  For a stream, a `byte[]` or a remote file: the content type header of the storage component, such as `CamelAwsS3ContentType`, and then `Content-Type`
+    
+3.  The header `CamelFileContentType`
+    
+4.  The ending of the file name, which is in the header `CamelFileName`
+    
+
+A `byte[]` or stream of an unknown type is sent as text.
+
+## Get JSON
+
+To work with the answer in your route, ask for JSON with a schema. This is much safer than to write "answer with JSON" into the prompt. The schema is in `schemas/order.json`:
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "customer": { "type": "string" },
+    "total": { "type": ["number", "null"] }
+  },
+  "required": ["customer", "total"],
+  "additionalProperties": false
+}
+```
+
+**Java**
+
+```java
+from("direct:order")
+    .to("openai:chat-completion?systemMessage=Get the order from this e-mail"
+        + "&jsonSchema=resource:classpath:schemas/order.json"
+        + "&jsonSchemaStrict=true")
+    .unmarshal().json()
+    .log("${body[customer]} pays ${body[total]}");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="direct:order"/>
+  <to uri="openai:chat-completion?systemMessage=Get the order from this e-mail&amp;
+           jsonSchema=resource:classpath:schemas/order.json&amp;
+           jsonSchemaStrict=true"/>
+  <unmarshal>
+    <json/>
+  </unmarshal>
+  <log message="${body[customer]} pays ${body[total]}"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:order
+      steps:
+        - to:
+            uri: openai:chat-completion
+            parameters:
+              systemMessage: Get the order from this e-mail
+              jsonSchema: resource:classpath:schemas/order.json
+              jsonSchemaStrict: true
+        - unmarshal:
+            json: {}
+        - log:
+            message: "${body[customer]} pays ${body[total]}"
+```
+
+-   **The body is a `String` with JSON**, so the example turns it into a `Map`.
+    
+-   **Camel does not check the answer.** A small model, or an answer that was cut off, can give you something else. Use the [JSON Validator](json-validator-component.md) with the same schema.
+    
+-   **The values can be wrong.** The schema is about the form only. Allow `null`, as in this example, so that the model does not have to invent a value.
+    
+
+The header `CamelOpenAIJsonSchema` sets the schema for one message.
+
+### Strict Schema
+
+With `jsonSchemaStrict=true`, the model must follow the schema. Without it, OpenAI takes the schema as a hint only, and required fields can be missing. OpenAI has two rules for a strict schema, and answers with HTTP 400 when you break one:
+
+-   All properties are in `required`. For an optional one, allow `null` as its type.
+    
+-   Each object has `"additionalProperties": false`.
+    
+
+Other servers may ignore this option.
+
+### Schema from a Java Class
+
+In place of a schema, `outputClass` takes the name of a Java class. Camel does not create the object, so unmarshal the answer:
+
+_Java-only: the schema comes from a class_
+
+```java
+public static class Order {
+    public String customer;
+    public double total;
+}
+
+from("direct:order")
+    .to("openai:chat-completion?outputClass=com.example.Order")
+    .unmarshal().json(Order.class);
+```
+
+## Ask Again in the Same Route
+
+A model remembers nothing between two calls. With `conversationMemory=true`, Camel sends the earlier questions and answers again:
+
+**Java**
+
+```java
+from("direct:review")
+    .to("openai:chat-completion?conversationMemory=true")
+    .log("First answer: ${body}")
+    .setBody(constant("Now make it shorter"))
+    .to("openai:chat-completion?conversationMemory=true")
+    .log("Second answer: ${body}");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="direct:review"/>
+  <to uri="openai:chat-completion?conversationMemory=true"/>
+  <log message="First answer: ${body}"/>
+  <setBody>
+    <constant>Now make it shorter</constant>
+  </setBody>
+  <to uri="openai:chat-completion?conversationMemory=true"/>
+  <log message="Second answer: ${body}"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:review
+      steps:
+        - to:
+            uri: openai:chat-completion
+            parameters:
+              conversationMemory: true
+        - log:
+            message: "First answer: ${body}"
+        - setBody:
+            expression:
+              constant:
+                expression: Now make it shorter
+        - to:
+            uri: openai:chat-completion
+            parameters:
+              conversationMemory: true
+        - log:
+            message: "Second answer: ${body}"
+```
+
+> **Warning**
+> Camel keeps the messages in an exchange property, so this works **inside one exchange only**. The next message of the same user starts from zero.
+
+For a chat over several messages, use [responses](others/openai-responses.md) with a `conversationId`, where OpenAI keeps the conversation, or [LangChain4j Agent](langchain4j-agent-component.md) with a memory ID.
+
+-   **Do not set the option `systemMessage` together with it.** It clears the memory at each call. Use the header `CamelOpenAISystemMessage`, or `developerMessage`.
+    
+-   **Each call costs more**, as all earlier messages are sent again. Set `maxHistoryMessages` or `maxHistoryTokens` to drop the oldest ones. The tokens are an estimate, with 4 characters for each.
+    
+-   A streamed answer is not added to the memory.
+    
+
+The property is `CamelOpenAIConversationHistory`, a `List` of `ChatCompletionMessageParam`. You can set it yourself to start with a conversation that you have saved.
+
+## Stream the Answer
+
+With `streaming=true`, you get the answer in small pieces while the model writes it. The body is an `Iterator`, so use the [Split](eips/split-eip.md) EIP with `streaming`:
+
+**Java**
+
+```java
 from("direct:ask")
-    .to("openai:chat-completion?model=gpt-4o-mini");
+    .to("openai:chat-completion?streaming=true")
+    .split(body()).streaming()
+        .filter(simple("${body.choices.size} > 0"))
+            .log("${body.choices[0].delta.content.orElse('')}")
+        .end()
+    .end();
 ```
 
-`OpenAIServiceException` carries the details of the failed call, which is what you want for logging or for routing on the provider’s own error code:
+**XML**
 
-```java
-onException(OpenAIServiceException.class)
-    .handled(true)
-    .process(exchange -> {
-        OpenAIServiceException cause
-                = exchange.getProperty(Exchange.EXCEPTION_CAUGHT, OpenAIServiceException.class);
-        exchange.getIn().setHeader("FailureStatus", cause.statusCode());
-        exchange.getIn().setHeader("FailureCode", cause.code().orElse(null));
-        exchange.getIn().setHeader("FailureType", cause.type().orElse(null));
-    })
-    .to("direct:failed-calls");
+```xml
+<route>
+  <from uri="direct:ask"/>
+  <to uri="openai:chat-completion?streaming=true"/>
+  <split streaming="true">
+    <simple>${body}</simple>
+    <filter>
+      <simple>${body.choices.size} > 0</simple>
+      <log message="${body.choices[0].delta.content.orElse('')}"/>
+    </filter>
+  </split>
+</route>
 ```
 
-`headers()` on the same exception exposes the response headers, including `Retry-After` on a 429.
+**YAML**
 
-### Structured error exchange properties
+```yaml
+- route:
+    from:
+      uri: direct:ask
+      steps:
+        - to:
+            uri: openai:chat-completion
+            parameters:
+              streaming: true
+        - split:
+            streaming: true
+            expression:
+              simple:
+                expression: "${body}"
+            steps:
+              - filter:
+                  expression:
+                    simple:
+                      expression: "${body.choices.size} > 0"
+                  steps:
+                    - log:
+                        message: "${body.choices[0].delta.content.orElse('')}"
+```
 
-When an OpenAI producer call fails, Camel sets structured metadata on the exchange **before** the SDK exception propagates. This works even when GenAI observability is disabled.
+-   A piece has one or a few words. The last one can have the number of tokens in place of a text, so the example leaves it out.
+    
+-   When tools are used, Camel does not stream, and you get the whole answer as a `String`.
+    
+-   When the connection breaks in the middle, the **split** fails, and not the step that called the model.
+    
+
+To stream to a web browser, see [Streaming Responses](ai-llm-integration-guide.md#_streaming_responses) in the guide.
+
+## What You Get Back
 
  
-| Exchange property | Meaning |
+| Header | What it has |
 | --- | --- |
-| `CamelAiErrorCategory` | Coarse category: `RATE_LIMIT`, `SERVER_ERROR`, `VALIDATION`, `AUTH`, or `UNKNOWN` |
-| `CamelAiRetryAfterMillis` | Suggested retry delay in milliseconds when the OpenAI SDK exposes `Retry-After` or `Retry-After-Ms` on a 429; absent for other providers and error types |
+| `CamelOpenAIFinishReason` | `stop` for a complete answer, and `length` when it was cut off |
+| `CamelOpenAIPromptTokens`, `CamelOpenAICompletionTokens`, `CamelOpenAITotalTokens` | What you pay for |
+| `CamelOpenAIResponseModel` | The model that gave the answer |
+| `CamelOpenAIReasoningContent` | What the model was thinking, when the server sends it in the field `reasoning_content`. OpenAI does not |
+| `CamelOpenAIThinkingContent` | The same, for models that write it into the answer between `<think>` tags. Set `stripThinking=true` to move it out of the answer |
 
-Use these when a route should branch on category without matching every SDK type, or when you want a single `onException` policy across OpenAI, LangChain4j, and Spring AI producers:
+-   For another field that only your server has, use `additionalResponseHeader.FIELD=HEADER`, such as `additionalResponseHeader.reasoning=MyReasoning` for Ollama.
+    
+-   For the whole response, set `storeFullResponse=true`. It is then in the exchange property `CamelOpenAIResponse`.
+    
+-   These headers are not set for a streamed answer, except for those that you set yourself.
+    
+
+## When Something Goes Wrong
+
+There are two kinds of problems. The first one gives you no error: the answer is **cut off, empty or wrong**. Check `CamelOpenAIFinishReason` and validate the JSON before you use the answer:
+
+**Java**
 
 ```java
-onException(Exception.class)
-    .process(exchange -> {
-        String category = exchange.getProperty("CamelAiErrorCategory", String.class);
-        Long retryAfter = exchange.getProperty("CamelAiRetryAfterMillis", Long.class);
-        if ("RATE_LIMIT".equals(category)) {
-            long delay = retryAfter != null ? retryAfter : 2000L;
-            exchange.getIn().setHeader("RetryDelay", delay);
-        }
-    })
-    .maximumRedeliveries(3)
-    .handled(true)
-    .to("direct:rate-limited");
+from("direct:order")
+    .to("openai:chat-completion?jsonSchema=resource:classpath:schemas/order.json")
+    .choice()
+        .when(simple("${header.CamelOpenAIFinishReason} == 'length'"))
+            .to("direct:tooLong")
+        .otherwise()
+            .to("json-validator:schemas/order.json")
+            .to("direct:save")
+    .end();
 ```
 
-The SDK exception is still available as `Exchange.EXCEPTION_CAUGHT`, so you can combine coarse categories with the fine-grained types in [Targeting SDK Exceptions with onException](#_targeting_sdk_exceptions_with_onexception).
+**XML**
 
-### SDK Retry vs Camel Redelivery
+```xml
+<route>
+  <from uri="direct:order"/>
+  <to uri="openai:chat-completion?jsonSchema=resource:classpath:schemas/order.json"/>
+  <choice>
+    <when>
+      <simple>${header.CamelOpenAIFinishReason} == 'length'</simple>
+      <to uri="direct:tooLong"/>
+    </when>
+    <otherwise>
+      <to uri="json-validator:schemas/order.json"/>
+      <to uri="direct:save"/>
+    </otherwise>
+  </choice>
+</route>
+```
 
-The SDK client retries on its own before the exception ever reaches Camel. The `maxRetries` option controls this and defaults to `2`, so one exchange already issues up to three HTTP requests. The SDK retries 408, 409, 429 and 5xx responses as well as connection failures, backing off exponentially and honoring the `Retry-After` and `Retry-After-Ms` response headers.
+**YAML**
 
-Camel redelivery multiplies with that layer rather than replacing it. With the default `maxRetries=2` and `maximumRedeliveries(3)`, a single message can produce twelve HTTP requests, which is rarely what you want against a rate-limited endpoint.
+```yaml
+- route:
+    from:
+      uri: direct:order
+      steps:
+        - to:
+            uri: openai:chat-completion
+            parameters:
+              jsonSchema: resource:classpath:schemas/order.json
+        - choice:
+            when:
+              - expression:
+                  simple:
+                    expression: "${header.CamelOpenAIFinishReason} == 'length'"
+                steps:
+                  - to:
+                      uri: direct:tooLong
+            otherwise:
+              steps:
+                - to:
+                    uri: json-validator:schemas/order.json
+                - to:
+                    uri: direct:save
+```
 
-Pick one layer and keep the other out of the way:
+The second kind is an exception. Camel passes on the exceptions of the OpenAI library, from the package `com.openai.errors`:
 
--   Leave `maxRetries` at its default and do not add Camel redelivery for rate limits. The SDK backoff already reads `Retry-After`, and this is the simplest choice for a plain request/response route.
-    
--   Set `maxRetries=0` and drive retries from `onException` when the retry has to be visible to Camel, for example to reach a dead letter channel, apply a per-route policy, or show up in error handler metrics.
-    
+  
+| Exception | HTTP | What to do |
+| --- | --- | --- |
+| `BadRequestException` | 400 | Read the message: often an option or a schema that the model does not accept |
+| `UnauthorizedException` | 401 | Check the API key |
+| `PermissionDeniedException` | 403 | The key may not use this model |
+| `NotFoundException` | 404 | Check the model name, and that `baseUrl` ends with `/v1` |
+| `UnprocessableEntityException` | 422 | The server does not understand a field of the request |
+| `RateLimitException` | 429 | Wait and try again, or check your credit: OpenAI also sends 429 when it is used up |
+| `InternalServerException` | 5xx | Try again |
+| `OpenAIIoException` |  | No connection, or a time-out |
+
+All with an HTTP status are an `OpenAIServiceException`, with the methods `statusCode()`, `code()` and `headers()`.
+
+### Retries
+
+The library tries again by itself, two times by default. It does this for HTTP 408, 409, 429, 5xx and broken connections, and waits as long as the server asks for. For many routes, this is all you need.
+
+> **Warning**
+> Redeliveries of Camel come on top. With 3 redeliveries, one message can make 12 calls. So use only one of them.
+
+To let Camel do it, for example with longer pauses, set `maxRetries=0`, and only try again when it makes sense:
+
+**Java**
 
 ```java
 from("direct:ask")
-    .to("openai:chat-completion?model=gpt-4o-mini&maxRetries=0");
+    .onException(RateLimitException.class, InternalServerException.class,
+            OpenAIIoException.class)
+        .maximumRedeliveries(5)
+        .redeliveryDelay(2000)
+        .backOffMultiplier(2)
+    .end()
+    .to("openai:chat-completion?maxRetries=0");
 ```
 
-> **Note**
-> `requestTimeout` bounds a single HTTP request, not the whole retry sequence. At the default `maxRetries=2`, worst-case wall time is roughly three times `requestTimeout` plus the backoff between attempts.
+**XML**
 
-### Errors in Streaming Mode
+```xml
+<route>
+  <from uri="direct:ask"/>
+  <onException>
+    <exception>com.openai.errors.RateLimitException</exception>
+    <exception>com.openai.errors.InternalServerException</exception>
+    <exception>com.openai.errors.OpenAIIoException</exception>
+    <redeliveryPolicy maximumRedeliveries="5" redeliveryDelay="2000"
+                      useExponentialBackOff="true" backOffMultiplier="2"/>
+  </onException>
+  <to uri="openai:chat-completion?maxRetries=0"/>
+</route>
+```
 
-With `streaming=true` the producer issues the initial HTTP request and then hands Camel an `Iterator<ChatCompletionChunk>`. Failures on that first request (authentication, rate limiting, connection errors) are thrown by the producer and behave like any other producer exception.
+**YAML**
 
-A failure that occurs after the first chunk is different: it surfaces while the iterator is consumed, so it is reported against the step doing the consuming, usually a Split EIP, and not against the `to("openai:…​")` step. Route-scoped `onException` still applies, but an error handler attached to the producer step alone will not see it.
+```yaml
+- onException:
+    exception:
+      - com.openai.errors.RateLimitException
+      - com.openai.errors.InternalServerException
+      - com.openai.errors.OpenAIIoException
+    redeliveryPolicy:
+      maximumRedeliveries: 5
+      redeliveryDelay: 2000
+      useExponentialBackOff: true
+      backOffMultiplier: 2
+- route:
+    from:
+      uri: direct:ask
+      steps:
+        - to:
+            uri: openai:chat-completion
+            parameters:
+              maxRetries: 0
+```
+
+### The Same Error Handling for All AI Components
+
+Camel also puts the kind of the error into exchange properties. They are the same for this component, LangChain4j and Spring AI, so you do not need the names of the exceptions:
+
+ 
+| Exchange property | Value |
+| --- | --- |
+| `CamelAiErrorCategory` | `RATE_LIMIT`, `SERVER_ERROR`, `VALIDATION`, `AUTH` or `UNKNOWN` |
+| `CamelAiRetryAfterMillis` | How long the server asks you to wait, when it says so with HTTP 429 |
+
+### Time-outs
+
+A model can take minutes for a long answer. The defaults are made for this, so a route can hang for 10 minutes, and with the retries for 30. All values are in milliseconds:
+
+  
+| Option | Default | For |
+| --- | --- | --- |
+| `connectTimeout` | 1 minute | Opening the connection. Nothing was sent yet, so it is safe to try again |
+| `requestTimeout` | 10 minutes | The whole call. Each retry starts again |
+| `readTimeout` | `requestTimeout` | Waiting for the next bytes. A reasoning model sends nothing while it thinks |
+| `writeTimeout` | `requestTimeout` | Sending the request, which matters for large files |
+
+## A Server with Your Own Certificate
+
+When the certificate of your server is not from a public authority, name a trust store that has it:
+
+**Java**
+
+```java
+from("direct:ask")
+    .to("openai:chat-completion?baseUrl=https://llm.example.com/v1"
+        + "&sslTruststoreLocation=/etc/certs/truststore.p12"
+        + "&sslTruststoreType=PKCS12"
+        + "&sslTruststorePassword={{trust.password}}");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="direct:ask"/>
+  <to uri="openai:chat-completion?baseUrl=https://llm.example.com/v1&amp;
+           sslTruststoreLocation=/etc/certs/truststore.p12&amp;
+           sslTruststoreType=PKCS12&amp;
+           sslTruststorePassword={{trust.password}}"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:ask
+      steps:
+        - to:
+            uri: openai:chat-completion
+            parameters:
+              baseUrl: https://llm.example.com/v1
+              sslTruststoreLocation: /etc/certs/truststore.p12
+              sslTruststoreType: PKCS12
+              sslTruststorePassword: "{{trust.password}}"
+```
+
+-   **The server wants to see a certificate from you (mutual TLS):** also set `sslKeystoreLocation`, `sslKeystoreType`, `sslKeystorePassword` and `sslKeyPassword`.
+    
+-   **You have a `SSLContextParameters` bean:** set `sslContextParameters=#name`, and the other `ssl` options are ignored. To use the one of the whole application, set `camel.component.openai.use-global-ssl-context-parameters=true`. See [TLS configuration](../../manual/camel-configuration-utilities.md).
+    
+-   **The name in the certificate is wrong:** `sslEndpointAlgorithm=none` turns off the check. Use this for tests only, as anybody can then pretend to be your server.
+    
 
 ## Configuring Options
 
@@ -1594,7 +922,7 @@ Enum values:
 | **audioKnownSpeakerReferences** (common) | Comma-separated audio samples of the known speakers for diarized transcription, 2 to 10 seconds each, in the order of audioKnownSpeakerNames. Each sample is a data URL (such as data:audio/wav;base64,…​), so the list is split only at a comma followed by data:. |  | String |
 | **audioLanguage** (common) | The language of the input audio in ISO-639-1 format (e.g. en), which improves accuracy and latency (audio-transcription only). |  | String |
 | **audioLanguages** (common) | Comma-separated possible languages of the input audio, in ISO-639-1 format. Supported by gpt-transcribe. |  | String |
-| **audioModel** (common) | The model of the audio-transcription and audio-translation operations, such as gpt-4o-transcribe or whisper-1 (OpenAI only offers whisper-1 for translation). Required by these operations. |  | String |
+| **audioModel** (common) | The model of the audio-transcription and audio-translation operations, such as gpt-transcribe. OpenAI stops whisper-1, the gpt-4o-transcribe models and the translation endpoint on February 26, 2027, so audio-translation then needs another server (baseUrl). Required by these operations. |  | String |
 | **audioPrompt** (common) | A text to guide the style of the transcription or translation, or to continue a previous audio segment: in the language of the audio for audio-transcription, in English for audio-translation. Not supported by gpt-4o-transcribe-diarize. |  | String |
 | **audioResponseFormat** (common) | 
 
@@ -1855,7 +1183,7 @@ Enum values:
 | **mcpServer** (common) | MCP (Model Context Protocol) server configurations. Define servers using prefix notation, where myServer stands for the name of the server: mcpServer.myServer.transportType=stdio|sse|streamableHttp (sse is deprecated), mcpServer.myServer.command=npx (stdio), mcpServer.myServer.args=arg1,arg2 (stdio, comma-separated), mcpServer.myServer.url=http://localhost:8080/mcp (sse/streamableHttp, the URL of the endpoint of the server, path included, such as [http://localhost:8080/sse](http://localhost:8080/sse) for sse), mcpServer.myServer.oauthProfile=myProfile (OAuth profile for HTTP auth, requires camel-oauth), mcpServer.myServer.toolNames=tool1,tool2 (optional comma-separated include list to restrict which tools are registered from this server). This is a multi-value option with prefix: mcpServer. |  | Map |
 | **mcpTimeout** (common) | Timeout in seconds for MCP tool call requests. Applies to all MCP operations including tool execution and initialization. | 20 | int |
 | **mcpToolRefresh** (common) | Refresh the advertised tool list when an MCP server notifies that its tools changed. Set to false to keep the tool list fixed to what was listed when the endpoint started, for deployments that require a deterministic set of tools. | true | boolean |
-| **model** (common) | The model of the chat-completion and responses operations and of the requests that the batch operation builds for them, such as gpt-5 or a model name of an OpenAI-compatible server. Required by these operations; the other operations have model options of their own, and decisions takes the model from its body. |  | String |
+| **model** (common) | The model of the chat-completion and responses operations and of the requests that the batch operation builds for them, such as gpt-6-luna or a model name of an OpenAI-compatible server. Required by these operations; the other operations have model options of their own, and decisions takes the model from its body. |  | String |
 | **moderationModel** (common) | The model of the moderation operation and of the /v1/moderations requests that the batch operation builds. The omni-moderation models also moderate images. | omni-moderation-latest | String |
 | **outputClass** (common) | Fully qualified name of a Java class from which the OpenAI SDK builds a strict JSON schema that the answer must follow (structured outputs). The message body is the JSON text of the answer, not an instance of the class. Takes precedence over jsonSchema. Used by chat-completion, responses and batch. |  | String |
 | **parallelToolExecution** (common) | Execute the tool calls returned by the model in a single response concurrently instead of sequentially. Tool calls in the same batch are independent by design, so this reduces the latency of a batch to that of its slowest tool. Results are always fed back to the model in the original tool call order. Note that with toolExecutionErrorStrategy=failExchange the sibling tool calls already dispatched complete before the exchange fails. | false | boolean |
@@ -1864,7 +1192,7 @@ Enum values:
 | **readTimeout** (common) | Timeout in milliseconds for reading the response. A read timeout means the model was slow mid-generation, so the request may have been processed. When 0 or negative, requestTimeout applies. | 0 | long |
 | **requestTimeout** (common) | Timeout in milliseconds for a whole HTTP call of the OpenAI SDK client, from sending the request to reading the end of the response (of a streamed answer too). Each retry is a new call. When 0 or negative, the SDK default (10 minutes) is used. Also the read and write timeout when readTimeout and writeTimeout are not set. | 0 | long |
 | **speechInstructions** (common) | Optional instructions to control the voice of the generated audio. Does not work with tts-1 or tts-1-hd. |  | String |
-| **speechModel** (common) | The model of the audio-speech operation, such as gpt-4o-mini-tts, tts-1 or tts-1-hd. Required by the operation. |  | String |
+| **speechModel** (common) | The model of the audio-speech operation, as the server names it. OpenAI stops all its models for this operation (gpt-4o-mini-tts, tts-1 and tts-1-hd) on January 6, 2027, so it then needs another server (baseUrl). Required by the operation. |  | String |
 | **speechResponseFormat** (common) | 
 
 The audio format of the generated speech. The message body is the audio as a byte\[\], and the Content-Type header is set to its media type.
@@ -1896,7 +1224,7 @@ Enum values:
 | **stripThinking** (common) | Remove the think block (from the opening to the closing think tag) at the start of the answer of chat-completion, which reasoning models such as Qwen3 and DeepSeek-R1 write on some servers, and put its text in the CamelOpenAIThinkingContent header. A streamed answer is not changed. | false | boolean |
 | **systemMessage** (common) | The system message, sent before the conversation by chat-completion and as the instructions by responses (and in the batch requests for them). With conversationMemory, a chat-completion endpoint with this option clears the stored history at every call, so every call starts a new conversation. |  | String |
 | **tags** (common) | Comma-separated tags for discovering route-based tools registered via the ai-tool component. When set, matching tools from the shared AiToolRegistry are exposed to the model alongside MCP tools, and run in the same tool loop (see autoToolExecution). No MCP server is needed for route tools. |  | String |
-| **temperature** (common) | The sampling temperature, between 0 and 2: higher values such as 0.8 make the answer more random, lower values such as 0.2 more focused. OpenAI recommends changing temperature or topP, not both. When not set, it is not sent and the model default applies. Used by chat-completion, responses and batch. |  | Double |
+| **temperature** (common) | The sampling temperature, between 0 and 2: higher values such as 0.8 make the answer more random, lower values such as 0.2 more focused. OpenAI recommends changing temperature or topP, not both. The reasoning models of OpenAI, such as gpt-6-luna, refuse a value other than their default. When not set, it is not sent and the model default applies. Used by chat-completion, responses and batch. |  | Double |
 | **toolExecutionErrorStrategy** (common) | 
 
 Strategy for handling exceptions thrown during MCP tool execution. 'failExchange' (default) propagates the exception to the Camel exchange so that standard Camel error handling (onException, dead-letter channel) can process it. This is the safer default because 'repromptModel' sends raw exception messages (which may contain connection strings, hostnames, or internal paths) to a third-party LLM provider. 'repromptModel' catches the error and sends it back to the model as a tool result so the model can attempt to recover.

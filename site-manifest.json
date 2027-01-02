@@ -1,6 +1,6 @@
 {
   "version": "3-dj.1",
-  "generated": 1798843151297,
+  "generated": 1798876069161,
   "url": "https://camel.apache.org",
   "components": [
     {
@@ -23445,19 +23445,31 @@
               "module": "others",
               "path": "a2a-consumer.adoc",
               "url": "/components/next/others/a2a-consumer.html",
-              "title": "A2A - Consumer Guide"
+              "title": "A2A - Be an Agent"
             },
             {
               "module": "others",
               "path": "a2a-producer.adoc",
               "url": "/components/next/others/a2a-producer.html",
-              "title": "A2A - Producer Guide"
+              "title": "A2A - Call an Agent"
+            },
+            {
+              "module": "others",
+              "path": "a2a-reference.adoc",
+              "url": "/components/next/others/a2a-reference.html",
+              "title": "A2A - Reference"
             },
             {
               "module": "others",
               "path": "ai-observability.adoc",
               "url": "/components/next/others/ai-observability.html",
               "title": "AI Observability"
+            },
+            {
+              "module": "others",
+              "path": "ai-tool-security.adoc",
+              "url": "/components/next/others/ai-tool-security.html",
+              "title": "AI Tool - Security"
             },
             {
               "module": "others",
@@ -23607,19 +23619,25 @@
               "module": "others",
               "path": "docling-async-processing.adoc",
               "url": "/components/next/others/docling-async-processing.html",
-              "title": "Docling - Asynchronous Processing"
+              "title": "Docling - Large Documents"
             },
             {
               "module": "others",
               "path": "docling-batch-processing.adoc",
               "url": "/components/next/others/docling-batch-processing.html",
-              "title": "Docling - Batch Processing"
+              "title": "Docling - Many Documents at Once"
+            },
+            {
+              "module": "others",
+              "path": "docling-cli.adoc",
+              "url": "/components/next/others/docling-cli.html",
+              "title": "Docling - Command Line"
             },
             {
               "module": "others",
               "path": "docling-serve.adoc",
               "url": "/components/next/others/docling-serve.html",
-              "title": "Docling - Using Docling-Serve API"
+              "title": "Docling - Server"
             },
             {
               "module": "others",
@@ -23877,19 +23895,19 @@
               "module": "others",
               "path": "langchain4j-agent-guardrails.adoc",
               "url": "/components/next/others/langchain4j-agent-guardrails.html",
-              "title": "LangChain4j Agent - Input and Output Guardrails"
+              "title": "LangChain4j Agent - Guardrails"
             },
             {
               "module": "others",
               "path": "langchain4j-agent-mcp.adoc",
               "url": "/components/next/others/langchain4j-agent-mcp.html",
-              "title": "LangChain4j Agent - MCP Tools Integration"
+              "title": "LangChain4j Agent - MCP Servers as Tools"
             },
             {
               "module": "others",
               "path": "langchain4j-agent-multimodal.adoc",
               "url": "/components/next/others/langchain4j-agent-multimodal.html",
-              "title": "LangChain4j Agent - Multimodal Content Support"
+              "title": "LangChain4j Agent - Files, Pictures and Audio"
             },
             {
               "module": "others",
@@ -23926,6 +23944,18 @@
               "path": "main.adoc",
               "url": "/components/next/others/main.html",
               "title": "Main"
+            },
+            {
+              "module": "others",
+              "path": "mcp-server-protocol.adoc",
+              "url": "/components/next/others/mcp-server-protocol.html",
+              "title": "MCP Server - Protocol, Sessions and Several Instances"
+            },
+            {
+              "module": "others",
+              "path": "mcp-server-security.adoc",
+              "url": "/components/next/others/mcp-server-security.html",
+              "title": "MCP Server - Security"
             },
             {
               "module": "others",
@@ -24025,21 +24055,51 @@
             },
             {
               "module": "others",
+              "path": "openai-audio.adoc",
+              "url": "/components/next/others/openai-audio.html",
+              "title": "OpenAI - Speech and Text"
+            },
+            {
+              "module": "others",
               "path": "openai-batch.adoc",
               "url": "/components/next/others/openai-batch.html",
               "title": "OpenAI - Batch API Operations"
             },
             {
               "module": "others",
+              "path": "openai-decisions.adoc",
+              "url": "/components/next/others/openai-decisions.html",
+              "title": "OpenAI - Decisions"
+            },
+            {
+              "module": "others",
+              "path": "openai-embeddings.adoc",
+              "url": "/components/next/others/openai-embeddings.html",
+              "title": "OpenAI - Embeddings"
+            },
+            {
+              "module": "others",
+              "path": "openai-images.adoc",
+              "url": "/components/next/others/openai-images.html",
+              "title": "OpenAI - Images"
+            },
+            {
+              "module": "others",
               "path": "openai-mcp.adoc",
               "url": "/components/next/others/openai-mcp.html",
-              "title": "OpenAI - MCP Tool Calling"
+              "title": "OpenAI - Tools and MCP Servers"
+            },
+            {
+              "module": "others",
+              "path": "openai-moderation.adoc",
+              "url": "/components/next/others/openai-moderation.html",
+              "title": "OpenAI - Moderation"
             },
             {
               "module": "others",
               "path": "openai-operations.adoc",
               "url": "/components/next/others/openai-operations.html",
-              "title": "OpenAI - Embeddings, Moderation, Audio and Image Operations"
+              "title": "OpenAI - Embeddings, Moderation, Audio and Images"
             },
             {
               "module": "others",
@@ -24051,7 +24111,7 @@
               "module": "others",
               "path": "openai-responses.adoc",
               "url": "/components/next/others/openai-responses.html",
-              "title": "OpenAI - Responses API Operation"
+              "title": "OpenAI - Responses API"
             },
             {
               "module": "others",
@@ -24226,6 +24286,18 @@
               "path": "shiro.adoc",
               "url": "/components/next/others/shiro.html",
               "title": "Shiro"
+            },
+            {
+              "module": "others",
+              "path": "spring-ai-chat-memory.adoc",
+              "url": "/components/next/others/spring-ai-chat-memory.html",
+              "title": "Spring AI Chat - Memory"
+            },
+            {
+              "module": "others",
+              "path": "spring-ai-chat-tools.adoc",
+              "url": "/components/next/others/spring-ai-chat-tools.html",
+              "title": "Spring AI Chat - Tools and MCP"
             },
             {
               "module": "others",
@@ -26877,7 +26949,7 @@
               "module": "ROOT",
               "path": "weaviate-component.adoc",
               "url": "/components/next/weaviate-component.html",
-              "title": "weaviate"
+              "title": "Weaviate"
             },
             {
               "module": "ROOT",

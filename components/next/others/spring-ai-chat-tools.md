@@ -1,0 +1,349 @@
+# Spring AI Chat - Tools and MCP
+
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
+[Back to Spring AI Chat](../spring-ai-chat-component.md)
+
+A model can only write text. With _tools_, it can also look something up or start something: it asks for a tool, the component calls it, and the model gets the result. A tool is a Camel route, a Java method, or comes from an MCP server.
+
+## Camel Routes as Tools
+
+The second route is a tool. Both routes have the same _tag_, so the model can call it:
+
+**Java**
+
+```java
+from("direct:ask")
+    .to("spring-ai-chat:shop?tags=orders")
+    .log("${body}");
+
+from("ai-tool:orderStatus?tags=orders"
+    + "&description=Gives the status of an order by its number"
+    + "&parameter.orderId=integer")
+    .setBody(simple("Order ${header.orderId} leaves the house tomorrow"));
+```
+
+**XML**
+
+```xml
+<routes>
+  <route>
+    <from uri="direct:ask"/>
+    <to uri="spring-ai-chat:shop?tags=orders"/>
+    <log message="${body}"/>
+  </route>
+  <route>
+    <from uri="ai-tool:orderStatus?tags=orders&amp;
+               description=Gives the status of an order by its number&amp;
+               parameter.orderId=integer"/>
+    <setBody>
+      <simple>Order ${header.orderId} leaves the house tomorrow</simple>
+    </setBody>
+  </route>
+</routes>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:ask
+      steps:
+        - to:
+            uri: spring-ai-chat:shop
+            parameters:
+              tags: orders
+        - log:
+            message: "${body}"
+
+- route:
+    from:
+      uri: ai-tool:orderStatus
+      parameters:
+        tags: orders
+        description: Gives the status of an order by its number
+        parameter.orderId: integer
+      steps:
+        - setBody:
+            expression:
+              simple:
+                expression: "Order ${header.orderId} leaves the house tomorrow"
+```
+
+Ask `What is the status of order 42?`. The model sees that `orderStatus` can help, and calls it with the number 42. The log shows an answer such as `Order 42 leaves the house tomorrow`
+
+-   The model only knows the name, the `description` and the parameters. So describe the tool as you would for a new colleague
+    
+-   The body of the tool route is what the model gets. Keep it short, as you pay for each word
+    
+-   `tags=orders,stock` offers the tools of both tags
+    
+-   The values come from the model, and can be wrong. Check them, as with the input of a web form
+    
+-   How to describe parameters, and what happens when a tool fails, is on the page of [AI Tool](../ai-tool-component.md). The same tool routes also work with the other AI components
+    
+
+## Java Methods as Tools
+
+Spring AI can offer the methods of a class to the model. In Spring Boot, mark them with `@Tool`, and make a `ToolCallbackProvider` bean:
+
+_Java-only: a method of a class as a tool, in Spring Boot_
+
+```java
+@Component
+public class StockTools {
+
+    @Tool(description = "Tells how many pieces of a product are in stock")
+    public int inStock(String product) {
+        return 12;
+    }
+
+    @Bean
+    static ToolCallbackProvider stockToolCallbacks(StockTools tools) {
+        return MethodToolCallbackProvider.builder().toolObjects(tools).build();
+    }
+}
+```
+
+Then name the tools that the model may use on an endpoint:
+
+**Java**
+
+```java
+from("direct:stock")
+    .to("spring-ai-chat:shop?toolNames=inStock");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="direct:stock"/>
+  <to uri="spring-ai-chat:shop?toolNames=inStock"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:stock
+      steps:
+        - to:
+            uri: spring-ai-chat:shop
+            parameters:
+              toolNames: inStock
+```
+
+-   To choose them for each message, set the header `CamelSpringAiChatToolNames`
+    
+-   A name that does not exist fails, and the error lists the tools that there are
+    
+-   `toolNames` and `tags` work together
+    
+
+Without Spring Boot, nobody collects these tools. Make a `List` of them, and name the list with `toolCallbacks`:
+
+_Java-only: the same tools with Camel Main_
+
+```java
+@BindToRegistry("stockTools")
+public List<ToolCallback> stockTools() {
+    return List.of(MethodToolCallbackProvider.builder()
+        .toolObjects(new StockTools()).build().getToolCallbacks());
+}
+
+public void configure() {
+    from("direct:stock")
+        .to("spring-ai-chat:shop?toolCallbacks=#stockTools");
+}
+```
+
+## Tell a Tool Who Asks
+
+A tool often must know the user, for example to only show their own orders. **Never take the user from a parameter of the tool**, as the model fills it in, and a question can talk it into another name. Put the user into the _tool context_, which the model does not see:
+
+_Java-only: the user comes from the route, and not from the model_
+
+```java
+@Tool(description = "Lists the orders of the customer")
+public String myOrders(ToolContext context) {
+    return orders.of((String) context.getContext().get("customer"));
+}
+
+// in the route
+from("direct:orders")
+    .process(e -> e.getMessage().setHeader("CamelSpringAiChatToolContext",
+        Map.of("customer", e.getMessage().getHeader("user"))))
+    .to("spring-ai-chat:shop?toolNames=myOrders");
+```
+
+`toolContext.shop=berlin` on the endpoint adds a value that is always the same. Tools of MCP servers get these values too. A Camel route as a tool does not: it sees the exchange properties of the calling route, so set the user as a property there.
+
+## MCP Servers
+
+An [MCP](https://modelcontextprotocol.io) server offers tools that any AI application can use, for example to search files or to read a calendar. This endpoint uses the tools of a server at `localhost:3001`. You choose the name, here `demo`:
+
+**Java**
+
+```java
+from("direct:mcp")
+    .to("spring-ai-chat:helper?mcpServer.demo.transportType=streamableHttp"
+        + "&mcpServer.demo.url=http://localhost:3001/mcp")
+    .log("${body}");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="direct:mcp"/>
+  <to uri="spring-ai-chat:helper?mcpServer.demo.transportType=streamableHttp&amp;
+           mcpServer.demo.url=http://localhost:3001/mcp"/>
+  <log message="${body}"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:mcp
+      steps:
+        - to:
+            uri: spring-ai-chat:helper
+            parameters:
+              mcpServer.demo.transportType: streamableHttp
+              mcpServer.demo.url: http://localhost:3001/mcp
+        - log:
+            message: "${body}"
+```
+
+The server can also be another Camel application. Put a tool route such as `ai-tool:add` with the tag `calc` into a file, and start it:
+
+```bash
+camel run calc.camel.yaml --port=3001 --mcp-tags=calc --prop=camel.server.mcp-enabled=true
+```
+
+See [MCP Server](mcp-server.md).
+
+Many servers are a program on the same machine. Camel starts it, and talks to it over its input and output. Here, it is a second Camel application, with the tool routes in `calc.camel.yaml`:
+
+**Java**
+
+```java
+from("direct:local")
+    .to("spring-ai-chat:helper?mcpServer.calc.transportType=stdio"
+        + "&mcpServer.calc.command=camel"
+        + "&mcpServer.calc.args=run,calc.camel.yaml,--mcp-stdio,--mcp-tags=calc");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="direct:local"/>
+  <to uri="spring-ai-chat:helper?mcpServer.calc.transportType=stdio&amp;
+           mcpServer.calc.command=camel&amp;
+           mcpServer.calc.args=run,calc.camel.yaml,--mcp-stdio,--mcp-tags=calc"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:local
+      steps:
+        - to:
+            uri: spring-ai-chat:helper
+            parameters:
+              mcpServer.calc.transportType: stdio
+              mcpServer.calc.command: camel
+              mcpServer.calc.args: run,calc.camel.yaml,--mcp-stdio,--mcp-tags=calc
+```
+
+> **Caution**
+> The program has the rights of your application. Only use servers that you trust. Also the answers of a server go to the model, and can have instructions for it.
+
+ 
+| Property | What it does |
+| --- | --- |
+| `transportType` | `streamableHttp` connects to a URL, and `stdio` starts a program. `sse` is for old servers only, and deprecated. You must set it |
+| `url` | The address, with its path. Without a path, it is `/mcp`, or `/sse` for `sse` |
+| `command`, `args` | The program, and its parameters with commas between them |
+| `oauthProfile` | Logs in with OAuth. [See below](#_oauth_authentication_for_mcp_servers) |
+
+-   Each one begins with `mcpServer.` and the name of the server. With several names, the model gets the tools of all of them
+    
+-   When Camel starts, it connects to the servers. If one is down, the route does not start
+    
+-   `mcpTimeout` is how many seconds a tool may take, by default 20
+    
+-   `camel-openai` uses another version of the MCP library than Spring AI. Do not use MCP with both in the same application
+    
+-   Older servers with Streamable HTTP can refuse the newest version of the protocol, and the route does not start. There is no option for this yet, see [CAMEL-29166](https://issues.apache.org/jira/browse/CAMEL-29166)
+    
+
+### Log in with OAuth
+
+For a server that wants a login, add the dependency `camel-oauth`, and set `mcpServer.demo.oauthProfile=keycloak` on the endpoint. The login itself is in `application.properties`:
+
+```properties
+camel.oauth.keycloak.client-id = my-client
+camel.oauth.keycloak.client-secret = {{env:CLIENT_SECRET}}
+camel.oauth.keycloak.token-endpoint = https://keycloak.example.com/realms/shop/protocol/openid-connect/token
+```
+
+## Many Tools
+
+The descriptions of all tools go to the model with each question. With 50 tools, this costs a lot, and the model takes the wrong one more often. With `toolSearch=true`, the model only gets one tool, which searches the others:
+
+**Java**
+
+```java
+from("direct:many")
+    .to("spring-ai-chat:shop?tags=erp&toolSearch=true"
+        + "&systemMessage=If you need a tool, search for it first with tool_search_tool.");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="direct:many"/>
+  <to uri="spring-ai-chat:shop?tags=erp&amp;toolSearch=true&amp;
+           systemMessage=If you need a tool, search for it first with tool_search_tool."/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:many
+      steps:
+        - to:
+            uri: spring-ai-chat:shop
+            parameters:
+              tags: erp
+              toolSearch: true
+              systemMessage: If you need a tool, search for it first with tool_search_tool.
+```
+
+-   The model only searches for tool routes with `searchable=true`, and for the tools of MCP servers. It still sees all others at once
+    
+-   The model must think of the search itself, so tell it in the system message. Small models often forget it
+    
+-   `toolSearchMaxResults` is how many tools one search gives, by default 5
+    
+-   By default, the words of the search must fit to the name or the description of a tool. `toolSearchStrategy=VECTOR` compares the meaning, and needs an `EmbeddingModel` bean
+    
+-   In a conversation, the model keeps the tools that it has found, for 30 minutes. See [Memory](spring-ai-chat-memory.md)
+    
+-   This does not work with a `chatClient` of your own

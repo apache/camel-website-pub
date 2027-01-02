@@ -1,294 +1,596 @@
-# A2A - Producer Guide
+# A2A - Call an Agent
 
 > For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
 
-[Back to A2A Component](../a2a-component.md)
+[Back to A2A](../a2a-component.md)
 
-## Producer — Calling a Remote Agent
+Send a message to `a2a:` and the address of an agent. Camel reads its card, chooses how to talk to it, logs in, and gives you the answer.
 
-The producer calls a remote A2A agent. It automatically discovers the agent card, selects the protocol binding, acquires credentials, and wraps/unwraps messages.
+## Example
 
-### Basic Call
+**Java**
+
+```java
+from("direct:ask")
+    .to("a2a:http://localhost:8080?apiKey={{shop.key}}")
+    .log("${body}");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="direct:ask"/>
+  <to uri="a2a:http://localhost:8080?apiKey={{shop.key}}"/>
+  <log message="${body}"/>
+</route>
+```
 
 **YAML**
 
 ```yaml
 - route:
     from:
-      uri: direct:call-agent
+      uri: direct:ask
+      steps:
+        - to:
+            uri: a2a:http://localhost:8080
+            parameters:
+              apiKey: "{{shop.key}}"
+        - log:
+            message: "${body}"
+```
+
+```properties
+shop.key = a-long-secret
+```
+
+ 
+| The agent wants | Set |
+| --- | --- |
+| A key | `apiKey`. The card says where it goes |
+| A token | `bearerToken` |
+| OAuth | `oauthProfile`, the name of a profile of [OAuth](oauth.md) with `client-id`, `client-secret` and `token-endpoint`. Camel gets the token, and a new one in time |
+| A certificate | `sslContextParameters`, see [below](#_tls_and_client_certificates) |
+
+-   Camel only sends what you set here. A header `Authorization` of your message is not sent
+    
+-   When the agent does not answer within 60 seconds, the call fails. For longer work, see [below](#_async_task_lifecycle_returnimmediately_gettask_polling)
+    
+-   To call an agent at another address than its card says, for example in a test, set `host` and `port`
+    
+
+## Go On with a Conversation
+
+After a call, the header `CamelA2AContextId` has the ID of the conversation. When you send the next message with it, the agent knows what was said before. So keep the headers:
+
+**Java**
+
+```java
+from("direct:conversation")
+    .setBody(constant("Where is my order?"))
+    .to("a2a:http://localhost:8080?apiKey={{shop.key}}")
+    .choice()
+        .when(simple("${header.CamelA2ATaskState} == 'TASK_STATE_INPUT_REQUIRED'"))
+            .log("The agent asks: ${body}")
+            .setBody(constant("Order 42"))
+            .to("a2a:http://localhost:8080?apiKey={{shop.key}}")
+    .end()
+    .log("${body}");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="direct:conversation"/>
+  <setBody>
+    <constant>Where is my order?</constant>
+  </setBody>
+  <to uri="a2a:http://localhost:8080?apiKey={{shop.key}}"/>
+  <choice>
+    <when>
+      <simple>${header.CamelA2ATaskState} == 'TASK_STATE_INPUT_REQUIRED'</simple>
+      <log message="The agent asks: ${body}"/>
+      <setBody>
+        <constant>Order 42</constant>
+      </setBody>
+      <to uri="a2a:http://localhost:8080?apiKey={{shop.key}}"/>
+    </when>
+  </choice>
+  <log message="${body}"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:conversation
       steps:
         - setBody:
             expression:
               constant:
-                expression: "What is the weather?"
+                expression: "Where is my order?"
         - to:
-            uri: a2a:http://remote-agent:8080
-        - log:
-            message: "Agent replied: ${a2a:text}"
-```
-
-**Java**
-
-```java
-from("direct:call-agent")
-    .setBody(constant("What is the weather?"))
-    .to("a2a:http://remote-agent:8080")
-    .log("Agent replied: ${a2a:text}");
-```
-
-The producer:
-
-1.  Fetches the agent card from `http://remote-agent:8080/.well-known/agent-card.json`
-    
-2.  Wraps the body as an A2A `SendMessage` request
-    
-3.  Sends the request using the card’s declared protocol binding
-    
-4.  Returns the response as the exchange body — by default (`dataFormat=PAYLOAD`) as extracted text; with `dataFormat=POJO` as the full `Task` or `Message` Java object
-    
-
-### Authenticated Calls
-
-#### TLS and client certificates
-
-The producer uses the same TLS configuration for HTTPS agent card discovery and operation requests. To trust a private CA, register an `SSLContextParameters` bean with its trust store and refer to it on the endpoint:
-
-```yaml
-steps:
-  - to:
-      uri: a2a:https://agent.example.com
-      parameters:
-        sslContextParameters: "#agentTls"
-```
-
-For a mutual TLS scheme, configure the bean’s key managers with a client private key and certificate chain. A trust store alone can verify the server. The producer also needs a client key and an HTTPS destination to satisfy a mutual TLS requirement. To share Camel’s global SSL configuration, set `camel.component.a2a.use-global-ssl-context-parameters=true`. The TLS handshake selects the client certificate, including when a custom key manager chooses it for a particular host. The producer uses the authenticated HTTPS card download to confirm the client identity. With a local card or a different operation origin, the producer checks the HTTPS origin with a HEAD request the first time a requirement needs mutual TLS. It reuses the result for that origin until the endpoint stops. A failed connection can be retried. The agent must request a client certificate for mutual TLS. The check sends no A2A message and does not follow redirects. Configuring TLS key managers (including globally) pins the initial producer request to an explicit `host` or the HTTP(S) `agentCardSource` origin, even when the card has no mutual TLS requirement. A file or classpath card then needs `host`. With `followRedirects=true`, a subsequent request may go to another HTTPS origin, which may also request a client certificate. Both producers and consumers use the selected configuration when downloading an HTTPS card. The HTTP server component configures inbound consumer TLS. The endpoint bean takes precedence. With neither setting, the HTTP clients use the JVM default SSL context.
-
-#### OIDC (Client Credentials)
-
-```yaml
-steps:
-  - to:
-      uri: a2a:http://remote-agent:8080
-      parameters:
-        oauthProfile: my-profile
-```
-
-Acquires a token via client-credentials grant, caches it, and refreshes on expiry. The token is sent for the `oauth2`, `openIdConnect` and HTTP bearer schemes of the card. When the token cannot be acquired, the producer does not send the `bearerToken` option in its place: the scheme is not satisfied, and when no alternative security requirement of the card can be satisfied, the call fails with an error that names the cause.
-
-#### API Key
-
-```yaml
-steps:
-  - to:
-      uri: a2a:http://remote-agent:8082
-      parameters:
-        apiKey: "{{my.api.key}}"
-        apiKeyHeader: X-API-Key
-```
-
-#### Bearer Token
-
-```yaml
-steps:
-  - to:
-      uri: a2a:http://remote-agent:8080
-      parameters:
-        bearerToken: "{{my.token}}"
-```
-
-The producer sends the static `bearerToken` only when `oauthProfile` is not set.
-
-### JSON-RPC Producer
-
-```yaml
-steps:
-  - to:
-      uri: a2a:http://remote-agent:8081
-      parameters:
-        protocolBinding: JSONRPC
-```
-
-### Producer Streaming
-
-The producer supports two streaming modes, controlled by the `dataFormat` parameter.
-
-#### Default (PAYLOAD/POJO): Lazy Iterator
-
-The exchange body is a `SseEventIterator` (implements `Iterator<StreamResponse>` + `Closeable`) that parses SSE events lazily from the remote agent’s response stream. Each call to `next()` blocks until the next event arrives. Use with the Split EIP for event-by-event processing:
-
-**YAML**
-
-```yaml
-steps:
-  - setHeader:
-      name: CamelA2AOperation
-      expression:
-        constant:
-          expression: MESSAGE_STREAM
-  - to:
-      uri: a2a:https://agent.example.com
-  - split:
-      expression:
-        simple:
-          expression: "${body}"
-      streaming: true
-      steps:
+            uri: a2a:http://localhost:8080
+            parameters:
+              apiKey: "{{shop.key}}"
         - choice:
             when:
               - expression:
                   simple:
-                    expression: "${body.statusUpdate} != null"
+                    expression: "${header.CamelA2ATaskState} == 'TASK_STATE_INPUT_REQUIRED'"
                 steps:
                   - log:
-                      message: "Progress: ${body.statusUpdate.status.state}"
-              - expression:
-                  simple:
-                    expression: "${body.message} != null"
-                steps:
-                  - log:
-                      message: "Final message received"
+                      message: "The agent asks: ${body}"
+                  - setBody:
+                      expression:
+                        constant:
+                          expression: Order 42
+                  - to:
+                      uri: a2a:http://localhost:8080
+                      parameters:
+                        apiKey: "{{shop.key}}"
+        - log:
+            message: "${body}"
 ```
+
+-   `TASK_STATE_INPUT_REQUIRED` means that the agent asks back
+    
+-   To begin a new conversation, remove the header `CamelA2AContextId`
+    
+-   For the agent, the next message is a new task of the same conversation. Most agents are fine with this. When one wants its open task to go on, send a `Message` with the ID of the task:
+    
 
 **Java**
 
 ```java
-from("direct:stream")
-    .setHeader("CamelA2AOperation", constant("MESSAGE_STREAM"))
-    .to("a2a:https://agent.example.com")
-    .split(body()).streaming()
-        .log("Event: ${body}")
-    .end();
+from("direct:answer")
+    .setBody().groovy("""
+        import org.apache.camel.component.a2a.model.*
+        Message.builder().role(Message.Role.ROLE_USER)
+          .taskId(headers.CamelA2ATaskId)
+          .parts([new TextPart(body)]).build()""")
+    .to("a2a:http://localhost:8080?apiKey={{shop.key}}")
+    .log("${body}");
 ```
 
-The iterator implements `Closeable`, so Camel’s Split EIP automatically releases the underlying HTTP connection after iteration.
+**XML**
 
-To buffer all events into a `List<StreamResponse>`:
-
-```yaml
-steps:
-  - to:
-      uri: a2a:https://agent.example.com
-  - convertBodyTo:
-      type: java.util.List
+```xml
+<route>
+  <from uri="direct:answer"/>
+  <setBody>
+    <groovy>
+      import org.apache.camel.component.a2a.model.*
+      Message.builder().role(Message.Role.ROLE_USER)
+        .taskId(headers.CamelA2ATaskId)
+        .parts([new TextPart(body)]).build()
+    </groovy>
+  </setBody>
+  <to uri="a2a:http://localhost:8080?apiKey={{shop.key}}"/>
+  <log message="${body}"/>
+</route>
 ```
-
-#### Raw Passthrough (RAW mode)
-
-With `dataFormat=RAW`, the exchange body is the raw `InputStream` from the remote agent’s SSE response. No parsing or buffering — bytes flow through untouched. Ideal for proxying SSE streams to a browser:
 
 **YAML**
 
 ```yaml
-steps:
-  - to:
-      uri: a2a:https://agent.example.com?dataFormat=RAW
-      parameters:
-        operation: MESSAGE_STREAM
-  - setHeader:
-      name: Content-Type
-      expression:
-        constant:
-          expression: text/event-stream
+- route:
+    from:
+      uri: direct:answer
+      steps:
+        - setBody:
+            expression:
+              groovy:
+                expression: |-
+                  import org.apache.camel.component.a2a.model.*
+                  Message.builder().role(Message.Role.ROLE_USER)
+                    .taskId(headers.CamelA2ATaskId)
+                    .parts([new TextPart(body)]).build()
+        - to:
+            uri: a2a:http://localhost:8080
+            parameters:
+              apiKey: "{{shop.key}}"
+        - log:
+            message: "${body}"
 ```
+
+## See the Progress
+
+With `operation=MESSAGE_STREAM`, you get the events of the agent one after the other, while it works. Split the body with `streaming`:
 
 **Java**
 
 ```java
-from("platform-http:/stream")
-    .to("a2a:https://agent.example.com?dataFormat=RAW&operation=MESSAGE_STREAM")
-    .setHeader("Content-Type", constant("text/event-stream"));
+from("direct:progress")
+    .to("a2a:http://localhost:8080?operation=MESSAGE_STREAM"
+        + "&apiKey={{shop.key}}")
+    .split(body()).streaming()
+        .filter(simple("${body.statusUpdate} != null"))
+            .log("${body.statusUpdate.status.state}: ${body.statusUpdate.status.message}")
+        .end()
+    .end();
 ```
 
-#### Subscribe to Task Updates
+**XML**
 
-Subscribe to ongoing task updates from a remote agent:
-
-```yaml
-steps:
-  - setHeader:
-      name: CamelA2AOperation
-      expression:
-        constant:
-          expression: TASK_SUBSCRIBE
-  - setHeader:
-      name: CamelA2ATaskId
-      expression:
-        simple:
-          expression: "${exchangeProperty.taskId}"
-  - to:
-      uri: a2a:https://agent.example.com
-  - split:
-      expression:
-        simple:
-          expression: "${body}"
-      streaming: true
-      steps:
-        - log:
-            message: "Task update: ${body.statusUpdate.status.state}"
+```xml
+<route>
+  <from uri="direct:progress"/>
+  <to uri="a2a:http://localhost:8080?operation=MESSAGE_STREAM&amp;
+           apiKey={{shop.key}}"/>
+  <split streaming="true">
+    <simple>${body}</simple>
+    <filter>
+      <simple>${body.statusUpdate} != null</simple>
+      <log message="${body.statusUpdate.status.state}: ${body.statusUpdate.status.message}"/>
+    </filter>
+  </split>
+</route>
 ```
 
-Streaming requests use `asyncTimeout` (default 5 minutes, `0` for no timeout) instead of the standard 60-second request timeout. SSE heartbeat comments from the remote agent are automatically filtered during parsing.
-
-### Async Task Lifecycle (returnImmediately + GetTask Polling)
-
-```yaml
-# Step 1: Submit the task
-- setBody:
-    expression:
-      constant:
-        expression: "Start long operation"
-- to:
-    uri: a2a:http://remote-agent:8083
-    parameters:
-      oauthProfile: assistant
-- setVariable:
-    name: taskId
-    expression:
-      simple:
-        expression: "${header.CamelA2ATaskId}"
-
-# Step 2: Poll for completion
-- removeHeaders:
-    pattern: "*"
-- setHeader:
-    name: CamelA2AOperation
-    expression:
-      constant:
-        expression: TASK_GET
-- setHeader:
-    name: CamelA2ATaskId
-    expression:
-      simple:
-        expression: "${variable.taskId}"
-- to:
-    uri: a2a:http://remote-agent:8083
-    parameters:
-      oauthProfile: assistant
-```
-
-### Listing Tasks Page by Page
-
-`TASK_LIST` sets the `CamelA2AListNextPageToken` header to the `nextPageToken` of the response, and removes it on the last page. Send it as `CamelA2AListPageToken` to read the next page:
+**YAML**
 
 ```yaml
 - route:
     from:
-      uri: direct:list-tasks
+      uri: direct:progress
       steps:
-        - setHeader:
-            name: CamelA2AOperation
-            expression:
-              constant:
-                expression: TASK_LIST
-        - setHeader:
-            name: CamelA2AListPageSize
-            expression:
-              constant:
-                expression: 50
         - to:
-            uri: a2a:https://agent.example.com
+            uri: a2a:http://localhost:8080
+            parameters:
+              operation: MESSAGE_STREAM
+              apiKey: "{{shop.key}}"
+        - split:
+            streaming: true
+            expression:
+              simple:
+                expression: "${body}"
+            steps:
+              - filter:
+                  expression:
+                    simple:
+                      expression: "${body.statusUpdate} != null"
+                  steps:
+                    - log:
+                        message: "${body.statusUpdate.status.state}: ${body.statusUpdate.status.message}"
+```
+
+The log shows:
+
+```text
+WORKING:
+WORKING: Looking up the order
+WORKING: Asking the warehouse
+COMPLETED: Order found for: Where is order 42?
+```
+
+-   Each event has one of `task`, `statusUpdate`, `artifactUpdate` and `message`. The answer is in `message`, and in the last `statusUpdate`
+    
+-   To wait for all events and get a list, use `convertBodyTo` with `java.util.List`
+    
+-   When no event comes for 5 minutes, the call fails (`streamingReadTimeout`)
+    
+-   With `TASK_SUBSCRIBE` and the header `CamelA2ATaskId`, you see the progress of a task that is already running
+    
+
+### Pass It On to a Browser
+
+**Java**
+
+```java
+from("platform-http:/progress")
+    .noStreamCaching()
+    .to("a2a:http://localhost:8080?operation=MESSAGE_STREAM"
+        + "&dataFormat=RAW&apiKey={{shop.key}}")
+    .setHeader("Content-Type", constant("text/event-stream"));
+```
+
+**XML**
+
+```xml
+<route streamCache="false">
+  <from uri="platform-http:/progress"/>
+  <to uri="a2a:http://localhost:8080?operation=MESSAGE_STREAM&amp;
+           dataFormat=RAW&amp;apiKey={{shop.key}}"/>
+  <setHeader name="Content-Type">
+    <constant>text/event-stream</constant>
+  </setHeader>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    streamCache: "false"
+    from:
+      uri: platform-http:/progress
+      steps:
+        - to:
+            uri: a2a:http://localhost:8080
+            parameters:
+              operation: MESSAGE_STREAM
+              dataFormat: RAW
+              apiKey: "{{shop.key}}"
+        - setHeader:
+            name: Content-Type
+            expression:
+              constant:
+                expression: text/event-stream
+```
+
+With `RAW`, Camel does not read the events, and gives them on as they come. **Turn off stream caching for this route**, as in the example. Otherwise, Camel first collects all of them.
+
+## Work That Takes Long
+
+Some agents answer at once with a task that is not done. Ask for it with `TASK_GET` until it is:
+
+**Java**
+
+```java
+from("direct:report")
+    .setBody(constant("Write the report"))
+    .to("a2a:http://localhost:8080?apiKey={{shop.key}}")
+    .loopDoWhile(simple("${header.CamelA2ATaskState} in 'TASK_STATE_SUBMITTED,TASK_STATE_WORKING'"))
+        .delay(2000).end()
+        .to("a2a:http://localhost:8080?operation=TASK_GET"
+            + "&apiKey={{shop.key}}")
+    .end()
+    .log("${header.CamelA2ATaskState}: ${body}");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="direct:report"/>
+  <setBody>
+    <constant>Write the report</constant>
+  </setBody>
+  <to uri="a2a:http://localhost:8080?apiKey={{shop.key}}"/>
+  <loop doWhile="true">
+    <simple>${header.CamelA2ATaskState} in 'TASK_STATE_SUBMITTED,TASK_STATE_WORKING'</simple>
+    <delay>
+      <constant>2000</constant>
+    </delay>
+    <to uri="a2a:http://localhost:8080?operation=TASK_GET&amp;
+             apiKey={{shop.key}}"/>
+  </loop>
+  <log message="${header.CamelA2ATaskState}: ${body}"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:report
+      steps:
+        - setBody:
+            expression:
+              constant:
+                expression: Write the report
+        - to:
+            uri: a2a:http://localhost:8080
+            parameters:
+              apiKey: "{{shop.key}}"
+        - loop:
+            doWhile: true
+            expression:
+              simple:
+                expression: "${header.CamelA2ATaskState} in 'TASK_STATE_SUBMITTED,TASK_STATE_WORKING'"
+            steps:
+              - delay:
+                  expression:
+                    constant:
+                      expression: "2000"
+              - to:
+                  uri: a2a:http://localhost:8080
+                  parameters:
+                    operation: TASK_GET
+                    apiKey: "{{shop.key}}"
         - log:
-            message: "Tasks: ${body}"
+            message: "${header.CamelA2ATaskState}: ${body}"
+```
+
+The header `CamelA2ATaskId` is still there from the first call, so each round asks for the same task. Count the rounds too when the agent could hang.
+
+### Be Called Back
+
+The agent can also call you when something is new. Tell it your address after the first call:
+
+**Java**
+
+```java
+from("direct:longReport")
+    .setBody(constant("Write the report"))
+    .to("a2a:http://localhost:8080?apiKey={{shop.key}}")
+    .setBody(simple("${ref:callback}"))
+    .to("a2a:http://localhost:8080?operation=PUSH_CONFIG_CREATE"
+        + "&apiKey={{shop.key}}");
+
+from("platform-http:/callback")
+    .log("${body}");
+```
+
+**XML**
+
+```xml
+<routes>
+  <route>
+    <from uri="direct:longReport"/>
+    <setBody>
+      <constant>Write the report</constant>
+    </setBody>
+    <to uri="a2a:http://localhost:8080?apiKey={{shop.key}}"/>
+    <setBody>
+      <simple>${ref:callback}</simple>
+    </setBody>
+    <to uri="a2a:http://localhost:8080?operation=PUSH_CONFIG_CREATE&amp;
+             apiKey={{shop.key}}"/>
+  </route>
+  <route>
+    <from uri="platform-http:/callback"/>
+    <log message="${body}"/>
+  </route>
+</routes>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:longReport
+      steps:
+        - setBody:
+            expression:
+              constant:
+                expression: Write the report
+        - to:
+            uri: a2a:http://localhost:8080
+            parameters:
+              apiKey: "{{shop.key}}"
+        - setBody:
+            expression:
+              simple:
+                expression: "${ref:callback}"
+        - to:
+            uri: a2a:http://localhost:8080
+            parameters:
+              operation: PUSH_CONFIG_CREATE
+              apiKey: "{{shop.key}}"
+
+- route:
+    from:
+      uri: platform-http:/callback
+      steps:
+        - log:
+            message: "${body}"
+```
+
+```properties
+camel.beans.callback = #class:org.apache.camel.component.a2a.model.TaskPushNotificationConfig
+camel.beans.callback.url = https://my.example.com/callback
+camel.beans.callback.token = another-secret
+```
+
+-   The agent sends the `token` with each call. **Check it**, as everybody can call your address
+    
+-   The agent must be able to reach you, and many want `https`
+    
+-   `PUSH_CONFIG_LIST`, `PUSH_CONFIG_GET` and `PUSH_CONFIG_DELETE` need the header `CamelA2ATaskId`, and the last two also `CamelA2APushConfigId`
+    
+
+## Ask Several Agents
+
+With [Multicast](../eips/multicast-eip.md), all agents work at the same time. The body is then a list with the answers:
+
+**Java**
+
+```java
+from("direct:trip")
+    .multicast(new GroupedBodyAggregationStrategy())
+        .parallelProcessing()
+        .to("a2a:http://localhost:8081")
+        .to("a2a:http://localhost:8082")
+    .end()
+    .log("${body[0]} and ${body[1]}");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="direct:trip"/>
+  <multicast parallelProcessing="true"
+      aggregationStrategy="#class:org.apache.camel.processor.aggregate.GroupedBodyAggregationStrategy">
+    <to uri="a2a:http://localhost:8081"/>
+    <to uri="a2a:http://localhost:8082"/>
+  </multicast>
+  <log message="${body[0]} and ${body[1]}"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:trip
+      steps:
+        - multicast:
+            parallelProcessing: true
+            aggregationStrategy: "#class:org.apache.camel.processor.aggregate.GroupedBodyAggregationStrategy"
+            steps:
+              - to:
+                  uri: a2a:http://localhost:8081
+              - to:
+                  uri: a2a:http://localhost:8082
+        - log:
+            message: "${body[0]} and ${body[1]}"
+```
+
+The answers are in the order of the agents. When your message comes from another agent, remove the headers `CamelA2A*` first, so that its IDs do not go to the next ones.
+
+## List and Cancel Tasks
+
+`TASK_CANCEL` stops the task of the header `CamelA2ATaskId`. `TASK_LIST` lists your tasks, 50 at a time. This reads all pages:
+
+**Java**
+
+```java
+from("direct:list")
+    .to("a2a:http://localhost:8080?operation=TASK_LIST&apiKey={{shop.key}}")
+    .log("${body}")
+    .loopDoWhile(simple("${header.CamelA2AListNextPageToken} != null"))
+        .setHeader("CamelA2AListPageToken",
+            header("CamelA2AListNextPageToken"))
+        .to("a2a:http://localhost:8080?operation=TASK_LIST"
+            + "&apiKey={{shop.key}}")
+        .log("${body}")
+    .end();
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="direct:list"/>
+  <to uri="a2a:http://localhost:8080?operation=TASK_LIST&amp;
+           apiKey={{shop.key}}"/>
+  <log message="${body}"/>
+  <loop doWhile="true">
+    <simple>${header.CamelA2AListNextPageToken} != null</simple>
+    <setHeader name="CamelA2AListPageToken">
+      <header>CamelA2AListNextPageToken</header>
+    </setHeader>
+    <to uri="a2a:http://localhost:8080?operation=TASK_LIST&amp;
+             apiKey={{shop.key}}"/>
+    <log message="${body}"/>
+  </loop>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:list
+      steps:
+        - to:
+            uri: a2a:http://localhost:8080
+            parameters:
+              operation: TASK_LIST
+              apiKey: "{{shop.key}}"
+        - log:
+            message: "${body}"
         - loop:
             doWhile: true
             expression:
@@ -298,168 +600,65 @@ Streaming requests use `asyncTimeout` (default 5 minutes, `0` for no timeout) in
               - setHeader:
                   name: CamelA2AListPageToken
                   expression:
-                    simple:
-                      expression: "${header.CamelA2AListNextPageToken}"
+                    header:
+                      expression: CamelA2AListNextPageToken
               - to:
-                  uri: a2a:https://agent.example.com
+                  uri: a2a:http://localhost:8080
+                  parameters:
+                    operation: TASK_LIST
+                    apiKey: "{{shop.key}}"
               - log:
-                  message: "Tasks: ${body}"
-        - removeHeader:
-            name: CamelA2AListPageToken
+                  message: "${body}"
 ```
 
-Remove the `CamelA2AListPageToken` header after the loop, before another `TASK_LIST`, and keep the same filter headers while paging.
+Keep the other `CamelA2AList*` headers the same for all pages. They choose the tasks, for example `CamelA2AListStatus` and `CamelA2AListContextId`.
 
-### Push Notification Registration
+## The exact rules
 
-```yaml
-# Step 1: Submit task
-- setBody:
-    expression:
-      constant:
-        expression: "Track my package"
-- to:
-    uri: a2a:http://remote-agent:8085
-- setVariable:
-    name: taskId
-    expression:
-      simple:
-        expression: "${header.CamelA2ATaskId}"
+The rest of the page is for looking up.
 
-# Step 2: Register push notification webhook
-- removeHeaders:
-    pattern: "*"
-- setHeader:
-    name: CamelA2AOperation
-    expression:
-      constant:
-        expression: PUSH_CONFIG_CREATE
-- setHeader:
-    name: CamelA2ATaskId
-    expression:
-      simple:
-        expression: "${variable.taskId}"
-- setBody:
-    expression:
-      simple:
-        expression: "${ref:pushConfig}"
-- to:
-    uri: a2a:http://remote-agent:8085
-```
+## TLS and client certificates
 
-Configure the webhook URL as a bean:
-
-```properties
-camel.beans.pushConfig = #class:org.apache.camel.component.a2a.model.TaskPushNotificationConfig
-camel.beans.pushConfig.url = https://my-server:8090/webhook
-```
-
-The full push notification config CRUD is also available. `PUSH_CONFIG_GET` and `PUSH_CONFIG_DELETE` require both `CamelA2ATaskId` and `CamelA2APushConfigId`, with both bindings. With `HTTP+JSON`, a `CamelA2ATaskId` written as `taskId:configId` is also accepted. With `HTTP+JSON`, a task id that contains `:` is read as `taskId:configId` by `PUSH_CONFIG_GET` and `PUSH_CONFIG_DELETE`. With `HTTP+JSON` the producer percent-encodes the task id and the config id in the path, so set the headers to the plain ids.
-
-```yaml
-# List push configs for a task
-- setHeader:
-    name: CamelA2AOperation
-    expression:
-      constant:
-        expression: PUSH_CONFIG_LIST
-- setHeader:
-    name: CamelA2ATaskId
-    expression:
-      simple:
-        expression: "${variable.taskId}"
-- to:
-    uri: a2a:https://agent.example.com
-
-# Get a specific push config
-- setHeader:
-    name: CamelA2AOperation
-    expression:
-      constant:
-        expression: PUSH_CONFIG_GET
-- setHeader:
-    name: CamelA2ATaskId
-    expression:
-      simple:
-        expression: "${variable.taskId}"
-- setHeader:
-    name: CamelA2APushConfigId
-    expression:
-      simple:
-        expression: "${variable.configId}"
-- to:
-    uri: a2a:https://agent.example.com
-
-# Delete a push config
-- setHeader:
-    name: CamelA2AOperation
-    expression:
-      constant:
-        expression: PUSH_CONFIG_DELETE
-- setHeader:
-    name: CamelA2ATaskId
-    expression:
-      simple:
-        expression: "${variable.taskId}"
-- setHeader:
-    name: CamelA2APushConfigId
-    expression:
-      simple:
-        expression: "${variable.configId}"
-- to:
-    uri: a2a:https://agent.example.com
-```
-
-When called from an A2A consumer route, producer controls and results are separate from the consumer’s `CamelA2ARequest*` metadata and `CamelA2AReply*` controls. See [the consumer guide](a2a-consumer.md) for nested agent calls and POJO identity handling.
-
-### Parallel Multicast
-
-Call multiple agents concurrently using Camel’s `multicast` EIP:
+The producer uses the same TLS configuration for HTTPS agent card discovery and operation requests. To trust a private CA, register an `SSLContextParameters` bean with its trust store and refer to it on the endpoint:
 
 ```yaml
 - route:
     from:
-      uri: direct:ask-agents
+      uri: direct:ask
       steps:
-        - multicast:
-            parallelProcessing: true
-            aggregationStrategy: "#class:MyAggregator"
-            steps:
-              - to:
-                  uri: direct:call-weather
-              - to:
-                  uri: direct:call-news
-              - to:
-                  uri: direct:call-fortune
-
-- route:
-    id: call-weather
-    from:
-      uri: direct:call-weather
-      steps:
-        - removeHeaders:
-            pattern: "*"
-        - setBody:
-            expression:
-              constant:
-                expression: "What is the weather?"
         - to:
-            uri: a2a:http://weather-agent:8080
+            uri: a2a:https://agent.example.com
             parameters:
-              oauthProfile: my-profile
+              sslContextParameters: "#agentTls"
 ```
 
-> **Tip**
-> Use `removeHeaders: "*"` before each producer call in a multicast branch to prevent leaking headers (like `CamelA2ATaskId`) from one branch to another.
+For a mutual TLS scheme, configure the bean’s key managers with a client private key and certificate chain. A trust store alone can verify the server. The producer also needs a client key and an HTTPS destination to satisfy a mutual TLS requirement. To share Camel’s global SSL configuration, set `camel.component.a2a.use-global-ssl-context-parameters=true`. The TLS handshake selects the client certificate, including when a custom key manager chooses it for a particular host. The producer uses the authenticated HTTPS card download to confirm the client identity. With a local card or a different operation origin, the producer checks the HTTPS origin with a HEAD request the first time a requirement needs mutual TLS. It reuses the result for that origin until the endpoint stops. A failed connection can be retried. The agent must request a client certificate for mutual TLS. The check sends no A2A message and does not follow redirects. Configuring TLS key managers (including globally) pins the initial producer request to an explicit `host` or the HTTP(S) `agentCardSource` origin, even when the card has no mutual TLS requirement. A file or classpath card then needs `host`. With `followRedirects=true`, a subsequent request may go to another HTTPS origin, which may also request a client certificate. Both producers and consumers use the selected configuration when downloading an HTTPS card. The HTTP server component configures inbound consumer TLS. The endpoint bean takes precedence. With neither setting, the HTTP clients use the JVM default SSL context.
 
-### Address Override
+## OAuth
+
+With `oauthProfile`, Camel acquires a token via client-credentials grant, caches it, and refreshes on expiry. The token is sent for the `oauth2`, `openIdConnect` and HTTP bearer schemes of the card. When the token cannot be acquired, the producer does not send the `bearerToken` option in its place: the scheme is not satisfied, and when no alternative security requirement of the card can be satisfied, the call fails with an error that names the cause.
+
+The producer sends the static `bearerToken` only when `oauthProfile` is not set.
+
+## IDs of Push Notifications
+
+With `HTTP+JSON`, a `CamelA2ATaskId` written as `taskId:configId` is also accepted. With `HTTP+JSON`, a task id that contains `:` is read as `taskId:configId` by `PUSH_CONFIG_GET` and `PUSH_CONFIG_DELETE`. With `HTTP+JSON` the producer percent-encodes the task id and the config id in the path, so set the headers to the plain ids.
+
+## HTTP or JSON-RPC
+
+A2A has two ways to send a message. Camel takes the one that the card names. When a card has both, choose with `protocolBinding=JSONRPC` or `protocolBinding=HTTP+JSON`.
+
+## Address Override
 
 Override the remote agent’s URL from the card using `host`/`port`/`basePath` config:
 
 ```yaml
-steps:
-  - to:
-      uri: a2a:https://agent.example.com?host=http://localhost&port=8080
+- route:
+    from:
+      uri: direct:ask
+      steps:
+        - to:
+            uri: a2a:https://agent.example.com?host=http://localhost&port=8080
 ```
 
 Priority without producer credentials: `host` config > card’s `supportedInterfaces` URL > `agentCardSource` URL. When producer credentials are configured (`apiKey`, `bearerToken`, `oauthProfile`, or TLS key managers) and `host` is not set, the producer sends the initial credentialed request to the HTTP(S) `agentCardSource` origin. This avoids sending credentials to a URL supplied by the remote card’s `supportedInterfaces` field. This destination rule also applies to key managers that select a certificate only during the TLS handshake. The `port` and `basePath` producer overrides are applied when `host` is configured. A `host` value without a scheme is treated as HTTPS.
@@ -467,14 +666,17 @@ Priority without producer credentials: `host` config > card’s `supportedInterf
 > **Note**
 > The producer does not forward arbitrary inbound `Authorization` or `Cookie` headers. Only credentials resolved from the A2A endpoint configuration are sent. An `Authorization`, `Cookie` or card-named `apiKey` header already on the message cannot satisfy a scheme. The call fails when none of the alternative security requirements of the card can be satisfied; every scheme of the selected requirement needs a credential. Configure `bearerToken`, `apiKey` or `oauthProfile` on the endpoint as appropriate. A custom `A2ASecuritySchemeHandler` contributes only the credential header of its scheme (`Authorization`, `Cookie`, or the `apiKey` header). When a requirement has several `apiKey` schemes in a cookie, their cookies are sent together in one `Cookie` header.
 
-### Redirect Handling
+## Redirect Handling
 
 By default, the producer does not follow HTTP redirects to prevent credential leakage on cross-origin redirects. Enable only when the remote agent is known to issue redirects:
 
 ```yaml
-steps:
-  - to:
-      uri: a2a:https://agent.example.com?followRedirects=true
+- route:
+    from:
+      uri: direct:ask
+      steps:
+        - to:
+            uri: a2a:https://agent.example.com?followRedirects=true
 ```
 
 > **Note**
@@ -484,7 +686,7 @@ With `followRedirects=true`, an HTTPS redirect target can also request the confi
 
 Producer operation responses must be 2xx. Redirect and other non-2xx responses fail before response deserialization, so a 3xx response cannot be accidentally parsed as an A2A payload.
 
-### Request Timeouts
+## Request Timeouts
 
 The producer uses different timeouts depending on the operation:
 
@@ -499,6 +701,6 @@ The producer uses different timeouts depending on the operation:
 -   **TCP connection**: `connectTimeout` (default 30,000 ms / 30 seconds).
     
 
-### A2A-Version Header
+## A2A-Version Header
 
 The producer sends an `A2A-Version: 1.0` header on every outgoing operation request, per the A2A v1.0 specification. This is automatic and not configurable.

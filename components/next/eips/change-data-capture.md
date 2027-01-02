@@ -2,14 +2,62 @@
 
 > For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
 
-Camel supports the [Change Data Capture](https://en.wikipedia.org/wiki/Change_data_capture) pattern.
+Use Change Data Capture when your route must know about each change in a database, and you cannot change the application that writes it. Each new, changed or deleted row becomes a message.
 
-This pattern allows tracking changes in databases, and then let applications listen to change events, and react accordingly. For example, this can be used as a [Messaging Bridge](messaging-concepts.md#_messaging_bridge) to bridge two systems.
-
-![Debezium connectors in Kafka Connect read the changes of a MySQL and a Postgres database into Apache Kafka, from where another connector writes them to Elasticsearch](_images/eip/CDC-Debezium.png)
-
-Camel integrates with [Debezium](https://debezium.io/), which is a CDC system. There are a number of Camel Debezium components that work with different databases such as MySQL, Postgres, and MongoDB.
+![An application writes to the table orders in a database. The database writes each change into its log. Debezium, which runs inside Camel, reads this log, and the route gets one message for each change. Debezium saves its position in a file, so that it goes on from there after a restart.](../_images/debezium-summary.svg)
 
 ## Example
 
-The [Debezium example](https://github.com/apache/camel-examples/tree/main/debezium-eventhubs-blob) reads the changes of a MySQL database, and sends them through Azure Event Hubs to Azure Blob Storage.
+Camel does this with [Debezium](https://debezium.io/). This route gets each change of the table `orders`:
+
+**Java**
+
+```java
+from("debezium-postgres:orders?tableIncludeList=public.orders"
+    + "&slotName=orders"
+    + "&offsetStorageFileName=data/orders.dat")
+    .log("${header.CamelDebeziumOperation}: ${body}");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="debezium-postgres:orders?tableIncludeList=public.orders&amp;
+             slotName=orders&amp;
+             offsetStorageFileName=data/orders.dat"/>
+  <log message="${header.CamelDebeziumOperation}: ${body}"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: debezium-postgres:orders
+      parameters:
+        tableIncludeList: public.orders
+        slotName: orders
+        offsetStorageFileName: data/orders.dat
+      steps:
+        - log:
+            message: "${header.CamelDebeziumOperation}: ${body}"
+```
+
+The header `CamelDebeziumOperation` is `c` for a new row, `u` for a changed one, and `d` for a deleted one. The page [Debezium](../debezium-summary.md) explains how to connect, what is in the message, and what happens when something goes wrong.
+
+There is a component for MySQL, PostgreSQL, SQL Server, Oracle, Db2 and MongoDB. A larger example with Azure Event Hubs and Blob Storage is in [camel-examples](https://github.com/apache/camel-examples/tree/main/debezium-eventhubs-blob).
+
+## Debezium or a Query?
+
+You can also ask the database again and again, with the [SQL](../sql-component.md) component. This is simpler, but it sees less:
+
+  
+|  | Debezium | SQL query |
+| --- | --- | --- |
+| Deleted rows | Yes | No |
+| Two changes shortly after each other | You get both | You only see the last one |
+| The row before the change | Yes, when the database has it in its log | No |
+| What the database needs | A setting of the server, and a user with more rights | A column that tells which rows are new |
+| Load on the database | Small, as Debezium reads the log | A query each time |

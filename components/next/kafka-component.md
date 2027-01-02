@@ -190,7 +190,7 @@ When a group reads a topic for the first time, `autoOffsetReset` says where it s
 > **Warning**
 > This counts only for a group that Kafka does not know, or has forgotten after some time. After that, the group goes on where it was, whatever you set. To read all records again, use a new `groupId`, or the option `seekTo`.
 
-`seekTo=BEGINNING` and `seekTo=END` count at each start of the route, for a group that is known too. When a partition goes to another consumer later, this one goes on where the other one was.
+`seekTo=BEGINNING` and `seekTo=END` count at each start of the route, for a group that is known too. When a partition goes to another consumer later, this one goes on where the other one was. With `breakOnFirstError=true`, a record that fails is still read again when `seekTo` started this run before or after an old committed offset.
 
 ### Several Topics
 

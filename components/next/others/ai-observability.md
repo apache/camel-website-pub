@@ -4,48 +4,168 @@
 
 **Since Camel 4.23**
 
-The `camel-ai-observability` module provides GenAI observability for Camel AI components following the OpenTelemetry semantic conventions for GenAI (stable subset aligned with Spring AI).
+See what your AI routes do: which model was called, how long it took, how many tokens it used, which tools it called, and, if you want, what was said. This works for `openai`, `langchain4j-chat`, `langchain4j-agent`, `langchain4j-embeddings` and `spring-ai-chat`.
 
-AI producers depend on the lightweight `camel-ai-observability-api` module, which records nothing by itself. GenAI observability is opt-in: add `camel-ai-observability` to the application, together with a tracing or metrics backend such as `camel-opentelemetry2` or `camel-micrometer`, to enable span and metric emission. It is not part of `camel-observability-services`, so add it also when the application uses that module.
+## See It on Your Machine
+
+With the Camel CLI, one line in `application.properties` is enough:
+
+```properties
+camel.aiObservability.level = full
+```
+
+```bash
+camel run shop.camel.yaml application.properties
+```
+
+After some calls, ask for them in a second terminal:
+
+```bash
+camel get genai
+```
+
+```text
+ PROVIDER  MODEL       CALLS  FAILED  IN   CACHED  OUT  AVG
+ openai    qwen3:1.7b      2       0  327     143  281  8s385ms
+
+ ID  AGE  ROUTE  CALL                        IN   OUT  TIME      FINISH
+  1  17s  ask    invoke_agent ask            327  281  16s792ms  stop
+  2                chat qwen3:1.7b           143  128   9s625ms  tool_calls
+  3                execute_tool orderStatus                 8ms
+  4                chat qwen3:1.7b           184  153   7s146ms  stop
+```
+
+Here, the model was asked, wanted the tool `orderStatus`, and was asked again with its result. `IN` and `OUT` are the tokens that you pay for. To see what was said, take the number of a line:
+
+```bash
+camel get genai --id 1
+```
+
+```text
+#1 invoke_agent ask   route: ask   13s269ms   tokens: in 327, out 290
+question: What is the status of order 42?
+  #2 chat qwen3:1.7b   5s460ms (tool_calls): tool call orderStatus {"orderId":42}
+  #3 execute_tool orderStatus   7ms: {"orderId":42} -> Order 42 leaves the house tomorrow
+  #4 chat qwen3:1.7b   7s789ms (stop): The status of order 42 is: "Order 42 leaves the house tomorrow".
+answer: The status of order 42 is: "Order 42 leaves the house tomorrow".
+```
+
+-   `camel get genai --watch` stays open and shows new calls
+    
+-   [Camel TUI](../../../manual/camel-jbang-tui-ai.md) shows the same in a window, together with the tokens of `camel ask`. In the AI panel, press **Ctrl+U**
+    
+-   The last 50 calls are kept, with up to 200 steps each. In production, nothing is kept, as the [developer console](../../../manual/camel-console.md) is off
+    
+
+## Choose How Much Is Recorded
+
+ 
+| Level | What is recorded |
+| --- | --- |
+| `basic` (default) | Each call of a model, with its name, the tokens and the reason why it ended |
+| `detailed` | Also the agents and their tools, as in the list above, and the settings such as the temperature |
+| `full` | Also all texts: questions, answers, system messages, and the values and results of tools |
+> **Caution**
+> With `full`, everything that users write is in your monitoring, also names, addresses and secrets. Use it in production only when the place where it is stored is allowed to have this.
+
+Each text is cut after 8192 characters (`camel.aiObservability.contentMaxLength`). To turn all off, set `camel.aiObservability.enabled = false`.
+
+## Add It to Your Application
+
+In a project, nothing is recorded until you add this dependency:
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-ai-observability</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
 
-When `camel-opentelemetry2` and/or `camel-micrometer` is on the classpath, langchain4j, OpenAI, and Spring AI chat producers emit child spans and metrics per LLM call with attributes such as `gen_ai.operation.name`, `gen_ai.system`, `gen_ai.request.model`, `gen_ai.usage.input_tokens`, and `gen_ai.usage.output_tokens`.
+It only makes the data. Something else must take it:
 
-OpenAI coverage includes `chat-completion` (including streaming), `responses`, `embeddings`, and `moderation`. Each maps to a `gen_ai.operation.name` span attribute (`chat`, `embeddings`, `moderation`; moderation has no token usage).
+  
+| You want | Add | What you get |
+| --- | --- | --- |
+| Numbers, for a dashboard or an alert | [camel-micrometer-prometheus](micrometer-prometheus.md) | Calls, times and tokens |
+| Traces, to look at single calls | [camel-opentelemetry2](opentelemetry2.md) | Each call as a tree, inside of the trace of its route |
 
-Global toggle: set `camel.aiObservability.enabled=false` (default is `true` when a tracing or metrics backend is present). Camel Main exposes the same setting via `camel.aiObservability.enabled` in application.properties or programmatically with `main.configure().aiObservability().withEnabled(false)`.
+`camel-observability-services` has both of them, but not `camel-ai-observability`. So add it there too. The Camel CLI adds it with `--observe`, when a route uses an AI component.
 
-Supported producers: `langchain4j-chat`, `langchain4j-agent`, `langchain4j-embeddings`, `openai`, and `spring-ai-chat`.
+## Count the Tokens
 
-When using `spring-ai-chat` with only a pre-built `chatClient` (no `chatModel` on the endpoint), Camel attempts to read the backing Spring AI `ChatModel` via a private field on Spring AI’s internal `ChatClientRequestSpec` implementation. That field is not public API and may change between Spring AI releases. If extraction fails, `gen_ai.system` and `gen_ai.request.model` span attributes may report `unknown`. Configure `chatModel` explicitly on the endpoint URI or component when GenAI observability is enabled so model metadata is always populated.
+The metrics tell how much each model is used, and so what it costs:
 
-New exchange headers for model identification on langchain4j components:
+```bash
+camel run shop.camel.yaml application.properties --observe
+curl -s http://localhost:9876/observe/metrics | grep gen_ai
+```
 
--   `CamelLangChain4jChatRequestModel` / `CamelLangChain4jChatResponseModel`
+  
+| Metric | What it counts | In Prometheus |
+| --- | --- | --- |
+| `gen_ai.client.token.usage` | The tokens. The tag `gen_ai.token.type` is `input` or `output` | `gen_ai_client_token_usage_total` |
+| `gen_ai.client.operation` | The calls and their times. Failed calls have the tag `error.type` | `gen_ai_client_operation_seconds` |
+
+Both have tags for the model (`gen_ai.request.model`), the provider (`gen_ai.system`) and the component. Texts and IDs are never tags.
+
+## Send Traces to Jaeger or Langfuse
+
+The traces follow the rules of OpenTelemetry for AI. So tools that know them, such as [Langfuse](https://langfuse.com), show calls, tokens and texts in their own way. Set this in `application.properties`:
+
+```properties
+camel.aiObservability.level = full
+camel.opentelemetry2.enabled = true
+camel.opentelemetry2.disableCoreProcessors = true
+```
+
+The last line leaves out steps such as `setBody` and `log`. Then start Jaeger, and your routes:
+
+```bash
+camel infra run jaeger --background
+
+export OTEL_SERVICE_NAME=shop
+export OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
+export OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318
+export OTEL_METRICS_EXPORTER=none OTEL_LOGS_EXPORTER=none
+export JAVA_TOOL_OPTIONS=-Dotel.java.global-autoconfigure.enabled=true
+
+camel run shop.camel.yaml application.properties --profile=prod \
+  --dep=camel:opentelemetry2 --dep=camel:ai-observability \
+  --dep=io.opentelemetry:opentelemetry-sdk-extension-autoconfigure:1.68.0 \
+  --dep=io.opentelemetry:opentelemetry-exporter-otlp:1.68.0
+```
+
+The traces are at `http://localhost:16686`. The profile `prod` is needed, as the default one keeps the traces for the Camel CLI.
+
+In a project, add the same two dependencies of OpenTelemetry, and import `io.opentelemetry:opentelemetry-bom`, so that all their versions fit. For Langfuse, only the address is another one, and you need your two keys:
+
+```bash
+export OTEL_EXPORTER_OTLP_ENDPOINT=https://cloud.langfuse.com/api/public/otel
+KEYS=$(printf 'pk-lf-...:sk-lf-...' | base64 -w0)
+export OTEL_EXPORTER_OTLP_HEADERS="Authorization=Basic $KEYS,x-langfuse-ingestion-version=4"
+```
+
+-   **Spring Boot and Quarkus only send one of ten traces** by default. For all, set `management.tracing.sampling.probability=1.0` or `quarkus.otel.traces.sampler=parentbased_always_on`
     
--   `CamelLangChain4jAgentRequestModel` (`CamelLangChain4jAgentResponseModel` is deprecated and not populated by the producer)
-    
--   `CamelLangChain4jEmbeddingsRequestModel` / `CamelLangChain4jEmbeddingsResponseModel`
+-   When you set the ID of a user or a session as OpenTelemetry _baggage_, it also goes to the provider of the model, if its HTTP client is traced
     
 
-Metrics recorded (when Micrometer is available):
+## Good to Know
 
--   `gen_ai.client.operation` — operation duration timer
+-   With `spring-ai-chat`, set `chatModel` and not only `chatClient`. Otherwise, the name of the model can be `unknown`
     
--   `gen_ai.client.token.usage` — token usage counter (tags: `gen_ai.token.type=input|output`)
+-   In the route, the name of the model is in headers, such as `CamelLangChain4jChatRequestModel`, `CamelLangChain4jAgentRequestModel` and `CamelLangChain4jEmbeddingsRequestModel`
+    
+-   The names of the data for `detailed` and `full` can still change, as OpenTelemetry has not finished them
+    
+-   With your own class for `Agent` in `langchain4j-agent`, which does not extend `AbstractAgent`, Camel only sees one call and not its steps
     
 
-## Observability levels
+## The exact rules
 
-By default the AI producers record a small, stable set of data. The `camel.aiObservability.level` option records more, for backends built around LLM traces such as Langfuse. Each level includes the previous one.
+The rest of the page is for looking up.
+
+## What Each Level Records
 
  
 | Level | Recorded |
@@ -54,18 +174,7 @@ By default the AI producers record a small, stable set of data. The `camel.aiObs
 | `detailed` | The structure of agent runs: an `invoke_agent {agent}` span for a `langchain4j-agent` run and for the automatic tool loop of `openai` (named after the route), with one `chat` span per model call and one `execute_tool {tool}` span per tool call (Camel route tools of every component, and the MCP tools of `openai`), with `gen_ai.tool.name` and `gen_ai.tool.call.id`. Also request parameters (`gen_ai.request.temperature`, `gen_ai.request.max_tokens`, `gen_ai.request.top_p`), cached input tokens (`gen_ai.usage.cache_read.input_tokens`), `gen_ai.provider.name`, and the conversation id (`gen_ai.conversation.id`) from the chat memory id or the `CamelOpenAIConversationId` header. |
 | `full` | Message content: `gen_ai.input.messages`, `gen_ai.output.messages`, `gen_ai.system_instructions` and the tools offered to the model (`gen_ai.tool.definitions`) on model calls, and `gen_ai.tool.call.arguments` and `gen_ai.tool.call.result` on tool calls, in the shape of the OpenTelemetry GenAI semantic conventions. Every text is cut at `camel.aiObservability.contentMaxLength` characters (default 8192, a value that is not positive means the default). The tool call arguments are recorded as the model sent them, before Camel drops the undeclared and reserved (`Camel*`) names; the route of the tool sees the filtered arguments. |
 
-```properties
-camel.aiObservability.level = detailed
-# camel.aiObservability.contentMaxLength = 8192
-```
-
-Prompts, completions and tool results can hold personal or confidential data. Use `full` only when the tracing backend is allowed to store them.
-
 Content and ids are never used as metric tags, and the token totals are the same at every level. At `detailed` the model calls of an agent run are counted and timed one by one in `gen_ai.client.operation` (instead of one `generate_content` operation for the run), and with a Micrometer `ObservationRegistry` the agent runs and tool calls are also Observations named `camel.ai.agent` and `camel.ai.tool`, which the Micrometer meter handler turns into timers.
-
-The attributes added by `detailed` and `full` belong to the part of the OpenTelemetry GenAI semantic conventions that is still in development, and may change with them.
-
-An agent that is not built on `AbstractAgent` (a custom `Agent` implementation) cannot be observed call by call: at `detailed` its run is recorded as one `generate_content` model call, as at `basic`.
 
 ## Calls already traced by the AI framework
 
@@ -105,51 +214,7 @@ When no `ObservationRegistry` is available, existing OpenTelemetry spans and Mic
 
 Low-cardinality keys: `gen_ai.operation.name`, `gen_ai.system`, `gen_ai.request.model`, `camel.component`, and `error.type` on failure. Token usage, the response model and the finish reason are high-cardinality key values, as in Spring AI: they reach the trace but never the metric tags. The data added by the `detailed` and `full` levels is also recorded as high-cardinality key values.
 
-## Sending AI traces to an OTLP backend
-
-Any backend that accepts OTLP and understands the OpenTelemetry GenAI semantic conventions can show these spans as LLM calls, agent runs and tool calls. The example below sends them from Camel Main to Langfuse, with `camel-opentelemetry2`, `camel-ai-observability`, and the OpenTelemetry SDK autoconfiguration and OTLP exporter on the classpath. Import `io.opentelemetry:opentelemetry-bom` so that the OpenTelemetry API and SDK versions match.
-
-```properties
-camel.opentelemetry2.enabled = true
-# processors such as setBody or log as spans only add noise to LLM traces
-camel.opentelemetry2.disableCoreProcessors = true
-camel.aiObservability.level = full
-```
-
-```bash
-export OTEL_SERVICE_NAME=support-assistant
-# Langfuse accepts OTLP over HTTP only
-export OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
-export OTEL_EXPORTER_OTLP_ENDPOINT=https://cloud.langfuse.com/api/public/otel
-export OTEL_EXPORTER_OTLP_HEADERS="Authorization=Basic $(printf 'pk-lf-...:sk-lf-...' | base64),x-langfuse-ingestion-version=4"
-export OTEL_METRICS_EXPORTER=none
-export OTEL_LOGS_EXPORTER=none
-java -Dotel.java.global-autoconfigure.enabled=true -jar my-app.jar
-```
-
-Points to check on the runtimes:
-
--   Spring Boot and Quarkus sample 10% of the traces by default. Set `management.tracing.sampling.probability=1.0` or `quarkus.otel.traces.sampler=parentbased_always_on`.
-    
--   Spring AI and quarkus-langchain4j trace their own model calls; Camel leaves those calls to them (see above).
-    
--   With the OpenTelemetry Java agent (as used with `camel-observability-services`) and level `full`, set `-Dotel.instrumentation.openai-java.enabled=false` so that the `camel-openai` calls are recorded once, with their messages.
-    
--   Session and user ids set as OpenTelemetry baggage (for example through `CamelBaggage_` exchange properties) are sent to every downstream service that propagates baggage, including the LLM provider when its HTTP client is instrumented.
-    
-
-## GenAI dev console
-
-The `genai` dev console shows the GenAI calls of the running application, without a tracer or a metrics backend:
-
--   the totals since start: the model calls per provider and model (calls, failed calls, input, output and cached input tokens, time), the agent runs and the tool calls
-    
--   the newest top-level calls (agent runs, and model calls outside a run), newest first, each agent run with its model calls and tool calls in the order they started
-    
--   the observability level in use
-    
-
-The calls are recorded while the dev console is enabled (`camel.main.devConsoleEnabled=true`), which the dev profile does (for example with `camel run`). Without it nothing is recorded, as in production by default. The console keeps the newest 50 top-level calls, and 200 steps per call. Agent runs and tool calls are only there from level `detailed`, as the producers observe them from that level.
+## The Console over HTTP
 
   
 | Option | Default | Description |
@@ -160,9 +225,7 @@ The calls are recorded while the dev console is enabled (`camel.main.devConsoleE
 
 The content (`systemInstructions`, `toolDefinitions`, `inputMessages`, `outputMessages`, `toolArguments` and `toolResult`) is only recorded at level `full`, capped at `camel.aiObservability.contentMaxLength` as on the spans, and only in the answer when asked with `content` or `id`. The messages are in the GenAI messages format of the spans.
 
-With the Camel CLI, `camel get genai` shows the same: the models, and the newest runs with their model calls and tool calls (`--content` adds the question of each run). `camel get genai --id 7` shows one run with its system message, question, each model call’s answer or tool call’s arguments and result, and the final answer; `--watch` keeps it on screen.
-
-Over HTTP the console is on the management server (`camel run --console`), as text or as JSON:
+The console is on the management server. Start it with `camel run --console`, and read it as text or as JSON:
 
 ```bash
 curl http://localhost:8080/q/dev/genai
@@ -201,14 +264,3 @@ An agent run in the JSON answer, shortened:
 ```
 
 The steps are a flat list: `parentId` is the call a step was made in, such as the tool call for a model call made by the route of a tool.
-
-## Camel TUI integration
-
-When monitoring a running integration with `camel tui` and observability enabled, the AI panel usage view (**Ctrl+U** while the AI panel is open) combines:
-
--   **TUI ask** token usage from `camel ask` / the embedded AI prompt
-    
--   **Route** GenAI usage extracted from exported OpenTelemetry spans with `gen_ai.*` attributes
-    
-
-This gives a single dashboard for developer CLI usage and production route LLM calls.

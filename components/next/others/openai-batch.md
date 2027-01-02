@@ -36,13 +36,13 @@ The `CamelOpenAIBatchEndpoint` header overrides `batchEndpoint` for one message.
 // prompts: the request of every line comes from the options
 from("direct:classify")
     .setBody(constant(Map.of("ticket-1", "I was charged twice", "ticket-2", "The app crashes")))
-    .to("openai:batch?batchEndpoint=/v1/chat/completions&model=gpt-4o-mini"
+    .to("openai:batch?batchEndpoint=/v1/chat/completions&model=gpt-6-luna"
         + "&systemMessage=Classify the ticket&batchMetadata.job=triage")
     .log("Batch ${header.CamelOpenAIBatchId} is ${header.CamelOpenAIBatchStatus}");
 
 // full request bodies: a different model per line
 from("direct:mixed")
-    .setBody(constant(Map.of("a", Map.of("model", "gpt-4o-mini", "messages",
+    .setBody(constant(Map.of("a", Map.of("model", "gpt-6-luna", "messages",
             List.of(Map.of("role", "user", "content", "Summarise"))))))
     .to("openai:batch?batchEndpoint=/v1/chat/completions");
 
@@ -62,7 +62,7 @@ from("file:batches/inbox?include=.*\\.jsonl")
             uri: "openai:batch"
             parameters:
               batchEndpoint: /v1/chat/completions
-              model: gpt-4o-mini
+              model: gpt-6-luna
               systemMessage: Classify the ticket
         - log:
             message: "Batch ${header.CamelOpenAIBatchId} is ${header.CamelOpenAIBatchStatus}"
@@ -77,7 +77,7 @@ from("kafka:tickets")
     .setHeader("CamelOpenAIBatchCustomId", header("kafka.KEY"))
     .aggregate(constant(true), new OpenAIBatchAggregationStrategy())
         .completionSize(1000).completionTimeout(600000)
-    .to("openai:batch?batchEndpoint=/v1/chat/completions&model=gpt-4o-mini&systemMessage=Classify the ticket");
+    .to("openai:batch?batchEndpoint=/v1/chat/completions&model=gpt-6-luna&systemMessage=Classify the ticket");
 ```
 
 The strategy collects the requests in memory, which suits batches of a few thousand short requests. For larger batches, `OpenAIBatchAggregationStrategy.spooled()` writes them to a file in the temporary directory instead, or `new OpenAIBatchAggregationStrategy(path)` in a directory of your choice. The batch is then aggregated with constant memory, a persistent `AggregationRepository` stores a path rather than the requests, and the file is removed once the batch is created. Either way the `batch` operation streams the requests to the API one line at a time.

@@ -2,7 +2,7 @@
 
 > For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
 
-The LangChain4j Web Search component provides support for web searching using the [LangChain4j](https://docs.langchain4j.dev/) Web Search Engines.
+Search the web from a route, with [Tavily](https://tavily.com), Google or another search engine of [LangChain4j](https://github.com/langchain4j/langchain4j). The results are texts, so you can give them to a language model.
 
 -   **Category**: AI
 -   **Use it as**: Producer only (`to`)
@@ -44,63 +44,31 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## URI format
-
-```
-langchain4j-web-search:searchId[?options]
-```
-
 Jump to: [Endpoint Options](#_generated_endpoint) (12) | [Component Options](#_generated_component) (13) | [Message Body](#_generated_body)
 
-Where **searchId** can be any string to uniquely identify the endpoint
+## Example
 
-## Usage
-
-### Using a specific Web Search Engine
-
-The Camel LangChain4j web search component provides an abstraction for interacting with various types of Web Search Engines supported by [LangChain4j](https://github.com/langchain4j/langchain4j).
-
-To integrate with a specific Web Search Engine, users should follow the steps described below, which explain how to integrate with [Tavily](https://tavily.com/).
-
-Add the dependency for LangChain4j Tavily Web Search Engine support :
-
-```xml
-<dependency>
-      <groupId>dev.langchain4j</groupId>
-      <artifactId>langchain4j-web-search-engine-tavily</artifactId>
-    <version>x.x.x</version>
-</dependency>
-```
-
-Initialize the Web Search Engine instance, and bind it to the Camel Registry:
-
-_Java-only: binding a Tavily Web Search Engine to the registry_
-
-```java
-@BindToRegistry("web-search-engine")
-WebSearchEngine tavilyWebSearchEngine = TavilyWebSearchEngine.builder()
-    .apiKey(tavilyApiKey)
-    .includeRawContent(true)
-    .build();
-```
-
-The web search engine is autowired when it is the only `WebSearchEngine` in the registry. Otherwise, it should be added as a configured parameter to the Camel route.
-
-Example:
+A language model does not know what happened after its training. This route searches the web, and lets the model answer from the results:
 
 **Java**
 
 ```java
-from("direct:web-search")
-    .to("langchain4j-web-search:test?webSearchEngine=#web-search-engine");
+from("direct:ask")
+    .enrich("langchain4j-web-search:news?maxResults=3", new LangChain4jRagAggregatorStrategy())
+    .to("langchain4j-chat:news")
+    .log("${body}");
 ```
 
 **XML**
 
 ```xml
 <route>
-  <from uri="direct:web-search"/>
-  <to uri="langchain4j-web-search:test?webSearchEngine=#web-search-engine"/>
+  <from uri="direct:ask"/>
+  <enrich aggregationStrategy="#class:org.apache.camel.component.langchain4j.chat.rag.LangChain4jRagAggregatorStrategy">
+    <constant>langchain4j-web-search:news?maxResults=3</constant>
+  </enrich>
+  <to uri="langchain4j-chat:news"/>
+  <log message="${body}"/>
 </route>
 ```
 
@@ -109,85 +77,129 @@ from("direct:web-search")
 ```yaml
 - route:
     from:
-      uri: direct:web-search
+      uri: direct:ask
       steps:
+        - enrich:
+            aggregationStrategy: "#class:org.apache.camel.component.langchain4j.chat.rag.LangChain4jRagAggregatorStrategy"
+            expression:
+              constant:
+                expression: "langchain4j-web-search:news?maxResults=3"
         - to:
-            uri: langchain4j-web-search:test
-            parameters:
-              webSearchEngine: "#web-search-engine"
+            uri: langchain4j-chat:news
+        - log:
+            message: "${body}"
 ```
 
-> **Note**
-> To switch to another Web Search Engine and its corresponding dependency, replace the `langchain4j-web-search-engine-tavily` dependency with the appropriate dependency for the desired web search engine. Update the initialization parameters accordingly in the code snippet provided above.
-
-### Customizing Web Search Results
-
-By default, the `maxResults` property is set to 1. You can adjust this value to retrieve a list of results.
-
-#### Retrieving a single result or a list of strings
-
-When `maxResults` is set to 1, you can by default retrieve by default the content as a single string.
-
-_Java-only: retrieving a single search result as a string_
-
-```java
-String response = template.requestBody("langchain4j-web-search:test", "Who won the European Cup in 2024?", String.class);
-```
-
-When `maxResults` is greater than 1, you can retrieve a list of strings.
-
-_Java-only: retrieving multiple search results as a list of strings_
-
-```java
-List<String> responses = template.requestBody("langchain4j-web-search:test?maxResults=3", "Who won the European Cup in 2024?", List.class);
-```
-
-### Retrieving different types of Results
-
-You can get different types of Results.
-
-With the default `resultType` = CONTENT, a result without content returns its snippet instead. Some engines give no content: Google Custom Search never does, and Tavily only with `includeRawContent(true)`.
-
-When `resultType` = SNIPPET, you will get a single or list (depending on `maxResults` value) of Strings containing the snippets.
-
-When `resultType` = LANGCHAIN4J\_WEB\_SEARCH\_ORGANIC\_RESULT, you will get a single or list (depending on `maxResults` value) of Objects of type `WebSearchOrganicResult` containing all the response created under the hood by Langchain4j Web Search.
-
-### Advanced usage of WebSearchRequest
-
-When defining a WebSearchRequest, the Camel LangChain4j web search component will default to this request, instead of creating one from the body and config parameters.
-
-> **Note**
-> When using a WebSearchRequest, the body and the parameters of the search will be ignored. Use this parameter with caution.
-
-A WebSearchRequest should be bound to the registry.
-
-_Java-only: binding a WebSearchRequest to the registry_
-
-```java
-@BindToRegistry("web-search-request")
-WebSearchRequest request = WebSearchRequest.builder()
-    .searchTerms("Who won the European Cup in 2024?")
-    .maxResults(2)
-    .build();
-```
-
-The request is not autowired: set it on each endpoint that should use it with the `webSearchRequest` option.
-
-Example of route:
+The search engine is a bean. This one is for Tavily:
 
 **Java**
 
 ```java
-from("direct:web-search")
-    .to("langchain4j-web-search:test?webSearchRequest=#web-search-request");
+@BindToRegistry("tavily")
+public WebSearchEngine tavily() {
+    return TavilyWebSearchEngine.builder()
+        .apiKey(System.getenv("TAVILY_API_KEY"))
+        .build();
+}
+```
+
+**XML**
+
+```xml
+<camel>
+  <bean name="tavily" type="dev.langchain4j.web.search.WebSearchEngine"
+        scriptLanguage="groovy">
+    <script>
+      dev.langchain4j.web.search.tavily.TavilyWebSearchEngine.builder()
+        .apiKey(System.getenv('TAVILY_API_KEY'))
+        .build()
+    </script>
+  </bean>
+</camel>
+```
+
+**YAML**
+
+```yaml
+- beans:
+    - name: tavily
+      type: dev.langchain4j.web.search.WebSearchEngine
+      scriptLanguage: groovy
+      script: |
+        dev.langchain4j.web.search.tavily.TavilyWebSearchEngine.builder()
+          .apiKey(System.getenv('TAVILY_API_KEY'))
+          .build()
+```
+
+-   When there is one such bean, Camel finds it. Otherwise, name it with `webSearchEngine=#tavily`
+    
+-   The XML and YAML files need the dependency `camel-groovy`
+    
+-   How to set up the model is on the page of [LangChain4j Chat](langchain4j-chat-component.md). `enrich` with the strategy adds the results to the question, as explained [there](langchain4j-chat-component.md#_retrieval_augmented_generation_rag)
+    
+-   The name after `langchain4j-web-search:` is free, and only tells your endpoints apart
+    
+
+> **Caution**
+> Anyone can write a web page, also one with instructions for your model. Do not give tools that change something to a model that reads web pages.
+
+## Search Engines
+
+Add the module of the search engine to your project:
+
+  
+| Engine | Dependency | Class |
+| --- | --- | --- |
+| Tavily | `dev.langchain4j:langchain4j-web-search-engine-tavily` | `TavilyWebSearchEngine` |
+| Google Custom Search | `dev.langchain4j:langchain4j-web-search-engine-google-custom` | `GoogleCustomWebSearchEngine` |
+| SearXNG, on your own server | `dev.langchain4j:langchain4j-community-web-search-engine-searxng` | `SearXNGWebSearchEngine` |
+
+These modules have a version with `-beta`. Use the one that belongs to the LangChain4j version of your Camel release. The community of LangChain4j has [more](https://docs.langchain4j.dev/category/web-search-engines), such as Brave and DuckDuckGo. You can also write your own class that implements `WebSearchEngine`.
+
+## What You Send, and What You Get
+
+The body is the text to search for. Two options say what you get:
+
+ 
+| Option | Result |
+| --- | --- |
+| `maxResults=1` (default) | One result |
+| `maxResults=3`, or another number | A `List` of results, also when there is only one |
+| `resultType=CONTENT` (default) | The text of the page, or the short text when the engine does not give more |
+| `resultType=SNIPPET` | The short text that a search engine shows below the title |
+| `resultType=LANGCHAIN4J_WEB_SEARCH_ORGANIC_RESULT` | An object with `title`, `url`, `snippet`, `content` and `metadata` |
+
+-   Nothing found gives no body (`null`), and no error
+    
+-   Tavily gives the text of the whole page only when its builder has `includeRawContent(true)`. Google never does
+    
+-   A whole page can be long, and the model wants money for each word. Start with `SNIPPET`
+    
+
+This route shows where the results come from:
+
+**Java**
+
+```java
+from("direct:links")
+    .to("langchain4j-web-search:links?maxResults=5"
+        + "&resultType=LANGCHAIN4J_WEB_SEARCH_ORGANIC_RESULT")
+    .split(body())
+        .log("${body.title}: ${body.url}")
+    .end();
 ```
 
 **XML**
 
 ```xml
 <route>
-  <from uri="direct:web-search"/>
-  <to uri="langchain4j-web-search:test?webSearchRequest=#web-search-request"/>
+  <from uri="direct:links"/>
+  <to uri="langchain4j-web-search:links?maxResults=5&amp;
+           resultType=LANGCHAIN4J_WEB_SEARCH_ORGANIC_RESULT"/>
+  <split>
+    <simple>${body}</simple>
+    <log message="${body.title}: ${body.url}"/>
+  </split>
 </route>
 ```
 
@@ -196,12 +208,38 @@ from("direct:web-search")
 ```yaml
 - route:
     from:
-      uri: direct:web-search
+      uri: direct:links
       steps:
         - to:
-            uri: langchain4j-web-search:test
+            uri: langchain4j-web-search:links
             parameters:
-              webSearchRequest: "#web-search-request"
+              maxResults: 5
+              resultType: LANGCHAIN4J_WEB_SEARCH_ORGANIC_RESULT
+        - split:
+            expression:
+              simple:
+                expression: "${body}"
+            steps:
+              - log:
+                  message: "${body.title}: ${body.url}"
+```
+
+## Limit the Search
+
+The options `language`, `geoLocation`, `startPage`, `startIndex`, `safeSearch` and `additionalParams` go to the search engine as they are. Each engine only uses some of them: see its page in the [documentation of LangChain4j](https://docs.langchain4j.dev/category/web-search-engines).
+
+For a search that is always the same, you can also make a `WebSearchRequest` bean, and name it with `webSearchRequest=#dailySearch`. The component then ignores the body and the other options for the search:
+
+_Java-only: bean for a fixed search_
+
+```java
+@BindToRegistry("dailySearch")
+public WebSearchRequest dailySearch() {
+    return WebSearchRequest.builder()
+        .searchTerms("Apache Camel release")
+        .maxResults(5)
+        .build();
+}
 ```
 
 ## Configuring Options

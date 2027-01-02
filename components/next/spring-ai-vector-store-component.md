@@ -2,18 +2,7 @@
 
 > For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
 
-The Spring AI Vector Store component provides support for storing and retrieving documents in vector databases using [Spring AI](https://docs.spring.io/spring-ai/reference/api/vectordbs.html) vector store capabilities.
-
-Vector stores enable:
-
--   Storage of documents with embeddings
-    
--   Similarity search based on vector distance
-    
--   Metadata-based filtering
-    
--   Document management (add, upsert, delete)
-    
+Store texts in a vector database, and find them by their meaning. A search for `holiday` also finds a text about `vacation`. Use it to let a model [answer from your own texts](spring-ai-chat-component.md#_retrieval_augmented_generation_rag). This works with the vector stores of [Spring AI](https://docs.spring.io/spring-ai/reference/api/vectordbs.html), such as PgVector, Qdrant, Redis and Elasticsearch.
 
 -   **Category**: AI
 -   **Use it as**: Producer only (`to`)
@@ -47,111 +36,205 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## URI format
-
-```
-spring-ai-vector-store:storeId[?options]
-```
-
 Jump to: [Endpoint Options](#_generated_endpoint) (8) | [Component Options](#_generated_component) (9) | [Message Headers](#_generated_headers) (10) | [Message Body](#_generated_body)
 
-Where **storeId** can be any string to uniquely identify the endpoint
+## Example
 
-## Operations
-
-The component supports four operations:
-
-### ADD Operation
-
-Stores documents in the vector store. Can accept:
-
--   String text (embeddings will be generated automatically)
-    
--   Document objects
-    
--   List of Documents or of String texts (an element of another type fails)
-    
--   The chunks of Docling, once the `spring-ai-vector-store:docling-chunks` transformer has mapped them to Documents (see [Add Docling Chunks](#_add_docling_chunks))
-    
--   Output from the spring-ai-embeddings component: a `float[]` body with the `CamelSpringAiEmbeddingInputText` header, or a List of `float[]` body with the `CamelSpringAiEmbeddingInputTexts` header with one text per vector. ADD stores the text, not the vector (see below). A vector without its text fails.
-    
-
-The `CamelSpringAiEmbeddingInputText(s)` headers are only used together with a vector body, so a header left over from an earlier spring-ai-embeddings call does not replace a Document or text body.
-
-ADD of a vector stores its text, and the vector store embeds the text again with its own embedding model, because a Spring AI `Document` has no vector and `VectorStore.add` always embeds. The vector of the body is not stored, and ADD gives the vector store a document without metadata. To store the vector itself, use UPSERT.
-
-After documents are added, the component sets the `CamelSpringAiVectorStoreDocumentIds` header containing a list of the IDs of the added documents. This allows you to reference or track the stored documents in subsequent processing steps.
-
-> **Note**
-> **Best Practice:** Use the ADD operation directly with the vector store component when working with text. The component will automatically handle embedding generation internally if the vector store is configured with an embedding model. This is the recommended approach as it simplifies your routes and reduces the number of steps.
-
-### UPSERT Operation
-
-Writes vectors that are already computed, such as the output of the spring-ai-embeddings component, as they are. The embedding model of the vector store is not called. A document with the same ID is replaced, otherwise a new document is added. UPSERT takes:
-
--   A `float[]` body with the `CamelSpringAiEmbeddingInputText` header, the text of the vector. The `CamelSpringAiVectorStoreUpsertDocumentId` header is the ID of the document. Without it, the document gets a random UUID.
-    
--   A List of `float[]` body with the `CamelSpringAiEmbeddingInputTexts` header, with one text per vector. The `CamelSpringAiVectorStoreUpsertDocumentIds` header is the List of IDs, with one ID per vector. Without it, each document gets a random UUID.
-    
--   A Spring AI `EmbeddedDocument` (a Document with its vector), or a List of `EmbeddedDocument`. The ID and the metadata are the ones of the Document, and the ID headers are not used.
-    
-
-A vector without its text fails, and so does a List of texts or of IDs with another size than the List of vectors.
-
-Like ADD, UPSERT sets the `CamelSpringAiVectorStoreDocumentsAdded` header to the number of documents written, and the `CamelSpringAiVectorStoreDocumentIds` header to their IDs. UPSERT does not read the IDs from `CamelSpringAiVectorStoreDocumentIds`, as ADD, UPSERT and SIMILARITY\_SEARCH set this header to their own output IDs.
-
-The vector store must support UPSERT. In Spring AI 2.1, the Chroma, Couchbase, Elasticsearch, MariaDB, MongoDB Atlas, Neo4j, OpenSearch, PgVector, Qdrant, Redis and Typesense vector stores do. With another vector store, such as `SimpleVectorStore`, UPSERT fails with an `UnsupportedOperationException` and nothing is written: use ADD instead. Some vector stores only accept IDs in a given format, for example Qdrant needs UUIDs.
-
-### DELETE Operation
-
-Removes documents from the vector store by their IDs. The body has the documents to delete: an ID, a Document, or a List of IDs or of Documents (such as the result of SIMILARITY\_SEARCH). Only when there is no body, the IDs are taken from the `CamelSpringAiVectorStoreDocumentIds` header. The body comes first because ADD and SIMILARITY\_SEARCH set this header to their own output IDs.
-
-DELETE does not delete by filter: the `filterExpression` option and the `CamelSpringAiVectorStoreFilterExpression` header are only used by SIMILARITY\_SEARCH. Without IDs in the body or the header, DELETE fails with an `IllegalArgumentException`, and nothing is deleted.
-
-The `CamelSpringAiVectorStoreDocumentsDeleted` header is the number of IDs given to the vector store. The Spring AI `VectorStore` API does not tell how many of them existed, so IDs that are not in the store are counted too.
-
-### SIMILARITY\_SEARCH Operation
-
-Searches for documents similar to a query text. After the spring-ai-embeddings component, where the body is the `float[]` vector of the text, the query is the text in the `CamelSpringAiEmbeddingInputText` header (the vector store embeds the query itself).
-
-With the `searchByVector` option, the `float[]` body is the query: the vector store searches with this vector, and does not embed a text. The `CamelSpringAiEmbeddingInputText` header is then not needed. A text body is still searched as a text. The vector store must support the search with a vector, as for UPSERT, otherwise the search fails with an `UnsupportedOperationException`. The `topK`, `similarityThreshold` and `filterExpression` options and headers apply as for a text.
-
-The component returns matching documents in the message body and sets the following headers:
-
--   `CamelSpringAiVectorStoreSimilarDocuments` - List of Document objects found
-    
--   `CamelSpringAiVectorStoreDocumentIds` - List of IDs of the found documents
-    
-
-### ADD or UPSERT
-
--   With ADD and a text query, the vector store embeds the texts with its own embedding model, when it writes and when it searches. This is the simplest way.
-    
--   With UPSERT and `searchByVector`, the route computes the vectors, for example with the spring-ai-embeddings component, and the vector store writes and searches with these vectors as they are. Use it to choose the embedding model in the route, or to embed each text only once.
-    
-
-> **Important**
-> Use the same embedding model, with the same settings, to write and to search. A vector of another model gives meaningless results, and no error is raised. This also applies when you mix the operations: documents written with UPSERT and searched with a text use the embedding model of the vector store for the query, and documents written with ADD and searched with `searchByVector` use the model of the route for the query.
-
-## Usage Examples
-
-### Add Documents from Text (Recommended)
-
-This is the **recommended best practice** for adding documents. The vector store component handles embedding generation internally:
+The first route stores each file of a folder. The second one searches for the three texts that are closest to the body:
 
 **Java**
 
 ```java
-from("direct:store")
-    .to("spring-ai-vector-store:myStore?operation=ADD&vectorStore=#vectorStore");
+from("file:docs?noop=true")
+    .convertBodyTo(String.class)
+    .to("spring-ai-vector-store:docs");
+
+from("direct:search")
+    .to("spring-ai-vector-store:docs?operation=SIMILARITY_SEARCH&topK=3")
+    .log("${body[0].text}");
+```
+
+**XML**
+
+```xml
+<routes>
+  <route>
+    <from uri="file:docs?noop=true"/>
+    <convertBodyTo type="String"/>
+    <to uri="spring-ai-vector-store:docs"/>
+  </route>
+  <route>
+    <from uri="direct:search"/>
+    <to uri="spring-ai-vector-store:docs?operation=SIMILARITY_SEARCH&amp;
+             topK=3"/>
+    <log message="${body[0].text}"/>
+  </route>
+</routes>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: file:docs
+      parameters:
+        noop: true
+      steps:
+        - convertBodyTo:
+            type: String
+        - to:
+            uri: spring-ai-vector-store:docs
+
+- route:
+    from:
+      uri: direct:search
+      steps:
+        - to:
+            uri: spring-ai-vector-store:docs
+            parameters:
+              operation: SIMILARITY_SEARCH
+              topK: 3
+        - log:
+            message: "${body[0].text}"
+```
+
+Put some files into `docs`, one with the text `The lamp Luna has a warranty of 7 years.` Send `How long is the guarantee?` to the second route, and the log shows this text.
+
+-   A search gives a `List` of `Document`, with the best one first. Each has `text`, `score`, `id` and `metadata`
+    
+-   The list also has texts that fit badly, see [Search Better](#_similarity_search). When nothing is found, it is empty, and `${body[0].text}` fails
+    
+-   A long text is hard to find, as one vector stands for all of it. Split it into paragraphs or chapters first
+    
+-   The name after `spring-ai-vector-store:` is free, and only tells your endpoints apart
+    
+
+## Choose the Vector Store
+
+The component needs a `VectorStore` bean. The store itself needs an _embedding model_, which makes the vectors. In Spring Boot, two starters make both. This is for PostgreSQL with Ollama:
+
+```xml
+<dependency>
+    <groupId>org.springframework.ai</groupId>
+    <artifactId>spring-ai-starter-vector-store-pgvector</artifactId>
+</dependency>
+<dependency>
+    <groupId>org.springframework.ai</groupId>
+    <artifactId>spring-ai-starter-model-ollama</artifactId>
+</dependency>
+```
+
+```properties
+spring.datasource.url = jdbc:postgresql://localhost:5432/shop
+spring.ai.vectorstore.pgvector.initialize-schema = true
+spring.ai.ollama.embedding.model = all-minilm
+```
+
+-   With `initialize-schema`, Spring AI creates the table
+    
+-   There are also starters for `qdrant`, `redis`, `elasticsearch`, `opensearch`, `mongodb-atlas`, `neo4j`, `chroma`, `milvus` and `weaviate`. Put the word at the end of the name
+    
+-   The same embedding model must write and search. **When you change the model, store all texts again.** A wrong model often gives no error, but bad results
+    
+-   With several stores, name one on each endpoint with `vectorStore=#name`
+    
+
+### Create the Store Yourself
+
+With Camel Main or the Camel CLI, create the store as a bean. `SimpleVectorStore` keeps all in memory, and is good for a first try and for tests:
+
+**Java**
+
+```java
+@BindToRegistry("vectorStore")
+public VectorStore vectorStore() {
+    EmbeddingModel model = OllamaEmbeddingModel.builder()
+        .ollamaApi(OllamaApi.builder()
+            .baseUrl("http://localhost:11434").build())
+        .options(OllamaEmbeddingOptions.builder()
+            .model("all-minilm").build())
+        .build();
+    return SimpleVectorStore.builder(model).build();
+}
+```
+
+**XML**
+
+```xml
+<camel>
+  <bean name="vectorStore" type="org.springframework.ai.vectorstore.VectorStore"
+        scriptLanguage="groovy">
+    <script>
+      import org.springframework.ai.ollama.OllamaEmbeddingModel
+      import org.springframework.ai.ollama.api.*
+      import org.springframework.ai.vectorstore.SimpleVectorStore
+
+      def model = OllamaEmbeddingModel.builder()
+        .ollamaApi(OllamaApi.builder().baseUrl('http://localhost:11434').build())
+        .options(OllamaEmbeddingOptions.builder().model('all-minilm').build())
+        .build()
+      SimpleVectorStore.builder(model).build()
+    </script>
+  </bean>
+</camel>
+```
+
+**YAML**
+
+```yaml
+- beans:
+    - name: vectorStore
+      type: org.springframework.ai.vectorstore.VectorStore
+      scriptLanguage: groovy
+      script: |
+        import org.springframework.ai.ollama.OllamaEmbeddingModel
+        import org.springframework.ai.ollama.api.*
+        import org.springframework.ai.vectorstore.SimpleVectorStore
+
+        def model = OllamaEmbeddingModel.builder()
+          .ollamaApi(OllamaApi.builder().baseUrl('http://localhost:11434').build())
+          .options(OllamaEmbeddingOptions.builder().model('all-minilm').build())
+          .build()
+        SimpleVectorStore.builder(model).build()
+```
+
+This needs the dependencies `org.springframework.ai:spring-ai-ollama` and, for XML and YAML, `camel-groovy`. Get the model with `ollama pull all-minilm`.
+
+## Operations
+
+  
+| `operation` | Body | Result |
+| --- | --- | --- |
+| `ADD` (default) | A text, a `Document`, or a `List` of them | The header `CamelSpringAiVectorStoreDocumentIds` has the IDs. The body stays |
+| `SIMILARITY_SEARCH` | A text | The body is a `List` of `Document` |
+| `DELETE` | An ID, a `Document`, or a `List` of them, such as the result of a search. Without a body, the IDs of the header `CamelSpringAiVectorStoreDocumentIds` | `CamelSpringAiVectorStoreDocumentsDeleted` is how many IDs were sent, also those that did not exist |
+| `UPSERT` | [Vectors](#_store_and_search_with_the_vectors_of_the_embeddings_component) that you have computed | The same as for `ADD` |
+
+To choose it for each message, set the header `CamelSpringAiVectorStoreOperation`.
+
+## Search Better
+
+Without limits, a search gives the closest texts, also when none of them fits well. Set how close they must be, and search only in a part of the documents:
+
+**Java**
+
+```java
+from("direct:lamps")
+    .to("spring-ai-vector-store:docs?operation=SIMILARITY_SEARCH"
+        + "&similarityThreshold=0.4"
+        + "&filterExpression=file == 'lamp.txt'")
+    .log("${body.size()} found");
 ```
 
 **XML**
 
 ```xml
 <route>
-  <from uri="direct:store"/>
-  <to uri="spring-ai-vector-store:myStore?operation=ADD&amp;vectorStore=#vectorStore"/>
+  <from uri="direct:lamps"/>
+  <to uri="spring-ai-vector-store:docs?operation=SIMILARITY_SEARCH&amp;
+           similarityThreshold=0.4&amp;filterExpression=file == 'lamp.txt'"/>
+  <log message="${body.size()} found"/>
 </route>
 ```
 
@@ -160,47 +243,57 @@ from("direct:store")
 ```yaml
 - route:
     from:
-      uri: direct:store
+      uri: direct:lamps
       steps:
         - to:
-            uri: spring-ai-vector-store:myStore
+            uri: spring-ai-vector-store:docs
             parameters:
-              operation: ADD
-              vectorStore: "#vectorStore"
+              operation: SIMILARITY_SEARCH
+              similarityThreshold: 0.4
+              filterExpression: file == 'lamp.txt'
+        - log:
+            message: "${body.size()} found"
 ```
 
-When you send plain text to this route, the component automatically: 1. Generates embeddings using the embedding model configured in the vector store 2. Creates a Document object 3. Stores it in the vector store
+-   `similarityThreshold` is from 0 to 1. Each embedding model has other numbers, so look at the `score` of your results first
+    
+-   `filterExpression` compares the metadata of the documents, which [the next section](#_update_a_document) adds. It knows `==`, `!=`, `>`, `<`, `&&`, `||` and `in`
+    
+-   `topK` is how many texts you get at most, by default 5
+    
+-   There is a header for each of them, such as `CamelSpringAiVectorStoreFilterExpression`
+    
 
-This single-step approach is simpler and more efficient than manually chaining the embeddings component.
+> **Caution**
+> When the filter decides what a user may see, do not put a value from outside into the text of the filter. Somebody could write another condition. Allow only known values.
 
-### Add Docling Chunks
+## Update a Document
 
-The `CHUNK_HYBRID` and `CHUNK_HIERARCHICAL` operations of the [Docling](docling-component.md) component split a document into chunks (`ai.docling.serve.api.chunk.response.Chunk`): a `ChunkDocumentResponse` body, or the `List` of its chunks with `contentInBody=true`. The `spring-ai-vector-store:docling-chunks` data type transformer maps them to a `List` of Spring AI `Document`, in their order, which `ADD` stores with one `VectorStore.add` call (how the embeddings are computed in batches depends on the vector store). A single `Chunk`, after a split, becomes a `Document`.
-
-The text of a document is the text of the chunk as Docling gives it (`Chunk.getText()`), not its raw text. Its metadata has these keys, without the ones whose value is absent, as a `Document` takes no null value:
-
-  
-| Key | Type | Value |
-| --- | --- | --- |
-| `filename` | `String` | The file name of the source document. |
-| `chunk_index` | `Integer` | The zero-based index of the chunk in the document. |
-| `page_numbers` | `String` | The pages the chunk is on, as a JSON array in the order of the chunk, such as `[1,2]`. |
-| `headings` | `String` | The headings the chunk is under, as a JSON array in the order of the chunk, such as `["Report","Intro"]`. |
-
-The page numbers and the headings are JSON text, as in the `TextSegment` of the `langchain4j-embeddings:docling-chunks` transformer of the [LangChain4j Embeddings](langchain4j-embeddings-component.md) component, whose metadata takes no `List`: both give the same metadata. A search can filter on the `filename` and `chunk_index` keys, such as `filename == 'report.pdf' && chunk_index > 3`. The captions, the number of tokens, the document items and the metadata map of the chunk are not mapped. A chunk without text fails the exchange. Each document gets a new random id. The mapping uses the Docling API (`ai.docling:docling-serve-api`), which `camel-docling` brings: it is an optional dependency of this component, so a route without Docling does not get it.
-
-A document that docling-serve converted only in part gives no chunks (see the [document status](docling-component.md#_document_status) of the Docling component), and a vector store such as `SimpleVectorStore` fails to add an empty `List`. The route below skips `ADD` then; or set `failOnPartialSuccess=true` on the Docling endpoint to fail such a document instead.
+`ADD` gives each text a new ID. So when you store a file again, it is there twice. Make a `Document` with an ID from the file name, and the new text replaces the old one:
 
 **Java**
 
 ```java
-from("file:///data/documents?include=.*\\.pdf")
-    .setHeader("CamelDoclingInputFilePath", simple("${file:absolute.path}"))
-    .to("docling:CHUNK_HYBRID?useDoclingServe=true")
-    .transformDataType(new DataType("spring-ai-vector-store:docling-chunks"))
-    .filter(simple("${size()} > 0"))
-        .to("spring-ai-vector-store:myStore?operation=ADD&vectorStore=#vectorStore")
-    .end();
+from("file:texts?idempotentKey=${file:name}-${file:modified}&noop=true")
+    .convertBodyTo(String.class)
+    .setBody().groovy("import org.springframework.ai.document.Document\nString name = headers.CamelFileName\nnew Document(UUID.nameUUIDFromBytes(name.bytes).toString(), body, [file: name])")
+    .to("spring-ai-vector-store:docs");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="file:texts?idempotentKey=${file:name}-${file:modified}&amp;
+             noop=true"/>
+  <convertBodyTo type="String"/>
+  <setBody>
+    <groovy>import org.springframework.ai.document.Document
+String name = headers.CamelFileName
+new Document(UUID.nameUUIDFromBytes(name.bytes).toString(), body, [file: name])</groovy>
+  </setBody>
+  <to uri="spring-ai-vector-store:docs"/>
+</route>
 ```
 
 **YAML**
@@ -208,89 +301,133 @@ from("file:///data/documents?include=.*\\.pdf")
 ```yaml
 - route:
     from:
-      uri: file:///data/documents
+      uri: file:texts
       parameters:
-        include: ".*\\.pdf"
+        idempotentKey: "${file:name}-${file:modified}"
+        noop: true
       steps:
-        - setHeader:
-            name: CamelDoclingInputFilePath
+        - convertBodyTo:
+            type: String
+        - setBody:
             expression:
-              simple:
-                expression: "${file:absolute.path}"
+              groovy:
+                expression: "import org.springframework.ai.document.Document\nString name = headers.CamelFileName\nnew Document(UUID.nameUUIDFromBytes(name.bytes).toString(), body, [file: name])"
+        - to:
+            uri: spring-ai-vector-store:docs
+```
+
+-   The last value, `[file: name]`, is the metadata. Add what you want to filter by, such as a language or a department
+    
+-   Some stores, such as Qdrant, only accept a UUID as the ID. That is why the name is made into one
+    
+-   When you split a file into parts, add the number of the part to the ID. When the file gets shorter, the last parts stay, so delete the old ones first
+    
+
+To delete a document, send the same ID:
+
+**Java**
+
+```java
+from("direct:remove")
+    .setBody().groovy("UUID.nameUUIDFromBytes(body.bytes).toString()")
+    .to("spring-ai-vector-store:docs?operation=DELETE");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="direct:remove"/>
+  <setBody>
+    <groovy>UUID.nameUUIDFromBytes(body.bytes).toString()</groovy>
+  </setBody>
+  <to uri="spring-ai-vector-store:docs?operation=DELETE"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:remove
+      steps:
+        - setBody:
+            expression:
+              groovy:
+                expression: UUID.nameUUIDFromBytes(body.bytes).toString()
+        - to:
+            uri: spring-ai-vector-store:docs
+            parameters:
+              operation: DELETE
+```
+
+`DELETE` does not use a filter. To delete by metadata, search first, and then delete the list that you get. But a search only gives `topK` documents.
+
+## Store PDF and Word Files
+
+[Docling](docling-component.md) reads these files, and splits them into parts that fit together. A transformer makes documents of them:
+
+**Java**
+
+```java
+from("file:papers?noop=true&include=.*.pdf")
+    .to("docling:CHUNK_HYBRID?useDoclingServe=true"
+        + "&failOnPartialSuccess=true")
+    .transformDataType("spring-ai-vector-store:docling-chunks")
+    .to("spring-ai-vector-store:docs");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="file:papers?noop=true&amp;include=.*.pdf"/>
+  <to uri="docling:CHUNK_HYBRID?useDoclingServe=true&amp;
+           failOnPartialSuccess=true"/>
+  <transformDataType toType="spring-ai-vector-store:docling-chunks"/>
+  <to uri="spring-ai-vector-store:docs"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: file:papers
+      parameters:
+        noop: true
+        include: .*.pdf
+      steps:
         - to:
             uri: docling:CHUNK_HYBRID
             parameters:
               useDoclingServe: true
+              failOnPartialSuccess: true
         - transformDataType:
-            toType: "spring-ai-vector-store:docling-chunks"
-        - filter:
-            expression:
-              simple:
-                expression: "${size()} > 0"
-            steps:
-              - to:
-                  uri: spring-ai-vector-store:myStore
-                  parameters:
-                    operation: ADD
-                    vectorStore: "#vectorStore"
-```
-
-### Add from Embeddings Component (Alternative)
-
-ADD also takes the output of the spring-ai-embeddings component, for example in a route that needs the vectors for something else too. ADD stores the text of the `CamelSpringAiEmbeddingInputText` header, and the vector store embeds it again, so the vectors of the embeddings component are not stored:
-
-**Java**
-
-```java
-from("direct:embedAndStore")
-    .to("spring-ai-embeddings:test?embeddingModel=#embeddingModel")
-    .to("spring-ai-vector-store:test?vectorStore=#vectorStore");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:embedAndStore"/>
-  <to uri="spring-ai-embeddings:test?embeddingModel=#embeddingModel"/>
-  <to uri="spring-ai-vector-store:test?vectorStore=#vectorStore"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:embedAndStore
-      steps:
+            toType: spring-ai-vector-store:docling-chunks
         - to:
-            uri: spring-ai-embeddings:test
-            parameters:
-              embeddingModel: "#embeddingModel"
-        - to:
-            uri: spring-ai-vector-store:test
-            parameters:
-              vectorStore: "#vectorStore"
+            uri: spring-ai-vector-store:docs
 ```
 
-> **Note**
-> A change to the vectors between the two endpoints has no effect with ADD. To store the vectors of the embeddings component, use UPSERT (shown below). For most use cases, the direct ADD operation (shown above) is preferred.
+Each part has this metadata: `filename`, `chunk_index` (from 0), and, when they are known, `page_numbers` such as `[1,2]` and `headings` such as `["Report","Sales"]`. The last two are texts with JSON. So you can filter with `filename == 'report.pdf'`, and tell the user the page.
 
-### Store and Search with the Vectors of the Embeddings Component
+## Compute the Vectors in the Route
 
-UPSERT stores the vectors that the spring-ai-embeddings component computes, and `searchByVector` searches with the vector of the query. The vector store does not embed any text, so it must support UPSERT and the search with a vector.
+Normally, the store calls the embedding model. To do this in the route, for example to use a vector twice, compute it with [Spring AI Embeddings](spring-ai-embeddings-component.md). Then store it with `UPSERT`, and search with `searchByVector`:
 
 **Java**
 
 ```java
 from("direct:store")
-    .to("spring-ai-embeddings:embed?embeddingModel=#embeddingModel")
-    .to("spring-ai-vector-store:myStore?operation=UPSERT&vectorStore=#vectorStore");
+    .to("spring-ai-embeddings:texts")
+    .to("spring-ai-vector-store:docs?operation=UPSERT");
 
-from("direct:search")
-    .to("spring-ai-embeddings:embed?embeddingModel=#embeddingModel")
-    .to("spring-ai-vector-store:myStore?operation=SIMILARITY_SEARCH&searchByVector=true&topK=5&vectorStore=#vectorStore");
+from("direct:find")
+    .to("spring-ai-embeddings:texts")
+    .to("spring-ai-vector-store:docs?operation=SIMILARITY_SEARCH"
+        + "&searchByVector=true");
 ```
 
 **XML**
@@ -299,13 +436,14 @@ from("direct:search")
 <routes>
   <route>
     <from uri="direct:store"/>
-    <to uri="spring-ai-embeddings:embed?embeddingModel=#embeddingModel"/>
-    <to uri="spring-ai-vector-store:myStore?operation=UPSERT&amp;vectorStore=#vectorStore"/>
+    <to uri="spring-ai-embeddings:texts"/>
+    <to uri="spring-ai-vector-store:docs?operation=UPSERT"/>
   </route>
   <route>
-    <from uri="direct:search"/>
-    <to uri="spring-ai-embeddings:embed?embeddingModel=#embeddingModel"/>
-    <to uri="spring-ai-vector-store:myStore?operation=SIMILARITY_SEARCH&amp;searchByVector=true&amp;topK=5&amp;vectorStore=#vectorStore"/>
+    <from uri="direct:find"/>
+    <to uri="spring-ai-embeddings:texts"/>
+    <to uri="spring-ai-vector-store:docs?operation=SIMILARITY_SEARCH&amp;
+             searchByVector=true"/>
   </route>
 </routes>
 ```
@@ -318,162 +456,32 @@ from("direct:search")
       uri: direct:store
       steps:
         - to:
-            uri: spring-ai-embeddings:embed
-            parameters:
-              embeddingModel: "#embeddingModel"
+            uri: spring-ai-embeddings:texts
         - to:
-            uri: spring-ai-vector-store:myStore
+            uri: spring-ai-vector-store:docs
             parameters:
               operation: UPSERT
-              vectorStore: "#vectorStore"
+
 - route:
     from:
-      uri: direct:search
+      uri: direct:find
       steps:
         - to:
-            uri: spring-ai-embeddings:embed
-            parameters:
-              embeddingModel: "#embeddingModel"
+            uri: spring-ai-embeddings:texts
         - to:
-            uri: spring-ai-vector-store:myStore
+            uri: spring-ai-vector-store:docs
             parameters:
               operation: SIMILARITY_SEARCH
               searchByVector: true
-              topK: 5
-              vectorStore: "#vectorStore"
 ```
 
-To replace a document, for example when its text changes, set its ID in the `CamelSpringAiVectorStoreUpsertDocumentId` header (or the IDs in `CamelSpringAiVectorStoreUpsertDocumentIds` for a List of texts) before UPSERT.
-
-### Similarity Search
-
-**Java**
-
-```java
-from("direct:search")
-    .setBody(constant("What is AI?"))
-    .to("spring-ai-vector-store:myStore?operation=SIMILARITY_SEARCH&topK=5&similarityThreshold=0.7")
-    .log("Found ${header.CamelSpringAiVectorStoreSimilarDocuments.size()} similar documents")
-    .log("Document IDs: ${header.CamelSpringAiVectorStoreDocumentIds}");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:search"/>
-  <setBody><constant>What is AI?</constant></setBody>
-  <to uri="spring-ai-vector-store:myStore?operation=SIMILARITY_SEARCH&amp;topK=5&amp;similarityThreshold=0.7"/>
-  <log message="Found ${header.CamelSpringAiVectorStoreSimilarDocuments.size()} similar documents"/>
-  <log message="Document IDs: ${header.CamelSpringAiVectorStoreDocumentIds}"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:search
-      steps:
-        - setBody:
-            expression:
-              constant:
-                expression: "What is AI?"
-        - to:
-            uri: spring-ai-vector-store:myStore
-            parameters:
-              operation: SIMILARITY_SEARCH
-              topK: 5
-              similarityThreshold: 0.7
-        - log:
-            message: "Found ${header.CamelSpringAiVectorStoreSimilarDocuments.size()} similar documents"
-        - log:
-            message: "Document IDs: ${header.CamelSpringAiVectorStoreDocumentIds}"
-```
-
-### Delete Documents
-
-Delete documents by specifying their IDs in the body:
-
-_Java-only: Arrays.asList()_
-
-```java
-from("direct:delete")
-    .setBody(constant(Arrays.asList("doc1", "doc2")))
-    .to("spring-ai-vector-store:myStore?operation=DELETE");
-```
-
-You can also chain operations to search for documents and then delete the documents found:
-
-_Java-only: Java constants and enum values_
-
-```java
-from("direct:searchAndDelete")
-    .setBody(constant("outdated content"))
-    .to("spring-ai-vector-store:myStore?operation=SIMILARITY_SEARCH&topK=10")
-    .log("Found ${header.CamelSpringAiVectorStoreDocumentIds.size()} documents to delete")
-    // DELETE deletes the List of Document that SIMILARITY_SEARCH gives in the body
-    .setHeader(SpringAiVectorStoreHeaders.OPERATION, constant(SpringAiVectorStoreOperation.DELETE))
-    .to("spring-ai-vector-store:myStore");
-```
-
-### Dynamic Operation
-
-_Java-only: Java constants and enum values_
-
-```java
-from("direct:dynamic")
-    .setHeader(SpringAiVectorStoreHeaders.OPERATION, constant(SpringAiVectorStoreOperation.ADD))
-    .to("spring-ai-vector-store:myStore");
-```
-
-## Configuration
-
-### Configuring the Vector Store
-
-To use the ADD operation with automatic embedding generation (recommended), configure your vector store with an embedding model:
-
-_Java-only: Java Spring AI SDK configuration_
-
-```java
-// Create a Qdrant Client
-QdrantClient qdrantClient
-                = new QdrantClient(QdrantGrpcClient.newBuilder(QDRANT.getGrpcHost(), QDRANT.getGrpcPort(), false).build());
-
-// Create an embedding model
-EmbeddingModel embeddingModel = new OllamaEmbeddingModel(ollamaApi, options);
-
-// Create a vector store with the embedding model
-// Example with Qdrant
-VectorStore vectorStore = QdrantVectorStore.builder(qdrantClient, embeddingModel)
-    .collectionName("my_collection")
-    .initializeSchema(true)
-    .build();
-
-// Or with Simple Vector Store
-VectorStore vectorStore = new SimpleVectorStore(embeddingModel);
-
-// Register in Camel context
-context.getRegistry().bind("vectorStore", vectorStore);
-
-// Use in route - the component will use the configured embedding model
-from("direct:start")
-    .to("spring-ai-vector-store:test?vectorStore=#vectorStore&operation=ADD");
-```
-
-> **Important**
-> Make sure your vector store is configured with an embedding model to enable automatic embedding generation when using the ADD operation with text input.
-
-### Search Parameters
-
--   `topK` - Maximum number of results (default: 5)
+-   **With `ADD`, the vector is thrown away**, and the store computes it again
     
--   `similarityThreshold` - Minimum similarity score 0-1 (default: 0.0)
+-   The store must support it. PgVector, Qdrant, Redis, Elasticsearch, OpenSearch, MongoDB Atlas, Neo4j, Chroma, Couchbase, MariaDB and Typesense do. The others fail with an `UnsupportedOperationException`, and so does `SimpleVectorStore`
     
--   `filterExpression` - Metadata-based filter expression (SIMILARITY\_SEARCH only, DELETE does not use it)
+-   To replace a document, set its ID in the header `CamelSpringAiVectorStoreUpsertDocumentId` first. For a `List` of texts, it is a `List` of IDs in `CamelSpringAiVectorStoreUpsertDocumentIds`
     
--   `searchByVector` - Search with the `float[]` body instead of the text of the `CamelSpringAiEmbeddingInputText` header (default: false)
+-   A `List` of `EmbeddedDocument` works too, and is the only way to store vectors together with metadata
     
 
 ## Configuring Options

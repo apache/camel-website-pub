@@ -2,82 +2,95 @@
 
 > For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
 
-The A2A Sub Task EIP groups route steps and emits [A2A protocol](https://a2a-protocol.org/latest/specification/) progress events before, after, or when the grouped work fails.
-
-This is useful for [A2A](../a2a-component.md) consumer routes where you want to report scoped progress updates to the calling agent as the route processes different stages of work.
-
-The `emitBefore`, `emitAfter`, and `emitOnError` fields are optional and are evaluated as [Simple](../languages/simple-language.md) expressions against the current Exchange.
+Tell the caller of an [A2A](../a2a-component.md) agent how far the work is. Put some steps into a sub task, and Camel sends a text before them, after them, and when they fail.
 
 ## Example
 
-In this example, the route groups two stages of work and emits progress events for each:
+**Java**
+
+```java
+from("a2a:classpath:card.json")
+    .a2aSubTask()
+        .id("find")
+        .emitBefore("Looking up the order")
+        .emitAfter("Found order ${body}")
+        .emitOnError("Not found: ${exception.message}")
+        .to("direct:findOrder")
+    .end()
+    .a2aSubTask()
+        .id("ask")
+        .emitBefore("Asking the warehouse")
+        .emitAfter("The warehouse has answered")
+        .to("direct:askWarehouse")
+    .end()
+    .setBody(simple("The order is ${body}"));
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="a2a:classpath:card.json"/>
+  <a2aSubTask id="find"
+              emitBefore="Looking up the order"
+              emitAfter="Found order ${body}"
+              emitOnError="Not found: ${exception.message}">
+    <to uri="direct:findOrder"/>
+  </a2aSubTask>
+  <a2aSubTask id="ask"
+              emitBefore="Asking the warehouse"
+              emitAfter="The warehouse has answered">
+    <to uri="direct:askWarehouse"/>
+  </a2aSubTask>
+  <setBody>
+    <simple>The order is ${body}</simple>
+  </setBody>
+</route>
+```
 
 **YAML**
 
 ```yaml
 - route:
     from:
-      uri: a2a:classpath:agent-card.json
+      uri: a2a:classpath:card.json
       steps:
         - a2aSubTask:
-            id: search-docs-progress
-            emitBefore: "Searching docs..."
-            emitAfter: "Docs found: ${body.size()}"
-            emitOnError: "Error searching docs: ${exception.message}"
+            id: "find"
+            emitBefore: "Looking up the order"
+            emitAfter: "Found order ${body}"
+            emitOnError: "Not found: ${exception.message}"
             steps:
               - to:
-                  uri: "elasticsearch:docs"
-                  parameters:
-                    operation: Search
+                  uri: direct:findOrder
         - a2aSubTask:
-            id: draft-answer-progress
-            emitBefore: "Drafting answer..."
-            emitAfter: "Answer drafted: ${body}"
-            emitOnError: "Error drafting answer: ${exception.message}"
+            id: "ask"
+            emitBefore: "Asking the warehouse"
+            emitAfter: "The warehouse has answered"
             steps:
-              - bean:
-                  ref: answerDraftingService
-                  method: draft
+              - to:
+                  uri: direct:askWarehouse
         - setBody:
             expression:
               simple:
-                expression: "Final answer: ${body}"
+                expression: "The order is ${body}"
 ```
 
-**Java**
+A caller that wants progress gets all these texts while the route runs, and at the end the answer. Others only get the answer. See [Be an Agent](../others/a2a-consumer.md#_sse_streaming_with_a2aemit).
 
-```java
-from("a2a:classpath:agent-card.json")
-    .a2aSubTask()
-        .id("search-docs-progress")
-        .emitBefore("Searching docs...")
-        .emitAfter("Docs found: ${body.size()}")
-        .emitOnError("Error searching docs: ${exception.message}")
-        .to("elasticsearch:docs?operation=Search")
-    .end()
-    .a2aSubTask()
-        .id("draft-answer-progress")
-        .emitBefore("Drafting answer...")
-        .emitAfter("Answer drafted: ${body}")
-        .emitOnError("Error drafting answer: ${exception.message}")
-        .bean(answerDraftingService, "draft")
-    .end()
-    .setBody(simple("Final answer: ${body}"));
-```
+## Good to Know
 
-## Behavior
-
--   The nested `steps` behave like normal Camel route steps.
+-   The texts are [Simple](../languages/simple-language.md) expressions. When such an expression has a mistake, the route fails
     
--   If the nested steps fail, `emitOnError` can access the original exception via `${exception.message}`, and the original exception continues to propagate through the route.
+-   All three texts are optional
     
--   Failures while evaluating the `emitBefore`, `emitAfter`, or `emitOnError` expressions are route failures.
+-   After `emitOnError`, the error goes on as if there was no sub task. So your error handling works as usual
     
--   Failures while storing or notifying the resulting A2A progress event are best-effort: they are logged at debug level and do not stop nested work, fail an otherwise successful exchange, or replace the original nested-step exception.
+-   When a text cannot be sent, the route goes on. The reason is in the log with the level `DEBUG`
     
--   By default, emitting progress outside an active A2A task context is a no-op. Set `failIfNoTaskContext=true` when a route should fail if the current Exchange does not carry an active A2A task.
+-   When the route was not called as an agent, no text is sent. To fail then, set `failIfNoTaskContext=true`
     
--   Use stable `id` values on long-lived sub-tasks so route tracing and route-structure views keep stable node names.
+-   Give each sub task an `id`, to find it again in traces
     
 
 ## Options
@@ -108,9 +121,3 @@ The message body at each side of the A2A Sub Task EIP: _EIP input_ is the body i
  |
 
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../../manual/body-types.md).
-
-## See Also
-
--   [A2A Component](../a2a-component.md)
-    
--   [A2A Consumer Guide](../others/a2a-consumer.md)

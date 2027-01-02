@@ -326,7 +326,7 @@ A parser reads the whole document into memory and extracts its whole text before
 
 By default, `maxSegmentSize` and `maxOverlap` count characters, and the chunker needs no other dependency. To count tokens, as an embedding model does, set a token count estimator:
 
--   `open-ai` with `modelName`, such as `gpt-4o-mini` or `text-embedding-3-small`: counts the tokens of an OpenAI model on the machine, and needs `dev.langchain4j:langchain4j-open-ai`;
+-   `open-ai` with `modelName`, such as `gpt-6-luna` or `text-embedding-3-small`: counts the tokens of an OpenAI model on the machine, and needs `dev.langchain4j:langchain4j-open-ai`;
     
 -   `azure-open-ai` with `modelName`: the same for Azure OpenAI, and needs `dev.langchain4j:langchain4j-azure-open-ai`;
     

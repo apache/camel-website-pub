@@ -20,7 +20,7 @@ Camel ships several AI components. Each documents itself well in isolation, but 
 | Multi-provider chat without tying routes to one vendor | [LangChain4j Chat](langchain4j-chat-component.md) | Provider-agnostic `ChatModel` beans (OpenAI, Anthropic, Ollama, Vertex, and more via LangChain4j), with structured JSON output via `jsonSchema` or a `ResponseFormat` bean. Strong fit for RAG pipelines with [Embedding Store](langchain4j-embeddingstore-component.md) and content enricher |
 | Autonomous agents with Camel route tools and/or MCP servers | [LangChain4j Agent](langchain4j-agent-component.md) | Multi-turn tool calling, guardrails, memory, concurrent tool execution. Complements [MCP Tool Calling](others/openai-mcp.md) for OpenAI-native agentic loops |
 | Spring Boot + Spring AI stack | [Spring AI Chat](spring-ai-chat-component.md) | When the application already standardizes on Spring AI beans |
-| Vector search / semantic retrieval only | [OpenAI embeddings](others/openai-operations.md) or [LangChain4j Embeddings](langchain4j-embeddings-component.md) | Generate embeddings, then store/query via [PGVector](pgvector-component.md), [Milvus](milvus-component.md), etc. |
+| Vector search / semantic retrieval only | [OpenAI embeddings](others/openai-embeddings.md) or [LangChain4j Embeddings](langchain4j-embeddings-component.md) | Generate embeddings, then store/query via [PGVector](pgvector-component.md), [Milvus](milvus-component.md), etc. |
 
 ### OpenAI vs LangChain4j Chat — quick comparison
 
@@ -39,7 +39,7 @@ Camel ships several AI components. Each documents itself well in isolation, but 
     
 -   You orchestrate RAG with Camel EIPs (content enricher, split, aggregate) and LangChain4j `ChatModel` / `EmbeddingModel` beans
     
--   You use prompt templates with \`{{variable}}\` substitution (see [Prompt templates and management at scale](#prompt-templates))
+-   You use prompt templates with \`{{variable}}\` substitution (see [Prompt templates](#prompt-templates))
     
 
 Both components can call the same underlying models. The difference is abstraction level and which advanced features (MCP, agent guardrails, Spring Boot starters) you need around the chat call.
@@ -62,8 +62,7 @@ For tasks like resume parsing, invoice extraction, or classification, **do not h
         - to:
             uri: openai:chat-completion
             parameters:
-              model: gpt-4o-mini
-              temperature: 0.1
+              model: gpt-6-luna
               jsonSchema: resource:classpath:schemas/resume.schema.json
         - unmarshal:
             json:
@@ -106,7 +105,7 @@ from("direct:extract-person")
 
 ### Tips for reliable structured extraction
 
--   Set a **low temperature** (0.0–0.2) — see [Generation parameters (temperature and more)](#generation-parameters)
+-   When the model accepts it, set a **low temperature** (0.0–0.2) — see [Generation parameters](#generation-parameters)
     
 -   Keep schemas focused; split large documents into steps (extract sections, then merge)
     
@@ -132,9 +131,13 @@ The OpenAI component exposes `temperature` (0.0–2.0) and `topP` as endpoint op
 - to:
     uri: openai:chat-completion
     parameters:
-      model: gpt-4o-mini
+      baseUrl: http://127.0.0.1:11434/v1
+      model: qwen3
       temperature: 0.1
 ```
+
+> **Note**
+> The reasoning models of OpenAI, such as `gpt-6-luna`, only accept the default of `temperature` and `topP`, and answer another value with HTTP 400. Use these options with other models, such as those on a server of your own.
 
 For provider-specific parameters not exposed as first-class options, use `additionalBodyProperty`:
 
@@ -142,7 +145,7 @@ For provider-specific parameters not exposed as first-class options, use `additi
 - to:
     uri: openai:chat-completion
     parameters:
-      model: gpt-4o-mini
+      model: gpt-6-luna
       additionalBodyProperty.seed: "42"
 ```
 
@@ -169,7 +172,7 @@ The message body is the user prompt when no header overrides it:
         - to:
             uri: openai:chat-completion
             parameters:
-              model: gpt-4o-mini
+              model: gpt-6-luna
 ```
 
 Send `"Summarize this CV: …​"` as the exchange body.
@@ -191,8 +194,7 @@ Use `CamelOpenAIUserMessage` to build prompts from exchange data:
         - to:
             uri: openai:chat-completion
             parameters:
-              model: gpt-4o-mini
-              temperature: 0.2
+              model: gpt-6-luna
 ```
 
 This pattern works well when the body carries a document (file, JSON, text) and the header carries instructions.
@@ -399,8 +401,7 @@ A typical resume-processing pipeline (the use case from community feedback):
         - to:
             uri: openai:chat-completion
             parameters:
-              model: gpt-4o-mini
-              temperature: 0.1
+              model: gpt-6-luna
               jsonSchema: resource:classpath:schemas/resume.schema.json
         # 3. Optional: validate then route to HR system
         - to:

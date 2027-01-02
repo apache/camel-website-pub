@@ -2,7 +2,7 @@
 
 > For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
 
-The LangChain4j Agent component provides comprehensive AI agent capabilities by integrating with the [LangChain4j library](https://github.com/langchain4j/langchain4j). This component supports advanced AI agent patterns including tool calling, MCP (Model Context Protocol) integration, conversation memory, retrieval-augmented generation (RAG), and input/output guardrails.
+Ask a language model, and let it use your Camel routes to find the answer. The model decides which route to call, for example to look up an order. Camel calls the route and gives the result back to the model. This works with OpenAI, Anthropic, Gemini, Mistral, Ollama and others, as the component uses [LangChain4j](https://github.com/langchain4j/langchain4j).
 
 -   **Category**: AI
 -   **Use it as**: Producer only (`to`)
@@ -47,767 +47,41 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## Features
-
-The LangChain4j Agent component offers the following key features:
-
--   **Agent-Based Architecture**: Flexible agent creation using the `Agent` API interface
-    
--   **Tool Integration**: Seamless integration with Camel routes via the `ai-tool` component
-    
--   **MCP Tools**: Integration with Model Context Protocol (MCP) tools for external system access
-    
--   **Conversation Memory**: Persistent chat memory for maintaining conversation context
-    
--   **RAG Support**: Integration with retrieval systems for naive and advanced RAG
-    
--   **Guardrails**: Input and output validation and transformation
-    
--   **Configuration Flexibility**: Centralized agent configuration using `AgentConfiguration`
-    
--   **Multimodal Content**: Support for images, PDFs, audio, video, and text files from file-based Camel components
-    
-
-## Component Options
-
-The component has been simplified to use only two main options:
-
--   **agent**: Reference to an `Agent` implementation registered in the Camel registry
-    
--   **tags**: Tags for discovering and calling Camel route tools (optional)
-    
-
-All other configuration (chat models, memory, RAG, guardrails, custom tools, MCP clients) is now handled through the `AgentConfiguration` when creating agents.
-
-## URI format
-
-```none
-langchain4j-agent:agentId[?options]
-```
-
 Jump to: [Endpoint Options](#_generated_endpoint) (27) | [Component Options](#_generated_component) (28) | [Message Headers](#_generated_headers) (18) | [Message Body](#_generated_body)
 
-Where **agentId** is a unique identifier for the agent instance.
+## Example
 
-## OAuth Authentication
-
-### Quarkus Runtime
-
-When running in Quarkus, use the [quarkus-langchain4j-oidc-mcp-auth-provider](https://quarkus.io/extensions/io.quarkiverse.langchain4j/quarkus-langchain4j-oidc-mcp-auth-provider/) extension for MCP server authentication. This is the recommended approach as it integrates natively with Quarkus OIDC, supports automatic token propagation, and follows Quarkus security best practices.
-
-```xml
-<dependency>
-    <groupId>io.quarkiverse.langchain4j</groupId>
-    <artifactId>quarkus-langchain4j-oidc-mcp-auth-provider</artifactId>
-</dependency>
-```
-
-With this extension, the authenticated user’s OIDC access token is automatically propagated to MCP servers. MCP clients are configured via `quarkus.langchain4j.mcp.*` properties and are injected as pre-built beans. Camel picks them up via the `mcpClients` parameter — no `oauthProfile` or `camel-oauth` is needed.
-
-### camel-main and manual MCP server configuration
-
-When running outside Quarkus (e.g., camel-main) or when manually configuring MCP servers via inline `mcpServer.<name>.*` parameters, use the `oauthProfile` option to acquire an access token via the OAuth 2.0 Client Credentials grant. The token is injected as an `Authorization: Bearer` header on HTTP-based MCP transports. This requires `camel-oauth` on the classpath.
-
-```properties
-camel.oauth.keycloak.client-id=camel-client
-camel.oauth.keycloak.client-secret=camel-client-secret
-camel.oauth.keycloak.token-endpoint=https://keycloak.example.com/realms/camel/protocol/openid-connect/token
-```
+The first route takes a question over HTTP and asks the model. The second route is a _tool_ that the model can call:
 
 **Java**
 
 ```java
-from("direct:agent")
-    .to("langchain4j-agent:myAgent?mcpServer.tools.transportType=http&mcpServer.tools.url=https://mcp.internal/mcp&mcpServer.tools.oauthProfile=keycloak");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:agent"/>
-  <to uri="langchain4j-agent:myAgent?mcpServer.tools.transportType=http&amp;mcpServer.tools.url=https://mcp.internal/mcp&amp;mcpServer.tools.oauthProfile=keycloak"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:agent
-      steps:
-        - to:
-            uri: langchain4j-agent:myAgent
-            parameters:
-              mcpServer.tools.transportType: http
-              mcpServer.tools.url: "https://mcp.internal/mcp"
-              mcpServer.tools.oauthProfile: keycloak
-```
-
-### LLM Provider Authentication
-
-The langchain4j-agent component accepts a pre-built `Agent` or `ChatModel` bean — it does not create the LLM client itself. For LLM providers that require OAuth authentication (e.g., Azure OpenAI), use `OAuthHelper` when building the bean programmatically:
-
-_Java-only: programmatic `ChatModel` bean registration with \`OAuthHelper\`_
-
-```java
-CamelContext context = getContext();
-String profile = "azure";
-
-ChatModel chatModel = OpenAiChatModel.builder()
-        .customHeaders(() -> {
-            try {
-                String token = OAuthHelper.resolveOAuthToken(context, profile);
-                return Map.of("Authorization", "Bearer " + token);
-            } catch (Exception e) {
-                throw new RuntimeException("Failed to resolve OAuth token for profile: " + profile, e);
-            }
-        })
-        .modelName("gpt-4")
-        .build();
-
-getContext().getRegistry().bind("myChatModel", chatModel);
-
-from("direct:agent")
-    .to("langchain4j-agent:myAgent");
-```
-
-> **Note**
-> In Quarkus or Spring Boot, configure the ChatModel via the framework’s own properties and dependency injection instead of programmatic bean registration.
-
-## Usage
-
-### Configuring the model by provider
-
-The chat model that drives the agent can be declared by its provider and the options every provider has, without a bean of the provider’s model class (since Camel 4.23). In `application.properties`, for every endpoint of the component:
-
-```properties
-camel.component.langchain4j-agent.provider = ollama
-camel.component.langchain4j-agent.model-name = qwen2.5
-camel.component.langchain4j-agent.base-url = http://localhost:11434
-```
-
-Or on the endpoint, where `model.` prefixes a provider-specific option of the model’s builder:
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - to:
-            uri: langchain4j-agent:assistant
-            parameters:
-              provider: openai
-              apiKey: "{{openai.api.key}}"
-              modelName: gpt-4o-mini
-              timeout: 30s
-              tags: support
-```
-
-The provider is one of `ollama`, `openai`, `anthropic`, `azure-openai`, `mistral`, `gemini`, `vertex-ai`, `github`, `hugging-face`, `bedrock`; a provider not in the list is set as `customProvider`, the fully qualified class name of its LangChain4j model class (any class with a `builder()`, such as `dev.langchain4j.model.jlama.JlamaChatModel`). The LangChain4j module of the provider (`dev.langchain4j:langchain4j-ollama`, `dev.langchain4j:langchain4j-open-ai`, …​) must be on the classpath; Camel JBang downloads it for the listed providers. Ollama, LocalAI, vLLM, LM Studio and the other servers that speak the OpenAI API can also be used through `provider: openai` with their `baseUrl`, which needs no module of their own. The common options are `modelName`, `baseUrl`, `apiKey`, `temperature` and `timeout`, set under the name the provider’s builder uses for them (`apiKey` is the access token of Hugging Face, `modelName` the deployment name of Azure OpenAI); an option the provider does not have (an `apiKey` for Ollama), or a `model.` property its builder does not have, is an error naming what the builder accepts.
-
-The agent is then created as with an `AgentConfiguration` holding only that model (no memory); endpoints with the same provider options share one model instance. The provider is ignored when a model bean is configured (`agent`, `agentFactory` or `agentConfiguration`).
-
-### Creating Custom Agents
-
-Starting from Camel 4.14, the LangChain4j Agent component uses an agent-based architecture where agents are created by implementing the `org.apache.camel.component.langchain4j.agent.api.Agent` interface. The component provides two built-in agent implementations:
-
--   `AgentWithMemory` - For chat interactions with conversation history
-    
--   `AgentWithoutMemory` - For stateless chat interactions
-    
-
-#### Agent Configuration
-
-Agents are configured using the `AgentConfiguration` class which provides a fluent API for setting up:
-
--   Chat Model
-    
--   Chat Memory Provider (for memory-enabled agents)
-    
--   Retrieval Augmentor (for RAG functionality)
-    
--   Input and Output Guardrails
-    
--   Content moderation (`withModerationModel`)
-    
--   Concurrent tool execution (`withExecuteToolsConcurrently`) for parallel Camel route tools and MCP tools within one LLM round trip
-    
--   Tool-calling control: round-trip limits, hallucinated tool handling, and error compensation
-    
--   AiServices builder customizer for advanced LangChain4j options
-    
-
-#### Tool-calling options
-
-`AgentConfiguration` exposes the most common LangChain4j `AiServices` tool-calling settings as first-class fluent methods. These are applied automatically when Camel creates an agent from the configuration bean (inline agent mode or a registered `AgentWithMemory` / `AgentWithoutMemory` bean):
-
- 
-| Method | Purpose |
-| --- | --- |
-| `withMaxToolCallingRoundTrips(int)` | Limits how many tool-calling round trips the LLM may perform per request (`0` = unset) |
-| `withHallucinatedToolNameStrategy(…​)` | Handles requests for tool names that do not exist (for example a hallucinated `task_complete` tool) |
-| `withToolExecutionErrorHandler(…​)` | Converts tool execution exceptions into tool result messages for the LLM |
-| `withToolArgumentsErrorHandler(…​)` | Handles invalid or unparsable tool arguments |
-| `withCompensateOnToolErrors(Boolean)` | Enables compensation when tool execution fails, invoking a corresponding method annotated with `@CompensateFor` using `CompensationReason.TOOL_EXECUTION_FAILED` |
-| `withExecuteToolsConcurrently()` / `withExecuteToolsConcurrently(Executor)` | Runs multiple tool calls from one LLM turn in parallel |
-
-#### Content moderation
-
-When `AgentConfiguration.withModerationModel(ModerationModel)` is set, Camel pre-moderates the user message before invoking the chat model. Flagged input raises `ModerationException` before tools run or memory is updated. The producer sets the `CamelLangChain4jAgentModerationFlagged` header to `true` on failure so routes can return a controlled refusal. See [Content Moderation](others/langchain4j-agent-guardrails.md#_content_moderation) for route examples. The flagged text is available via `${exception.moderation}` when handling `ModerationException`.
-
-_Java-only: public support chatbot with moderation_
-
-```java
-AgentConfiguration configuration = new AgentConfiguration()
-    .withChatModel(chatModel)
-    .withModerationModel(openAiModerationModel);
-
-context.getRegistry().bind("supportAgentConfig", configuration);
-
-onException(ModerationException.class)
-    .handled(true)
-    .setHeader(Exchange.HTTP_RESPONSE_CODE, constant(422))
-    .setBody(constant("Sorry, your message violates our usage policy."));
-
-from("platform-http:/support/chat")
-    .to("langchain4j-agent:support?agentConfiguration=#supportAgentConfig&tags=orders,billing");
-```
-
-_Java-only: recover from a hallucinated tool name_
-
-```java
-AgentConfiguration configuration = new AgentConfiguration()
-    .withChatModel(chatModel)
-    .withMaxToolCallingRoundTrips(5)
-    .withHallucinatedToolNameStrategy(request ->
-        ToolExecutionResultMessage.from(request, "Unknown tool: " + request.name()));
-```
-
-Some LangChain4j builder options (for example `beforeToolExecution`, `afterToolExecution`, or `storeRetrievedContentInChatMemory`) are not wrapped individually. Use the customizer escape hatch instead:
-
-_Java-only: configure any remaining AiServices builder option_
-
-```java
-AgentConfiguration configuration = new AgentConfiguration()
-    .withChatModel(chatModel)
-    .withAiServicesCustomizer(builder -> builder
-        .beforeToolExecution(ctx -> log.info("Calling tool {}", ctx.toolExecutionRequest().name()))
-        .afterToolExecution(exec -> log.info("Tool finished: {}", exec.result())));
-```
-
-The customizer runs in `AbstractAgent.configureBuilder()` after all standard Camel wiring (tool providers, MCP, guardrails, RAG, and the first-class tool-calling options above) and before `build()` is called. A builder option that the customizer sets can therefore replace the value that Camel set. For example, the builder keeps only one `chatRequestTransformer`: Camel uses it to send the response format of the `jsonSchema` and `outputClass` options (structured output), so a customizer that sets its own transformer replaces it, and the model no longer gets the schema.
-
-The producer applies some endpoint options after the customizer, so they win over the same builder options set by the customizer: `guardrailTags` and `guardrailMaxRetries` (see [Route guardrails](#_route_guardrails)), and with `toolSearch=true` the `toolSearchStrategy` option, also when it keeps its default `KEYWORD`.
-
-#### Route guardrails
-
-With the `guardrailTags` option, Camel routes check the prompt and the answer of the agent: the routes that start from an [AI Guardrail](ai-guardrail-component.md) endpoint with one of the tags. The `input` routes run before the model is called, the `output` routes on its answer. A route passes the text (outcome `success`), replaces it (`rewrite`) or rejects it (`failure` or `fatal`, LangChain4j then throws an `InputGuardrailException` or `OutputGuardrailException`). The outcome is required: a route that sets none rejects the text, unless its endpoint sets `implicitSuccess=true`.
-
-The option is used by agents defined in YAML or XML. Outside this component, attach the `CamelRouteInputGuardrail` and `CamelRouteOutputGuardrail` classes of `camel-langchain4j-core` to the AI service (see the [AI Guardrail](ai-guardrail-component.md) component). An agent without `guardrailTags` is not guarded by routes.
-
-A tag may have `input` routes, `output` routes or both: once the context has started all routes, the agent checks the prompt with the tags that have an `input` route, and the answer with the tags that have an `output` route. The rules:
-
--   **Startup check**: a tag with no route at all fails the start of the agent route when it starts with the context, or at each start with the supervising route controller, so the agent is never silently unguarded. The startup logs one `INFO` line per tag and producer (two routes that send to the same endpoint URI each log it):
-    
-    ```
-    ai-guardrail: agent support: tag 'support': input=1 route(s), output=0 route(s)
-    ```
-    
--   **Late routes**: the split by type is made once all routes are started (or at the first call of an agent route added or restarted later), and made again at the next call once a tag has a route of a type it had none of. So the guardrail routes may be defined after the agent route, or added later; one with `autoStartup=false` counts, and fails the calls closed until it starts. A call before all routes are started checks both types for every tag, so a type with no route yet fails it closed. The calls of an agent route added later fail closed until the tag has a route.
-    
--   **Removed guardrail routes**: a type is not dropped while the agent endpoint exists: once all guardrail routes of a type of a tag are removed, the calls fail closed until one is added again, also after the agent route restarts.
-    
--   **Removed agent route**: removing the agent route removes its endpoint: when it is added again, only the types the tags have routes of at that time are checked.
-    
--   **Empty value**: an empty `guardrailTags` (for example a property placeholder that resolves to empty) fails the startup.
-    
--   **Inline agents only**: the option requires `camel-ai-guardrail` on the classpath, and only works when Camel creates the agent (from `agentConfiguration` or `provider`). An endpoint with `agent`, `agentFactory` or an `Agent` bean from the registry (autowired, or looked up by the agent id) fails the startup, also when `guardrailTags` is set on the component: remove that agent, or put the guardrails into it.
-    
--   **lazyStartProducer**: with `lazyStartProducer=true` these startup errors surface at the first call instead, which fails.
-    
-
-_Java DSL: reject a prompt with a US social security number_
-
-```java
-from("direct:support")
-    .to("langchain4j-agent:support?agentConfiguration=#supportAgentConfig&guardrailTags=support");
-
-from("ai-guardrail:no-ssn?type=input&tags=support")
-    .choice()
-        .when(body().regex("(?s).*\\b\\d{3}-\\d{2}-\\d{4}\\b.*"))
-            .setHeader("CamelAiGuardrailOutcome", constant("failure"))
-            .setHeader("CamelAiGuardrailMessage", constant("SSN is not allowed"))
-        .otherwise()
-            .setHeader("CamelAiGuardrailOutcome", constant("success"))
-    .end();
-```
-
-_YAML DSL: the same agent and guardrail route_
-
-```yaml
-- route:
-    from:
-      uri: direct:support
-      steps:
-        - to:
-            uri: langchain4j-agent:support
-            parameters:
-              agentConfiguration: "#supportAgentConfig"
-              guardrailTags: support
-- route:
-    from:
-      uri: ai-guardrail:no-ssn
-      parameters:
-        type: input
-        tags: support
-      steps:
-        - choice:
-            when:
-              - expression:
-                  simple:
-                    expression: "${body} regex '(?s).*\\b\\d{3}-\\d{2}-\\d{4}\\b.*'"
-                steps:
-                  - setHeader:
-                      name: CamelAiGuardrailOutcome
-                      expression:
-                        constant:
-                          expression: failure
-                  - setHeader:
-                      name: CamelAiGuardrailMessage
-                      expression:
-                        constant:
-                          expression: SSN is not allowed
-            otherwise:
-              steps:
-                - setHeader:
-                    name: CamelAiGuardrailOutcome
-                    expression:
-                      constant:
-                        expression: success
-```
-
-The route guardrails run before the guardrail classes of the `AgentConfiguration` (`withInputGuardrailClasses`, `withOutputGuardrailClasses`), which get the rewritten text. They replace the guardrail instances that an `aiServicesCustomizer` sets, only for the types (input, output) that the tags have routes of.
-
-An `output` route can also return `retry` or `reprompt` (text in `CamelAiGuardrailReprompt`): the agent then calls the model again (see the [AI Guardrail](ai-guardrail-component.md) component). The `guardrailMaxRetries` option sets how many times the output guardrails check an answer, the first one included: `3` allows two retries, `0` or `1` disables them. When it is not set, the value of an `aiServicesCustomizer` (`outputGuardrailsConfig`) applies, else the LangChain4j default (`2`, one retry), or on Quarkus `quarkus.langchain4j.guardrails.max-retries` (default `3`). On Quarkus, a customizer that uses `OutputGuardrailsConfig.builder()` can be overridden by `quarkus.langchain4j.guardrails.max-retries`. When it is set, it wins over both. When the retries are exhausted, the call fails with an `OutputGuardrailException`. The option also applies to the guardrail classes of the `AgentConfiguration`. It only works when Camel creates the agent (`agentConfiguration` or `provider`): with `agent`, `agentFactory` or an `Agent` bean from the registry, the producer fails to start. A negative value fails the startup.
-
-```yaml
-- route:
-    from:
-      uri: direct:support
-      steps:
-        - to:
-            uri: langchain4j-agent:support
-            parameters:
-              agentConfiguration: "#supportAgentConfig"
-              guardrailTags: support
-              guardrailMaxRetries: 3
-```
-
-#### Concurrent tool execution
-
-When the LLM requests multiple tools in a single turn, LangChain4j can invoke them in parallel via `AgentConfiguration.withExecuteToolsConcurrently()`. Camel route tools (`ai-tool:` consumers discovered through `tags`) run each invocation on an isolated exchange copy, so concurrent execution does not corrupt the producer exchange.
-
-_Java-only: enable parallel tool calls with a managed Camel executor_
-
-```java
-AgentConfiguration configuration = new AgentConfiguration()
-    .withChatModel(chatModel)
-    .withExecuteToolsConcurrently();
-
-// When created through langchain4j-agent (agentConfiguration on the endpoint),
-// Camel registers a managed thread pool from ExecutorServiceManager automatically.
-// Pass your own Executor with withExecuteToolsConcurrently(executor) to override.
-```
-
-Tool-route header side-effects are not merged back onto the main exchange when tools run concurrently; only the tool result text is returned to the LLM.
-
-The same tool-calling options can also be set directly on the endpoint URI when using inline agent creation mode (`agentConfiguration` without `agent` or `agentFactory`). URI values override the same options on the `AgentConfiguration` bean:
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - to:
-            uri: "langchain4j-agent:assistant"
-            parameters:
-              agentConfiguration: "#myConfig"
-              tags: "orders"
-              maxToolCallingRoundTrips: 5
-              compensateOnToolErrors: true
-              executeToolsConcurrently: true
-```
-
-```java
-from("direct:start")
-    .to("langchain4j-agent:assistant?agentConfiguration=#myConfig&tags=orders"
-        + "&maxToolCallingRoundTrips=5&compensateOnToolErrors=true&executeToolsConcurrently=true");
-```
-
-#### Tool search
-
-`toolSearch=true` omits route tools marked `searchable=true`, and remote MCP tools that already passed the tag, server, and provider filters, from the initial model request. A route tool with `searchable=false` stays directly visible, as do `customTools`. The model finds hidden tools through one synthetic `tool_search_tool`. Route and MCP tools are ranked together. LangChain4j still executes a found tool through its original executor and restores tools found earlier from chat memory.
-
-Enabling tool search does not skip MCP `tools/list`. It only reduces the definitions sent to the model. `toolSearch=false` (the default) sends the current combined set, and the `searchable` flag has no effect.
-
-`toolSearchStrategy=VECTOR` requires an autowired `toolSearchEmbeddingModel` and does not fall back to keyword search. A dynamic tool provider registered outside Camel’s composite is refreshed by LangChain4j after search and is not part of this catalogue. Tool search is only applied in inline agent creation mode.
-
-```yaml
-- route:
-    from:
-      uri: direct:ask
-      steps:
-        - to:
-            uri: langchain4j-agent:ops
-            parameters:
-              agentConfiguration: "#cfg"
-              tags: erp
-              toolSearch: true
-              toolSearchMaxResults: 5
-```
-
-#### Creating an Agent without Memory
-
-_Java-only: LangChain4j `AgentConfiguration` and programmatic bean registration_
-
-```java
-// Create and configure the chat model
-ChatModel chatModel = OpenAiChatModel.builder()
-    .apiKey(openApiKey)
-    .modelName(GPT_3_5_TURBO)
-    .temperature(0.3)
-    .timeout(ofSeconds(3000))
-    .build();
-
-// Create agent configuration
-AgentConfiguration configuration = new AgentConfiguration()
-    .withChatModel(chatModel)
-    .withInputGuardrailClasses(List.of())
-    .withOutputGuardrailClasses(List.of());
-
-// Create the agent
-Agent simpleAgent = new AgentWithoutMemory(configuration);
-
-// Register the agent in the Camel context
-context.getRegistry().bind("simpleAgent", simpleAgent);
-```
-
-Use the agent in your Camel route:
-
-**Java**
-
-```java
-from("direct:chat")
-    .to("langchain4j-agent:test?agent=#simpleAgent")
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:chat"/>
-  <to uri="langchain4j-agent:test?agent=#simpleAgent"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:chat
-      steps:
-        - to:
-            uri: langchain4j-agent:test
-            parameters:
-              agent: "#simpleAgent"
-```
-
-#### Creating an Agent with Memory
-
-_Java-only: LangChain4j `ChatMemoryProvider` and `AgentConfiguration` setup_
-
-```java
-// Create chat model (same as above)
-ChatModel chatModel = ...
-
-// Create memory provider
-ChatMemoryProvider memoryProvider = memoryId -> MessageWindowChatMemory.builder()
-    .id(memoryId)
-    .maxMessages(10)
-    .chatMemoryStore(persistentStore) // Your persistent store implementation
-    .build();
-
-// Create agent configuration with memory
-AgentConfiguration configuration = new AgentConfiguration()
-    .withChatModel(chatModel)
-    .withChatMemoryProvider(memoryProvider)
-    .withInputGuardrailClasses(List.of())
-    .withOutputGuardrailClasses(List.of());
-
-// Create the agent
-Agent memoryAgent = new AgentWithMemory(configuration);
-
-// Register the agent
-context.getRegistry().bind("memoryAgent", memoryAgent);
-```
-
-> **Note**
-> Add the `camel-langchain4j-agent-api` dependency to access the Agent API classes in your application:
->
-> ```xml
-> <dependency>
->     <groupId>org.apache.camel</groupId>
->     <artifactId>camel-langchain4j-agent-api</artifactId>
->     <version>x.x.x</version>
-> </dependency>
-> ```
-
-### Using AgentConfiguration Directly
-
-Instead of manually instantiating `AgentWithoutMemory` or `AgentWithMemory`, you can register an `AgentConfiguration` bean and let Camel create the right agent implementation automatically. Camel creates an `AgentWithMemory` when a `ChatMemoryProvider` is present, or an `AgentWithoutMemory` otherwise.
-
-#### Stateless agent
-
-_Java-only: `AgentConfiguration` bean registration_
-
-```java
-AgentConfiguration config = new AgentConfiguration()
-    .withChatModel(chatModel);
-
-context.getRegistry().bind("myConfig", config);
-```
-
-**Java**
-
-```java
-from("direct:chat")
-    .to("langchain4j-agent:assistant?agentConfiguration=#myConfig");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:chat"/>
-  <to uri="langchain4j-agent:assistant?agentConfiguration=#myConfig"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:chat
-      steps:
-        - to:
-            uri: langchain4j-agent:assistant
-            parameters:
-              agentConfiguration: "#myConfig"
-```
-
-#### Stateful agent (with memory)
-
-_Java-only: `ChatMemoryProvider` and `AgentConfiguration` bean registration_
-
-```java
-ChatMemoryProvider memoryProvider = memoryId -> MessageWindowChatMemory.builder()
-    .id(memoryId)
-    .maxMessages(10)
-    .chatMemoryStore(persistentStore)
-    .build();
-
-AgentConfiguration config = new AgentConfiguration()
-    .withChatModel(chatModel)
-    .withChatMemoryProvider(memoryProvider);
-
-context.getRegistry().bind("myConfig", config);
-```
-
-**Java**
-
-```java
-from("direct:chat")
-    .to("langchain4j-agent:assistant?agentConfiguration=#myConfig");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:chat"/>
-  <to uri="langchain4j-agent:assistant?agentConfiguration=#myConfig"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:chat
-      steps:
-        - to:
-            uri: langchain4j-agent:assistant
-            parameters:
-              agentConfiguration: "#myConfig"
-```
-
-If an `agentFactory` is also configured on the endpoint, the factory takes precedence over `agentConfiguration`.
-
-### Basic Chat with only a userMessage
-
-For simple chat interactions, you can use an agent without memory.
-
-**Java**
-
-```java
-from("direct:chat")
-    .to("langchain4j-agent:simple?agent=#simpleAgent")
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:chat"/>
-  <to uri="langchain4j-agent:simple?agent=#simpleAgent"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:chat
-      steps:
-        - to:
-            uri: langchain4j-agent:simple
-            parameters:
-              agent: "#simpleAgent"
-```
-
-The body can either contain the prompt as a String, or you can create an object of type **org.apache.camel.component.langchain4j.agent.api.AiAgentBody** containing the userMessage.
-
-_Java-only: ProducerTemplate test API_
-
-```java
-var prompt = "What is Apache Camel";
-
-String response = template.requestBody("direct:chat", prompt, String.class);
-```
-
-_Java-only: ProducerTemplate test API with \`AiAgentBody\`_
-
-```java
-var prompt = "What is Apache Camel";
-AiAgentBody body = new AiAgentBody(prompt);
-
-String response = template.requestBody("direct:chat", body, String.class);
-```
-
-### Basic Chat with user and system messages
-
-For chat interactions with system prompts, you can use an agent without memory.
-
-**Java**
-
-```java
-from("direct:chat")
-    .to("langchain4j-agent:simple?agent=#simpleAgent")
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:chat"/>
-  <to uri="langchain4j-agent:simple?agent=#simpleAgent"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:chat
-      steps:
-        - to:
-            uri: langchain4j-agent:simple
-            parameters:
-              agent: "#simpleAgent"
-```
-
-The body can either contain the user prompt as a String and specifying the **CamelLangChain4jAgentSystemMessage** header for the system prompt, or you can create an object of type **org.apache.camel.component.langchain4j.agent.api.AiAgentBody** containing both **userMessage** and **systemMessage**.
-
-_Java-only: ProducerTemplate test API_
-
-```java
-var userPrompt = "Write a short story about a lost cat.";
-var systemPrompt = "You are a whimsical storyteller. Your responses should be imaginative, descriptive, and always include a touch of magic. Start every story with 'Once upon a starlit night...";
-
-String response = template.requestBodyAndHeader("direct:chat",
-                userPrompt, "CamelLangChain4jAgentSystemMessage", systemPrompt , String.class);
-```
-
-_Java-only: ProducerTemplate test API with \`AiAgentBody\`_
-
-```java
-var userPrompt = "Write a short story about a lost cat.";
-var systemPrompt = "You are a whimsical storyteller. Your responses should be imaginative, descriptive, and always include a touch of magic. Start every story with 'Once upon a starlit night...";
-
-AiAgentBody body = new AiAgentBody()
-                .withUserMessage(userPrompt)
-                .withSystemMessage(systemPrompt);
-
-String response = template.requestBody("direct:chat", body, String.class);
-```
-
-### Chat with Tools
-
-Integrate with Camel routes as tools. The LangChain4j Agent component integrates with Camel Routes defined using the `ai-tool` component via the `tags` parameter.
-
-**Java**
-
-```java
-// Define tool routes
-from("ai-tool:userDb?tags=users&description=Query user database&parameter.userId=string")
-    .setBody(constant("{\"name\": \"John Doe\", \"id\": \"123\"}"));
-
-from("ai-tool:weather?tags=weather&description=Get weather information&parameter.city=string")
-    .setBody(constant("{\"weather\": \"sunny\", \"temperature\": \"22°C\"}"));
-
-// Agent with tools (using the created agent)
-from("direct:chat")
-    .to("langchain4j-agent:tools?agent=#simpleAgent&tags=users,weather");
+from("platform-http:/ask")
+    .convertBodyTo(String.class)
+    .to("langchain4j-agent:shop?tags=orders");
+
+from("ai-tool:orderStatus?tags=orders"
+    + "&description=Gives the status of an order by its number"
+    + "&parameter.orderId=integer")
+    .setBody(simple("Order ${header.orderId} leaves the house tomorrow"));
 ```
 
 **XML**
 
 ```xml
 <routes>
-  <!-- Define tool routes -->
   <route>
-    <from uri="ai-tool:userDb?tags=users&amp;description=Query user database&amp;parameter.userId=string"/>
-    <setBody>
-      <constant>{"name": "John Doe", "id": "123"}</constant>
-    </setBody>
+    <from uri="platform-http:/ask"/>
+    <convertBodyTo type="String"/>
+    <to uri="langchain4j-agent:shop?tags=orders"/>
   </route>
   <route>
-    <from uri="ai-tool:weather?tags=weather&amp;description=Get weather information&amp;parameter.city=string"/>
+    <from uri="ai-tool:orderStatus?tags=orders&amp;
+               description=Gives the status of an order by its number&amp;
+               parameter.orderId=integer"/>
     <setBody>
-      <constant>{"weather": "sunny", "temperature": "22°C"}</constant>
+      <simple>Order ${header.orderId} leaves the house tomorrow</simple>
     </setBody>
-  </route>
-  <!-- Agent with tools -->
-  <route>
-    <from uri="direct:chat"/>
-    <to uri="langchain4j-agent:tools?agent=#simpleAgent&amp;tags=users,weather"/>
   </route>
 </routes>
 ```
@@ -815,141 +89,415 @@ from("direct:chat")
 **YAML**
 
 ```yaml
-# Define tool routes
 - route:
     from:
-      uri: ai-tool:userDb
-      parameters:
-        tags: users
-        description: Query user database
-        parameter.userId: string
+      uri: platform-http:/ask
       steps:
-        - setBody:
-            expression:
-              constant:
-                expression: '{"name": "John Doe", "id": "123"}'
-
-- route:
-    from:
-      uri: ai-tool:weather
-      parameters:
-        tags: weather
-        description: Get weather information
-        parameter.city: string
-      steps:
-        - setBody:
-            expression:
-              constant:
-                expression: '{"weather": "sunny", "temperature": "22°C"}'
-
-# Agent with tools
-- route:
-    from:
-      uri: direct:chat
-      steps:
+        - convertBodyTo:
+            type: String
         - to:
-            uri: langchain4j-agent:tools
+            uri: langchain4j-agent:shop
             parameters:
-              agent: "#simpleAgent"
-              tags: users,weather
+              tags: orders
+
+- route:
+    from:
+      uri: ai-tool:orderStatus
+      parameters:
+        tags: orders
+        description: Gives the status of an order by its number
+        parameter.orderId: integer
+      steps:
+        - setBody:
+            expression:
+              simple:
+                expression: "Order ${header.orderId} leaves the house tomorrow"
 ```
 
-_Java-only: ProducerTemplate test API_
+The model comes from `application.properties`. This one runs on your own machine with Ollama, so it costs nothing:
 
-```java
-var userPrompt = "Can you tell me the name of user 123 and the weather in New York?";
-var systemPrompt = "You are a helpful assistant that can access user database and weather information. Use the available tools to provide accurate information.";
+```properties
+camel.component.langchain4j-agent.provider = ollama
+camel.component.langchain4j-agent.model-name = qwen3:0.6b
+camel.component.langchain4j-agent.base-url = http://localhost:11434
+camel.component.langchain4j-agent.timeout = 2m
+```
 
-String response = template.requestBodyAndHeader("direct:chat",
-                userPrompt, "CamelLangChain4jAgentSystemMessage", systemPrompt , String.class);
+Install [Ollama](https://ollama.com), and get the model with `ollama pull qwen3:0.6b`. Then start the application, and ask:
+
+```bash
+curl -H 'Content-Type: text/plain' \
+  -d 'What is the status of order 42?' http://localhost:8080/ask
+```
+
+The model sees that `orderStatus` can help, and calls it with the number 42:
+
+```
+Order 42 leaves the house tomorrow.
 ```
 
 > **Note**
-> Add the `camel-ai-tool` dependency to use Camel route tools with the LangChain4j Agent component:
->
-> ```xml
-> <dependency>
->     <groupId>org.apache.camel</groupId>
->     <artifactId>camel-ai-tool</artifactId>
-> </dependency>
-> ```
+> The model writes each answer anew, so the words differ from time to time. `qwen3:0.6b` is good for a first try. Use a larger model for real work.
 
-### Custom LangChain4j Tools
+![The route sends a question to the agent. The agent asks the model. The model can ask for a tool, which is a Camel route, an MCP server or a Java method. The agent calls the tool and gives the result to the model, until the model has the answer.](_images/langchain4j-agent-loop.svg)
 
-You can also add custom LangChain4j tools using the `@Tool` annotation. These tools are passed directly to the agent via the `customTools` configuration parameter.
+Use this component when the model needs tools, a memory or checks. For a plain question and answer, [LangChain4j Chat](langchain4j-chat-component.md) is enough. The [LLM Integration Guide](ai-llm-integration-guide.md) compares all components.
 
-#### Creating Custom LangChain4j Tools
+## Choose the Model
 
-Create a class with methods annotated with `@Tool`:
+Name the provider and the model, for all agents of your application:
 
-_Java-only: LangChain4j `@Tool` annotated class_
+```properties
+camel.component.langchain4j-agent.provider = openai
+camel.component.langchain4j-agent.model-name = gpt-6-luna
+camel.component.langchain4j-agent.api-key = {{env:OPENAI_API_KEY}}
+camel.component.langchain4j-agent.model-properties.reasoningEffort = none
+```
+
+You can also set these options on one endpoint, such as `langchain4j-agent:shop?modelName=gpt-6-luna`. Each provider needs its module of LangChain4j as a dependency, with the group `dev.langchain4j`. The Camel CLI adds it for you.
+
+  
+| `provider` | Dependency | Good to know |
+| --- | --- | --- |
+| `ollama` | `langchain4j-ollama` | Needs `baseUrl`, and has no `apiKey` |
+| `openai` | `langchain4j-open-ai` | With `baseUrl`, also for other servers with the same API, such as vLLM and LM Studio |
+| `anthropic` | `langchain4j-anthropic` |  |
+| `gemini` | `langchain4j-google-ai-gemini` |  |
+| `vertex-ai` | `langchain4j-vertex-ai` |  |
+| `mistral` | `langchain4j-mistral-ai` |  |
+| `azure-openai` | `langchain4j-azure-open-ai` | `modelName` is the name of your deployment |
+| `bedrock` | `langchain4j-bedrock` | Uses the login of the AWS SDK, and no `apiKey` |
+| `hugging-face` | `langchain4j-hugging-face` | `apiKey` is the access token |
+| `github` | `langchain4j-github-models` | `apiKey` is the GitHub token |
+
+-   For another provider, set `customProvider` to the name of its LangChain4j class, such as `dev.langchain4j.model.jlama.JlamaChatModel`
+    
+-   Options that only one provider has begin with `model.`, such as `model.numPredict=512` for Ollama. In `application.properties`, they begin with `camel.component.langchain4j-agent.model-properties.`
+    
+-   An option that the provider does not know stops the application at the start, with an error
+    
+-   The model must be able to call tools. The list of models at [ollama.com](https://ollama.com/search?c=tools) shows which ones can
+    
+
+> **Note**
+> LangChain4j uses the Chat Completions API of OpenAI. There, `gpt-6-luna` only calls tools with `reasoningEffort=none`. The reasoning models of OpenAI also refuse a `temperature` other than their default.
+
+### Four Ways to Set Up an Agent
+
+The options of the provider are enough for a model with tools. For a memory, documents or checks, you need a bean:
+
+ 
+| Option | When to use it |
+| --- | --- |
+| `provider` | You only need a model, tools and JSON answers. No Java code |
+| `agentConfiguration` | You need more, such as [a memory](#_memory). The bean has the settings, and Camel creates the agent. [All settings](#_agent_configuration) |
+| `agent` | You have an agent of your own, a class that implements `Agent`. Camel also takes a bean with the same name as the endpoint, such as `shop` |
+| `agentFactory` | The agent is not the same for each message. Camel calls your `AgentFactory` for each one |
+
+When you set more than one, the last one in this table wins. With `agent` and `agentFactory`, the options that change the agent do not work, such as `jsonSchema` and `guardrailTags`.
+
+## What You Send, and What You Get
+
+The body is the question, and afterwards it is the answer, as text. Headers tell the agent more:
+
+**Java**
 
 ```java
-import dev.langchain4j.agent.tool.P;
-import dev.langchain4j.agent.tool.Tool;
+from("direct:ask")
+    .setHeader("CamelLangChain4jAgentSystemMessage",
+        constant("You work for a lamp shop. Answer in one short sentence."))
+    .to("langchain4j-agent:shop?tags=orders")
+    .log("${body}, ${header.CamelLangChain4jAgentTotalTokenCount} tokens");
+```
 
-public class CalculatorTool {
+**XML**
 
-    @Tool("Adds two numbers")
-    public int add(@P("First number") int a, @P("Second number") int b) {
-        return a + b;
-    }
+```xml
+<route>
+  <from uri="direct:ask"/>
+  <setHeader name="CamelLangChain4jAgentSystemMessage">
+    <constant>You work for a lamp shop. Answer in one short sentence.</constant>
+  </setHeader>
+  <to uri="langchain4j-agent:shop?tags=orders"/>
+  <log message="${body}, ${header.CamelLangChain4jAgentTotalTokenCount} tokens"/>
+</route>
+```
 
-    @Tool("Multiplies two numbers")
-    public int multiply(@P("First number") int a, @P("Second number") int b) {
-        return a * b;
-    }
+**YAML**
 
-    @Tool("Gets the square root of a number")
-    public double sqrt(@P("Number") double x) {
-        return Math.sqrt(x);
+```yaml
+- route:
+    from:
+      uri: direct:ask
+      steps:
+        - setHeader:
+            name: CamelLangChain4jAgentSystemMessage
+            expression:
+              constant:
+                expression: You work for a lamp shop. Answer in one short sentence.
+        - to:
+            uri: langchain4j-agent:shop
+            parameters:
+              tags: orders
+        - log:
+            message: "${body}, ${header.CamelLangChain4jAgentTotalTokenCount} tokens"
+```
+
+ 
+| Header that you set | What it does |
+| --- | --- |
+| `CamelLangChain4jAgentSystemMessage` | Tells the model its role and its rules |
+| `CamelLangChain4jAgentMemoryId` | The conversation that this message belongs to. See [Remember the Conversation](#_memory) |
+| `CamelLangChain4jAgentUserMessage` | The question, when the body is a file. See [Files, Pictures and Audio](others/langchain4j-agent-multimodal.md) |
+| `CamelLangChain4jAgentExcludeTags` | Takes tools away for this message. See [Fewer Tools for Some Users](#_exclude_tools) | 
+| Header that you get | Value |
+| --- | --- |
+| `CamelLangChain4jAgentInputTokenCount`, `…​OutputTokenCount`, `…​TotalTokenCount` | The number of tokens, over all calls of the model for this message. Most providers bill by them |
+| `CamelLangChain4jAgentFinishReason` | `STOP` is the normal end. `LENGTH` means that the answer is cut off, or even missing, as it got too long |
+| `CamelLangChain4jAgentToolExecutions` | The tools that the model called, with their input and result |
+| `CamelLangChain4jAgentSources` | The texts from [your documents](#_rag) |
+
+-   A body from HTTP is a stream. Turn it into text first with `convertBodyTo`, as in the first example
+    
+-   An empty text fails, and so does a `Map`. Write such a body as JSON first
+    
+-   From Java, you can also send an `AiAgentBody`, which has the question, the system message and the memory id
+    
+
+## Give the Model Tools
+
+ 
+| Tool | How you add it |
+| --- | --- |
+| A Camel route | The route starts with [ai-tool](ai-tool-component.md), and the agent has one of its tags: `tags=orders,billing` |
+| An MCP server | `mcpServer.time.url=…​`. See [MCP Servers as Tools](others/langchain4j-agent-mcp.md) |
+| A Java method | `withCustomTools` of the [agent configuration](#_java_tools) |
+
+You can use all three together. The model only knows the name, the description and the parameters of a tool, so write a clear description.
+
+What to know about the route of a tool:
+
+-   Each parameter is a header, such as `orderId`. The other headers and the body of your message are not there
+    
+-   The exchange properties and variables of your message are there. So keep the name of the user in a property, and check it in the route of the tool. The model cannot change it
+    
+-   The body at the end is the result. Without one, the model gets `No result`
+    
+
+> **Important**
+> The model chooses the values of the parameters, and a user can talk it into other values. Check them as you check the input of a web page. See [Authorizing tool calls](ai-tool-component.md#_authorizing_tool_calls).
+
+### When a Tool Fails
+
+When the route of a tool fails, your message goes on. The model gets the text of the exception as the result, and can tell the user that it did not work.
+
+> **Caution**
+> This text can have the name of a server or a part of a SQL statement in it. Catch the error in the tool, and give a text of your own:
+
+**Java**
+
+```java
+from("ai-tool:stock?tags=orders"
+    + "&description=Gives how many of a product we have"
+    + "&parameter.product=string")
+    .doTry()
+        .to("http:stock.example.com/api?httpMethod=GET")
+    .doCatch(Exception.class)
+        .log("Stock: ${exception.message}")
+        .setBody(constant("The stock is not known at the moment"))
+    .end();
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="ai-tool:stock?tags=orders&amp;
+             description=Gives how many of a product we have&amp;
+             parameter.product=string"/>
+  <doTry>
+    <to uri="http:stock.example.com/api?httpMethod=GET"/>
+    <doCatch>
+      <exception>java.lang.Exception</exception>
+      <log message="Stock: ${exception.message}"/>
+      <setBody>
+        <constant>The stock is not known at the moment</constant>
+      </setBody>
+    </doCatch>
+  </doTry>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: ai-tool:stock
+      parameters:
+        tags: orders
+        description: Gives how many of a product we have
+        parameter.product: string
+      steps:
+        - doTry:
+            steps:
+              - to:
+                  uri: http:stock.example.com/api
+                  parameters:
+                    httpMethod: GET
+            doCatch:
+              - exception:
+                  - java.lang.Exception
+                steps:
+                  - log:
+                      message: "Stock: ${exception.message}"
+                  - setBody:
+                      expression:
+                        constant:
+                          expression: The stock is not known at the moment
+```
+
+### Fewer Tools for Some Users
+
+The header `CamelLangChain4jAgentExcludeTags` takes the tools with these tags away, for one message:
+
+**Java**
+
+```java
+from("direct:support")
+    .filter(simple("${exchangeProperty.role} != 'admin'"))
+        .setHeader("CamelLangChain4jAgentExcludeTags", constant("refunds"))
+    .end()
+    .to("langchain4j-agent:shop?tags=orders,refunds");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="direct:support"/>
+  <filter>
+    <simple>${exchangeProperty.role} != 'admin'</simple>
+    <setHeader name="CamelLangChain4jAgentExcludeTags">
+      <constant>refunds</constant>
+    </setHeader>
+  </filter>
+  <to uri="langchain4j-agent:shop?tags=orders,refunds"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:support
+      steps:
+        - filter:
+            expression:
+              simple:
+                expression: "${exchangeProperty.role} != 'admin'"
+            steps:
+              - setHeader:
+                  name: CamelLangChain4jAgentExcludeTags
+                  expression:
+                    constant:
+                      expression: refunds
+        - to:
+            uri: langchain4j-agent:shop
+            parameters:
+              tags: orders,refunds
+```
+
+A tool that also has another tag of the agent stays. `CamelLangChain4jAgentExcludeMcpServers` does the same with the names of MCP servers.
+
+### Java Methods as Tools
+
+LangChain4j can also call the methods of a class:
+
+_Java-only: tools in a Java class_
+
+```java
+public class PriceTools {
+    @Tool("Gives the price of a product in euro")
+    public double price(@P(name = "product", value = "Name of the product") String product) {
+        return 29.95;
     }
 }
 ```
 
-#### Using Custom LangChain4j Tools with Agent
+Add an object of this class to the configuration of the agent:
 
-Pass your custom tool instances to the agent configuration:
-
-_Java-only: LangChain4j `@Tool` instances and `AgentConfiguration` setup_
+_Java-only: agent configuration with Java tools_
 
 ```java
-// Create tool instances
-CalculatorTool calculator = new CalculatorTool();
-WeatherTool weather = new WeatherTool();
+ChatModel model = OllamaChatModel.builder()
+    .baseUrl("http://localhost:11434").modelName("qwen3:0.6b").build();
 
-// Create agent configuration with custom tools
-AgentConfiguration config = new AgentConfiguration()
-    .withChatModel(chatModel)
-    .withCustomTools(Arrays.asList(calculator, weather));
+getContext().getRegistry().bind("shopConfig", new AgentConfiguration()
+    .withChatModel(model)
+    .withCustomTools(List.of(new PriceTools())));
 
-// Create agent
-Agent agent = new AgentWithoutMemory(config);
-
-// Register agent in Camel context
-context.getRegistry().bind("customToolsAgent", agent);
+from("direct:price")
+    .to("langchain4j-agent:shop?agentConfiguration=#shopConfig&tags=orders");
 ```
 
-#### Route Configuration
+### Control the Calls
 
-Use the agent with custom tools in your routes:
+ 
+| Option | What it does |
+| --- | --- |
+| `maxToolCallingRoundTrips` | How often the model may ask for tools for one message. After that, the message fails. Without it, the limit of LangChain4j is 100, which can cost a lot |
+| `executeToolsConcurrently=true` | When the model asks for more than one tool at once, Camel calls them at the same time |
+| `compensateOnToolErrors=true` | When a tool fails, LangChain4j calls the methods with `@CompensateFor` of the Java tools that already ran, so that they can undo their work |
+| `toolSearch=true` | For many tools. See [Many Tools](#_tool_search) |
+
+Sometimes a model asks for a tool that does not exist. Then the message fails with `no such tool exists`. To tell the model about it instead:
+
+_Java-only: an answer for an unknown tool_
+
+```java
+new AgentConfiguration()
+    .withChatModel(model)
+    .withHallucinatedToolNameStrategy(request ->
+        ToolExecutionResultMessage.from(request, "Unknown tool: " + request.name()));
+```
+
+### Many Tools
+
+The model reads the description of each tool with each message. With dozens of tools, this costs tokens, and the model makes more mistakes. With `toolSearch=true`, it gets one tool to search for the others:
 
 **Java**
 
 ```java
-from("direct:chat")
-    .to("langchain4j-agent:assistant?agent=#customToolsAgent")
-    .to("mock:agent-response");
+from("direct:many")
+    .to("langchain4j-agent:shop?tags=orders,erp&toolSearch=true"
+        + "&toolSearchMaxResults=3");
+
+from("ai-tool:customerAddress?tags=erp&searchable=true"
+    + "&description=Gives the address of a customer"
+    + "&parameter.customerId=integer")
+    .setBody(simple("Customer ${header.customerId} lives in Rome"));
 ```
 
 **XML**
 
 ```xml
-<route>
-  <from uri="direct:chat"/>
-  <to uri="langchain4j-agent:assistant?agent=#customToolsAgent"/>
-  <to uri="mock:agent-response"/>
-</route>
+<routes>
+  <route>
+    <from uri="direct:many"/>
+    <to uri="langchain4j-agent:shop?tags=orders,erp&amp;toolSearch=true&amp;
+             toolSearchMaxResults=3"/>
+  </route>
+  <route>
+    <from uri="ai-tool:customerAddress?tags=erp&amp;searchable=true&amp;
+               description=Gives the address of a customer&amp;
+               parameter.customerId=integer"/>
+    <setBody>
+      <simple>Customer ${header.customerId} lives in Rome</simple>
+    </setBody>
+  </route>
+</routes>
 ```
 
 **YAML**
@@ -957,63 +505,113 @@ from("direct:chat")
 ```yaml
 - route:
     from:
-      uri: direct:chat
+      uri: direct:many
       steps:
         - to:
-            uri: langchain4j-agent:assistant
+            uri: langchain4j-agent:shop
             parameters:
-              agent: "#customToolsAgent"
-        - to:
-            uri: mock:agent-response
+              tags: orders,erp
+              toolSearch: true
+              toolSearchMaxResults: 3
+
+- route:
+    from:
+      uri: ai-tool:customerAddress
+      parameters:
+        tags: erp
+        searchable: true
+        description: Gives the address of a customer
+        parameter.customerId: integer
+      steps:
+        - setBody:
+            expression:
+              simple:
+                expression: "Customer ${header.customerId} lives in Rome"
 ```
 
-#### Usage Example
+-   Only routes with `searchable=true` and the tools of MCP servers are hidden. The others, and the Java methods, stay visible
+    
+-   The search compares words with the names and the descriptions. `toolSearchStrategy=VECTOR` compares the meaning instead, and needs an embedding model in `toolSearchEmbeddingModel`
+    
+-   Small models often do not use the search. Test it with your model
+    
 
-_Java-only: ProducerTemplate test API_
+## Remember the Conversation
+
+By default, the model knows nothing about the message before. A _chat memory_ sends the older messages again each time. This bean keeps the last 20 messages of each conversation:
+
+**Java**
 
 ```java
-String response = template.requestBody("direct:chat",
-    "Calculate 10 * 5 and tell me the weather in Paris", String.class);
+ChatModel model = OllamaChatModel.builder()
+    .baseUrl("http://localhost:11434").modelName("qwen3:0.6b").build();
+ChatMemoryStore store = new InMemoryChatMemoryStore();
+
+getContext().getRegistry().bind("memoryConfig", new AgentConfiguration()
+    .withChatModel(model)
+    .withChatMemoryProvider(id -> MessageWindowChatMemory.builder()
+        .id(id).maxMessages(20).chatMemoryStore(store).build()));
+```
+
+**XML**
+
+```xml
+<camel>
+  <bean name="memoryConfig" type="org.apache.camel.component.langchain4j.agent.api.AgentConfiguration"
+        scriptLanguage="groovy">
+    <script>
+      import dev.langchain4j.memory.chat.MessageWindowChatMemory
+      import dev.langchain4j.model.ollama.OllamaChatModel
+      import dev.langchain4j.store.memory.chat.InMemoryChatMemoryStore
+      import org.apache.camel.component.langchain4j.agent.api.AgentConfiguration
+
+      def model = OllamaChatModel.builder()
+          .baseUrl('http://localhost:11434').modelName('qwen3:0.6b').build()
+      def store = new InMemoryChatMemoryStore()
+      new AgentConfiguration()
+          .withChatModel(model)
+          .withChatMemoryProvider { id -> MessageWindowChatMemory.builder()
+              .id(id).maxMessages(20).chatMemoryStore(store).build() }
+    </script>
+  </bean>
+</camel>
+```
+
+**YAML**
+
+```yaml
+- beans:
+    - name: memoryConfig
+      type: org.apache.camel.component.langchain4j.agent.api.AgentConfiguration
+      scriptLanguage: groovy
+      script: |
+        import dev.langchain4j.memory.chat.MessageWindowChatMemory
+        import dev.langchain4j.model.ollama.OllamaChatModel
+        import dev.langchain4j.store.memory.chat.InMemoryChatMemoryStore
+        import org.apache.camel.component.langchain4j.agent.api.AgentConfiguration
+
+        def model = OllamaChatModel.builder()
+            .baseUrl('http://localhost:11434').modelName('qwen3:0.6b').build()
+        def store = new InMemoryChatMemoryStore()
+        new AgentConfiguration()
+            .withChatModel(model)
+            .withChatMemoryProvider { id -> MessageWindowChatMemory.builder()
+                .id(id).maxMessages(20).chatMemoryStore(store).build() }
 ```
 
 > **Note**
-> Custom LangChain4j tools are executed directly by the LangChain4j framework. No additional configuration or tool Executor is needed for tool execution.
+> The Camel CLI finds the classes of this bean only with `--dep`: `camel run . --dep=camel:langchain4j-agent --dep=dev.langchain4j:langchain4j-ollama:LC4JV`.
 
-### Mixed Tools (Camel Routes + Custom LangChain4j Tools)
-
-You can combine both Camel route tools (via `tags`) and custom LangChain4j tools (via `customTools`) in the same agent:
-
-_Java-only: LangChain4j `@Tool` instances, `AgentConfiguration`, and bean registration_
-
-```java
-// Define Camel route tools
-from("ai-tool:weatherService?tags=weather&description=Get current weather information&parameter.location=string")
-    .setBody(constant("{\"weather\": \"sunny\", \"location\": \"Current Location\"}"));
-
-// Create custom tool instances
-CalculatorTool calculator = new CalculatorTool();
-StringTool stringTool = new StringTool();
-
-// Create agent configuration with both types of tools
-AgentConfiguration config = new AgentConfiguration()
-    .withChatModel(chatModel)
-    .withCustomTools(Arrays.asList(calculator, stringTool));
-
-// Create agent
-Agent agent = new AgentWithMemory(config);
-
-// Register agent in Camel context
-context.getRegistry().bind("mixedToolsAgent", agent);
-```
-
-#### Route Configuration with Mixed Tools
+The header `CamelLangChain4jAgentMemoryId` says which conversation a message belongs to:
 
 **Java**
 
 ```java
 from("direct:chat")
-    .to("langchain4j-agent:assistant?agent=#mixedToolsAgent&tags=weather")
-    .to("mock:agent-response");
+    .setHeader("CamelLangChain4jAgentMemoryId",
+        simple("${exchangeProperty.customerId}"))
+    .to("langchain4j-agent:shop?agentConfiguration=#memoryConfig"
+        + "&tags=orders");
 ```
 
 **XML**
@@ -1021,8 +619,11 @@ from("direct:chat")
 ```xml
 <route>
   <from uri="direct:chat"/>
-  <to uri="langchain4j-agent:assistant?agent=#mixedToolsAgent&amp;tags=weather"/>
-  <to uri="mock:agent-response"/>
+  <setHeader name="CamelLangChain4jAgentMemoryId">
+    <simple>${exchangeProperty.customerId}</simple>
+  </setHeader>
+  <to uri="langchain4j-agent:shop?agentConfiguration=#memoryConfig&amp;
+           tags=orders"/>
 </route>
 ```
 
@@ -1033,219 +634,69 @@ from("direct:chat")
     from:
       uri: direct:chat
       steps:
+        - setHeader:
+            name: CamelLangChain4jAgentMemoryId
+            expression:
+              simple:
+                expression: "${exchangeProperty.customerId}"
         - to:
-            uri: langchain4j-agent:assistant
+            uri: langchain4j-agent:shop
             parameters:
-              agent: "#mixedToolsAgent"
-              tags: weather
-        - to:
-            uri: mock:agent-response
+              agentConfiguration: "#memoryConfig"
+              tags: orders
 ```
 
-#### Usage Example
+-   You need the `chatMemoryStore`. Camel creates the agent again for each message, so without a store, it forgets everything, and there is no error
+    
+-   `InMemoryChatMemoryStore` loses all conversations when the application stops. To keep them, write a class that implements `ChatMemoryStore` and saves them in a database, or use one of [LangChain4j](https://docs.langchain4j.dev/integrations/memory-stores/)
+    
+-   Without the header, the message fails
+    
 
-_Java-only: ProducerTemplate test API_
+> **Caution**
+> Who knows the id of a conversation can read it, by asking the model. Take the id from the login of the user, and not from a header or parameter that the user sends.
 
-```java
-String response = template.requestBody("direct:chat",
-    "Calculate 10 * 5 and tell me the weather in London", String.class);
-```
+## Get JSON Instead of Text
 
-> **Note**
-> When using mixed tools, Camel route tools are discovered dynamically via the `tags` parameter, while custom LangChain4j tools are provided statically via the `customTools` configuration.
-
-### RAG Integration
-
-RAG (Retrieval-Augmented Generation) is supported by configuring a `RetrievalAugmentor` in the `AgentConfiguration`. Create an agent with RAG capabilities:
-
-_Java-only: LangChain4j `RetrievalAugmentor` and `AgentConfiguration` setup_
-
-```java
-// Create the retrieval augmentor (shown below)
-RetrievalAugmentor retrievalAugmentor = createRetrievalAugmentor();
-
-// Create agent configuration with RAG
-AgentConfiguration configuration = new AgentConfiguration()
-    .withChatModel(chatModel)
-    .withRetrievalAugmentor(retrievalAugmentor)
-    .withInputGuardrailClasses(List.of())
-    .withOutputGuardrailClasses(List.of());
-
-Agent ragAgent = new AgentWithoutMemory(configuration);
-context.getRegistry().bind("ragAgent", ragAgent);
-```
-
-Use the RAG agent:
-
-**Java**
-
-```java
-from("direct:chat")
-    .to("langchain4j-agent:rag?agent=#ragAgent")
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:chat"/>
-  <to uri="langchain4j-agent:rag?agent=#ragAgent"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:chat
-      steps:
-        - to:
-            uri: langchain4j-agent:rag
-            parameters:
-              agent: "#ragAgent"
-```
-
-_Java-only: LangChain4j `EmbeddingStoreContentRetriever` and ProducerTemplate test API_
-
-```java
-// creating the retrieval Augmentor
-EmbeddingStoreContentRetriever contentRetriever = EmbeddingStoreContentRetriever.builder()
-                .embeddingStore(embeddingStore) // the embedding store should be defined
-                .embeddingModel(embeddingModel) // the embedding model should be defined
-                .maxResults(3)
-                .minScore(0.6)
-                .build();
-
-RetrievalAugmentor retrievalAugmentor = DefaultRetrievalAugmentor.builder()
-                .contentRetriever(contentRetriever)
-                // other options or steps can be included for Advanced RAG
-                .build();
-
-// bind the retrievalAugmentor in the context
-context.getRegistry().bind("retrievalAugmentor", retrievalAugmentor);
-
-// using the producer
-String response = template.requestBody("direct:chat", body, String.class);
-```
-
-### Chat with Memory
-
-Memory functionality is supported by using `AgentWithMemory` and configuring a `ChatMemoryProvider` in the `AgentConfiguration`. The memory works for multiple users/sessions.
-
-> **Note**
-> The component requires using a Chat Memory Provider that uses a [persistent memory store](https://docs.langchain4j.dev/tutorials/chat-memory#persistence).
-
-The memory works for multiple users/sessions. For each context window, the users needs to set the memory ID: - By setting the Header CamelLangChain4jAgentMemoryId. This supposes that user is using a body as String. - By setting the AiAgentBody.memoryId field. This supposes that that user is using a body as AiAgentBody.
-
-Example of Route with Memory Agent
-
-**Java**
-
-```java
-from("direct:chat")
-    .to("langchain4j-agent:memory?agent=#memoryAgent")
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:chat"/>
-  <to uri="langchain4j-agent:memory?agent=#memoryAgent"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:chat
-      steps:
-        - to:
-            uri: langchain4j-agent:memory
-            parameters:
-              agent: "#memoryAgent"
-```
-
-_Java-only: `ChatMemoryProvider`, `AiAgentBody`, and ProducerTemplate test API_
-
-```java
-// Example of creating a Chat Memory Provider : Create a message window memory that keeps the last 10 messages
-        ChatMemoryProvider chatMemoryProvider = memoryId -> MessageWindowChatMemory.builder()
-                .id(memoryId)
-                .maxMessages(10)
-                .chatMemoryStore(store) // the Chat Memory store is previously created
-                .build();
-
-// bind the chat memory provider in the context
-context.getRegistry().bind("chatMemoryProvider", chatMemoryProvider);
-
-
-AiAgentBody request = new AiAgentBody("Hello!", null, "session-123");
-String response = template.requestBody("direct:chat", request, String.class);
-```
-
-### Structured Outputs with JSON Schema
-
-The LangChain4j Agent component supports structured outputs by enforcing a JSON schema on LLM responses. This feature is available for providers that support structured outputs including Amazon Bedrock, Azure OpenAI, Google AI Gemini, Mistral, Ollama, and OpenAI.
-
-#### Using the jsonSchema endpoint option
-
-The simplest way to enable structured output is to use the `jsonSchema` endpoint option. This works when using `agentConfiguration` (inline agent creation mode). The option supports classpath references, file paths, and inline JSON, the same way as the `camel-openai` component.
-
-##### Example with classpath resource
-
-Create a JSON schema file, for example `src/main/resources/person-schema.json`:
+A route can work better with data than with sentences. Describe what you want with a JSON schema, here in the file `order.json`:
 
 ```json
 {
-    "type": "object",
-    "properties": {
-        "name": {"type": "string", "description": "The person's full name"},
-        "age": {"type": "integer", "description": "The person's age in years"},
-        "occupation": {"type": "string", "description": "The person's job"}
-    },
-    "required": ["name", "age", "occupation"],
-    "additionalProperties": false
+  "type": "object",
+  "properties": {
+    "customer": { "type": "string", "description": "Name of the customer" },
+    "total": { "type": "number", "description": "Total price in euro" }
+  },
+  "required": ["customer", "total"]
 }
 ```
 
-Then use it in a route:
-
-_Java-only: `AgentConfiguration` bean registration_
-
-```java
-AgentConfiguration agentConfiguration = new AgentConfiguration()
-        .withChatModel(chatModel);
-
-context.getRegistry().bind("myAgentConfig", agentConfiguration);
-```
+This route reads the order out of each text file:
 
 **Java**
 
 ```java
-from("direct:extract-person-info")
-    .setBody(constant("Extract information about John Smith, a 35-year-old software engineer"))
-    .to("langchain4j-agent:structured?agentConfiguration=#myAgentConfig&jsonSchema=classpath:person-schema.json")
+from("file:mails?noop=true")
+    .setHeader("CamelLangChain4jAgentUserMessage",
+        constant("Read the order from this mail"))
+    .to("langchain4j-agent:reader?jsonSchema=classpath:order.json")
     .unmarshal().json()
-    .log("Extracted person: ${body}");
+    .log("${body[customer]} pays ${body[total]} euro");
 ```
 
 **XML**
 
 ```xml
 <route>
-  <from uri="direct:extract-person-info"/>
-  <setBody>
-    <constant>Extract information about John Smith, a 35-year-old software engineer</constant>
-  </setBody>
-  <to uri="langchain4j-agent:structured?agentConfiguration=#myAgentConfig&amp;jsonSchema=classpath:person-schema.json"/>
+  <from uri="file:mails?noop=true"/>
+  <setHeader name="CamelLangChain4jAgentUserMessage">
+    <constant>Read the order from this mail</constant>
+  </setHeader>
+  <to uri="langchain4j-agent:reader?jsonSchema=classpath:order.json"/>
   <unmarshal>
     <json/>
   </unmarshal>
-  <log message="Extracted person: ${body}"/>
+  <log message="${body[customer]} pays ${body[total]} euro"/>
 </route>
 ```
 
@@ -1254,151 +705,236 @@ from("direct:extract-person-info")
 ```yaml
 - route:
     from:
-      uri: direct:extract-person-info
+      uri: file:mails
+      parameters:
+        noop: true
       steps:
-        - setBody:
+        - setHeader:
+            name: CamelLangChain4jAgentUserMessage
             expression:
               constant:
-                expression: "Extract information about John Smith, a 35-year-old software engineer"
+                expression: Read the order from this mail
         - to:
-            uri: langchain4j-agent:structured
+            uri: langchain4j-agent:reader
             parameters:
-              agentConfiguration: "#myAgentConfig"
-              jsonSchema: "classpath:person-schema.json"
+              jsonSchema: classpath:order.json
         - unmarshal:
             json: {}
         - log:
-            message: "Extracted person: ${body}"
+            message: "${body[customer]} pays ${body[total]} euro"
 ```
 
-The `jsonSchema` option accepts:
+The mail `Hello, we take two lamps for 59.90 euro in total. Regards, Anna` gives `Anna pays 59.9 euro`.
 
--   Classpath resources: `jsonSchema=classpath:schemas/person.json`
+-   The body is JSON as text. `unmarshal` makes a `Map` of it
     
--   File paths: `jsonSchema=file:///path/to/schema.json`
+-   `outputClass=com.example.Order` takes the schema from a Java class instead. Use `unmarshal().json(Order.class)` to get an object of this class. `@JsonProperty(required = true)` and `@Description` on the fields help the model
     
--   Inline JSON: `jsonSchema={"type":"object","properties":{"name":{"type":"string"}}}`
+-   Set only one of the two options. They need `provider` or `agentConfiguration`
     
--   Property placeholders: `jsonSchema=resource:classpath:${schema.location}`
-    
-
-#### Using the outputClass endpoint option (Java Class-based Schema)
-
-As an alternative to providing a JSON schema directly, you can use the `outputClass` endpoint option to specify a Java class. The Camel LangChain4j agent will automatically:
-
-1.  Derive the JSON schema from the class structure
-    
-2.  Configure the AI model to return JSON matching that schema
+-   The model must support this. Small models can also put a wrong value into the right field, so check the values that matter
     
 
-The response body is left as a raw JSON string, consistent with the `camel-openai` component. Use Camel’s `.unmarshal().json()` in your route to convert it to a POJO.
+## Answer from Your Documents (RAG)
 
-This approach is mutually exclusive with `jsonSchema` — you can use one or the other, but not both.
+The model does not know your documents. With _retrieval-augmented generation_ (RAG), the agent searches them for each question, and sends the best pieces along with it:
 
-##### Example with Java POJO
-
-First, define your response class. Annotate required fields with `@JsonProperty(required = true)` so they appear in the `required` array of the generated JSON schema, ensuring the model always populates them. Use `@Description` to add semantic hints:
-
-_Java-only: Java POJO with `@JsonProperty` and `@Description` annotations_
+_Java-only: agent that searches a vector database_
 
 ```java
-import com.fasterxml.jackson.annotation.JsonProperty;
-import dev.langchain4j.model.output.structured.Description;
+EmbeddingModel embeddings = OllamaEmbeddingModel.builder()
+    .baseUrl("http://localhost:11434").modelName("all-minilm").build();
 
-public class PersonInfo {
-    @JsonProperty(required = true)
-    @Description("The person's full name")
-    private String name;
+ContentRetriever retriever = EmbeddingStoreContentRetriever.builder()
+    .embeddingStore(store)
+    .embeddingModel(embeddings)
+    .maxResults(3)
+    .minScore(0.7)
+    .build();
 
-    @JsonProperty(required = true)
-    @Description("The person's age in years")
-    private int age;
+getContext().getRegistry().bind("docsConfig", new AgentConfiguration()
+    .withChatModel(model)
+    .withRetrievalAugmentor(DefaultRetrievalAugmentor.builder()
+        .contentRetriever(retriever).build()));
 
-    @JsonProperty(required = true)
-    @Description("The person's job or profession")
-    private String occupation;
-
-    // Getters and setters...
-}
+from("direct:docs")
+    .to("langchain4j-agent:docs?agentConfiguration=#docsConfig");
 ```
 
-Then configure the endpoint to use this class. Use the fully qualified class name (FQCN) directly — no registry binding needed. Add `.unmarshal().json()` to convert the raw JSON response to a POJO:
+-   `store` is the `EmbeddingStore` with your texts. [LangChain4j Ingest](langchain4j-ingest-component.md) fills it
+    
+-   The header `CamelLangChain4jAgentSources` has the pieces that were found, so that you can show where the answer comes from
+    
+-   `minScore` leaves out pieces that do not fit. Without it, the model always gets three, even for a question about something else
+    
+-   A Camel route can do the search too, for example in a SQL database. See [LangChain4j Content Retriever](others/langchain4j-content-retriever.md)
+    
 
-_Java-only: `AgentConfiguration` bean setup, `unmarshal` with POJO class, and `process` lambda_
+## Check Questions and Answers
 
-```java
-AgentConfiguration agentConfiguration = new AgentConfiguration()
-        .withChatModel(chatModel);
+A _guardrail_ checks the question before the model gets it, or the answer before your route gets it. It can stop a question with a credit card number, for example. You can use ready ones, or write the check as a Camel route. See [Guardrails](others/langchain4j-agent-guardrails.md).
 
-context.getRegistry().bind("myAgentConfig", agentConfiguration);
+## When the Model Fails
 
-from("direct:extract-person-info")
-    .setBody(constant("Extract information about John Smith, a 35-year-old software engineer"))
-    .to("langchain4j-agent:structured?agentConfiguration=#myAgentConfig&outputClass=com.example.PersonInfo")
-    .unmarshal().json(PersonInfo.class)
-    .process(exchange -> {
-        PersonInfo person = exchange.getIn().getBody(PersonInfo.class);
-        log.info("Name: {}, Age: {}, Occupation: {}",
-            person.getName(), person.getAge(), person.getOccupation());
-    });
-```
+The exchange property `CamelAiErrorCategory` tells what kind of error it was, for all providers:
 
-> **Note**
-> -   Both `jsonSchema` and `outputClass` only work when using `agentConfiguration` (inline agent creation mode), without `agent` or `agentFactory` configured
->     
-> -   You cannot use both options simultaneously — they are mutually exclusive
->     
-> -   The AI model must support structured outputs (e.g., OpenAI GPT-4o, GPT-4o-mini, or Ollama models with JSON mode)
->     
-> -   Complex nested objects and collections are fully supported with `outputClass`
+  
+| Category | What happened | What to do |
+| --- | --- | --- |
+| `RATE_LIMIT` | Too many calls | Wait and try again |
+| `SERVER_ERROR` | The provider has a problem, or took longer than `timeout` | Try again |
+| `AUTH` | The API key is wrong | Trying again does not help |
+| `VALIDATION` | The request is wrong, such as an unknown model, or the moderation stopped the question | Trying again does not help |
+| `UNKNOWN` | All others, such as no connection, too many calls of tools, or a guardrail that stopped the message | Look at the exception |
 
-#### Alternative: configuring ResponseFormat on the ChatModel
+LangChain4j tries some errors again by itself, a few times. This route waits longer, when there were too many calls:
 
-You can also define the `ResponseFormat` at the `ChatModel` level. See the [LangChain4j Structured Outputs documentation](https://docs.langchain4j.dev/tutorials/structured-outputs#using-json-schema-with-chatmodel) for details.
-
-> **Note**
-> -   The LLM response will be guaranteed to conform to the provided schema
->     
-> -   No prompt engineering is needed for output formatting
->     
-> -   The same schema file can be shared across `camel-openai` and `camel-langchain4j-agent` components
-
-### Structured error exchange properties
-
-When a LangChain4j agent call fails, Camel sets structured metadata on the exchange **before** the model exception propagates. This works even when GenAI observability is disabled.
-
- 
-| Exchange property | Meaning |
-| --- | --- |
-| `CamelAiErrorCategory` | Coarse category derived from the LangChain4j exception: `RATE_LIMIT`, `SERVER_ERROR`, `VALIDATION`, `AUTH`, or `UNKNOWN` |
-| `CamelAiRetryAfterMillis` | Not populated for LangChain4j providers (OpenAI-only today) |
-
-Category-based handling complements matching on LangChain4j exception types in [LangChain4j Chat error handling](langchain4j-chat-component.md#_error_handling):
+**Java**
 
 ```java
 onException(Exception.class)
-    .process(exchange -> {
-        String category = exchange.getProperty("CamelAiErrorCategory", String.class);
-        if ("RATE_LIMIT".equals(category)) {
-            exchange.getIn().setHeader("RateLimited", true);
-        }
-    })
+    .onWhen(simple("${exchangeProperty.CamelAiErrorCategory} == 'RATE_LIMIT'"))
     .maximumRedeliveries(3)
+    .redeliveryDelay(20000)
     .handled(true)
-    .to("direct:rate-limited");
+    .setBody(constant("Please ask again in a few minutes"));
+
+from("direct:busy")
+    .to("langchain4j-agent:shop?tags=orders");
 ```
 
-See [AI LLM integration guide](ai-llm-integration-guide.md#_structured_error_exchange_properties) for a cross-component overview.
+**XML**
 
-## Sub-Pages
+```xml
+<route>
+  <from uri="direct:busy"/>
+  <onException>
+    <exception>java.lang.Exception</exception>
+    <onWhen>
+      <simple>${exchangeProperty.CamelAiErrorCategory} == 'RATE_LIMIT'</simple>
+    </onWhen>
+    <redeliveryPolicy maximumRedeliveries="3" redeliveryDelay="20000"/>
+    <handled>
+      <constant>true</constant>
+    </handled>
+    <setBody>
+      <constant>Please ask again in a few minutes</constant>
+    </setBody>
+  </onException>
+  <to uri="langchain4j-agent:shop?tags=orders"/>
+</route>
+```
 
-For more details on specific features, see:
+**YAML**
 
--   [Input and Output Guardrails](others/langchain4j-agent-guardrails.md) - Custom and built-in guardrails, presets, advanced configuration, and Spring Boot integration
+```yaml
+- onException:
+    exception:
+      - java.lang.Exception
+    onWhen:
+      expression:
+        simple:
+          expression: "${exchangeProperty.CamelAiErrorCategory} == 'RATE_LIMIT'"
+    redeliveryPolicy:
+      maximumRedeliveries: 3
+      redeliveryDelay: "20000"
+    handled:
+      constant:
+        expression: "true"
+    steps:
+      - setBody:
+          expression:
+            constant:
+              expression: Please ask again in a few minutes
+- route:
+    from:
+      uri: direct:busy
+      steps:
+        - to:
+            uri: langchain4j-agent:shop
+            parameters:
+              tags: orders
+```
+
+> **Caution**
+> When Camel sends the message again, the agent starts from the beginning. So a tool that the model called before can run a second time.
+
+For the types of the exceptions, see [LangChain4j Chat](langchain4j-chat-component.md#_error_handling).
+
+## All Settings of an Agent Configuration
+
+`AgentConfiguration` has a method for each setting. The same option on the endpoint wins over it.
+
+ 
+| Method | What it sets |
+| --- | --- |
+| `withChatModel` | The model. You always need it |
+| `withChatMemoryProvider` | [The memory](#_memory) |
+| `withCustomTools` | [Java methods as tools](#_java_tools) |
+| `withMcpClients`, `withMcpToolProviderFilter` | [MCP servers](others/langchain4j-agent-mcp.md), and which of their tools to use |
+| `withRetrievalAugmentor` | [Your documents](#_rag) |
+| `withInputGuardrailClasses`, `withOutputGuardrailClasses`, `withModerationModel` | [The checks](others/langchain4j-agent-guardrails.md) |
+| `withMaxToolCallingRoundTrips`, `withExecuteToolsConcurrently`, `withCompensateOnToolErrors` | The same as the options of the endpoint. `withExecuteToolsConcurrently` also takes your own thread pool |
+| `withHallucinatedToolNameStrategy`, `withToolArgumentsErrorHandler`, `withToolExecutionErrorHandler` | What the model gets when it asks for an unknown tool, sends wrong parameters, or a tool fails |
+| `withAiServicesCustomizer` | Everything else that the `AiServices` builder of LangChain4j can do |
+
+For example, to log each call of a tool:
+
+_Java-only: customizer for the AiServices builder_
+
+```java
+new AgentConfiguration()
+    .withChatModel(model)
+    .withAiServicesCustomizer(builder -> builder
+        .beforeToolExecution(t -> log.info("Calling {}", t.request().name()))
+        .afterToolExecution(t -> log.info("Result: {}", t.result())));
+```
+
+The customizer runs last, so it can replace what Camel has set. For example, do not set a `chatRequestTransformer` there when you use `jsonSchema` or `outputClass`, as Camel needs it to send the schema. The options `guardrailTags`, `guardrailMaxRetries` and `toolSearchStrategy` are applied after it.
+
+## Log In with OAuth
+
+Some companies put a gateway in front of the model, which wants an OAuth token and not an API key. Build the model as a bean, and let Camel get the token:
+
+_Java-only: model with a token from camel-oauth_
+
+```java
+ChatModel model = OpenAiChatModel.builder()
+    .baseUrl("https://gateway.example.com/v1")
+    .modelName("gpt-6-luna")
+    .customHeaders(() -> {
+        try {
+            return Map.of("Authorization", "Bearer "
+                + OAuthHelper.resolveOAuthToken(getContext(), "gateway"));
+        } catch (Exception e) {
+            throw new RuntimeCamelException(e);
+        }
+    })
+    .build();
+
+getContext().getRegistry().bind("gatewayConfig",
+    new AgentConfiguration().withChatModel(model));
+```
+
+The profile `gateway` is in `application.properties`. You need the dependency `camel-oauth`:
+
+```properties
+camel.oauth.gateway.client-id = camel-client
+camel.oauth.gateway.client-secret = {{env:CLIENT_SECRET}}
+camel.oauth.gateway.token-endpoint = https://login.example.com/token
+```
+
+For a login to MCP servers, see [MCP Servers as Tools](others/langchain4j-agent-mcp.md#_oauth).
+
+## More Pages
+
+-   [Guardrails](others/langchain4j-agent-guardrails.md): check questions and answers
     
--   [MCP Tools Integration](others/langchain4j-agent-mcp.md) - Model Context Protocol client configuration, tool filtering, and endpoint-level MCP setup
+-   [MCP Servers as Tools](others/langchain4j-agent-mcp.md)
     
--   [Multimodal Content Support](others/langchain4j-agent-multimodal.md) - Image, PDF, audio, and video processing with automatic file conversion
+-   [Files, Pictures and Audio](others/langchain4j-agent-multimodal.md)
+    
+-   [LangChain4j with Spring Boot](../../manual/langchain4j-spring-boot-integration.md)
     
 
 ## Configuring Options
@@ -1462,7 +998,7 @@ Enum values:
 | **mcpClients** (advanced) | The MCP (Model Context Protocol) clients, of type dev.langchain4j.mcp.client.McpClient, whose tools are offered to the model, as references to beans in the registry, for example #myMcpClient1,#myMcpClient2. The producer does not close them. |  | List |
 | **mcpServer** (advanced) | The MCP servers whose tools are offered to the model, as mcpServer.myServer.myProperty=myValue, where myServer is the name of the server; the producer creates a client per server when it starts and closes it when it stops. The properties are transportType (stdio by default, or http or streamableHttp, which both use the Streamable HTTP transport), command (comma-separated, for stdio), environment.myKey=myValue (for stdio), url (for HTTP), timeout (in seconds, 60 by default), logRequests, logResponses, and oauthProfile (the camel-oauth profile that supplies a bearer token for HTTP). This is a multi-value option with prefix: mcpServer. |  | Map |
 | **baseUrl** (model) | The URL of the provider’s API ([http://localhost:11434](http://localhost:11434) for a local Ollama), when the model is created from the provider. The provider’s default when not set. |  | String |
-| **modelName** (model) | The name of the model at the provider (qwen2.5, gpt-4o-mini, …​), when the model is created from the provider. |  | String |
+| **modelName** (model) | The name of the model at the provider (qwen2.5, gpt-6-luna, …​), when the model is created from the provider. |  | String |
 | **provider** (model) | 
 
 The LangChain4j provider of the chat model that drives the agent, to create the model from the options here (modelName, baseUrl, apiKey, temperature, timeout, and provider-specific model.\* properties) instead of an AgentConfiguration bean. The LangChain4j module of the provider (dev.langchain4j:langchain4j-ollama, …​) must be on the classpath; the Camel CLI downloads it. Ignored when agent, agentFactory or agentConfiguration is set. For a provider not listed, set customProvider instead.
@@ -1545,7 +1081,7 @@ Enum values:
 | **mcpClients** (advanced) | The MCP (Model Context Protocol) clients, of type dev.langchain4j.mcp.client.McpClient, whose tools are offered to the model, as references to beans in the registry, for example #myMcpClient1,#myMcpClient2. The producer does not close them. |  | List |
 | **mcpServer** (advanced) | The MCP servers whose tools are offered to the model, as mcpServer.myServer.myProperty=myValue, where myServer is the name of the server; the producer creates a client per server when it starts and closes it when it stops. The properties are transportType (stdio by default, or http or streamableHttp, which both use the Streamable HTTP transport), command (comma-separated, for stdio), environment.myKey=myValue (for stdio), url (for HTTP), timeout (in seconds, 60 by default), logRequests, logResponses, and oauthProfile (the camel-oauth profile that supplies a bearer token for HTTP). This is a multi-value option with prefix: mcpServer. |  | Map |
 | **baseUrl** (model) | The URL of the provider’s API ([http://localhost:11434](http://localhost:11434) for a local Ollama), when the model is created from the provider. The provider’s default when not set. |  | String |
-| **modelName** (model) | The name of the model at the provider (qwen2.5, gpt-4o-mini, …​), when the model is created from the provider. |  | String |
+| **modelName** (model) | The name of the model at the provider (qwen2.5, gpt-6-luna, …​), when the model is created from the provider. |  | String |
 | **provider** (model) | 
 
 The LangChain4j provider of the chat model that drives the agent, to create the model from the options here (modelName, baseUrl, apiKey, temperature, timeout, and provider-specific model.\* properties) instead of an AgentConfiguration bean. The LangChain4j module of the provider (dev.langchain4j:langchain4j-ollama, …​) must be on the classpath; the Camel CLI downloads it. Ignored when agent, agentFactory or agentConfiguration is set. For a provider not listed, set customProvider instead.

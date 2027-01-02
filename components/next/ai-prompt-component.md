@@ -2,7 +2,7 @@
 
 > For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
 
-The AI Prompt component exposes Camel routes as reusable prompt templates through an MCP server. Each prompt has a name, description, optional title and a set of string arguments. MCP clients discover the prompt with `prompts/list` and request the rendered messages with `prompts/get`.
+Give the users of an AI application ready questions for your system. In many applications, they show up in a menu. The user fills in the gaps, your route makes the text, and the model answers it. Clients find them through the [MCP Server](others/mcp-server.md).
 
 -   **Category**: AI
 -   **Use it as**: Consumer only (`from`)
@@ -35,61 +35,127 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## URI format
-
-```
-ai-prompt:promptName[?options]
-```
-
 Jump to: [Endpoint Options](#_generated_endpoint) (8) | [Component Options](#_generated_component) (7) | [Message Body](#_generated_body)
 
-The **promptName** is the stable identifier shown to MCP clients.
+## Example
 
-## Usage
-
-Each configured prompt argument is received by the route as a message header whose name is the argument name. MCP prompt arguments are strings. Configure an argument with `argument.NAME.description` and/or `argument.NAME.required`:
+**Java**
 
 ```java
-from("ai-prompt:summarize_account"
-    + "?tags=crm"
-    + "&description=Summarize an account"
-    + "&title=Account summary"
-    + "&argument.accountId.description=The account identifier"
-    + "&argument.accountId.required=true")
-    .setBody(simple("Summarize account ${header.accountId}, including its status and recent activity."));
+from("ai-prompt:complaint?tags=shop&title=Answer a complaint"
+    + "&description=Writes a letter to a customer who complains"
+    + "&argument.orderId.description=The number of the order"
+    + "&argument.orderId.required=true")
+    .setBody(simple("Look up order ${header.orderId}, and write a friendly letter to the customer. Offer a new delivery."));
 ```
 
-Arguments configured on the component apply to every prompt. The `argument.*` options of an endpoint are added to them: the prompt declares the arguments of the component first, then its own, and an option set on the endpoint replaces the same option of the component (for example `argument.locale.required=true` makes a `locale` argument of the component required for this prompt only).
+**XML**
 
-A String route body becomes one MCP `user` message. A List route body becomes several messages, allowing a multi-turn prompt. List elements may be Strings (converted to `user` messages) or Maps containing `role` (`user` or `assistant`) and `content`. Content may be a String or an MCP content block, such as an image or embedded resource content object.
+```xml
+<route>
+  <from uri="ai-prompt:complaint?tags=shop&amp;title=Answer a complaint&amp;
+             description=Writes a letter to a customer who complains&amp;
+             argument.orderId.description=The number of the order&amp;
+             argument.orderId.required=true"/>
+  <setBody>
+    <simple>Look up order ${header.orderId}, and write a friendly letter to the customer. Offer a new delivery.</simple>
+  </setBody>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: ai-prompt:complaint
+      parameters:
+        tags: shop
+        title: Answer a complaint
+        description: Writes a letter to a customer who complains
+        argument.orderId.description: The number of the order
+        argument.orderId.required: true
+      steps:
+        - setBody:
+            expression:
+              simple:
+                expression: "Look up order ${header.orderId}, and write a friendly letter to the customer. Offer a new delivery."
+```
+
+```properties
+camel.server.mcp-enabled = true
+camel.server.mcp-tags = shop
+```
+
+In Claude Code, for example, the user types `/mcp_shop_complaint 42`. The model gets the text of the route. It can then call your [tools](ai-tool-component.md) to look up the order.
+
+-   Each argument is a header with a text. When one that is `required` is missing, the route does not start
+    
+-   The route can do more, such as read the order from the database, and put it into the text
+    
+-   A prompt without `tags` is never shown to clients
+    
+-   Arguments for all prompts can be set on the component
+    
+
+## More than One Message
+
+The body can also be a `List`. A text is a message of the user, and a `Map` can also be one of the `assistant`. So you can show the model how to answer:
+
+**Java**
 
 ```java
-from("ai-prompt:review_code?tags=developer&argument.language.required=true")
-    .process(exchange -> {
-        String language = exchange.getMessage().getHeader("language", String.class);
-        exchange.getMessage().setBody(List.of(
-            "Review this " + language + " code for correctness and security.",
-            Map.of("role", "assistant", "content", "I will focus on correctness, security and maintainability."),
-            Map.of("role", "user", "content", "Return findings ordered by severity.")
-        ));
-    });
+from("ai-prompt:review?tags=shop&description=Checks a product text"
+    + "&argument.text.required=true")
+    .setBody().groovy("[\n  'Check this text: The lamp is good.',\n  [role: 'assistant', content: 'Too short. Tell what makes it good.'],\n  [role: 'user', content: 'Check this text: ' + headers.text]\n]");
 ```
 
-## Tags and exposure
+**XML**
 
-Tags group prompts so an MCP server can select which prompts to expose. A prompt without tags is placed in a default pool and is not exposed to remote clients. Configure `camel.server.mcp-tags` to select prompt routes alongside `ai-tool` and `ai-resource` routes.
+```xml
+<route>
+  <from uri="ai-prompt:review?tags=shop&amp;
+             description=Checks a product text&amp;
+             argument.text.required=true"/>
+  <setBody>
+    <groovy>[
+  'Check this text: The lamp is good.',
+  [role: 'assistant', content: 'Too short. Tell what makes it good.'],
+  [role: 'user', content: 'Check this text: ' + headers.text]
+]</groovy>
+  </setBody>
+</route>
+```
 
-## Lifecycle and errors
+**YAML**
 
-A prompt is registered when its route starts or resumes and removed when it stops or suspends. Supporting MCP engines notify clients with `notifications/prompts/list_changed` when the prompt list changes.
+```yaml
+- route:
+    from:
+      uri: ai-prompt:review
+      parameters:
+        tags: shop
+        description: Checks a product text
+        argument.text.required: true
+      steps:
+        - setBody:
+            expression:
+              groovy:
+                expression: "[\n  'Check this text: The lamp is good.',\n  [role: 'assistant', content: 'Too short. Tell what makes it good.'],\n  [role: 'user', content: 'Check this text: ' + headers.text]\n]"
+```
 
-Missing required arguments are rejected before the route executes. Route exceptions are logged server-side and returned to remote MCP clients as a generic prompt execution error. The MCP server applies a per-prompt execution timeout; a timed-out route may continue running on its worker thread until it completes.
+## Good to Know
 
-## Security
-
-The messages returned by a prompt route are sent to the MCP client and placed in the model’s context as they are. When a route builds a prompt from data that outsiders can write, such as ticket comments, emails or documents, that data can contain instructions aimed at the model (prompt injection). Camel does not filter or mark such content. Include only data from sources you trust, or clearly mark untrusted content in the prompt, for example by placing it in its own delimited block and telling the model to treat it as data.
-
-When the [MCP server](others/mcp-server.md) of Camel Main or Camel JBang serves a prompt to an authenticated MCP client, the route receives the caller as exchange properties, as an `ai-tool` route does: `CamelAiToolSecurityPrincipalName` (the caller name), `CamelAiToolSecurityPrincipalRoles` (the caller roles, when the token carries them), `CamelMcpSecurityPrincipal` (the raw principal) and, with OAuth, `CamelMcpOAuthSubject`, `CamelMcpOAuthScopes` and `CamelMcpOAuthClaims` of the validated token. A route that builds a prompt from data of the caller checks these properties first, and throws an exception to refuse; the client then receives a generic prompt error. Take the caller from these properties only, never from the arguments, which are headers set by the client. Without an authenticated caller, as over stdio, the properties are not set. The prompt has no `allowedRoles` or `authorizationPolicy` option.
+-   When the client has logged in, the exchange properties `CamelAiToolSecurityPrincipalName` and `CamelAiToolSecurityPrincipalRoles` tell who it is. Look only there, and never at a value of the client. To refuse, throw an exception. See [Who Is the Caller](others/mcp-server-security.md#_who_is_the_caller)
+    
+-   When the route fails, the client gets a general error. The reason is in your log
+    
+-   After 20 seconds, the client gets an error. Change it with `camel.server.mcp-prompt-timeout`
+    
+-   When the route starts or stops, connected clients are told that the list has changed
+    
+-   Text from outside, such as a mail, can try to give the model orders. Put it between clear marks, and tell the model that it is only data
+    
 
 ## Configuring Options
 

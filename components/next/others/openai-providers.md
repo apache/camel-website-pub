@@ -15,6 +15,7 @@ Because the component speaks the OpenAI API, you do not need a separate componen
 | Provider | `baseUrl` | Notes |
 | --- | --- | --- |
 | OpenAI | `[https://api.openai.com/v1](https://api.openai.com/v1)` | Default; `baseUrl` can be omitted |
+| Azure OpenAI | `[https://NAME.openai.azure.com/openai/v1](https://NAME.openai.azure.com/openai/v1)` | The model is the name of your deployment. Set `apiKey`, or `oauthProfile` for Entra ID, see [OAuth](../openai-component.md#_oauth_authentication) |
 | OpenRouter | `[https://openrouter.ai/api/v1](https://openrouter.ai/api/v1)` | Multi-model gateway with provider routing and fallbacks |
 | Ollama | `[http://127.0.0.1:11434/v1](http://127.0.0.1:11434/v1)` | Local LLM server |
 | LM Studio | `[http://127.0.0.1:1234/v1](http://127.0.0.1:1234/v1)` | Local model runner |
@@ -143,7 +144,7 @@ vllm-mlx serve mlx-community/Qwen2.5-7B-Instruct-4bit --port 8000
 from("direct:chat")
     .to("openai:chat-completion?baseUrl=https://openrouter.ai/api/v1"
         + "&apiKey={{openrouter.api.key}}"
-        + "&model=anthropic/claude-sonnet-4-20250514");
+        + "&model=anthropic/claude-sonnet-5.6");
 ```
 
 **XML**
@@ -151,7 +152,7 @@ from("direct:chat")
 ```xml
 <route>
   <from uri="direct:chat"/>
-  <to uri="openai:chat-completion?baseUrl=https://openrouter.ai/api/v1&amp;apiKey={{openrouter.api.key}}&amp;model=anthropic/claude-sonnet-4-20250514"/>
+  <to uri="openai:chat-completion?baseUrl=https://openrouter.ai/api/v1&amp;apiKey={{openrouter.api.key}}&amp;model=anthropic/claude-sonnet-5.6"/>
 </route>
 ```
 
@@ -167,7 +168,7 @@ from("direct:chat")
             parameters:
               baseUrl: https://openrouter.ai/api/v1
               apiKey: "{{openrouter.api.key}}"
-              model: anthropic/claude-sonnet-4-20250514
+              model: anthropic/claude-sonnet-5.6
 ```
 
 #### Provider Routing
@@ -181,12 +182,11 @@ steps:
       parameters:
         baseUrl: https://openrouter.ai/api/v1
         apiKey: "{{openrouter.api.key}}"
-        model: anthropic/claude-sonnet-4-20250514
+        model: anthropic/claude-sonnet-5.6
         additionalBodyProperty.provider: '{"order":["anthropic","google"],"allow_fallbacks":false}'
 ```
 
-> **Note**
-> OpenRouter’s optional attribution headers (`HTTP-Referer` and `X-Title`, which identify your app on the OpenRouter rankings) are sent as HTTP request headers, not body properties. The component does not currently expose a way to set custom HTTP request headers, so they cannot be configured today. They are optional and do not affect chat completions.
+To show the name of your application in the rankings of OpenRouter, send its optional HTTP headers with `additionalHeader.X-Title=My Application` and `additionalHeader.HTTP-Referer=https://example.com`.
 
 ### Limiting the Answer Length
 

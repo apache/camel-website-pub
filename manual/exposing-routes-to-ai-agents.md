@@ -252,7 +252,7 @@ The [A2A](../components/4.22.x/a2a-component.md) component speaks the [Agent2Age
                 expression: "You asked: ${body}"
 ```
 
-`validateAuth: false` is for a local test only. An agent on a network declares its security schemes in an agent card file and checks the callers with `apiKey`, `bearerToken` or `oauthProfile`; see the [A2A Consumer Guide](../components/4.22.x/others/a2a-consumer.md). Several agents are coordinated with the patterns you already know, such as `split`, `aggregate` and retries.
+`validateAuth: false` is for a local test only. An agent on a network declares its security schemes in an agent card file and checks the callers with `apiKey`, `bearerToken` or `oauthProfile`; see the [Be an Agent](../components/4.22.x/others/a2a-consumer.md). Several agents are coordinated with the patterns you already know, such as `split`, `aggregate` and retries.
 
 ## Tools for the agents of the integration
 

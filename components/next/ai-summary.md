@@ -2,33 +2,54 @@
 
 > For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
 
-The Camel AI components are a group of components for applying Apache Camel to various AI-related technologies.
+With these components, a route can ask a model, let a model call your routes, and search your own texts by their meaning. The [LLM Integration Guide](ai-llm-integration-guide.md) shows the steps with examples. This page helps you to choose.
 
-## Getting started with LLMs
+## Ask a Model
 
-New to Camel AI? Start with the [LLM Integration Guide](ai-llm-integration-guide.md) — it explains when to use [LLM (OpenAI-compatible)](openai-component.md) vs [LangChain4j Chat](langchain4j-chat-component.md), structured JSON extraction, streaming to browsers, dynamic prompts, and prompt management patterns.
-
-## Choosing the Right AI Component
-
-Camel offers two main paths for integrating Large Language Models (LLMs) into routes:
-
--   **[LLM (OpenAI-compatible)](openai-component.md)** — uses the `llm:` URI scheme (with `openai:` as a backward-compatible alias) to talk to OpenAI and any OpenAI-compatible API (OpenRouter, Ollama, vLLM, LM Studio). Native support for streaming, structured output (`outputClass` / `jsonSchema`), MCP tool calling, conversation memory, and the Responses API. Best when you are committed to the OpenAI ecosystem or using an OpenAI-compatible gateway.
-    
--   **[LangChain4j Chat](langchain4j-chat-component.md)** — abstracts through [LangChain4j](https://github.com/langchain4j/langchain4j) so you can switch LLM providers (OpenAI, Anthropic, Google Gemini, Mistral, Ollama, and others) by swapping a dependency. Also provides prompt templates with variables, RAG integration via the Content Enricher pattern, and multi-message conversation history.
-    
-
-  
-| Need | camel-openai | camel-langchain4j-chat |
-| --- | --- | --- |
-| OpenAI or compatible API (OpenRouter, Ollama, vLLM) | Yes | Via LangChain4j provider |
-| Switch providers without code changes | No (OpenAI-compatible only) | Yes |
-| Streaming responses | Yes | Manual (via `StreamingChatModel`) |
-| Structured output (JSON schema) | Yes (`outputClass`, `jsonSchema`) | Yes (`jsonSchema`, `responseFormat`) |
-| Prompt templates with variables | No (use Simple expressions) | Yes (built-in \`{{variable}}\` syntax) |
-| RAG pipelines | Manual | Yes (with `LangChain4jRagAggregatorStrategy`) |
-| Embeddings | Yes | Via [langchain4j-embeddingstore](langchain4j-embeddingstore-component.md) |
+ 
+| You have | Use |
+| --- | --- |
+| OpenAI, or a server with the same API, such as Ollama, vLLM or OpenRouter | [OpenAI](openai-component.md). It has streaming, JSON, tools, memory, pictures and audio |
+| Another provider, such as Anthropic or Gemini | [LangChain4j Agent](langchain4j-agent-component.md) with tools and memory, or [LangChain4j Chat](langchain4j-chat-component.md) for single questions |
+| A Spring Boot application with Spring AI | [Spring AI Chat](spring-ai-chat-component.md) |
+| Amazon Bedrock | [AWS Bedrock](aws-bedrock-component.md) |
+| Google Cloud | [Google Vertex AI](google-vertexai-component.md) |
+| IBM watsonx.ai | [IBM watsonx.ai](ibm-watsonx-ai-component.md) |
+| A model that runs inside your application | [Deep Java Library](djl-component.md), or [Hugging Face](huggingface-component.md) with Python |
 > **Tip**
-> If you already use an OpenAI-compatible API and want the richest feature set (streaming, MCP, structured output), start with `camel-openai`. If multi-provider flexibility is a hard requirement, use `camel-langchain4j-chat`. Both can coexist in the same project. For end-to-end pipeline examples, see the [LLM Integration Guide](ai-llm-integration-guide.md).
+> When more than one fits, begin with OpenAI. Many providers have an address with the same API, so you can change the model later.
+
+## Let a Model Use Camel
+
+ 
+| You want | Use |
+| --- | --- |
+| The model calls your routes | [AI Tool](ai-tool-component.md), together with OpenAI, LangChain4j Agent or Spring AI Chat |
+| Claude, an IDE or another AI application calls your routes | [MCP Server](others/mcp-server.md), also with [AI Resource](ai-resource-component.md) and [AI Prompt](ai-prompt-component.md) |
+| Your route is an agent for other agents, or calls one | [A2A](a2a-component.md) |
+| Check what goes to the model, and what comes back | [AI Guardrail](ai-guardrail-component.md) |
+| See the calls, tokens and costs | [AI Observability](others/ai-observability.md) |
+
+## Search Your Own Texts
+
+ 
+| You want | Use |
+| --- | --- |
+| Get the text out of PDF and Word files | [Docling](docling-component.md) |
+| Store texts, and search them by their meaning | With LangChain4j: [Ingest](langchain4j-ingest-component.md) and [Embedding Store](langchain4j-embeddingstore-component.md). With Spring AI: [Vector Store](spring-ai-vector-store-component.md) |
+| Work with a vector database directly | [PgVector](pgvector-component.md), [Qdrant](qdrant-component.md), [Pinecone](pinecone-component.md), [Milvus](milvus-component.md), [Weaviate](weaviate-component.md), [Neo4j](neo4j-component.md) |
+| Only compute the vectors | [OpenAI](openai-component.md), [LangChain4j Embeddings](langchain4j-embeddings-component.md) or [Spring AI Embeddings](spring-ai-embeddings-component.md) |
+| Search the web | [LangChain4j Web Search](langchain4j-web-search-component.md) |
+
+## Decide and Predict
+
+ 
+| You want | Use |
+| --- | --- |
+| A condition in a route that asks for the meaning, such as "is this a complaint" | [Semantic](languages/semantic-language.md) |
+| A yes or no, a choice or a score from a model | [TypeSafe AI](typesafe-ai-component.md) |
+| Ask a model on a model server | [TensorFlow Serving](tensorflow-serving-component.md) or [KServe](kserve-component.md) |
+| A chat bot with fixed rules | [ChatScript](chatscript-component.md) |
 
 ## AI components
 
@@ -144,6 +165,6 @@ Run inference on the models of a TensorFlow Serving model server over gRPC, and 
 
 Ask the TypeSafe AI decision API yes/no, choice and score questions about text or JSON data.
 
-[weaviate](weaviate-component.md)
+[Weaviate](weaviate-component.md)
 
 Create and delete collections, and create, update, delete, fetch, search and count objects in a Weaviate vector database.

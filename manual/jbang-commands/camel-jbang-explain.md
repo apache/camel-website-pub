@@ -24,7 +24,7 @@ camel explain [options] <files>...
 ```bash
 camel explain hello.java
 camel explain hello.yaml --format=markdown
-camel explain hello.java --model=gpt-4
+camel explain hello.java --model=gpt-6-luna
 camel explain hello.yaml --api-type=anthropic
 ```
 

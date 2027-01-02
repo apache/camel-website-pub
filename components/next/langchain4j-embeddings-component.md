@@ -2,7 +2,7 @@
 
 > For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
 
-The LangChain4j embeddings component provides support for compute embeddings using [LangChain4j](https://docs.langchain4j.dev/) embeddings.
+Turn a text into numbers, its _vector_. Texts that mean the same have vectors that are close to each other. So you can find a text by its meaning, and not only by its words.
 
 -   **Category**: AI
 -   **Use it as**: Producer only (`to`)
@@ -46,478 +46,246 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## URI format
-
-```
-langchain4j-embeddings:embeddingId[?options]
-```
-
 Jump to: [Endpoint Options](#_generated_endpoint) (11) | [Component Options](#_generated_component) (12) | [Message Headers](#_generated_headers) (11) | [Message Body](#_generated_body)
 
-Where **embeddingId** can be any string to uniquely identify the endpoint
+## Example
 
-## Usage
-
-### Configuring the model by provider
-
-The embedding model can be declared by its provider and the options every provider has, without a bean of the provider’s model class (since Camel 4.23). In `application.properties`, for every endpoint of the component:
-
-```properties
-camel.component.langchain4j-embeddings.provider = ollama
-camel.component.langchain4j-embeddings.model-name = nomic-embed-text
-camel.component.langchain4j-embeddings.base-url = http://localhost:11434
-```
-
-Or on the endpoint, where `model.` prefixes a provider-specific option of the model’s builder:
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - to:
-            uri: langchain4j-embeddings:documents
-            parameters:
-              provider: openai
-              apiKey: "{{openai.api.key}}"
-              modelName: text-embedding-3-small
-              timeout: 30s
-```
-
-The provider is one of `ollama`, `openai`, `anthropic`, `azure-openai`, `mistral`, `gemini`, `vertex-ai`, `github`, `hugging-face`, `bedrock`; a provider not in the list is set as `customProvider`, the fully qualified class name of its LangChain4j embedding model class (any `EmbeddingModel` class with a `builder()`, such as `dev.langchain4j.model.jlama.JlamaEmbeddingModel`). The LangChain4j module of the provider (`dev.langchain4j:langchain4j-ollama`, `dev.langchain4j:langchain4j-open-ai`, …​) must be on the classpath; Camel JBang downloads it for the listed providers. Ollama, LocalAI, vLLM, LM Studio and the other servers that speak the OpenAI API can also be used through `provider: openai` with their `baseUrl`, which needs no module of their own. The `anthropic` provider has no embedding model. The common options are `modelName`, `baseUrl`, `apiKey`, `temperature` and `timeout` (embedding models have no `temperature`), set under the name the provider’s builder uses for them (`apiKey` is the access token of Hugging Face, `modelName` the deployment name of Azure OpenAI); an option the provider does not have (an `apiKey` for Ollama), or a `model.` property its builder does not have, is an error naming what the builder accepts.
-
-Endpoints with the same provider options share one model instance. The provider is ignored when a model bean is configured (`embeddingModel`).
-
-### Using Embedding Models
-
-The Camel LangChain4j embeddings component provides support for generating embeddings using various embedding models supported by [LangChain4j](https://docs.langchain4j.dev/).
-
-#### Integrating with specific Embedding Model
-
-##### Using LangChain4j Spring Boot Starters (Recommended for Spring Boot)
-
-When using Camel with Spring Boot, you can leverage LangChain4j’s Spring Boot starters for automatic configuration of embedding models.
-
-Add the dependency for LangChain4j OpenAI Spring Boot starter:
-
-pom.xml
-
-```xml
-<dependency>
-    <groupId>dev.langchain4j</groupId>
-    <artifactId>langchain4j-open-ai-spring-boot-starter</artifactId>
-    <version>1.10.0</version>
-    <!-- use the same version as your LangChain4j version -->
-</dependency>
-```
-
-Configure the OpenAI Embedding Model in `application.properties` or `application.yml`:
-
-application.properties
-
-```properties
-langchain4j.open-ai.embedding-model.api-key=${OPENAI_API_KEY}
-langchain4j.open-ai.embedding-model.model-name=text-embedding-ada-002
-```
-
-application.yml
-
-```yaml
-langchain4j:
-  open-ai:
-    embedding-model:
-      api-key: ${OPENAI_API_KEY}
-      model-name: text-embedding-ada-002
-```
-
-The `EmbeddingModel` bean will be automatically configured and available in the Spring context. Use it in your Camel routes:
+The body is the text. It stays as it is, and the vector is in a header:
 
 **Java**
 
 ```java
-from("direct:embeddings")
-    .to("langchain4j-embeddings:test?embeddingModel=#embeddingModel");
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:embeddings
-      steps:
-        - to:
-            uri: langchain4j-embeddings:test
-            parameters:
-              embeddingModel: "#embeddingModel"
+from("direct:embed")
+    .to("langchain4j-embeddings:docs")
+    .log("${body} has ${header.CamelLangChain4jEmbeddingsVector.length} numbers");
 ```
 
 **XML**
 
 ```xml
 <route>
-  <from uri="direct:embeddings"/>
-  <to uri="langchain4j-embeddings:test?embeddingModel=#embeddingModel"/>
+  <from uri="direct:embed"/>
+  <to uri="langchain4j-embeddings:docs"/>
+  <log message="${body} has ${header.CamelLangChain4jEmbeddingsVector.length} numbers"/>
 </route>
 ```
 
-> **Note**
-> LangChain4j Spring Boot starters provide auto-configuration for various embedding model providers including:
->
-> -   `langchain4j-open-ai-spring-boot-starter` - OpenAI embeddings
->     
-> -   `langchain4j-azure-open-ai-spring-boot-starter` - Azure OpenAI embeddings
->     
-> -   `langchain4j-ollama-spring-boot-starter` - Ollama embeddings
->     
-> -   `langchain4j-hugging-face-spring-boot-starter` - Hugging Face embeddings
->     
-> -   `langchain4j-vertex-ai-spring-boot-starter` - Google Vertex AI embeddings
->     
->
-> For a complete list of available starters and their configuration options, refer to the [LangChain4j Spring Boot Integration documentation](https://docs.langchain4j.dev/tutorials/spring-boot-integration).
-
-##### Manual Configuration (Alternative)
-
-Alternatively, you can manually initialize the Embedding Model and add it to the Camel Registry:
-
-Add the dependency for LangChain4j OpenAI support:
-
-pom.xml
-
-```xml
-<dependency>
-    <groupId>dev.langchain4j</groupId>
-    <artifactId>langchain4j-open-ai</artifactId>
-    <version>1.10.0</version>
-    <!-- use the same version as your LangChain4j version -->
-</dependency>
-```
-
-Initialize the OpenAI Embedding Model:
-
-_Java-only: programmatic EmbeddingModel initialization and registry binding_
-
-```java
-EmbeddingModel embeddingModel = OpenAiEmbeddingModel.builder()
-    .apiKey(openApiKey)
-    .modelName("text-embedding-ada-002")
-    .build();
-context.getRegistry().bind("myEmbeddingModel", embeddingModel);
-```
-
-Use the model in the Camel LangChain4j Embeddings Producer:
-
-**Java**
-
-```java
-from("direct:embeddings")
-    .to("langchain4j-embeddings:test?embeddingModel=#myEmbeddingModel");
-```
-
 **YAML**
 
 ```yaml
 - route:
     from:
-      uri: direct:embeddings
+      uri: direct:embed
       steps:
         - to:
-            uri: langchain4j-embeddings:test
-            parameters:
-              embeddingModel: "#myEmbeddingModel"
+            uri: langchain4j-embeddings:docs
+        - log:
+            message: "${body} has ${header.CamelLangChain4jEmbeddingsVector.length} numbers"
 ```
 
-### The text to embed
+Set the model in `application.properties`. This one is free and runs on your own machine, after `ollama pull all-minilm`:
 
-The body is the text to embed: a `String` or a LangChain4j `TextSegment`. Bytes, a stream and a file (such as the body of a `file` consumer) are read as text, so a `from("file:…​")` route needs no `convertBodyTo(String.class)`. So is any other value Camel converts to its text, such as a `char[]`, a `ByteBuffer`, a Netty `ByteBuf`, a number, or a type with its own type converter to `String`. A `UUID`, a `URI`, a `URL`, a `java.time` value or a `Date` is also embedded, as its `toString()` is its text. A non-empty `List` of them is embedded in one batch. A `Chunk` of [Docling](docling-component.md) is embedded with its metadata, see [Docling chunks](#_docling_chunks).
+```properties
+camel.component.langchain4j-embeddings.provider = ollama
+camel.component.langchain4j-embeddings.model-name = all-minilm
+camel.component.langchain4j-embeddings.base-url = http://localhost:11434
+```
 
-Any other body, or element of a `List` body, such as a `Map` or a POJO, fails the exchange with an `InvalidPayloadException` instead of being embedded as its `toString()`, since that is all Camel reads of it. The rule is the text itself: a value fails when the text Camel gives for it is no more than its `toString()`. Marshal such a body first, to JSON, say, or, when its `toString()` is the text to embed, convert it with `convertBodyTo(String.class)`. No body fails too.
+The name in the path of the URI, `docs` here, is free. It tells your endpoints apart.
 
-The body is kept. A single text sets the `CamelLangChain4jEmbeddingsEmbedding`, `CamelLangChain4jEmbeddingsVector` and `CamelLangChain4jEmbeddingsTextSegment` headers, and a `List` the `CamelLangChain4jEmbeddingsEmbeddings` and `CamelLangChain4jEmbeddingsTextSegments` headers. Each call removes the headers of an earlier call on the same exchange, so a single text after a batch is not stored as the old batch by a later embedding store `ADD`. The exchange fails if the model returns a different number of embeddings than the number of input segments.
+## Store the Vector, and Search
 
-### Docling chunks
+The next step stores the vector in a database, or searches with it. Each of these pages starts with an example for both:
 
-The `CHUNK_HYBRID` and `CHUNK_HIERARCHICAL` operations of the [Docling](docling-component.md) component split a document into chunks (`ai.docling.serve.api.chunk.response.Chunk`): a `ChunkDocumentResponse` body, or the `List` of its chunks with `contentInBody=true`. This component maps a chunk to a LangChain4j `TextSegment`, so that the file name, the page numbers and the headings of each chunk go with its text into the embedding store:
+ 
+| Component | When to use it |
+| --- | --- |
+| [LangChain4j Embedding Store](langchain4j-embeddingstore-component.md) | The easiest one. The routes are the same for all databases, and a search takes a lowest score |
+| [LangChain4j Ingest](langchain4j-ingest-component.md) | You have long documents. It cuts them, makes the vectors and stores them in one step |
+| [PGVector](pgvector-component.md) | You have PostgreSQL already |
+| [Qdrant](qdrant-component.md), [Milvus](milvus-component.md), [Weaviate](weaviate-component.md), [Pinecone](pinecone-component.md), [Neo4j](neo4j-component.md) | You need the special features of this database |
+> **Important**
+> Store and search with the same model. The vectors of two models do not fit together. When you change the model, store all texts again.
 
--   A `Chunk` body, or a `List` of `Chunk` body, is embedded as is: a type converter maps each chunk.
-    
--   The `langchain4j-embeddings:docling-chunks` data type transformer maps the chunks of a `ChunkDocumentResponse` or of a `List` of `Chunk` to a `List` of `TextSegment`, in their order, and a `Chunk` to a `TextSegment`. Use it for the default body of the chunking operations, or to give the segments to another step, such as an `ADD` of the [LangChain4j Embedding Store](langchain4j-embeddingstore-component.md) component that embeds them itself.
-    
+## Choose the Model
 
-The text of a segment is the text of the chunk as Docling gives it (`Chunk.getText()`), not its raw text. Its metadata has these keys, without the ones whose value is absent:
+Name the provider and the model. For OpenAI, for example:
+
+```properties
+camel.component.langchain4j-embeddings.provider = openai
+camel.component.langchain4j-embeddings.model-name = text-embedding-3-small
+camel.component.langchain4j-embeddings.api-key = {{env:OPENAI_API_KEY}}
+```
+
+Each provider needs the module of LangChain4j as a dependency. The Camel CLI adds it for you.
 
   
-| Key | Type | Value |
+| `provider` | Dependency | Good to know |
 | --- | --- | --- |
-| `filename` | `String` | The file name of the source document. |
-| `chunk_index` | `Integer` | The zero-based index of the chunk in the document. |
-| `page_numbers` | `String` | The pages the chunk is on, as a JSON array in the order of the chunk, such as `[1,2]`. |
-| `headings` | `String` | The headings the chunk is under, as a JSON array in the order of the chunk, such as `["Report","Intro"]`. |
+| `ollama` | `dev.langchain4j:langchain4j-ollama` | Needs `baseUrl` |
+| `openai` | `dev.langchain4j:langchain4j-open-ai` | With `baseUrl`, also for other servers with the same API, such as vLLM and LM Studio |
+| `azure-openai` | `dev.langchain4j:langchain4j-azure-open-ai` | `modelName` is the name of your deployment |
+| `mistral` | `dev.langchain4j:langchain4j-mistral-ai` |  |
+| `gemini` | `dev.langchain4j:langchain4j-google-ai-gemini` |  |
+| `vertex-ai` | `dev.langchain4j:langchain4j-vertex-ai` |  |
+| `bedrock` | `dev.langchain4j:langchain4j-bedrock` | Uses the login of the AWS SDK, and no `apiKey` |
+| `hugging-face` | `dev.langchain4j:langchain4j-hugging-face` | `apiKey` is the access token |
+| `github` | `dev.langchain4j:langchain4j-github-models` | `apiKey` is the GitHub token |
 
-LangChain4j metadata takes no `List`, so the page numbers and the headings are JSON text. The captions, the number of tokens, the document items and the metadata map of the chunk are not mapped. A chunk without text fails the exchange, unless it is sent straight to this component and the application has its own type converter from `Chunk` to `String`: the chunk is then embedded as that text, without metadata. Use the transformer when such a chunk must fail.
+-   `anthropic` has no model for this
+    
+-   For another provider, set `customProvider` to the name of its LangChain4j class
+    
+-   Options that only one provider has begin with `model.`, such as `model.dimensions=512` for shorter vectors of OpenAI
+    
+-   An option that the provider does not know stops the route at the start, and the message says which ones it knows
+    
 
-The mapping uses the Docling API (`ai.docling:docling-serve-api`), which `camel-docling` brings: it is an optional dependency of this component, so a route without Docling does not get it. The type converter is loaded with this component when the Docling API is there. Camel JBang downloads the JARs of a route as it needs them: when it downloads `camel-docling` after this component, such as when a reload adds it, use the transformer, or start the integration again.
+Each model has its own size of the vectors, and the collection or table in the database must have the same:
 
-A document that docling-serve converted only in part gives no chunks (see the [document status](docling-component.md#_document_status) of the Docling component), and this component fails on an empty `List`: skip the embedding then, as below, or set `failOnPartialSuccess=true` on the Docling endpoint to fail such a document instead.
+  
+| Model | Provider | Size |
+| --- | --- | --- |
+| `all-minilm` | Ollama | 384 |
+| `nomic-embed-text` | Ollama | 768 |
+| `text-embedding-3-small` | OpenAI | 1,536 |
+| `text-embedding-3-large` | OpenAI | 3,072 |
+
+### Use a Bean
+
+When your application already has a bean of the type `EmbeddingModel`, Camel finds it by itself, and ignores the options for the provider. This is so with the [Spring Boot starters](https://docs.langchain4j.dev/tutorials/spring-boot-integration) of LangChain4j:
+
+```properties
+langchain4j.open-ai.embedding-model.api-key = ${OPENAI_API_KEY}
+langchain4j.open-ai.embedding-model.model-name = text-embedding-3-small
+```
+
+Without Spring Boot, make the bean yourself, for example to set an option that Camel does not have:
+
+_Java-only: bean of a LangChain4j model_
+
+```java
+@BindToRegistry
+public EmbeddingModel myModel() {
+    return OllamaEmbeddingModel.builder()
+        .baseUrl("http://localhost:11434")
+        .modelName("all-minilm")
+        .build();
+}
+```
+
+With more than one bean, name it in the option `embeddingModel=#myModel`.
+
+LangChain4j also has [models that run inside your application](https://docs.langchain4j.dev/integrations/embedding-models/in-process), so you need no server and no account. Add the dependency `dev.langchain4j:langchain4j-embeddings-all-minilm-l6-v2`, and the bean:
+
+```properties
+camel.beans.miniLm = #class:dev.langchain4j.model.embedding.onnx.allminilml6v2.AllMiniLmL6V2EmbeddingModel
+```
+
+This does not work with `camel run` yet, see [CAMEL-29155](https://issues.apache.org/jira/browse/CAMEL-29155).
+
+## What You Can Send, and What You Get
+
+ 
+| The body is | You get these headers |
+| --- | --- |
+| A text, a file, a stream, bytes, or a LangChain4j `TextSegment` | `CamelLangChain4jEmbeddingsEmbedding`, `CamelLangChain4jEmbeddingsVector` and `CamelLangChain4jEmbeddingsTextSegment` |
+| A list of them | `CamelLangChain4jEmbeddingsEmbeddings` and `CamelLangChain4jEmbeddingsTextSegments`, in the same order |
+
+-   **A list needs only one call**, and is much faster than one call for each text
+    
+-   A file is read as text. So a route from the [File](file-component.md) component works without another step. For a PDF or Word file, get the text first, with [Docling](docling-component.md) or [Tika](tika-component.md)
+    
+-   A `Map` or an object of your own fails with an `InvalidPayloadException`. Turn it into text first, such as with `marshal().json()`
+    
+-   A long text is a problem. Most models read only its first part, so cut it into pieces first
+    
+-   The next call removes the headers of this one
+    
+-   The headers for the tokens are only there when the provider reports them
+    
+
+## Embed the Pieces of a PDF
+
+The [Docling](docling-component.md) component reads PDF and Office files, and cuts them into pieces. The transformer `langchain4j-embeddings:docling-chunks` makes a list of texts from them, with the page numbers as metadata:
 
 **Java**
 
 ```java
-from("file:///data/documents?include=.*\\.pdf")
-    .setHeader("CamelDoclingInputFilePath", simple("${file:absolute.path}"))
+from("file:documents?include=.*[.]pdf&noop=true")
     .to("docling:CHUNK_HYBRID?useDoclingServe=true")
-    .transformDataType(new DataType("langchain4j-embeddings:docling-chunks"))
-    .filter(simple("${size()} > 0"))
-        .to("langchain4j-embeddings:embed")
-        .to("langchain4j-embeddingstore:myStore?action=ADD")
+    .transformDataType("langchain4j-embeddings:docling-chunks")
+    .filter(simple("${body.size} > 0"))
+        .to("langchain4j-embeddings:docs")
+        .to("langchain4j-embeddingstore:docs?action=ADD")
+        .log("Stored ${body.size} pieces of ${file:name}")
     .end();
 ```
 
+**XML**
+
+```xml
+<route>
+  <from uri="file:documents?include=.*[.]pdf&amp;noop=true"/>
+  <to uri="docling:CHUNK_HYBRID?useDoclingServe=true"/>
+  <transformDataType toType="langchain4j-embeddings:docling-chunks"/>
+  <filter>
+    <simple>${body.size} > 0</simple>
+    <to uri="langchain4j-embeddings:docs"/>
+    <to uri="langchain4j-embeddingstore:docs?action=ADD"/>
+    <log message="Stored ${body.size} pieces of ${file:name}"/>
+  </filter>
+</route>
+```
+
 **YAML**
 
 ```yaml
 - route:
     from:
-      uri: file:///data/documents
+      uri: file:documents
       parameters:
-        include: ".*\\.pdf"
+        include: .*[.]pdf
+        noop: true
       steps:
-        - setHeader:
-            name: CamelDoclingInputFilePath
-            expression:
-              simple:
-                expression: "${file:absolute.path}"
         - to:
             uri: docling:CHUNK_HYBRID
             parameters:
               useDoclingServe: true
         - transformDataType:
-            toType: "langchain4j-embeddings:docling-chunks"
+            toType: langchain4j-embeddings:docling-chunks
         - filter:
             expression:
               simple:
-                expression: "${size()} > 0"
+                expression: "${body.size} > 0"
             steps:
               - to:
-                  uri: langchain4j-embeddings:embed
+                  uri: langchain4j-embeddings:docs
               - to:
-                  uri: langchain4j-embeddingstore:myStore
+                  uri: langchain4j-embeddingstore:docs
                   parameters:
                     action: ADD
+              - log:
+                  message: "Stored ${body.size} pieces of ${file:name}"
 ```
 
-### Integration with Vector Stores
+`camel infra run docling` starts the server that this needs. When Docling can read a file only in part, there are no pieces, and the list is empty. The filter skips these files. Set `failOnPartialSuccess=true` to get an error.
 
-The LangChain4j Embeddings component works seamlessly with vector databases for RAG (Retrieval-Augmented Generation) workflows.
+The metadata of each piece:
 
-#### Using with Qdrant
+  
+| Name | Type | Value |
+| --- | --- | --- |
+| `filename` | Text | The name of the file |
+| `chunk_index` | Number | The place of the piece in the file, from 0 |
+| `page_numbers` | Text | The pages as JSON, such as `[1,2]` |
+| `headings` | Text | The headings above the piece as JSON, such as `["Report","Intro"]` |
 
-This example shows how to embed text and store it in Qdrant vector database:
+## When Something Goes Wrong
 
-**Java**
+When the model fails, the exchange property `CamelAiErrorCategory` says what kind of error it is: `RATE_LIMIT`, `SERVER_ERROR`, `VALIDATION`, `AUTH` or `UNKNOWN`. So your error handler can wait and try again only when this makes sense. This is the same for all AI components, see [LLM Integration Guide](ai-llm-integration-guide.md#_structured_error_exchange_properties).
 
-```java
-from("direct:store")
-    .to("langchain4j-embeddings:embed")
-    .setHeader(QdrantHeaders.ACTION).constant(QdrantAction.UPSERT)
-    .setHeader(QdrantHeaders.POINT_ID).constant(1)
-    .transformDataType(new DataType("qdrant:embeddings"))
-    .to("qdrant:myCollection");
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:store
-      steps:
-        - to:
-            uri: langchain4j-embeddings:embed
-        - setHeader:
-            name: CamelQdrantAction
-            expression:
-              constant:
-                expression: UPSERT
-        - setHeader:
-            name: CamelQdrantPointId
-            expression:
-              constant:
-                expression: "1"
-        - transformDataType:
-            toType: "qdrant:embeddings"
-        - to:
-            uri: qdrant:myCollection
-```
-
-#### Similarity Search for RAG
-
-Retrieve relevant content using similarity search:
-
-**Java**
-
-```java
-from("direct:search")
-    .to("langchain4j-embeddings:embed")
-    .transformDataType(new DataType("qdrant:embeddings"))
-    .setHeader(QdrantHeaders.ACTION, constant(QdrantAction.SIMILARITY_SEARCH))
-    .setHeader(QdrantHeaders.INCLUDE_PAYLOAD, constant(true))
-    .to("qdrant:myCollection")
-    .transformDataType(new DataType("qdrant:rag"));
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:search
-      steps:
-        - to:
-            uri: langchain4j-embeddings:embed
-        - transformDataType:
-            toType: "qdrant:embeddings"
-        - setHeader:
-            name: CamelQdrantAction
-            expression:
-              constant:
-                expression: SIMILARITY_SEARCH
-        - setHeader:
-            name: CamelQdrantWithPayload
-            expression:
-              constant:
-                expression: "true"
-        - to:
-            uri: qdrant:myCollection
-        - transformDataType:
-            toType: "qdrant:rag"
-```
-
-#### Using with PGVector
-
-This example shows how to embed text and store it in PostgreSQL with pgvector:
-
-**Java**
-
-```java
-from("direct:store")
-    .to("langchain4j-embeddings:embed")
-    .setHeader(PgVectorHeaders.ACTION).constant(PgVectorAction.UPSERT)
-    .transformDataType(new DataType("pgvector:embeddings"))
-    .to("pgvector:myCollection");
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:store
-      steps:
-        - to:
-            uri: langchain4j-embeddings:embed
-        - setHeader:
-            name: CamelPgVectorAction
-            expression:
-              constant:
-                expression: UPSERT
-        - transformDataType:
-            toType: "pgvector:embeddings"
-        - to:
-            uri: pgvector:myCollection
-```
-
-Similarity search with PGVector and RAG:
-
-**Java**
-
-```java
-from("direct:search")
-    .to("langchain4j-embeddings:embed")
-    .transformDataType(new DataType("pgvector:embeddings"))
-    .setHeader(PgVectorHeaders.ACTION, constant(PgVectorAction.SIMILARITY_SEARCH))
-    .to("pgvector:myCollection")
-    .transformDataType(new DataType("pgvector:rag"));
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:search
-      steps:
-        - to:
-            uri: langchain4j-embeddings:embed
-        - transformDataType:
-            toType: "pgvector:embeddings"
-        - setHeader:
-            name: CamelPgVectorAction
-            expression:
-              constant:
-                expression: SIMILARITY_SEARCH
-        - to:
-            uri: pgvector:myCollection
-        - transformDataType:
-            toType: "pgvector:rag"
-```
-
-#### Using with LangChain4j Embedding Store Component
-
-For a simpler integration, use the `langchain4j-embeddingstore` component which provides a unified interface:
-
-**Java**
-
-```java
-from("direct:store")
-    .to("langchain4j-embeddings:embed")
-    .to("langchain4j-embeddingstore:myStore?action=ADD");
-
-from("direct:search")
-    .to("langchain4j-embeddings:embed")
-    .to("langchain4j-embeddingstore:myStore?action=SEARCH&maxResults=5&returnTextContent=true");
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:store
-      steps:
-        - to:
-            uri: langchain4j-embeddings:embed
-        - to:
-            uri: langchain4j-embeddingstore:myStore
-            parameters:
-              action: ADD
-
-- route:
-    from:
-      uri: direct:search
-      steps:
-        - to:
-            uri: langchain4j-embeddings:embed
-        - to:
-            uri: langchain4j-embeddingstore:myStore
-            parameters:
-              action: SEARCH
-              maxResults: 5
-              returnTextContent: true
-```
-
-### Structured error exchange properties
-
-When a LangChain4j embeddings call fails, Camel sets structured metadata on the exchange **before** the model exception propagates. This works even when GenAI observability is disabled.
-
- 
-| Exchange property | Meaning |
-| --- | --- |
-| `CamelAiErrorCategory` | Coarse category derived from the LangChain4j exception: `RATE_LIMIT`, `SERVER_ERROR`, `VALIDATION`, `AUTH`, or `UNKNOWN` |
-| `CamelAiRetryAfterMillis` | Not populated for LangChain4j providers (OpenAI-only today) |
-
-Use categories when a route should branch on failure type without matching every LangChain4j exception class. See [LangChain4j Chat structured error properties](langchain4j-chat-component.md#_structured_error_exchange_properties) and [AI LLM integration guide](ai-llm-integration-guide.md#_structured_error_exchange_properties) for related detail.
+The option `timeout` is the longest time to wait for the model, such as `30s`.
 
 ## Configuring Options
 

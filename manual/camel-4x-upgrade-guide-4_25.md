@@ -7,10 +7,10 @@ This document is for helping you upgrade your Apache Camel application from Came
 > **Note**
 > [The Camel Upgrade Recipes project](https://github.com/apache/camel-upgrade-recipes/) provides automated assistance for some common migration tasks. Note that manual migration is still required. See the [documentation](camel-upgrade-recipes-tool.md) page for details.
 
-581 entries in this guide:
+584 entries in this guide:
 
--   205 Breaking
--   335 Behavior change
+-   206 Breaking
+-   337 Behavior change
 -   23 Deprecation
 -   18 Good to know
 
@@ -510,6 +510,34 @@ The operators of the `simple` language now work as they do in Groovy, Perl and P
 
 These are new, and were refused before: `==~` (the whole value matches a regular expression, the same as `regex`), a list in parentheses or brackets for `in` and `!in`, such as `in ('DK', 'SE')`, `in ['DK', 'SE']` or `in (-1, 0)`, with the values separated by commas, `is null` and `!is null`, and the words `and`, `or` and `not` for `&&`, `||` and `!`. The words are operators only in a predicate: in the name of a function, such as `${header.foo and bar}`, they are text, as before. `not in` is no longer deprecated.
 
+### camel-core - simple language: a name in brackets can be followed by a key
+
+Breaking
+
+`${header[order][id]}` now reads the key `id` of the header `order`, the same as `${header.order[id]}`. Before, it gave `null` also when the key was there, as all the text between the first and the last bracket was taken as the name of the header. This also applies to:
+
+-   quotes around the name or the key, such as `${header['order']['id']}`
+    
+-   an index or key at the end of a longer expression, such as `${header[order].lines[0]}`
+    
+-   variables and exchange properties, and the content of an attachment, such as `${attachment[my.list].content[0]}`
+    
+
+A route that relies on the `null`, for example in a `when`, may now take another branch. A key that is not in the `Map`, and a header that does not exist, still give `null`. An expression that cannot be evaluated now fails, the same as when the name is written with a dot:
+
+-   an index that is outside the list, such as `${header[order].lines[9]}`
+    
+-   a key of a value that is not a `Map` or a `List`, such as `${header[order][id]}` when the header is a text
+    
+-   a step after a key that is not there, such as `${header[order][unknown][id]}`, or a name that is neither a key nor a method, such as `${header[order].unknown[0]}`
+    
+-   a name from a function that gives `null`, such as `${header[${header.unknown}][id]}`
+    
+
+A header, variable or exchange property whose name has a `]` followed by a `[`, such as `order][id`, is now only found when the name is in quotes: `${header['order][id']}`. An attachment with such a name is no longer found.
+
+A name in brackets is also no longer cut at a bracket in the name: `${header['lines[0]'].size}` uses the header `lines[0]`. Before, it used the header `lines`. Without the quotes it gives `null`. In the same way, a `.` or `?` at the start of a name in brackets is now part of the name: `${header['.order'].size}` uses the header `.order`. Before, it used the header `order`.
+
 ### camel-core - simple language: arithmetic inside a function fails
 
 Breaking
@@ -577,6 +605,27 @@ So a route can no longer remove the `breadcrumbId` header to let the exchanges t
 The exchange property is listed with the other exchange properties, for example in a trace, and it is one more MDC key with `camel.mdc.customExchangeProperties=*`.
 
 None of this applies when breadcrumbs are disabled, which is the default: the breadcrumb is then only the header, as before.
+
+### camel-core - the next step is not called when stream caching of the message body fails
+
+Behavior change
+
+When stream caching of the message body fails, the exchange now fails with the `StreamCacheException` before the next step. This happens for example when the connection of an `InputStream` body is lost while it is read, or when a `SAXSource` body has XML that is not well-formed. Before, with the default error handler and no `onException` or redelivery, the next step was called with a body that may be partly read, and a failure of that step could replace the cause.
+
+-   The default error handler now logs this failure at `ERROR` level (`Failed delivery for …​`) and calls `onExceptionOccurred`, as for other failures. Before, it did neither.
+    
+-   A route with its own dead letter channel, `onException` or redeliveries works as before.
+    
+-   The `onCompletion` of the route still runs. The exception is when the first step of the route fails, such as when a route policy replaces the body that the route received: then an `onCompletion` only runs when it is that first step, and not after an `interceptFrom` or another `onCompletion`.
+    
+-   A `wireTap` is not called either, so the tapped route no longer gets the failed message. To audit failed messages, use `onCompletion` or `onException`.
+    
+-   A dead letter channel, an `onException` or a circuit breaker fallback of another route that the route calls (such as with `direct`) no longer handles this failure, as that route is not called. Add the error handling to the route where the failure happens. The same applies to the fallback of a circuit breaker with `inheritErrorHandler(true)`.
+    
+-   When the failure happens after the first step of the route, a step without an error handler of its own is still called, such as a `circuitBreaker` itself, a step inside a `doTry` or a `circuitBreaker`, a step with `inheritErrorHandler(false)`, or a step in a route with `noErrorHandler()`. The branches of a `multicast` are not called. When the body that the route receives cannot be cached, no step is called, see _a failure before the first step does not run any step_.
+    
+
+The same applies to a poison message of the `jms`, `activemq`, `activemq6`, `amqp`, `sjms` and `sjms2` consumers with `eagerLoadingOfProperties=true`: with the default error handler, the first step no longer gets the text of `eagerPoisonBody`, and the exchange fails with the cause. It already worked this way in Camel 4.23 and older. To process a poison message, use an `onException` or a dead letter channel in the route of the consumer. With `batching=true` nothing changes, as the exception is on the exchange in the list.
 
 ### camel-core - the startup error of a second consumer can name both routes and their source locations
 
@@ -2339,6 +2388,14 @@ A plain route pipeline with a second `file` producer (or a later step that reads
 
 An exchange copy made before the rename (for example with `multicast`, `wireTap`, or `aggregate`) still has the `CamelFileLocalWorkPath` header, so a `file` producer in that copy fails. When the `CamelFileLocalWorkPath` header names a local work file that no longer exists, the `file` producer now throws a `GenericFileOperationFailedException` naming the missing file instead of falling back to streaming the body and failing to read the missing file. A route that replaces the body with another `File` while keeping the `CamelFileLocalWorkPath` header used to write that file, and now gets this exception; remove the header when setting the new body (`removeHeader(Exchange.FILE_LOCAL_WORK_PATH)`).
 
+### camel-file - the download stream and the local work file are released without their message headers
+
+Behavior change
+
+The consumers that download files (`ftp`, `ftps`, `sftp`, `mina-sftp`, `azure-files` and `smb`) now always close the stream of `streamDownload=true`, and delete the local work file of `localWorkDirectory`, when the exchange is done. Before, the stream could stay open, and the local work file was left behind, when the message no longer had the header with the stream or the path of the file: after `removeHeaders("*")`, or with `pollEnrich` when the aggregation strategy returns the original exchange. With `ftp` and `ftps`, and `streamDownload=true`, the file could then also fail to be moved or deleted, and be consumed again.
+
+A route that relied on this to keep the local work file, by removing the `CamelFileLocalWorkPath` header, or with an aggregation strategy that only copies the body to the original exchange, must now copy the file, or write it with a `file` producer. To use the content after the exchange is done, convert the body in the route, for example with `convertBodyTo(byte[].class)`.
+
 ### camel-file - readLock=fileLock deletes orphaned marker files on startup
 
 Behavior change
@@ -2989,7 +3046,7 @@ A batch that always fails is now consumed again and again, and the consumer does
 
 Behavior change
 
-With `breakOnFirstError=true`, a failed record no longer closes the Kafka consumer and creates a new one. The same consumer seeks back to the last committed offset, waits `breakOnFirstErrorDelayMs` milliseconds (default 1000), and polls again. A partition with no committed offset is seeked to the first record of the poll, or to the first record of the failed batch when that batch started in an earlier poll. With `offsetRepository` or a resume strategy, the consumer seeks to the stored offset. If the seek-back cannot work out the position, the consumer reconnects. A partition with no committed offset then follows `autoOffsetReset`. The failed record is still consumed again, and a record that always fails is still retried. The consumer stays in the group, so a break does not trigger a rebalance. Set `breakOnFirstErrorDelayMs=0` to poll again at once. The delay must stay below `max.poll.interval.ms`.
+With `breakOnFirstError=true`, a failed record no longer closes the Kafka consumer and creates a new one. The same consumer seeks back to the last committed offset, waits `breakOnFirstErrorDelayMs` milliseconds (default 1000), and polls again. A partition with no committed offset is seeked to the first record of the poll, or to the first record of the failed batch when that batch started in an earlier poll. With `seekTo=BEGINNING` or `seekTo=END`, a committed offset that an earlier run left is not used when it would skip the failed record or replay the records that `seekTo` skipped. An offset that this run committed is used as without `seekTo`. With `offsetRepository` or a resume strategy, the consumer seeks to the stored offset. The failed record is still consumed again when its offset was not committed, and a record that always fails is still retried. If the seek-back cannot work out the position, the consumer reconnects and starts from the committed offset. A partition with no committed offset then follows `autoOffsetReset`. `seekTo` is not applied again, so the consumer can then start from a committed offset that an earlier run left, and skip the failed record. The consumer stays in the group, so a break does not trigger a rebalance. Set `breakOnFirstErrorDelayMs=0` to poll again at once. The delay must stay below `max.poll.interval.ms`.
 
 ### camel-kafka - clear() of the Kafka repositories works on a compacted topic
 
@@ -3015,7 +3072,7 @@ The bounded close calls `close(CloseOptions)` of the Kafka consumer. A consumer 
 
 Behavior change
 
-The `seekTo` option (`BEGINNING` or `END`) used to run on every partition assignment: when the consumer started, after a rebalance, and after a reconnect. `BEGINNING` then replayed the whole partition, and `END` skipped records. Now `seekTo` is applied when a partition is assigned after the route starts, until the first records of that partition have been polled. A later assignment of the same partition keeps the committed offset. If the partition moves to another consumer of the same route before that first poll, `seekTo` is applied again on the new owner.
+The `seekTo` option (`BEGINNING` or `END`) used to run on every partition assignment: when the consumer started, after a rebalance, and after a reconnect. `BEGINNING` then replayed the whole partition, and `END` skipped records. Now `seekTo` is applied when a partition is assigned after the route starts, until the first records of that partition have been polled. A later assignment of the same partition keeps the committed offset. If the partition moves to another consumer of the same route before that first poll, `seekTo` is applied again on the new owner. With `breakOnFirstError=true`, a failed record is still retried when `seekTo` started this run before or after an old committed offset.
 
 ### camel-kafka - the records of an Iterable body use the partition, key and timestamp of the message
 

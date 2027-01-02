@@ -1282,7 +1282,7 @@ Number of Camel components: 0 in 0 JAR artifacts (0 deprecated)
 | [Vert.x WebSocket](../../components/next/vertx-websocket-component.md) | camel-vertx-websocket-starter | Stable | 3.5 | Receive and send WebSocket messages with Vert.x, as a WebSocket server or as a client of a remote WebSocket server. |
 | [Wasm](../../components/next/wasm-component.md) | camel-wasm-starter | Experimental | 4.4 | Run Wasm programs (WASI Preview 1 command modules) with the message body as standard input. |
 | [Weather](../../components/next/weather-component.md) | camel-weather-starter | Stable | 2.12 | Query the current weather and weather forecasts from OpenWeatherMap. |
-| [weaviate](../../components/next/weaviate-component.md) | camel-weaviate-starter | Stable | 4.12 | Create and delete collections, and create, update, delete, fetch, search and count objects in a Weaviate vector database. |
+| [Weaviate](../../components/next/weaviate-component.md) | camel-weaviate-starter | Stable | 4.12 | Create and delete collections, and create, update, delete, fetch, search and count objects in a Weaviate vector database. |
 | [Web3j Ethereum Blockchain](../../components/next/web3j-component.md) | camel-web3j-starter | Stable | 2.22 | Call the JSON-RPC API of an Ethereum node with web3j, and receive new blocks, transactions and logs from it. |
 | [Webhook](../../components/next/webhook-component.md) | camel-webhook-starter | Stable | 3.0 | Receive the push notifications of a webhook provider over HTTP for a Camel component that supports webhooks. |
 | [WhatsApp](../../components/next/whatsapp-component.md) | camel-whatsapp-starter | Stable | 3.19 | Send messages to WhatsApp, and receive its events in webhook mode. |
@@ -1432,9 +1432,11 @@ Number of miscellaneous extensions: 0 in 0 JAR artifacts (0 deprecated)
     
 | Extensions | Artifact | Support Level | Since | Description |
 | --- | --- | --- | --- | --- |
-| [A2A - Consumer Guide](../../components/next/others/a2a-consumer.md) | undefined-starter |  |  |  |
-| [A2A - Producer Guide](../../components/next/others/a2a-producer.md) | undefined-starter |  |  |  |
+| [A2A - Be an Agent](../../components/next/others/a2a-consumer.md) | undefined-starter |  |  |  |
+| [A2A - Call an Agent](../../components/next/others/a2a-producer.md) | undefined-starter |  |  |  |
+| [A2A - Reference](../../components/next/others/a2a-reference.md) | undefined-starter |  |  |  |
 | [AI Observability](../../components/next/others/ai-observability.md) | camel-ai-observability-starter | Preview | 4.23 | GenAI observability support for Camel AI components (OpenTelemetry and Micrometer) |
+| [AI Tool - Security](../../components/next/others/ai-tool-security.md) | undefined-starter |  |  |  |
 | [Attachments](../../components/next/others/attachments.md) | camel-attachments-starter | Stable | 3.0 | Attachments (Jakarta Activation DataHandler) on Camel messages, as used by the mail, CXF and HTTP components, and the attachment functions of the simple language |
 | [AWS Bedrock - Conversations and Tools](../../components/next/others/aws-bedrock-examples.md) | undefined-starter |  |  | A chat that remembers the earlier messages, and a model that calls your Java code, with the Converse API of Amazon Bedrock. |
 | [AWS Bedrock - Requests in the Format of a Model](../../components/next/others/aws-bedrock-models.md) | undefined-starter |  |  | The JSON requests and the answers of Claude, Amazon Nova, Llama, Mistral, Titan, Cohere and Stable Image with the invoke operations of the Camel AWS Bedrock component. |
@@ -1459,9 +1461,10 @@ Number of miscellaneous extensions: 0 in 0 JAR artifacts (0 deprecated)
 | [CXF Transport](../../components/next/others/cxf-transport.md) | camel-cxf-transport-starter | Stable | 2.8 | Camel Transport for Apache CXF |
 | [Debug](../../components/next/others/debug.md) | camel-debug-starter | Stable | 3.15 | Turn on the Camel debugger at startup and expose it over JMX, so IDEs such as IntelliJ IDEA, Eclipse and VS Code can debug routes, for development only |
 | [Diagram](../../components/next/others/diagram.md) | camel-diagram-starter | Stable | 4.21 | Render routes as diagrams, as PNG images or ASCII art text, for the Camel API, the Camel CLI and a developer console |
-| [Docling - Asynchronous Processing](../../components/next/others/docling-async-processing.md) | undefined-starter |  |  |  |
-| [Docling - Batch Processing](../../components/next/others/docling-batch-processing.md) | undefined-starter |  |  |  |
-| [Docling - Using Docling-Serve API](../../components/next/others/docling-serve.md) | undefined-starter |  |  |  |
+| [Docling - Command Line](../../components/next/others/docling-cli.md) | undefined-starter |  |  |  |
+| [Docling - Large Documents](../../components/next/others/docling-async-processing.md) | undefined-starter |  |  |  |
+| [Docling - Many Documents at Once](../../components/next/others/docling-batch-processing.md) | undefined-starter |  |  |  |
+| [Docling - Server](../../components/next/others/docling-serve.md) | undefined-starter |  |  |  |
 | [DSL](../../components/next/others/dsl.md) | undefined-starter |  |  | The Camel components that load routes from files in the supported DSLs, such as Java, XML and YAML. |
 | [DSL Modeline](../../components/next/others/dsl-modeline.md) | camel-dsl-modeline-starter | Stable-deprecated | 3.16 | Read the JBang //DEPS comment lines of route source files, so the Camel CLI adds these dependencies when it runs the routes |
 | [File - Charsets](../../components/next/others/file-charset.md) | undefined-starter |  |  |  |
@@ -1502,9 +1505,9 @@ Number of miscellaneous extensions: 0 in 0 JAR artifacts (0 deprecated)
 | [Keycloak Consumer Operations](../../components/next/others/keycloak-consumer.md) | undefined-starter |  |  |  |
 | [Keycloak Producer Operations](../../components/next/others/keycloak-producer.md) | undefined-starter |  |  |  |
 | [Keycloak Security Policies](../../components/next/others/keycloak-security.md) | undefined-starter |  |  |  |
-| [LangChain4j Agent - Input and Output Guardrails](../../components/next/others/langchain4j-agent-guardrails.md) | undefined-starter |  |  |  |
-| [LangChain4j Agent - MCP Tools Integration](../../components/next/others/langchain4j-agent-mcp.md) | undefined-starter |  |  |  |
-| [LangChain4j Agent - Multimodal Content Support](../../components/next/others/langchain4j-agent-multimodal.md) | undefined-starter |  |  |  |
+| [LangChain4j Agent - Files, Pictures and Audio](../../components/next/others/langchain4j-agent-multimodal.md) | undefined-starter |  |  |  |
+| [LangChain4j Agent - Guardrails](../../components/next/others/langchain4j-agent-guardrails.md) | undefined-starter |  |  |  |
+| [LangChain4j Agent - MCP Servers as Tools](../../components/next/others/langchain4j-agent-mcp.md) | undefined-starter |  |  |  |
 | [LangChain4j Chunker](../../components/next/others/langchain4j-chunker.md) | camel-langchain4j-chunker-starter | Preview | 4.25 | Chunk a text or a document (such as a PDF or an Office file) into segments for embedding and retrieval-augmented generation (RAG), with the document splitters and parsers of LangChain4j |
 | [LangChain4j Content Retriever](../../components/next/others/langchain4j-content-retriever.md) | camel-langchain4j-core-starter | Preview | 4.24 | Use Camel routes as LangChain4j content retrievers for retrieval-augmented generation |
 | [LangChain4j Tokenizer](../../components/next/others/langchain4j-tokenizer.md) | camel-langchain4j-tokenizer-starter | Preview-deprecated | 4.8 | Deprecated: use camel-langchain4j-chunker, which now contains the Tokenizer EIP implementation, and its Chunk EIP |
@@ -1512,6 +1515,8 @@ Number of miscellaneous extensions: 0 in 0 JAR artifacts (0 deprecated)
 | [Mail Microsoft Oauth](../../components/next/others/mail-microsoft-oauth.md) | camel-mail-microsoft-oauth-starter | Stable | 3.18.4 | Camel Mail OAuth2 Authenticator for Microsoft Exchange Online |
 | [Main](../../components/next/others/main.md) | camel-main-starter | Stable | 3.0 | Run Camel standalone from a Java main class, configured with camel.main.\* and other options in application.properties |
 | [MCP Server](../../components/next/others/mcp-server.md) | camel-mcp-server-starter | Preview | 4.22 | Expose ai-tool routes as MCP tools, ai-resource routes as MCP resources and ai-prompt routes as MCP prompts |
+| [MCP Server - Protocol, Sessions and Several Instances](../../components/next/others/mcp-server-protocol.md) | undefined-starter |  |  |  |
+| [MCP Server - Security](../../components/next/others/mcp-server-security.md) | undefined-starter |  |  |  |
 | [MDC Logging](../../components/next/others/mdc.md) | camel-mdc-starter | Preview | 4.15 | Put the exchange, message, route, context and correlation ids, and chosen headers and exchange properties, into the logging MDC (Mapped Diagnostic Context) while Camel processes an exchange |
 | [Micrometer Observability](../../components/next/others/observation.md) | camel-observation-starter | Stable-deprecated | 3.21 | Create Micrometer Observations for the messages that Camel routes receive and send, for tracing or metrics through the ObservationRegistry |
 | [Micrometer Observability 2](../../components/next/others/micrometer-observability.md) | camel-micrometer-observability-starter | Preview | 4.15 | Trace Camel routes with Micrometer Tracing and Micrometer Observation, as an implementation of camel-telemetry |
@@ -1529,9 +1534,14 @@ Number of miscellaneous extensions: 0 in 0 JAR artifacts (0 deprecated)
 | [Observability Services](../../components/next/others/observability-services.md) | camel-observability-services-starter | Stable | 4.9 | Turn on health checks, Prometheus metrics and OpenTelemetry tracing with preset settings, served on the management port (default 9876) at /observe/health and /observe/metrics |
 | [OpenAI - Batch API Operations](../../components/next/others/openai-batch.md) | undefined-starter |  |  |  |
 | [OpenAI - Compatible Providers](../../components/next/others/openai-providers.md) | undefined-starter |  |  |  |
-| [OpenAI - Embeddings, Moderation, Audio and Image Operations](../../components/next/others/openai-operations.md) | undefined-starter |  |  |  |
-| [OpenAI - MCP Tool Calling](../../components/next/others/openai-mcp.md) | undefined-starter |  |  |  |
-| [OpenAI - Responses API Operation](../../components/next/others/openai-responses.md) | undefined-starter |  |  |  |
+| [OpenAI - Decisions](../../components/next/others/openai-decisions.md) | undefined-starter |  |  |  |
+| [OpenAI - Embeddings](../../components/next/others/openai-embeddings.md) | undefined-starter |  |  |  |
+| [OpenAI - Embeddings, Moderation, Audio and Images](../../components/next/others/openai-operations.md) | undefined-starter |  |  |  |
+| [OpenAI - Images](../../components/next/others/openai-images.md) | undefined-starter |  |  |  |
+| [OpenAI - Moderation](../../components/next/others/openai-moderation.md) | undefined-starter |  |  |  |
+| [OpenAI - Responses API](../../components/next/others/openai-responses.md) | undefined-starter |  |  |  |
+| [OpenAI - Speech and Text](../../components/next/others/openai-audio.md) | undefined-starter |  |  |  |
+| [OpenAI - Tools and MCP Servers](../../components/next/others/openai-mcp.md) | undefined-starter |  |  |  |
 | [OpenAI - Webhook Events](../../components/next/others/openai-webhooks.md) | undefined-starter |  |  |  |
 | [Openapi Java](../../components/next/others/openapi-java.md) | camel-openapi-java-starter | Stable | 3.1 | Generate the OpenAPI 3 specification of the Rest DSL services and serve it at the api context path of the Rest DSL |
 | [Openapi Validator](../../components/next/others/openapi-validator.md) | camel-openapi-validator-starter | Stable | 4.7 | Validate the requests and responses of Rest DSL services against the OpenAPI specification with the Atlassian Swagger Request Validator |
@@ -1561,6 +1571,8 @@ Number of miscellaneous extensions: 0 in 0 JAR artifacts (0 deprecated)
 | [SFTP - Connections and Errors](../../components/next/others/sftp-connections.md) | undefined-starter |  |  |  |
 | [SFTP - Login and Encryption](../../components/next/others/sftp-login.md) | undefined-starter |  |  |  |
 | [Shiro](../../components/next/others/shiro.md) | camel-shiro-starter | Stable | 2.5 | Authenticate and authorize the messages of a route with Apache Shiro, with a route policy that reads the username and password from message headers or a security token |
+| [Spring AI Chat - Memory](../../components/next/others/spring-ai-chat-memory.md) | undefined-starter |  |  |  |
+| [Spring AI Chat - Tools and MCP](../../components/next/others/spring-ai-chat-tools.md) | undefined-starter |  |  |  |
 | [Spring Cloud Config](../../components/next/others/spring-cloud-config.md) | camel-spring-cloud-config-starter | Stable | 4.12 | Resolve property placeholders from a Spring Cloud Config server (spring-config: prefix), and reload the CamelContext when the values change |
 | [Spring Main](../../components/next/others/spring-main.md) | camel-spring-main-starter | Stable | 3.2 | Run Camel from a main class with classic Spring XML files (not Spring Boot) |
 | [Spring RabbitMQ - Connections](../../components/next/others/spring-rabbitmq-connections.md) | undefined-starter |  |  |  |

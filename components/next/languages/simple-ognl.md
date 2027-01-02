@@ -149,6 +149,13 @@ simple("${body[foo]}")
 simple("${body[this.is.foo]}")
 ```
 
+The name of a header, variable or exchange property can also be in brackets, and be followed by a key in brackets. This is needed when the name has a dot in it, otherwise use the dot form:
+
+```java
+simple("${variable['my.order'][id]}")   // the key id of the variable my.order
+simple("${header[order][id]}")          // the same as ${header.order[id]}
+```
+
 A `Map` can also be read with a dot when it has no method of that name, so a body unmarshalled from JSON reads the way it looks:
 
 ```java

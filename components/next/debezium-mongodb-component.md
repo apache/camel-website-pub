@@ -2,21 +2,7 @@
 
 > For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
 
-The Debezium MongoDB component is wrapper around [Debezium](https://debezium.io/) using [Debezium Engine](https://debezium.io/documentation/reference/1.9/development/engine.html), which enables Change Data Capture from MongoDB database using Debezium without the need for Kafka or Kafka Connect.
-
-> **Note**
-> The Debezium MongoDB connector uses MongoDB’s oplog to capture the changes. The connector works only with the MongoDB replica sets or with sharded clusters, where each shard is a separate replica set. Therefore, you will need to have your MongoDB instance running either in replica set mode or sharded clusters mode.
-
-> **Note**
-> **Note on handling failures:** per [Debezium Embedded Engine](https://debezium.io/documentation/reference/1.9/development/engine.html#_handling_failures) documentation, the engines are actively recording source offsets and periodically flush these offsets to a persistent storage. Therefore, when the application is restarted or crashed, the engine will resume from the last recorded offset. This means that, at normal operation, your downstream routes will receive each event exactly once. However, in case of an application crash (not having a graceful shutdown), the application will resume from the last recorded offset, which may result in receiving duplicate events immediately after the restart. Therefore, your downstream routes should be tolerant enough of such a case and deduplicate events if needed.
->
-> Before the engine starts polling, the consumer health check reports the configured initial state (`DOWN` by default). It reports `UP` once the connector tasks have started and the engine enters its polling phase, even if no change events have arrived. This does not indicate that an initial snapshot has completed.
->
-> The consumer starts when the engine has started the connector tasks, which is before an initial snapshot is done, so a long snapshot does not delay the start. If the engine fails while it starts, for example because the connector cannot reach the database, the database is not set up for change data capture, or the offset store cannot be read, the consumer fails to start, and so does the route, with the error of Debezium as the cause. Debezium gives each task `internal.task.management.timeout.ms` (40 seconds by default, set with `additionalProperties.internal.task.management.timeout.ms`) to start, and the start waits that long for each task and once more for the connector; if the engine has not reported back by then, the route starts anyway, with a `WARN` in the log.
->
-> If the embedded engine stops with an error later, it is not restarted by default: the route stays started but receives no further events. The failure is reported to the consumer exception handler (with `bridgeErrorHandler=true`, to the error handler of the route) and turns the route health check `DOWN`, so it can be picked up by a readiness probe.
->
-> Set `restartOnFailure=true` to start a new engine `restartDelay` (10 seconds by default) after such a failure. It continues from the stored offsets, so events since the last saved offset are received again. It is tried again after each failure until it runs, or the route is stopped. Each failure is reported to the exception handler, and the health check stays `DOWN` until the new engine polls. An error while the route starts still fails the start.
+Your route gets a message for each document that is added, changed or deleted in a MongoDB database. Debezium uses the change streams of MongoDB for this.
 
 -   **Category**: Database
 -   **Use it as**: Consumer only (`from`)
@@ -60,78 +46,30 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## URI format
-
-```
-debezium-mongodb:name[?options]
-```
-
 Jump to: [Endpoint Options](#_generated_endpoint) (127) | [Component Options](#_generated_component) (126) | [Message Headers](#_generated_headers) (8) | [Message Body](#_generated_body)
 
-For more information about configuration: [Debezium engine properties](https://debezium.io/documentation/reference/stable/development/engine.html#engine-properties) [Debezium MongoDB connector properties](https://debezium.io/documentation/reference/stable/connectors/mongodb.html#mongodb-connector-properties)
+> **Tip**
+> The page [Debezium](debezium-summary.md) is the same for all databases: what is in the message, how to get JSON, where the position is saved, and what happens when something goes wrong. Read it first.
 
-**Note**: The `CamelDebeziumBefore` header holds the document before the change only when the connector captures pre-images, that is with `captureModePreImage` set to `when_available` or `required` (MongoDB 6.0 or later, with pre-images enabled on the collection). With the default `off`, the header is `null`.
+## Example
 
-## Usage
-
-### Message body
-
-If the message body is not `null` (in case of tombstones), it contains the state of the row after the event occurred. It is in `String` JSON format, and you can unmarshal using Camel JSON Data Format.
-
-An update has no body when `captureModePostImage` is `off`, or when the document is gone by the time it is looked up. The changed fields of an update are in the `CamelDebeziumUpdateDescription` header, as a `Map` with `updatedFields` (the changed fields as a JSON String), `removedFields` (the names of the removed fields) and `truncatedArrays`.
-
-With the Debezium `ExtractNewDocumentState` single message transformation (`additionalProperties.transforms=unwrap` and `additionalProperties.transforms.unwrap.type=io.debezium.connector.mongodb.transforms.ExtractNewDocumentState`), the event is flattened to the document, and the body is that document as a `Struct`. The `CamelDebeziumOperation` header is then set only when the transformation adds the operation, with `additionalProperties.transforms.unwrap.add.fields=op` or `additionalProperties.transforms.unwrap.add.headers=op` (with the default `__` prefix).
-
-See below for more details.
-
-## Where the position is saved
-
-Debezium saves how far the connector got, so that after a restart it goes on from there. With the default `offsetStorage` (`org.apache.kafka.connect.storage.FileOffsetBackingStore`), the position is saved to the file of `offsetStorageFileName`. The file is created when it does not exist, but its folder must exist and be writable: the consumer fails when it starts otherwise, as without it nothing is saved and a restart sends everything again, the snapshot included. A relative name is in the folder the integration runs in, such as `data/offset-file-1.dat`.
-
-To save the position in a Kafka topic instead, such as for an integration that has no lasting disk, set `offsetStorage` to `org.apache.kafka.connect.storage.KafkaOffsetBackingStore`, with `offsetStorageTopic`, `offsetStoragePartitions`, `offsetStorageReplicationFactor` and the Kafka brokers as `additionalProperties.bootstrap.servers`. The Kafka clients of the offset store take their other settings from `additionalProperties` too, such as `additionalProperties.security.protocol=SASL_SSL`, `additionalProperties.sasl.mechanism=PLAIN` and `additionalProperties.sasl.jaas.config=…​` for a broker that requires authentication. The options of the [Kafka](kafka-component.md) component (`camel.component.kafka.*`) do not apply to Debezium.
-
-## Examples
-
-### Consuming events
-
-Here is a basic route that you can use to listen to Debezium events from MongoDB connector:
+This route writes each change of the collection `orders` in the database `shop` into the log:
 
 **Java**
 
 ```java
-from("debezium-mongodb:dbz-test-1?offsetStorageFileName=data/offset-file-1.dat&mongodbConnectionString=RAW(mongodb://localhost:27017/?replicaSet=rs0)&mongodbUser=debezium&mongodbPassword=dbz&topicPrefix=dbserver1&schemaHistoryInternalFileFilename=data/history-file-1.dat")
-    .log("Event received from Debezium : ${body}")
-    .log("    with this identifier ${headers.CamelDebeziumIdentifier}")
-    .log("    with these source metadata ${headers.CamelDebeziumSourceMetadata}")
-    .log("    the event occurred upon this operation '${headers.CamelDebeziumOperation}'")
-    .log("    on this database '${headers.CamelDebeziumSourceMetadata[db]}' and this table '${headers.CamelDebeziumSourceMetadata[table]}'")
-    .log("    with the key ${headers.CamelDebeziumKey}")
-    .choice()
-        .when(header(DebeziumConstants.HEADER_OPERATION).in("c", "u", "r"))
-            .unmarshal().json()
-            .log("Event received from Debezium : ${body}")
-         .end()
-    .end();
+from("debezium-mongodb:orders?collectionIncludeList=shop.orders"
+    + "&offsetStorageFileName=data/orders.dat")
+    .log("${header.CamelDebeziumOperation}: ${body}");
 ```
 
 **XML**
 
 ```xml
 <route>
-  <from uri="debezium-mongodb:dbz-test-1?offsetStorageFileName=data/offset-file-1.dat&amp;mongodbConnectionString=RAW(mongodb://localhost:27017/?replicaSet=rs0)&amp;mongodbUser=debezium&amp;mongodbPassword=dbz&amp;topicPrefix=dbserver1&amp;schemaHistoryInternalFileFilename=data/history-file-1.dat"/>
-  <log message="Event received from Debezium : ${body}"/>
-  <log message="    with this identifier ${headers.CamelDebeziumIdentifier}"/>
-  <log message="    with these source metadata ${headers.CamelDebeziumSourceMetadata}"/>
-  <log message="    the event occurred upon this operation '${headers.CamelDebeziumOperation}'"/>
-  <log message="    on this database '${headers.CamelDebeziumSourceMetadata[db]}' and this table '${headers.CamelDebeziumSourceMetadata[table]}'"/>
-  <log message="    with the key ${headers.CamelDebeziumKey}"/>
-  <choice>
-    <when>
-      <simple>${headers.CamelDebeziumOperation} in 'c,u,r'</simple>
-      <unmarshal><json/></unmarshal>
-      <log message="Event received from Debezium : ${body}"/>
-    </when>
-  </choice>
+  <from uri="debezium-mongodb:orders?collectionIncludeList=shop.orders&amp;
+             offsetStorageFileName=data/orders.dat"/>
+  <log message="${header.CamelDebeziumOperation}: ${body}"/>
 </route>
 ```
 
@@ -140,43 +78,136 @@ from("debezium-mongodb:dbz-test-1?offsetStorageFileName=data/offset-file-1.dat&m
 ```yaml
 - route:
     from:
-      uri: debezium-mongodb:dbz-test-1
+      uri: debezium-mongodb:orders
       parameters:
-        offsetStorageFileName: data/offset-file-1.dat
-        mongodbConnectionString: "mongodb://localhost:27017/?replicaSet=rs0"
-        mongodbUser: debezium
-        mongodbPassword: dbz
-        topicPrefix: dbserver1
-        schemaHistoryInternalFileFilename: data/history-file-1.dat
+        collectionIncludeList: shop.orders
+        offsetStorageFileName: data/orders.dat
       steps:
         - log:
-            message: "Event received from Debezium : ${body}"
-        - log:
-            message: "    with this identifier ${headers.CamelDebeziumIdentifier}"
-        - log:
-            message: "    with these source metadata ${headers.CamelDebeziumSourceMetadata}"
-        - log:
-            message: "    the event occurred upon this operation '${headers.CamelDebeziumOperation}'"
-        - log:
-            message: "    on this database '${headers.CamelDebeziumSourceMetadata[db]}' and this table '${headers.CamelDebeziumSourceMetadata[table]}'"
-        - log:
-            message: "    with the key ${headers.CamelDebeziumKey}"
-        - choice:
-            when:
-              - expression:
-                  simple:
-                    expression: "${headers.CamelDebeziumOperation} in 'c,u,r'"
-                steps:
-                  - unmarshal:
-                      json: {}
-                  - log:
-                      message: "Event received from Debezium : ${body}"
+            message: "${header.CamelDebeziumOperation}: ${body}"
 ```
 
-By default, the component will emit the events in the body String JSON format in case of `u`, `c` or `r` operations. This can be easily converted to JSON using Camel JSON Data Format e.g.: `.unmarshal().json()` like the above example. In case of operation `d`, the body will be `null`.
+How to connect goes into `application.properties`:
 
-> **Important**
-> This component is a thin wrapper around Debezium Engine as mentioned. Therefore, before using this component in production, you need to understand how Debezium works and how configurations can reflect the expected behavior. This is especially true in regard to [handling failures](https://debezium.io/documentation/reference/1.8/operations/embedded.html#_handling_failures).
+```properties
+camel.component.debezium-mongodb.mongodb-connection-string = mongodb://localhost:27017/?replicaSet=rs0
+camel.component.debezium-mongodb.mongodb-user = debezium
+camel.component.debezium-mongodb.mongodb-password = {{env:DB_PASSWORD}}
+camel.component.debezium-mongodb.topic-prefix = shop
+```
+
+> **Note**
+> You always need a user and a password, also when your MongoDB works without them.
+
+## Read the Document
+
+The body is the whole document as JSON text, and not a `Struct` as with the other databases:
+
+```json
+{"_id": 9, "product": "tent", "amount": 2, "price": {"$numberDecimal": "99.95"}}
+```
+
+After a document was deleted, there is no body. So look at the operation first, before you read the JSON:
+
+**Java**
+
+```java
+from("debezium-mongodb:orders?collectionIncludeList=shop.orders"
+    + "&offsetStorageFileName=data/orders.dat")
+    .filter(header("CamelDebeziumOperation").isNotEqualTo("d"))
+        .unmarshal().json()
+        .log("${body[product]}: ${body[amount]}");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="debezium-mongodb:orders?collectionIncludeList=shop.orders&amp;
+             offsetStorageFileName=data/orders.dat"/>
+  <filter>
+    <simple>${header.CamelDebeziumOperation} != 'd'</simple>
+    <unmarshal>
+      <json/>
+    </unmarshal>
+    <log message="${body[product]}: ${body[amount]}"/>
+  </filter>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: debezium-mongodb:orders
+      parameters:
+        collectionIncludeList: shop.orders
+        offsetStorageFileName: data/orders.dat
+      steps:
+        - filter:
+            expression:
+              simple:
+                expression: "${header.CamelDebeziumOperation} != 'd'"
+            steps:
+              - unmarshal:
+                  json: {}
+              - log:
+                  message: "${body[product]}: ${body[amount]}"
+```
+
+For a changed document, the header `CamelDebeziumUpdateDescription` is a `Map` that says what is different. `updatedFields` has the new values as JSON text, such as `{"amount": 2}`, and `removedFields` has the names of the fields that are gone.
+
+Debezium reads the whole document a moment after the change. So when it was changed twice, you can see the second change already in the first message. And when it was deleted in the meantime, the body is empty. With `captureModePostImage=off`, Debezium does not read it, and you only get the description.
+
+## The Document Before the Change
+
+By default, `CamelDebeziumBefore` is empty. With MongoDB 6 or later, you can have it. Tell MongoDB to keep the old documents of the collection:
+
+```javascript
+db.runCommand({ collMod: "orders",
+  changeStreamPreAndPostImages: { enabled: true } })
+```
+
+Then set `captureModePreImage=when_available` in your route. The header has the JSON text of the document as it was, also for a deleted one.
+
+## Prepare the Database
+
+Change streams only work with a replica set or a sharded cluster. MongoDB Atlas always has one. A single server can be a replica set too, see below. The user needs the right to read:
+
+```javascript
+db.getSiblingDB("admin").createUser({
+  user: "debezium", pwd: "secret",
+  roles: [ { role: "read", db: "shop" }, { role: "read", db: "local" },
+           { role: "read", db: "config" } ]
+})
+```
+
+MongoDB keeps the changes for some time, until its log (the _oplog_) is full. Your application must not be stopped for longer than this.
+
+## The File
+
+Debezium saves its position in the file of `offsetStorageFileName`. Keep it, also in a container. The folder must exist before you start. See [Where the Position Is Saved](debezium-summary.md#_where_the_position_is_saved) for what happens when it is lost, and for how to use Kafka instead.
+
+## Try It
+
+Start MongoDB on your machine as a replica set with one server:
+
+```bash
+docker run -d --name mongodb -p 27017:27017 mongo:8 --replSet rs0
+docker exec mongodb mongosh --eval \
+  'rs.initiate({_id: "rs0", members: [{_id: 0, host: "localhost:27017"}]})'
+
+docker exec -it mongodb mongosh shop
+```
+
+Create the user from above, and the folder `data`, and run the route. Then add a document, and it comes at once:
+
+```javascript
+db.orders.insertOne({ product: "bike", amount: 1 })
+```
+
+Debezium explains all the details on its page for [MongoDB](https://debezium.io/documentation/reference/3.8/connectors/mongodb.html).
 
 ## Configuring Options
 

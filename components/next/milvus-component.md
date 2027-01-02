@@ -2,7 +2,7 @@
 
 > For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
 
-The Milvus Component provides support for interacting with the [Milvus Vector Database](https://milvus.io/).
+Store texts and other data in the [Milvus](https://milvus.io) vector database, and find them by their meaning.
 
 -   **Category**: Database, AI
 -   **Use it as**: Producer only (`to`)
@@ -47,195 +47,81 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## URI format
-
-```
-milvus:collection[?options]
-```
-
 Jump to: [Endpoint Options](#_generated_endpoint) (14) | [Component Options](#_generated_component) (15) | [Message Headers](#_generated_headers) (8) | [Message Body](#_generated_body)
 
-Where **collection** represents a named set of points (vectors with a payload) defined in your database.
+> **Tip**
+> Most actions take request objects of the Java library of Milvus. When you only want to store and find texts, the [LangChain4j Embedding Store](langchain4j-embeddingstore-component.md) component is easier. It works with Milvus too.
 
-The request in the message body names the collection that the action works on. Before `SEARCH`, `QUERY` and `DELETE`, the producer loads the collection of the request into memory, and fails when Milvus cannot load it.
+## Example
 
-The `action` option of the endpoint, or the `CamelMilvusAction` header, selects the action, such as `milvus:myCollection?action=SEARCH`. The header, when set, wins over the option, so one endpoint can also run several actions. Without either, the producer fails.
+The first route stores a text, and the second one finds the three texts that are closest to a question:
 
-## TLS
-
-By default, the component connects to Milvus over plaintext gRPC, and the `token` is sent in clear text. The following options of the endpoint (or of the component configuration) connect with TLS:
-
- 
-| Options | Connection |
-| --- | --- |
-| `secure=true` | TLS, trusting the certificate authorities of the JVM, such as a Zilliz Cloud endpoint. |
-| `serverPemPath` | One-way TLS, trusting the server certificate (or the certificate authority that signed it) in the PEM file. `serverName` sets the name expected in the certificate when it differs from `host`. |
-| `caPemPath`, `clientPemPath` and `clientKeyPath` | Mutual TLS: the client trusts the certificate authority in `caPemPath`, and presents the certificate in `clientPemPath` with its private key (PKCS#8) in `clientKeyPath`. The three options must be set together. `serverName` sets the name expected in the server certificate when it differs from `host`. |
-
-The file options connect with TLS also when `secure` is not set. The component fails at startup when only some of `caPemPath`, `clientPemPath` and `clientKeyPath` are set, when `serverPemPath` is set together with them, or when `serverName` is set without them or `serverPemPath`.
+**Java**
 
 ```java
+from("direct:store")
+    .to("langchain4j-embeddings:docs")
+    .setHeader("CamelMilvusAction", constant("INSERT"))
+    .setHeader("CamelMilvusCollectionName", constant("docs"))
+    .transformDataType("milvus:embeddings")
+    .to("milvus:docs");
+
 from("direct:search")
-    .to("milvus:myCollection?action=SEARCH&host=milvus.example.com&secure=true"
-        + "&serverPemPath=/etc/milvus/certs/server.pem&token=RAW({{milvus.token}})");
+    .to("langchain4j-embeddings:docs")
+    .process(e -> {
+        Embedding question = e.getMessage().getHeader(
+            "CamelLangChain4jEmbeddingsEmbedding", Embedding.class);
+        e.getMessage().setBody(SearchSimpleParam.newBuilder()
+            .withCollectionName("docs")
+            .withVectors(question.vectorAsList())
+            .withOutputFields(List.of("text"))
+            .withLimit(3L)
+            .build());
+    })
+    .to("milvus:docs?action=SEARCH")
+    .split(simple("${body.getRowRecords(0)}"))
+        .log("${body.get('score')}: ${body.get('text')}")
+    .end();
 ```
 
-The Milvus SDK reads the certificates and the key from files and builds its own SSL context, so the component does not support `sslContextParameters`. For other TLS settings, create a `MilvusServiceClient` with your own `ConnectParam` and set it with the `client` option (a single `MilvusClient` bean in the registry is used automatically): the connection and TLS options are then not used.
+**XML**
 
-## Examples
+```xml
+<routes>
+  <route>
+    <from uri="direct:store"/>
+    <to uri="langchain4j-embeddings:docs"/>
+    <setHeader name="CamelMilvusAction">
+      <constant>INSERT</constant>
+    </setHeader>
+    <setHeader name="CamelMilvusCollectionName">
+      <constant>docs</constant>
+    </setHeader>
+    <transformDataType toType="milvus:embeddings"/>
+    <to uri="milvus:docs"/>
+  </route>
+  <route>
+    <from uri="direct:search"/>
+    <to uri="langchain4j-embeddings:docs"/>
+    <setBody>
+      <groovy>
+        import io.milvus.param.highlevel.dml.SearchSimpleParam
 
-### Collection Examples
-
-In the route below, we use the milvus component to create a collection named _test_ with the given parameters:
-
-**Java**
-
-```java
-FieldType fieldType1 = FieldType.newBuilder()
-                .withName("userID")
-                .withDescription("user identification")
-                .withDataType(DataType.Int64)
-                .withPrimaryKey(true)
-                .withAutoID(true)
-                .build();
-
-FieldType fieldType2 = FieldType.newBuilder()
-                .withName("userFace")
-                .withDescription("face embedding")
-                .withDataType(DataType.FloatVector)
-                .withDimension(64)
-                .build();
-
-FieldType fieldType3 = FieldType.newBuilder()
-                .withName("userAge")
-                .withDescription("user age")
-                .withDataType(DataType.Int8)
-                .build();
-
-from("direct:in")
-    .setHeader(Milvus.Headers.ACTION)
-        .constant(MilvusAction.CREATE_COLLECTION)
-    .setBody()
-        .constant(
-                CreateCollectionParam.newBuilder()
-                    .withCollectionName("test")
-                    .withDescription("customer info")
-                    .withShardsNum(2)
-                    .withEnableDynamicField(false)
-                    .addFieldType(fieldType1)
-                    .addFieldType(fieldType2)
-                    .addFieldType(fieldType3)
-                    .build())
-    .to("milvus:test");
-```
-
-### Points Examples
-
-#### Insert
-
-In the route below we use the milvus component to perform insert on points in the collection named _test_:
-
-**Java**
-
-```java
-private List<List<Float>> generateFloatVectors(int count) {
-        Random ran = new Random();
-        List<List<Float>> vectors = new ArrayList<>();
-        for (int n = 0; n < count; ++n) {
-            List<Float> vector = new ArrayList<>();
-            for (int i = 0; i < 64; ++i) {
-                vector.add(ran.nextFloat());
-            }
-            vectors.add(vector);
-        }
-
-        return vectors;
-}
-
-
-Random ran = new Random();
-List<Integer> ages = new ArrayList<>();
-for (long i = 0L; i < 2; ++i) {
-    ages.add(ran.nextInt(99));
-}
-List<InsertParam.Field> fields = new ArrayList<>();
-fields.add(new InsertParam.Field("userAge", ages));
-fields.add(new InsertParam.Field("userFace", generateFloatVectors(2)));
-
-from("direct:in")
-    .setHeader(Milvus.Headers.ACTION)
-        .constant(MilvusAction.INSERT)
-    .setBody()
-        .constant(
-            InsertParam.newBuilder()
-                .withCollectionName("test")
-                .withFields(fields)
-                .build())
-    .to("milvus:test");
-```
-
-### Search
-
-In the route below, we use the milvus component to retrieve information by query from the collection named _test_:
-
-**Java**
-
-```java
-private List<Float> generateFloatVector() {
-        Random ran = new Random();
-        List<Float> vector = new ArrayList<>();
-        for (int i = 0; i < 64; ++i) {
-            vector.add(ran.nextFloat());
-        }
-        return vector;
-}
-
-from("direct:in")
-    .setHeader(Milvus.Headers.ACTION)
-        .constant(MilvusAction.SEARCH)
-    .setBody()
-        .constant(SearchSimpleParam.newBuilder()
-                .withCollectionName("test")
-                .withVectors(generateFloatVector())
-                .withFilter("userAge>0")
-                .withLimit(100L)
-                .withOffset(0L)
-                .withOutputFields(Lists.newArrayList("userAge"))
-                .withConsistencyLevel(ConsistencyLevelEnum.STRONG)
-                .build())
-    .to("milvus:myCollection");
-```
-
-### Relation with Langchain4j-Embeddings component
-
-The Milvus component provides a datatype transformer, from langchain4j-embeddings to an insert/upsert object compatible with Milvus.
-
-As an example, you could think about these routes:
-
-**Java**
-
-```java
-    protected RoutesBuilder createRouteBuilder() {
-        return new RouteBuilder() {
-            public void configure() {
-                from("direct:in")
-                        .to("langchain4j-embeddings:test")
-                        .setHeader(Milvus.Headers.ACTION).constant(MilvusAction.INSERT)
-                        .setHeader(Milvus.Headers.KEY_NAME).constant("userID")
-                        .setHeader(Milvus.Headers.KEY_VALUE).constant(Long.valueOf("3"))
-                        .transformDataType(new org.apache.camel.spi.DataType("milvus:embeddings"))
-                        .to(MILVUS_URI);
-
-                from("direct:up")
-                        .to("langchain4j-embeddings:test")
-                        .setHeader(Milvus.Headers.ACTION).constant(MilvusAction.UPSERT)
-                        .setHeader(Milvus.Headers.KEY_NAME).constant("userID")
-                        .setHeader(Milvus.Headers.KEY_VALUE).constant(Long.valueOf("3"))
-                        .transformDataType(new org.apache.camel.spi.DataType("milvus:embeddings"))
-                        .to(MILVUS_URI);
-            }
-        };
-    }
+        SearchSimpleParam.newBuilder()
+          .withCollectionName('docs')
+          .withVectors(header.CamelLangChain4jEmbeddingsEmbedding.vectorAsList())
+          .withOutputFields(['text'])
+          .withLimit(3L)
+          .build()
+      </groovy>
+    </setBody>
+    <to uri="milvus:docs?action=SEARCH"/>
+    <split>
+      <simple>${body.getRowRecords(0)}</simple>
+      <log message="${body.get('score')}: ${body.get('text')}"/>
+    </split>
+  </route>
+</routes>
 ```
 
 **YAML**
@@ -243,63 +129,471 @@ As an example, you could think about these routes:
 ```yaml
 - route:
     from:
-      uri: direct:in
+      uri: direct:store
       steps:
         - to:
-            uri: langchain4j-embeddings:test
+            uri: langchain4j-embeddings:docs
         - setHeader:
             name: CamelMilvusAction
             expression:
               constant:
                 expression: INSERT
         - setHeader:
-            name: CamelMilvusKeyName
+            name: CamelMilvusCollectionName
             expression:
               constant:
-                expression: userID
-        - setHeader:
-            name: CamelMilvusKeyValue
-            expression:
-              constant:
-                expression: "3"
-                resultType: java.lang.Long
+                expression: docs
         - transformDataType:
             toType: milvus:embeddings
         - to:
-            uri: milvus:embeddings
+            uri: milvus:docs
+
 - route:
     from:
-      uri: direct:up
+      uri: direct:search
       steps:
         - to:
-            uri: langchain4j-embeddings:test
+            uri: langchain4j-embeddings:docs
+        - setBody:
+            expression:
+              groovy:
+                expression: |
+                  import io.milvus.param.highlevel.dml.SearchSimpleParam
+
+                  SearchSimpleParam.newBuilder()
+                    .withCollectionName('docs')
+                    .withVectors(header.CamelLangChain4jEmbeddingsEmbedding.vectorAsList())
+                    .withOutputFields(['text'])
+                    .withLimit(3L)
+                    .build()
+        - to:
+            uri: milvus:docs
+            parameters:
+              action: SEARCH
+        - split:
+            expression:
+              simple:
+                expression: "${body.getRowRecords(0)}"
+            steps:
+              - log:
+                  message: "${body.get('score')}: ${body.get('text')}"
+```
+
+Send _"Parcels are delivered within three days"_ to the first route. Then _"How long does shipping take?"_ finds it, although the two have no word in common.
+
+The [LangChain4j Embeddings](langchain4j-embeddings-component.md) component turns a text into numbers, its _vector_. Texts that mean the same have vectors that are close to each other, and this is what the database searches for.
+
+Set the database and the embedding model in `application.properties`. This uses a free model on your own machine, after `ollama pull all-minilm`:
+
+```properties
+camel.component.langchain4j-embeddings.provider = ollama
+camel.component.langchain4j-embeddings.model-name = all-minilm
+camel.component.langchain4j-embeddings.base-url = http://localhost:11434
+camel.component.milvus.host = localhost
+```
+
+`camel infra run milvus` starts the database. The collection must exist before you store the first text. Create it once, with the size of the vectors of your model:
+
+```bash
+curl http://localhost:19530/v2/vectordb/collections/create \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "collectionName": "docs",
+    "schema": {
+      "autoID": true,
+      "fields": [
+        {"fieldName": "id", "dataType": "Int64", "isPrimary": true},
+        {"fieldName": "text", "dataType": "VarChar",
+         "elementTypeParams": {"max_length": "5000"}},
+        {"fieldName": "vector", "dataType": "FloatVector",
+         "elementTypeParams": {"dim": "384"}}
+      ]
+    },
+    "indexParams": [
+      {"fieldName": "vector", "indexName": "vector",
+       "indexType": "AUTOINDEX", "metricType": "COSINE"}
+    ]
+  }'
+```
+
+The sizes are 384 for `all-minilm`, 768 for `nomic-embed-text` and 1536 for `text-embedding-3-small`. This also creates the index, without which Milvus cannot search.
+
+> **Warning**
+> The collection must have the field `text`. Without it, Milvus stores the vector, and drops the text without an error.
+
+> **Important**
+> Store and search with the same embedding model. The vectors of two models do not fit together. When you change the model, store all texts again.
+
+`SEARCH` always gives you the closest texts, also when nothing fits to the question. With `COSINE`, a score near 1 is very close, so filter on the score.
+
+## Actions
+
+```
+milvus:collection[?options]
+```
+
+The request in the body names the collection, and not the URI. Use the same name for both.
+
+  
+| Action | Message body | What you get |
+| --- | --- | --- |
+| `CREATE_COLLECTION` | `CreateCollectionParam` | `RpcStatus` |
+| `CREATE_INDEX` | `CreateIndexParam` | `RpcStatus` |
+| `INSERT` | `InsertParam`, which `milvus:embeddings` makes | `MutationResult` |
+| `UPSERT` | `UpsertParam`, which `milvus:embeddings` makes | `MutationResult`. A row with the same key is replaced |
+| `SEARCH` | `SearchSimpleParam` | `SearchResponse`, with the rows in `${body.getRowRecords(0)}` |
+| `QUERY` | `QueryParam`, with a condition and no vector | `QueryResults` |
+| `DELETE` | `DeleteParam`, with a condition | `MutationResult` |
+
+Set the action with the option `action`, or with the header `CamelMilvusAction`. `SEARCH`, `QUERY` and `DELETE` load the collection into the memory of Milvus first.
+
+> **Caution**
+> The header wins over the option, and it stays on the message. So it also changes the next call to Milvus in the route.
+
+## Create a Collection
+
+To choose the fields yourself, create the collection in a route. `SEARCH` needs an index on the vector:
+
+**Java**
+
+```java
+from("direct:create")
+    .setBody(constant(CreateCollectionParam.newBuilder()
+        .withCollectionName("products")
+        .addFieldType(FieldType.newBuilder().withName("id")
+            .withDataType(DataType.Int64).withPrimaryKey(true).build())
+        .addFieldType(FieldType.newBuilder().withName("text")
+            .withDataType(DataType.VarChar).withMaxLength(5000).build())
+        .addFieldType(FieldType.newBuilder().withName("vector")
+            .withDataType(DataType.FloatVector).withDimension(384).build())
+        .build()))
+    .to("milvus:products?action=CREATE_COLLECTION")
+    .setBody(constant(CreateIndexParam.newBuilder()
+        .withCollectionName("products")
+        .withFieldName("vector")
+        .withIndexType(IndexType.AUTOINDEX)
+        .withMetricType(MetricType.COSINE)
+        .build()))
+    .to("milvus:products?action=CREATE_INDEX");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="direct:create"/>
+  <setBody>
+    <groovy>
+      import io.milvus.grpc.DataType
+      import io.milvus.param.collection.*
+
+      CreateCollectionParam.newBuilder()
+        .withCollectionName('products')
+        .addFieldType(FieldType.newBuilder().withName('id')
+          .withDataType(DataType.Int64).withPrimaryKey(true).build())
+        .addFieldType(FieldType.newBuilder().withName('text')
+          .withDataType(DataType.VarChar).withMaxLength(5000).build())
+        .addFieldType(FieldType.newBuilder().withName('vector')
+          .withDataType(DataType.FloatVector).withDimension(384).build())
+        .build()
+    </groovy>
+  </setBody>
+  <to uri="milvus:products?action=CREATE_COLLECTION"/>
+  <setBody>
+    <groovy>
+      import io.milvus.param.*
+      import io.milvus.param.index.CreateIndexParam
+
+      CreateIndexParam.newBuilder()
+        .withCollectionName('products')
+        .withFieldName('vector')
+        .withIndexType(IndexType.AUTOINDEX)
+        .withMetricType(MetricType.COSINE)
+        .build()
+    </groovy>
+  </setBody>
+  <to uri="milvus:products?action=CREATE_INDEX"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:create
+      steps:
+        - setBody:
+            expression:
+              groovy:
+                expression: |
+                  import io.milvus.grpc.DataType
+                  import io.milvus.param.collection.*
+
+                  CreateCollectionParam.newBuilder()
+                    .withCollectionName('products')
+                    .addFieldType(FieldType.newBuilder().withName('id')
+                      .withDataType(DataType.Int64).withPrimaryKey(true).build())
+                    .addFieldType(FieldType.newBuilder().withName('text')
+                      .withDataType(DataType.VarChar).withMaxLength(5000).build())
+                    .addFieldType(FieldType.newBuilder().withName('vector')
+                      .withDataType(DataType.FloatVector).withDimension(384).build())
+                    .build()
+        - to:
+            uri: milvus:products
+            parameters:
+              action: CREATE_COLLECTION
+        - setBody:
+            expression:
+              groovy:
+                expression: |
+                  import io.milvus.param.*
+                  import io.milvus.param.index.CreateIndexParam
+
+                  CreateIndexParam.newBuilder()
+                    .withCollectionName('products')
+                    .withFieldName('vector')
+                    .withIndexType(IndexType.AUTOINDEX)
+                    .withMetricType(MetricType.COSINE)
+                    .build()
+        - to:
+            uri: milvus:products
+            parameters:
+              action: CREATE_INDEX
+```
+
+## Replace a Text
+
+In this collection you choose the key, so storing a product again replaces it. Set the key in the header `CamelMilvusKeyValue`, as a `Long` for this collection:
+
+**Java**
+
+```java
+from("direct:storeProduct")
+    .to("langchain4j-embeddings:docs")
+    .setHeader("CamelMilvusAction", constant("UPSERT"))
+    .setHeader("CamelMilvusCollectionName", constant("products"))
+    .setHeader("CamelMilvusKeyValue", simple("${header.productId}", Long.class))
+    .transformDataType("milvus:embeddings")
+    .to("milvus:products");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="direct:storeProduct"/>
+  <to uri="langchain4j-embeddings:docs"/>
+  <setHeader name="CamelMilvusAction">
+    <constant>UPSERT</constant>
+  </setHeader>
+  <setHeader name="CamelMilvusCollectionName">
+    <constant>products</constant>
+  </setHeader>
+  <setHeader name="CamelMilvusKeyValue">
+    <simple resultType="Long">${header.productId}</simple>
+  </setHeader>
+  <transformDataType toType="milvus:embeddings"/>
+  <to uri="milvus:products"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:storeProduct
+      steps:
+        - to:
+            uri: langchain4j-embeddings:docs
         - setHeader:
             name: CamelMilvusAction
             expression:
               constant:
                 expression: UPSERT
         - setHeader:
-            name: CamelMilvusKeyName
+            name: CamelMilvusCollectionName
             expression:
               constant:
-                expression: userID
+                expression: products
         - setHeader:
             name: CamelMilvusKeyValue
             expression:
-              constant:
-                expression: "3"
-                resultType: java.lang.Long
+              simple:
+                expression: "${header.productId}"
+                resultType: Long
         - transformDataType:
             toType: milvus:embeddings
         - to:
-            uri: milvus:embeddings
+            uri: milvus:products
 ```
 
-It’s important to note that Milvus SDK doesn’t support upsert for autoID fields. This means if you set a field as key, and you set the autoID to true, the upsert won’t be possible.
+The transformer `milvus:embeddings` reads only headers, and not the options or the URI:
 
-That’s the reason why, in the example, we are setting the userID as keyName with a keyValue of 3. This is particularly important when you design your Milvus database.
+  
+| Header | Default | What it is |
+| --- | --- | --- |
+| `CamelMilvusAction` | None | `INSERT` or `UPSERT` |
+| `CamelMilvusCollectionName` | `embeddings` | The collection. Without the header, the text goes to `embeddings`, whatever the URI says |
+| `CamelMilvusTextFieldName` | `text` | The field for the text |
+| `CamelMilvusVectorFieldName` | `vector` | The field for the vector |
+| `CamelMilvusKeyName` | `id` | The field of the key |
+| `CamelMilvusKeyValue` | None | The key. Leave it out when Milvus makes the keys |
 
-The transformer only supports insert/upsert objects, so the only operation you can set via header are INSERT and UPSERT, otherwise the transformer will fail with an error log. The transformer runs before the endpoint, so it reads the `CamelMilvusAction` header only, not the `action` option of the endpoint.
+## Read and Delete Rows
+
+`QUERY` and `DELETE` take a [condition](https://milvus.io/docs/boolean.md), such as `id in [7, 8]` or `text like "Parcels%"`:
+
+**Java**
+
+```java
+from("direct:read")
+    .setBody(constant(QueryParam.newBuilder()
+        .withCollectionName("products")
+        .withExpr("id in [7]")
+        .withOutFields(List.of("text"))
+        .build()))
+    .to("milvus:products?action=QUERY")
+    .log("${body}");
+
+from("direct:delete")
+    .setBody(constant(DeleteParam.newBuilder()
+        .withCollectionName("products")
+        .withExpr("id in [7]")
+        .build()))
+    .to("milvus:products?action=DELETE");
+```
+
+**XML**
+
+```xml
+<routes>
+  <route>
+    <from uri="direct:read"/>
+    <setBody>
+      <groovy>
+        import io.milvus.param.dml.QueryParam
+
+        QueryParam.newBuilder()
+          .withCollectionName('products')
+          .withExpr('id in [7]')
+          .withOutFields(['text'])
+          .build()
+      </groovy>
+    </setBody>
+    <to uri="milvus:products?action=QUERY"/>
+    <log message="${body}"/>
+  </route>
+  <route>
+    <from uri="direct:delete"/>
+    <setBody>
+      <groovy>
+        import io.milvus.param.dml.DeleteParam
+
+        DeleteParam.newBuilder()
+          .withCollectionName('products')
+          .withExpr('id in [7]')
+          .build()
+      </groovy>
+    </setBody>
+    <to uri="milvus:products?action=DELETE"/>
+  </route>
+</routes>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:read
+      steps:
+        - setBody:
+            expression:
+              groovy:
+                expression: |
+                  import io.milvus.param.dml.QueryParam
+
+                  QueryParam.newBuilder()
+                    .withCollectionName('products')
+                    .withExpr('id in [7]')
+                    .withOutFields(['text'])
+                    .build()
+        - to:
+            uri: milvus:products
+            parameters:
+              action: QUERY
+        - log:
+            message: "${body}"
+
+- route:
+    from:
+      uri: direct:delete
+      steps:
+        - setBody:
+            expression:
+              groovy:
+                expression: |
+                  import io.milvus.param.dml.DeleteParam
+
+                  DeleteParam.newBuilder()
+                    .withCollectionName('products')
+                    .withExpr('id in [7]')
+                    .build()
+        - to:
+            uri: milvus:products
+            parameters:
+              action: DELETE
+```
+
+> **Caution**
+> Do not put a text from a user into the condition as it is. It could change the condition, and delete other rows.
+
+## Connect and Log In
+
+Set the server and the login once, in `application.properties`. All endpoints use them:
+
+```properties
+camel.component.milvus.host = milvus.example.com
+camel.component.milvus.token = {{env:MILVUS_TOKEN}}
+camel.component.milvus.secure = true
+```
+
+The token is a user and a password, such as `root:secret`, or an API key of Zilliz Cloud.
+
+### TLS
+
+Without TLS, the token goes over the network in clear text.
+
+ 
+| Your server | Set |
+| --- | --- |
+| Has a certificate that Java knows, such as Zilliz Cloud | `secure=true` |
+| Has a certificate of your own | `serverPemPath`, the PEM file with this certificate, or with the authority that signed it |
+| Also asks for a certificate of the client | `caPemPath`, `clientPemPath` and `clientKeyPath`, always all three. The key is in PKCS#8 format |
+| Has another name in its certificate than in `host` | `serverName` too |
+
+-   The options with a file switch TLS on by themselves, so you do not need `secure`
+    
+-   When options are missing, or do not fit together, the route does not start
+    
+-   The component has no option `sslContextParameters`, as the Java library of Milvus reads the files itself. For other settings, create a `MilvusServiceClient` and set it with the option `client`. Camel then ignores the other connection options
+    
+
+## When Something Goes Wrong
+
+The message of the exception has the reason:
+
+ 
+| Message | What to do |
+| --- | --- |
+| `can’t find collection` | Create the collection first. When the name is `embeddings`, the header `CamelMilvusCollectionName` is missing |
+| `index not found` | Use `CREATE_INDEX` on the field with the vector |
+| `vector dimension mismatch` | The collection was made for another model. Create a new one with the right size |
+| `Type mismatch for field 'id'` | The header `CamelMilvusKeyValue` has another type than the key, often a `String` in place of a `Long` |
+
+The requests have no time limit. The option `timeout` is only for the connection.
 
 ## Configuring Options
 

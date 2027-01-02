@@ -425,7 +425,7 @@ Number of Non-Core Components: 385 in 324 JAR artifacts (15 deprecated)
 | [Vert.x MQTT](vertx-mqtt-component.md) `camel-vertx-mqtt` | Send and receive messages with an MQTT 3.1.1 or MQTT 5 broker, using the Vert.x MQTT client. (Messaging, IoT) | Preview, since 4.24 |
 | [Vert.x WebSocket](vertx-websocket-component.md) `camel-vertx-websocket` | Receive and send WebSocket messages with Vert.x, as a WebSocket server or as a client of a remote WebSocket server. (HTTP, Networking) | Stable, since 3.5 |
 | [Weather](weather-component.md) `camel-weather` | Query the current weather and weather forecasts from OpenWeatherMap. (API) | Stable, since 2.12 |
-| [weaviate](weaviate-component.md) `camel-weaviate` | Create and delete collections, and create, update, delete, fetch, search and count objects in a Weaviate vector database. (Database, AI) | Stable, since 4.12 |
+| [Weaviate](weaviate-component.md) `camel-weaviate` | Create and delete collections, and create, update, delete, fetch, search and count objects in a Weaviate vector database. (Database, AI) | Stable, since 4.12 |
 | [Web3j Ethereum Blockchain](web3j-component.md) `camel-web3j` | Call the JSON-RPC API of an Ethereum node with web3j, and receive new blocks, transactions and logs from it. (Blockchain) | Stable, since 2.22 |
 | [Webhook](webhook-component.md) `camel-webhook` | Receive the push notifications of a webhook provider over HTTP for a Camel component that supports webhooks. (Cloud) | Stable, since 3.0 |
 | [WhatsApp](whatsapp-component.md) `camel-whatsapp` | Send messages to WhatsApp, and receive its events in webhook mode. (Cloud, API, Chat) | Stable, since 3.19 |

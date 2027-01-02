@@ -2,7 +2,7 @@
 
 > For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
 
-The PDF component provides the ability to create, modify or extract content from PDF documents. This component uses [Apache PDFBox](https://pdfbox.apache.org/) as the underlying library to work with PDF documents.
+Make a PDF from text, get the text out of a PDF, put several PDF files into one, or add text at the end of one. This uses [Apache PDFBox](https://pdfbox.apache.org/).
 
 -   **Category**: Document, Transformation
 -   **Use it as**: Producer only (`to`)
@@ -44,37 +44,32 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## URI format
-
-The PDF component only supports producer endpoints.
-
-```
-pdf:operation[?options]
-```
-
 Jump to: [Endpoint Options](#_generated_endpoint) (11) | [Component Options](#_generated_component) (2) | [Message Headers](#_generated_headers) (4) | [Message Body](#_generated_body)
 
-## Usage
+## Example
 
-### Type converter
-
-Since Camel 4.8, the component is capable of doing simple document conversions. For instance, suppose you are receiving a PDF byte as a byte array:
+This route makes a PDF from the text in the body, and saves it:
 
 **Java**
 
 ```java
-from("direct:start")
-    .to("pdf:extractText")
-    .to("mock:result");
+from("direct:letter")
+    .setBody(simple("Dear ${header.name},\nyour order is on its way."))
+    .to("pdf:create")
+    .to("file:outbox?fileName=letter.pdf");
 ```
 
 **XML**
 
 ```xml
 <route>
-  <from uri="direct:start"/>
-  <to uri="pdf:extractText"/>
-  <to uri="mock:result"/>
+  <from uri="direct:letter"/>
+  <setBody>
+    <simple>Dear ${header.name},
+your order is on its way.</simple>
+  </setBody>
+  <to uri="pdf:create"/>
+  <to uri="file:outbox?fileName=letter.pdf"/>
 </route>
 ```
 
@@ -83,41 +78,56 @@ from("direct:start")
 ```yaml
 - route:
     from:
-      uri: direct:start
+      uri: direct:letter
       steps:
+        - setBody:
+            expression:
+              simple:
+                expression: "Dear ${header.name},\nyour order is on its way."
         - to:
-            uri: pdf:extractText
+            uri: pdf:create
         - to:
-            uri: mock:result
+            uri: file:outbox
+            parameters:
+              fileName: letter.pdf
 ```
 
-It is now possible to get the body as a PD Document by using `PDDocument doc = exchange.getIn().getBody(PDDocument.class);`, which saves the trouble of converting the byte-array to a document.
+The PDF has plain text only, in one font, on A4 pages. For a layout with tables and pictures, make HTML or XSL-FO with a template, and use the [FOP](fop-component.md) component.
 
-The type converter reads a PDF from a `byte[]`, a `ByteArrayOutputStream`, an `InputStream`, a `java.io.File` or a `java.nio.file.Path`. The `create`, `append` and `merge` operations leave the PDF in a `ByteArrayOutputStream`, so `pdf:create` can be followed by `pdf:extractText` directly. The `extractText` operation fails with an `InvalidPayloadException` naming the type of the body when the body is missing or is not one of these types.
+## Lines and Pages
 
-> **Note**
-> this only works for unprotected PDF files. For password-protected, the files still need to be converted manually.
+Choose what happens with the lines of your text:
 
-### Creating a PDF from text
+  
+| `textProcessingFactory` | Your line breaks | A line that is too long |
+| --- | --- | --- |
+| `lineTermination`, the default | Stay as they are | **Goes over the edge of the page**, and you do not see the rest |
+| `autoFormatting` | Are lost, as all lines become one text | Continues on the next line |
 
-The `create` operation needs a body with the text to write; without a body it fails with an `InvalidPayloadException`.
+So with the default, break the lines yourself. On an A4 page, there is room for about 90 letters in the default font.
 
-With the default `textProcessingFactory=lineTermination`, the text is written line by line: a line ends at `\r\n`, `\r` or `\n`. A tab is written as four spaces, and other control characters, which the fonts cannot show, are left out.
+`pageSize` takes `A0` to `A6`, `LETTER` and `LEGAL`. The margins (`marginTop`, `marginLeft` and so on) are in points, and 72 points are 1 inch.
 
-The `pageSize` option takes `LETTER`, `LEGAL` or `A0` to `A6` (default `A4`). The older names `PAGE_SIZE_A0` to `PAGE_SIZE_A6` and `PAGE_SIZE_LETTER` are still accepted. An unknown value fails when the endpoint is created.
+## Letters and Fonts
 
-### Fonts
-
-The `font` option selects one of the 14 standard fonts of PDF (default `HELVETICA`). These fonts are not embedded in the document. All of them except `SYMBOL` and `ZAPF_DINGBATS` cover only the Western European Latin characters of `WinAnsiEncoding` (Windows-1252); `SYMBOL` has Greek letters and mathematical symbols, and `ZAPF_DINGBATS` has dingbats. A character the font does not have, such as Cyrillic, Chinese or an emoji, fails the `create` or `append` operation with an `IllegalArgumentException` that names the character. An unknown `font` name fails when the `create` or `append` endpoint is created.
-
-To write such characters, set the `fontFile` option to a TrueType font file (`.ttf`) that has them. The font file is loaded as a resource when the endpoint is created, so it can be prefixed with `classpath:` (the default), `file:` or `http:`, and the characters that are used are embedded in the document. When `fontFile` is set, the `font` option is not used. A character the font file does not have also fails the operation, rather than being left out.
+The fonts that every PDF reader has, such as `HELVETICA` and `COURIER`, only know the letters of Western Europe. Another letter, such as Greek or Chinese, or an emoji, fails with an `IllegalArgumentException`. For these, use a font file that has them:
 
 **Java**
 
 ```java
-from("direct:start")
+from("direct:greek")
     .to("pdf:create?fontFile=file:/fonts/NotoSans-Regular.ttf")
-    .to("file:target/out?fileName=hello.pdf");
+    .to("file:outbox?fileName=greek.pdf");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="direct:greek"/>
+  <to uri="pdf:create?fontFile=file:/fonts/NotoSans-Regular.ttf"/>
+  <to uri="file:outbox?fileName=greek.pdf"/>
+</route>
 ```
 
 **YAML**
@@ -125,23 +135,237 @@ from("direct:start")
 ```yaml
 - route:
     from:
-      uri: direct:start
+      uri: direct:greek
       steps:
         - to:
             uri: pdf:create
             parameters:
               fontFile: file:/fonts/NotoSans-Regular.ttf
         - to:
-            uri: file:target/out
+            uri: file:outbox
             parameters:
-              fileName: hello.pdf
+              fileName: greek.pdf
 ```
 
-Choose a font that has the characters of the text. It must be a TrueType font: OpenType fonts with CFF outlines (most `.otf` files) and font collections (`.ttc`) cannot be used, and fail when the endpoint is created.
+It must be a TrueType font, which is normally a file with the ending `.ttf`. Most `.otf` files, and `.ttc` files, do not work, and the route does not start. The letters that you use become a part of the PDF.
 
-### Merging PDF files
+## Get the Text
 
-The `merge` operation reads the files to merge from the `CamelPdfFilesToMerge` header: a list of at least two elements, each a `java.io.File` or a `java.nio.file.Path`.
+**Java**
+
+```java
+from("file:inbox?include=.*[.]pdf")
+    .to("pdf:extractText")
+    .log("${file:name}: ${body}");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="file:inbox?include=.*[.]pdf"/>
+  <to uri="pdf:extractText"/>
+  <log message="${file:name}: ${body}"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: file:inbox
+      parameters:
+        include: .*[.]pdf
+      steps:
+        - to:
+            uri: pdf:extractText
+        - log:
+            message: "${file:name}: ${body}"
+```
+
+-   A scanned PDF has only pictures, so you get no text. There is no error.
+    
+-   A PDF that needs a password to open fails.
+    
+-   In your own code, get the body as a `PDDocument`, and use all that PDFBox can do: `exchange.getMessage().getBody(PDDocument.class)`. Close it when you are done.
+    
+
+For other kinds of documents, see the [Tika](tika-component.md) component.
+
+## Several Files into One
+
+The files are in the header `CamelPdfFilesToMerge`. It is a `List` of at least two `File` or `Path` objects, in the order that you want. It is not the body. In XML and YAML, make it with Groovy:
+
+**Java**
+
+```java
+from("direct:merge")
+    .setHeader("CamelPdfFilesToMerge", constant(
+        List.of(new File("outbox/letter.pdf"), new File("outbox/terms.pdf"))))
+    .to("pdf:merge")
+    .to("file:outbox?fileName=all.pdf");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="direct:merge"/>
+  <setHeader name="CamelPdfFilesToMerge">
+    <groovy>[new File('outbox/letter.pdf'), new File('outbox/terms.pdf')]</groovy>
+  </setHeader>
+  <to uri="pdf:merge"/>
+  <to uri="file:outbox?fileName=all.pdf"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:merge
+      steps:
+        - setHeader:
+            name: CamelPdfFilesToMerge
+            expression:
+              groovy:
+                expression: "[new File('outbox/letter.pdf'), new File('outbox/terms.pdf')]"
+        - to:
+            uri: pdf:merge
+        - to:
+            uri: file:outbox
+            parameters:
+              fileName: all.pdf
+```
+
+## Add Text at the End
+
+With `append`, the body is the new text, and the header `CamelPdfDocument` has the document. The text comes on a new page:
+
+**Java**
+
+```java
+from("file:inbox?include=.*[.]pdf")
+    .setHeader("CamelPdfDocument",
+        simple("${bodyAs(org.apache.pdfbox.pdmodel.PDDocument)}"))
+    .setBody(constant("Paid. Thank you."))
+    .to("pdf:append")
+    .to("file:outbox");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="file:inbox?include=.*[.]pdf"/>
+  <setHeader name="CamelPdfDocument">
+    <simple>${bodyAs(org.apache.pdfbox.pdmodel.PDDocument)}</simple>
+  </setHeader>
+  <setBody>
+    <constant>Paid. Thank you.</constant>
+  </setBody>
+  <to uri="pdf:append"/>
+  <to uri="file:outbox"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: file:inbox
+      parameters:
+        include: .*[.]pdf
+      steps:
+        - setHeader:
+            name: CamelPdfDocument
+            expression:
+              simple:
+                expression: "${bodyAs(org.apache.pdfbox.pdmodel.PDDocument)}"
+        - setBody:
+            expression:
+              constant:
+                expression: Paid. Thank you.
+        - to:
+            uri: pdf:append
+        - to:
+            uri: file:outbox
+```
+
+## Protect the PDF with a Password
+
+`create` and `append` can protect the new PDF. The header `CamelPdfProtectionPolicy` has the passwords, and what a reader may do:
+
+_Java-only: a class that sets the passwords_
+
+```java
+import org.apache.camel.BindToRegistry;
+import org.apache.camel.Exchange;
+import org.apache.camel.PropertyInject;
+import org.apache.pdfbox.pdmodel.encryption.AccessPermission;
+import org.apache.pdfbox.pdmodel.encryption.StandardProtectionPolicy;
+
+@BindToRegistry("protect")
+public class Protect {
+
+    @PropertyInject("pdf.ownerPassword")
+    private String ownerPassword;
+
+    @PropertyInject("pdf.userPassword")
+    private String userPassword;
+
+    public void policy(Exchange exchange) {
+        AccessPermission permission = new AccessPermission();
+        permission.setCanPrint(false);
+        StandardProtectionPolicy policy = new StandardProtectionPolicy(
+            ownerPassword, userPassword, permission);
+        policy.setEncryptionKeyLength(256);
+        exchange.getMessage().setHeader("CamelPdfProtectionPolicy", policy);
+    }
+}
+```
+
+Call it before the PDF is made:
+
+**Java**
+
+```java
+from("direct:secret")
+    .to("bean:protect")
+    .to("pdf:create")
+    .to("file:outbox?fileName=secret.pdf");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="direct:secret"/>
+  <to uri="bean:protect"/>
+  <to uri="pdf:create"/>
+  <to uri="file:outbox?fileName=secret.pdf"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:secret
+      steps:
+        - to:
+            uri: bean:protect
+        - to:
+            uri: pdf:create
+        - to:
+            uri: file:outbox
+            parameters:
+              fileName: secret.pdf
+```
 
 ## Configuring Options
 

@@ -178,7 +178,7 @@ When `breakOnFirstError=true` is configured with batching enabled:
     
 -   **Manual Commit Mode**: When an error occurs, the route’s error handler is responsible for performing the manual commit (if desired) before the consumer seeks back.
     
--   **Seek back**: After an error triggers `breakOnFirstError`, the same Kafka consumer seeks back to the committed position, waits `breakOnFirstErrorDelayMs`, and polls again. A partition with no committed offset is seeked to the first record of the failed batch. It does not leave the consumer group.
+-   **Seek back**: After an error triggers `breakOnFirstError`, the same Kafka consumer seeks back to the committed position, waits `breakOnFirstErrorDelayMs`, and polls again. A partition with no committed offset is seeked to the first record of the failed batch. With `seekTo=BEGINNING` or `seekTo=END`, a committed offset that an earlier run left is not used when it would skip records of the failed batch or replay the records that `seekTo` skipped. It does not leave the consumer group.
     
 
 The behavior is consistent with streaming mode, ensuring that error handling patterns work similarly across both processing modes.
