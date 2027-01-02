@@ -313,7 +313,7 @@ public KeyValueRepository store() {
 }
 ```
 
-To also remove expired entries that nobody reads, add `.withExpiry(…​)` to the cache, with a time that is longer than your longest `ttl`.
+To also remove expired entries that nobody reads, add `.withExpiry(...)` to the cache, with a time that is longer than your longest `ttl`.
 
 ### JCache
 

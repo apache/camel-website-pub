@@ -103,7 +103,7 @@ What an AI wrote is never shown as if it came from the source or the runtime. Th
 -   The _Info_ panel beside the topology shows the whole label and note of the selected route, word-wrapped.
     
 
-Once you agree with them, `/overview apply` puts the suggestions into the route sources: `description` and `note` in YAML and XML, `.routeDescription(…​)` and `.routeNote(…​)` in Java. Each changed file goes through the confirm dialog with its diff, whatever the `/write` mode. From then on, they are part of the routes and no longer marked.
+Once you agree with them, `/overview apply` puts the suggestions into the route sources: `description` and `note` in YAML and XML, `.routeDescription(...)` and `.routeNote(...)` in Java. Each changed file goes through the confirm dialog with its diff, whatever the `/write` mode. From then on, they are part of the routes and no longer marked.
 
 ### Explaining the project by itself
 
@@ -139,7 +139,7 @@ What the model says is checked like what it writes. A file goes through the vali
   
 |  | Simple expressions | Code blocks |
 | --- | --- | --- |
-| What is checked | The `${…​}` placeholders in the text and in Java or XML code blocks, and the `simple:` values and log messages of YAML blocks | Keys, options and properties that do not exist, in any block |
+| What is checked | The `${...}` placeholders in the text and in Java or XML code blocks, and the `simple:` values and log messages of YAML blocks | Keys, options and properties that do not exist, in any block |
 | When it is wrong | The panel sends the answer back to the model once, with what is wrong and the rule. It shows the corrected answer with `1 correction` in the byline. | The mistake is marked with a line under its code block. The answer is not sent back, which would cost a local model the whole answer again. |
 | When it stays wrong | The answer is shown as it is, with a _Simple check_ line under it that names the expression and the error. The AI log has the exchange. | Your next question tells the model about the marks, and about any simple expression it did not fix, so its next answer does not repeat them. |
 | What is left alone | Placeholders that are not simple: a Maven `${camel-version}`, a shell variable | What a snippet leaves out on purpose: a required option, the steps of a route, a placeholder value, the options of an EIP shown without the EIP |

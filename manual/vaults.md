@@ -10,7 +10,7 @@ A password does not belong in `application.properties`, as that file ends up in 
 | Environment variable | Development, and platforms that fill it from a safe place. Always works, needs no extra JAR. | `{{env:DB_PASSWORD}}` |
 | Kubernetes Secret | Applications on Kubernetes, without anything else to run | `{{secret:orders/password}}`, or as an environment variable of the pod |
 | Vault | Many applications, passwords that change, and a record of who has read what | `{{hashicorp:secret:orders#password}}` |
-| The file itself, encrypted | When there is no other place. You still need one password to read the others. | `ENC(…​)`, see [Jasypt](../components/next/others/jasypt.md) |
+| The file itself, encrypted | When there is no other place. You still need one password to read the others. | `ENC(...)`, see [Jasypt](../components/next/others/jasypt.md) |
 
 ## Use a vault
 
@@ -491,7 +491,7 @@ camel.vault.sql.valueColumn = SECRET_VALUE
 
 The options can also be set with environment variables: `CAMEL_VAULT_SQL_DATA_SOURCE`, `CAMEL_VAULT_SQL_URL`, `CAMEL_VAULT_SQL_USERNAME`, `CAMEL_VAULT_SQL_PASSWORD`, `CAMEL_VAULT_SQL_DRIVER_CLASS_NAME`, `CAMEL_VAULT_SQL_TABLE`, `CAMEL_VAULT_SQL_KEY_COLUMN` and `CAMEL_VAULT_SQL_VALUE_COLUMN`. When `CAMEL_VAULT_SQL_DATA_SOURCE` or `CAMEL_VAULT_SQL_URL` is set, all the connection options (data source, URL, username, password and driver class name) are read from the environment variables and the `camel.vault.sql.*` connection properties are not used, so the two never point to different databases. The table and the columns are read from their environment variables when set, or else from their properties, so the database can come from the environment and the table from `application.properties`. When a data source is set, the URL options are not used.
 
-The `DataSource` bean is looked up when the first `{{sql:…​}}` placeholder is resolved, so it must be in the registry by then. Placeholders in routes and in `camel.component.*` options are fine, but Camel Main resolves the `camel.main.*` options before it binds the `camel.beans.*` beans: for `{{sql:…​}}` placeholders in those options, use the URL options.
+The `DataSource` bean is looked up when the first `{{sql:...}}` placeholder is resolved, so it must be in the registry by then. Placeholders in routes and in `camel.component.*` options are fine, but Camel Main resolves the `camel.main.*` options before it binds the `camel.beans.*` beans: for `{{sql:...}}` placeholders in those options, use the URL options.
 
 You can then refer to a secret with the `sql:` prefix in the `{{ }}` syntax:
 

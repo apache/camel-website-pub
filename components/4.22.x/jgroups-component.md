@@ -151,7 +151,7 @@ The default JGroups protocol stack (`udp.xml`) multicasts over UDP and does **no
 
 -   **Authenticate and encrypt the channel.** Supply a hardened JGroups configuration through the `channelProperties` option and add the `AUTH` protocol together with `SYM_ENCRYPT` or `ASYM_ENCRYPT`, so that only trusted peers can join and message contents are protected on the wire. See the [JGroups documentation](https://www.jgroups.org) for the protocol-stack reference.
     
--   **Constrain deserialization at the JVM.** Set a JVM-wide JEP-290 serialization filter (`-Djdk.serialFilter=…​` or `ObjectInputFilter.Config.setSerialFilter(…​)`) to restrict which classes may be deserialized from the network. Because JGroups deserializes messages inside its own receive path, the JVM-wide filter is the mechanism that constrains that deserialization.
+-   **Constrain deserialization at the JVM.** Set a JVM-wide JEP-290 serialization filter (`-Djdk.serialFilter=...` or `ObjectInputFilter.Config.setSerialFilter(...)`) to restrict which classes may be deserialized from the network. Because JGroups deserializes messages inside its own receive path, the JVM-wide filter is the mechanism that constrains that deserialization.
     
 -   **Restrict the accepted body types in Camel.** The consumer applies a JEP-290 `ObjectInputFilter` pattern to the type of the message body before the exchange is routed, and refuses bodies whose type is not allowed. This is a defense-in-depth allow-list applied _after_ JGroups has deserialized the message; it complements, but does not replace, the JVM-wide `jdk.serialFilter` and the channel authentication and encryption above.
     

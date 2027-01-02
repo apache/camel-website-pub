@@ -20,7 +20,7 @@ aws2-iam://label[?options]
 
 You can append query options to the URI in the following format:
 
-`?options=value&option2=value&…​`
+`?options=value&option2=value&...`
 
 > **Note**
 > The AWS2 IAM component works on the aws-global region, and it has aws-global as the default region

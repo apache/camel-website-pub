@@ -65,7 +65,7 @@ A change is finished when all of the following hold:
 -   Nothing was skipped, disabled or weakened to get a green build; a failing check is reported, not hidden.
     
 
-Branches are named `feature/…​`, `fix/…​`, `docs/…​`, `command/…​` or `template/…​`. Rebase on `main` before opening a pull request, fill in the template, link the related issues and request a review. Commit messages are plain and descriptive.
+Branches are named `feature/...`, `fix/...`, `docs/...`, `command/...` or `template/...`. Rebase on `main` before opening a pull request, fill in the template, link the related issues and request a review. Commit messages are plain and descriptive.
 
 ## Adding a skill
 
@@ -171,7 +171,7 @@ if __name__ == "__main__":
 | --- | --- |
 | `skill/<name>` | Set `resource` to a Markdown entry with matching `name`, a nonempty `description` and boolean `user_invocable` in its YAML frontmatter. For a new skill, `true` creates a public entry and `false` creates an internal skill. Kit generates the host visibility flags. |
 | `resource/<skill-or-shared>/<path>` | Set `resource` to the bundled file. Its key determines its destination beneath the assistant’s skills directory. Use `skill/<name>` for the top-level `SKILL.md`. On retirement, Kit ignores LF/CRLF differences in UTF-8 `.md`, `.adoc`, `.txt`, `.yaml`, `.yml`, `.json`, `.xml`, `.xsl`, `.sh`, `.toml` and `.properties` files. Other resources and files containing a NUL byte or invalid UTF-8 must match the recorded bytes exactly. |
-| `step/<stage>/<step>/<name>` | Set `resource` to Markdown guidance or a check. The stage comes from the workflow manifest. Its skill must contain the line `<!-- camel-kit:step <step> -→` exactly once. The compiler inserts active contributions there in key order. Set `hook` to require an executable check at that point. Core exposes `route/choose` before the router’s decision tree and `validate/report` while preparing the report. |
+| `step/<stage>/<step>/<name>` | Set `resource` to Markdown guidance or a check. The stage comes from the workflow manifest. Its skill must contain the line `<!-- camel-kit:step <step> -->` exactly once. The compiler inserts active contributions there in key order. Set `hook` to require an executable check at that point. Core exposes `route/choose` before the router’s decision tree and `validate/report` while preparing the report. |
 | `provider/<name>` | Set `provider.service` and `provider.implementation` to fully qualified Java names. The compiler checks the public interface, a public concrete implementation and its public zero-argument constructor without initializing the class. Keep the provider classes on the distribution’s runtime classpath. |
 
 For example, a validation pack can supply an alternate timestamp instruction and require a separately declared guide.

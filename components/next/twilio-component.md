@@ -85,7 +85,7 @@ camel.component.twilio.password = {{env:TWILIO_AUTH_TOKEN}}
 camel.component.twilio.account-sid = {{env:TWILIO_ACCOUNT_SID}}
 ```
 
-The following route makes a phone call that plays the TwiML document at `url`. A phone number starts with `+`, so it is written as `RAW(…​)` in the endpoint options. The body of the reply is the `Call` resource of the Twilio API:
+The following route makes a phone call that plays the TwiML document at `url`. A phone number starts with `+`, so it is written as `RAW(...)` in the endpoint options. The body of the reply is the `Call` resource of the Twilio API:
 
 ```yaml
 - route:

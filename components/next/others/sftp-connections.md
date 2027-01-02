@@ -20,7 +20,7 @@ A route that reads logs a `WARN` that starts with `Cannot connect/login to`, and
 | `connection is closed by foreign host` | The server does not want to talk to you. OpenSSH does this for some seconds after a few failed logins, so look for the first error in the log |
 | `Algorithm negotiation fail` | You and the server have no algorithm in common. See [Old Servers](sftp-login.md#_old_servers) |
 | `invalid privatekey` | The key has lost its line breaks, or it is not a private key. See [Your Key](sftp-login.md#_your_key) |
-| `Incorrect passphrase provided` | `privateKeyPassphrase` is wrong. Put it into `RAW(…​)` when it has a plus sign or an `&` |
+| `Incorrect passphrase provided` | `privateKeyPassphrase` is wrong. Put it into `RAW(...)` when it has a plus sign or an `&` |
 
 -   **After a wrong password**, Camel does not try again at once, as some servers lock the user after a few tries. But the next poll and the next message do try again. So stop the route, or poll less often, until you have the right password.
     

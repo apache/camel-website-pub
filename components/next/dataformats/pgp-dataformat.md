@@ -190,7 +190,7 @@ from("direct:pgp-decrypt")
               signatureVerificationOption: required
 ```
 
-Without the `signature…​` options on `marshal` the message is encrypted, but not signed. The header `CamelPGPDataFormatNumberOfSigningKeys` has the number of signatures that were made.
+Without the `signature...` options on `marshal` the message is encrypted, but not signed. The header `CamelPGPDataFormatNumberOfSigningKeys` has the number of signatures that were made.
 
 > **Warning**
 > By default `unmarshal` accepts a message without a signature. Set `signatureVerificationOption` to `required` when the sender must be known. Everybody who has the public key can encrypt a message.

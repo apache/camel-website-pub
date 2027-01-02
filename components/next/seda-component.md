@@ -189,7 +189,7 @@ from("seda:orders?concurrentConsumers=5")
 
 Then the order of the messages is not kept. Do not add `threads()` to such a route: its pool has a queue of its own, so the messages would wait in two places.
 
-`concurrentConsumers` limits the threads that poll the queue, not the exchanges in flight. A consumer thread routes the exchange until the route continues asynchronously, for example at an asynchronous producer or at a `delay` (which is asynchronous by default, `asyncDelayed`). Then the thread polls the queue again before that exchange completes, so more exchanges than `concurrentConsumers` can be in flight. To cap them, add a throttle in concurrent requests mode at the start of the route, or keep the steps synchronous (such as `delay(…​).syncDelayed()`):
+`concurrentConsumers` limits the threads that poll the queue, not the exchanges in flight. A consumer thread routes the exchange until the route continues asynchronously, for example at an asynchronous producer or at a `delay` (which is asynchronous by default, `asyncDelayed`). Then the thread polls the queue again before that exchange completes, so more exchanges than `concurrentConsumers` can be in flight. To cap them, add a throttle in concurrent requests mode at the start of the route, or keep the steps synchronous (such as `delay(...).syncDelayed()`):
 
 **Java**
 

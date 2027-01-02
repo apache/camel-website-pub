@@ -27,7 +27,7 @@ Maven users will need to add the following dependency to their `pom.xml`:
 duckdb:databasePath?[options]
 ```
 
-Configure `databasePath` as `:memory:` or a file path, either relative (`analytics.db`) or absolute (`/data/analytics.db`). The default table for `insert` and `copy` is set with the `table` option. Alternatively set `jdbcUrl=jdbc:duckdb:…​` to override the built URL, or autowire a shared `javax.sql.DataSource`.
+Configure `databasePath` as `:memory:` or a file path, either relative (`analytics.db`) or absolute (`/data/analytics.db`). The default table for `insert` and `copy` is set with the `table` option. Alternatively set `jdbcUrl=jdbc:duckdb:...` to override the built URL, or autowire a shared `javax.sql.DataSource`.
 
 ## Configuring Options
 

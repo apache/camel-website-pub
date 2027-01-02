@@ -234,7 +234,7 @@ An agent can look up the rules, and try an expression, a data format or an endpo
 
 **Look up the simple syntax**: `camel_catalog_doc` for the `simple` language returns the syntax rules, together with the functions and operators of the catalog: their count and names by group, or with `optionsFilter` the matching ones with parameters and examples. `docPage` serves the documentation pages about operators, functions, OGNL and advanced use.
 
-The most common mistake is the place of an operator. Functions belong inside the `${…​}` placeholder. Operators belong between placeholders, with a space on both sides: `${header.user} ?: 'Guest'`. With `${header.user ?:'Guest'}`, Camel reads a header named `user ?:'Guest'`.
+The most common mistake is the place of an operator. Functions belong inside the `${...}` placeholder. Operators belong between placeholders, with a space on both sides: `${header.user} ?: 'Guest'`. With `${header.user ?:'Guest'}`, Camel reads a header named `user ?:'Guest'`.
 
 **Try an expression**: `camel_eval_expression` evaluates it inside the running integration, like `camel eval expression`, or locally when no integration is selected.
 

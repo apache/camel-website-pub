@@ -252,7 +252,7 @@ To define an endpoint with the YAML dsl you have two options:
 
 **Available as of Camel 4.24**
 
-A value under `parameters` is added to the query of the endpoint uri. When the value has an `&`, Camel puts it in `RAW(…​)`, as it does for a secret option, so the `&` does not end the value. For example a file filter:
+A value under `parameters` is added to the query of the endpoint uri. When the value has an `&`, Camel puts it in `RAW(...)`, as it does for a secret option, so the `&` does not end the value. For example a file filter:
 
 ```yaml
 - route:
@@ -265,7 +265,7 @@ A value under `parameters` is added to the query of the endpoint uri. When the v
             uri: "log:rd"
 ```
 
-The value is then taken as it is written, so a `` ` in it stays a ` ``. In a value without an `&`, a `+` is read as a space, as in a uri. Camel does not change a value that starts with `#` (a bean reference), a value in `RAW(…​)` or `RAW{…​}` already, and a path parameter, such as `directoryName` when the `uri` is only `file`.
+The value is then taken as it is written, so a `` ` in it stays a ` ``. In a value without an `&`, a `+` is read as a space, as in a uri. Camel does not change a value that starts with `#` (a bean reference), a value in `RAW(...)` or `RAW{...}` already, and a path parameter, such as `directoryName` when the `uri` is only `file`.
 
 > **Note**
 > Camel sees the `&` only when it is written in the YAML as the value of an option. When it comes from a property placeholder, or is in a value of a map option (see below), write the value in RAW yourself, such as `RAW({{filter}})`.
@@ -372,7 +372,7 @@ The properties of the bean can be defined using either a map or properties style
       nested.field2: 'nf2_p'
 ```
 
-For `Map` or `Properties` values (including keys with dashes or dots), write the key inside `[…​]`. The key inside brackets is kept as written, while the property name outside brackets is still converted from dash-case to camelCase. To populate a list, use indexed keys such as `name[0]: value` (YAML list syntax `- value` is not supported under `properties`):
+For `Map` or `Properties` values (including keys with dashes or dots), write the key inside `[...]`. The key inside brackets is kept as written, while the property name outside brackets is still converted from dash-case to camelCase. To populate a list, use indexed keys such as `name[0]: value` (YAML list syntax `- value` is not supported under `properties`):
 
 ```yaml
 - beans:
@@ -860,7 +860,7 @@ camel validate normalize --output normalized/ myroute.yaml
 
 ### Compact notation warning
 
-Camel logs a WARN message when YAML routes use compact (shorthand) notation instead of the canonical (explicit) form: a step written as a string (`log: "…​"`), a language written as a string (`simple: "…​"`), or a language key directly on the EIP (`setBody: {simple: …​}`) instead of under `expression:`. A top-level `- from:` without `- route:` is compact notation as well: a route is written under `route:`, as an XML route is always a `<route>`. This is to encourage adopting the canonical style which is more friendly for tooling and AI assistants.
+Camel logs a WARN message when YAML routes use compact (shorthand) notation instead of the canonical (explicit) form: a step written as a string (`log: "..."`), a language written as a string (`simple: "..."`), or a language key directly on the EIP (`setBody: {simple: ...}`) instead of under `expression:`. A top-level `- from:` without `- route:` is compact notation as well: a route is written under `route:`, as an XML route is always a `<route>`. This is to encourage adopting the canonical style which is more friendly for tooling and AI assistants.
 
 The warning is logged once per resource file and looks like:
 

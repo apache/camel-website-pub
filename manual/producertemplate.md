@@ -44,8 +44,8 @@ The first part of the name says if you want an answer:
 | --- | --- |
 | `sendBody` | Sends a body, with no answer ([`InOnly`](exchange-pattern.md)) |
 | `requestBody` | Sends a body, and returns the body of the answer (`InOut`) |
-| `sendBodyAndHeader`, `requestBodyAndHeader`, `…​AndHeaders` | The same, with headers |
-| `sendBodyAndProperty`, `…​AndProperties` | The same, with exchange properties |
+| `sendBodyAndHeader`, `requestBodyAndHeader`, `...AndHeaders` | The same, with headers |
+| `sendBodyAndProperty`, `...AndProperties` | The same, with exchange properties |
 | `send`, `request` | Take a `Processor` that fills the message, and return the whole `Exchange`, also with the headers of the answer |
 | `asyncSendBody`, `asyncRequestBody`, and more | Return a `CompletableFuture` at once, see [Without Waiting](#_asynchronous_send_and_request) |
 
@@ -108,7 +108,7 @@ String price = fluent
     .request(String.class);
 ```
 
-Use `send()` in place of `request(…​)` when you do not want an answer. `withProcessor` takes a [Processor](processor.md) that fills the message. Each call starts with an empty message, so you can use the same template again.
+Use `send()` in place of `request(...)` when you do not want an answer. `withProcessor` takes a [Processor](processor.md) that fills the message. Each call starts with an empty message, so you can use the same template again.
 
 ## When It Fails
 

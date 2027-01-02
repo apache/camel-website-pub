@@ -90,7 +90,7 @@ from("direct:books")
 
 For a user name and password, set `username` and `password` in place of `accessToken`. They are sent only after the server has asked for them, so the server sees each request twice.
 
-If the HTTP server rejects the credentials, the request fails with `HTTP operation failed …​ with statusCode: 401`.
+If the HTTP server rejects the credentials, the request fails with `HTTP operation failed ... with statusCode: 401`.
 
 > **Note**
 > Write a space between the braces at the end of the query, as here. When the endpoint also has a property placeholder, Camel takes `}}` for the end of one, and the route fails with `Missing {{ from the text`.

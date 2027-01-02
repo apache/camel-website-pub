@@ -366,7 +366,7 @@ To call an operation by its name in the document (the `operationId`), use the [R
 
 ## Build a REST Service
 
-A route can also start with `from("rest:…​")`, and then it answers requests:
+A route can also start with `from("rest:...")`, and then it answers requests:
 
 **Java**
 
@@ -402,7 +402,7 @@ from("rest:get:hello/{name}")
 This is fine for something small. For a real service, use the [Rest DSL](../../manual/rest-dsl.md), which makes such routes for you, and can do much more:
 
   
-|  | Rest DSL | `from("rest:…​")` |
+|  | Rest DSL | `from("rest:...")` |
 | --- | --- | --- |
 | Path parameters as headers | Yes | Yes |
 | JSON or XML to Java objects | Yes | No |

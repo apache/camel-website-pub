@@ -26,7 +26,7 @@ kafka.setBrokers("kafka1:9092,kafka2:9092");
 
 You can use the same names and values in these places:
 
--   `application.properties`, for `camel.component…​`, `camel.beans…​` and others, see [Camel Main](camel-main.md)
+-   `application.properties`, for `camel.component...`, `camel.beans...` and others, see [Camel Main](camel-main.md)
     
 -   The `properties` of a bean in the [YAML DSL](../components/4.22.x/others/yaml-dsl.md) and XML DSL
     

@@ -48,11 +48,11 @@ For a break, use `suspend()` and `resume()`, also with JMX. Do not start a `Came
 | When Camel or a route has started or stopped | An [Event Notifier](event-notifier.md) |
 | When a route starts or stops | A [Route Policy](route-policy.md) |
 | Before and after each phase of Camel Main | A `MainListener`, see [Camel Main](camel-main.md) |
-| When components, endpoints, routes or services are added | A `LifecycleStrategy`, added with `context.addLifecycleStrategy(…​)` |
+| When components, endpoints, routes or services are added | A `LifecycleStrategy`, added with `context.addLifecycleStrategy(...)` |
 
 ## Write a Service
 
-Something that starts and stops, such as a connection, is a `Service` in Camel. Components, endpoints and consumers are services. To write one, extend `ServiceSupport`, and add it with `context.addService(…​)`. Camel then starts and stops it:
+Something that starts and stops, such as a connection, is a `Service` in Camel. Components, endpoints and consumers are services. To write one, extend `ServiceSupport`, and add it with `context.addService(...)`. Camel then starts and stops it:
 
 _Java-only: a service that has a connection_
 

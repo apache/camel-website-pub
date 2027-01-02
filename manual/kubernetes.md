@@ -56,7 +56,7 @@ ENTRYPOINT ["java", "-jar", "app.jar"]
 
 A Quarkus project has its Dockerfiles in `src/main/docker`. `Dockerfile.jvm` is the usual one.
 
-If you start Java from a script, write `exec java …​`. Without `exec`, the stop signal does not reach Java. Camel then never stops in an orderly way, and Kubernetes kills it.
+If you start Java from a script, write `exec java ...`. Without `exec`, the stop signal does not reach Java. Camel then never stops in an orderly way, and Kubernetes kills it.
 
 ## Deploy it
 

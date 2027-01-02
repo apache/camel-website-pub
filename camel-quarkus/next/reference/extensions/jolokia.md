@@ -90,7 +90,7 @@ This opens up client addresses only. Cross-origin requests remain restricted, so
 A reverse proxy in front of the agent needs this too, even on the same host, since the client address it forwards is not a loopback address.
 
 > **Note**
-> Turning on `quarkus.camel.jolokia.additional-properties.allowDnsReverseLookup`, which Jolokia leaves off, adds the name the client address resolves back to. A host whose loopback address resolves to something other than `localhost` then refuses local clients too, answering `No access from client [chain: myhost → 127.0.0.1] allowed`. Allow the name through the `<remote>` section of an [access policy](#extensions-jolokia-usage-access-policy-files).
+> Turning on `quarkus.camel.jolokia.additional-properties.allowDnsReverseLookup`, which Jolokia leaves off, adds the name the client address resolves back to. A host whose loopback address resolves to something other than `localhost` then refuses local clients too, answering `No access from client [chain: myhost -> 127.0.0.1] allowed`. Allow the name through the `<remote>` section of an [access policy](#extensions-jolokia-usage-access-policy-files).
 
 > **Important**
 > This exposes an agent that authenticates nobody. Anyone who can reach it gets full access to the allowed MBean domains, which by default means invoking Camel management operations such as `sendStringBody`, which sends a message to any endpoint the application can resolve, and stopping the `CamelContext`. Confine the agent to a trusted network, or configure [authentication](#extensions-jolokia-usage-authentication).
@@ -111,7 +111,7 @@ quarkus.camel.jolokia.allowed-origins=*://*.example.com
 
 A value of `*` on its own accepts any origin.
 
-Each value is matched against the scheme, host and port of the request origin, so a path or query in the entry never matches. A port that is the default for the scheme is optional, so `[https://hawtio.example.com](https://hawtio.example.com)` and `[https://hawtio.example.com:443](https://hawtio.example.com:443)` are interchangeable. Any other port has to be listed, since `[https://hawtio.example.com:8443](https://hawtio.example.com:8443)` is a different origin. An internationalised host has to be listed in its punycode form, such as `[https://xn—​e1afmkfd.example](https://xn—​e1afmkfd.example)`, since that is what a browser sends. A host containing an underscore cannot be matched at all, as it is not a valid host name, so such an origin is always refused.
+Each value is matched against the scheme, host and port of the request origin, so a path or query in the entry never matches. A port that is the default for the scheme is optional, so `[https://hawtio.example.com](https://hawtio.example.com)` and `[https://hawtio.example.com:443](https://hawtio.example.com:443)` are interchangeable. Any other port has to be listed, since `[https://hawtio.example.com:8443](https://hawtio.example.com:8443)` is a different origin. An internationalised host has to be listed in its punycode form, such as `[https://xn--e1afmkfd.example](https://xn--e1afmkfd.example)`, since that is what a browser sends. A host containing an underscore cannot be matched at all, as it is not a valid host name, so such an origin is always refused.
 
 Loopback origins are always accepted, so that a console on the same machine needs no configuration. That still applies once `quarkus.camel.jolokia.remote-access-allowed` has opened the agent to other hosts, so a page served from `localhost` in any browser that can reach the agent is accepted as well.
 
@@ -227,7 +227,7 @@ Each hook returns `true` to keep the inherited decision and `false` to refuse, s
  
 | Hook | Narrows |
 | --- | --- |
-| `allowsRemoteAccess(String…​)` | Which client addresses may reach the agent |
+| `allowsRemoteAccess(String...)` | Which client addresses may reach the agent |
 | `allowsOrigin(String, boolean)` | Which origins may reach the agent |
 | `allowsHttpMethod(HttpMethod)` | Which HTTP methods may be used |
 | `allowsRequestType(RequestType)` | Which Jolokia request types may be used |

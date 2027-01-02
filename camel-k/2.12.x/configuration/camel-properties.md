@@ -25,7 +25,7 @@ The simplest way to replace that variable with a real value is to use the `--pro
 kamel run -p my.message=test-property property-route.yaml
 ```
 
-At runtime, that variable will be substituted by the value you’ve provided. You can provide more than one single `property` at once by just adding the flag repeatedly (ie, `--property prop1=val1 --property prop2=val2 …​`)
+At runtime, that variable will be substituted by the value you’ve provided. You can provide more than one single `property` at once by just adding the flag repeatedly (ie, `--property prop1=val1 --property prop2=val2 ...`)
 
 You can also use runtime properties in Camel endpoints, for example to make the timer period configurable you can do as follows:
 

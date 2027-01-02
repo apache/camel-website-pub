@@ -95,7 +95,7 @@ A default in the glue layer that exposes one of the classes above with no config
 
 The following are **not** CKC vulnerabilities. They are intentional design, operator responsibility, Kafka Connect responsibility, or upstream Camel matters. Reports in these categories will be closed with a reference to this document and, where applicable, redirected.
 
--   **A connector configuration that runs code or reaches any endpoint.** Setting `camel.sink.url=exec:…​`, `camel.source.url=file:/etc`, an arbitrary endpoint URI, `camel.beans.aggregate=#class:com.example.Evil`, a `#class:` object property, or an SMT that loads a configured class is configuration authoring, and the configuration author is fully trusted. This is the direct analogue of "a route author writing code that does whatever they want" in the Camel model.
+-   **A connector configuration that runs code or reaches any endpoint.** Setting `camel.sink.url=exec:...`, `camel.source.url=file:/etc`, an arbitrary endpoint URI, `camel.beans.aggregate=#class:com.example.Evil`, a `#class:` object property, or an SMT that loads a configured class is configuration authoring, and the configuration author is fully trusted. This is the direct analogue of "a route author writing code that does whatever they want" in the Camel model.
     
 -   **Anything reachable only because the Kafka Connect REST API is unauthenticated or exposed.** Authentication, authorization, TLS and network placement of the Connect REST API and of the worker are Kafka Connect’s responsibility. Whoever can reach that API is, by definition, a trusted configuration author.
     

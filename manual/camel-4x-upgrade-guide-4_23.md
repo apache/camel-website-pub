@@ -295,7 +295,7 @@ Deprecation
 
 The Minio GitHub repository has been archived on the 25th April 2026. The container images were removed from Docker Hub on September 2026.
 
-MinIO is S3-compatible, so existing deployments can migrate to the `camel-aws2-s3` component by pointing it at the MinIO server, for example: `aws2-s3://mybucket?overrideEndpoint=true&uriEndpointOverride=http://localhost:9000&forcePathStyle=true&accessKey=…​&secretKey=…​`
+MinIO is S3-compatible, so existing deployments can migrate to the `camel-aws2-s3` component by pointing it at the MinIO server, for example: `aws2-s3://mybucket?overrideEndpoint=true&uriEndpointOverride=http://localhost:9000&forcePathStyle=true&accessKey=...&secretKey=...`
 
 #### camel-yaml-dsl - Pipe (kind: Pipe) support is deprecated
 
@@ -389,7 +389,7 @@ With `statementType=Insert`, `Update` or `Delete`, a `String` body (or input hea
 
 Breaking
 
-The camel-mybatis consumer no longer runs the `onConsume` statements for a row whose exchange failed or was marked rollback only: the row is consumed again by the next poll, so a row that always fails is now processed at every poll. Handle the exception in the route (for example with `onException(…​).handled(true)`) to consume the row anyway. The camel-sql consumer now runs `onConsumeFailed` instead of `onConsume` for a rollback only exchange (no statement when `onConsumeFailed` is not set, so the row is consumed again by the next poll). With `transacted=true` both consumers now break out of the batch at a rollback only exchange, as they do at a failed one.
+The camel-mybatis consumer no longer runs the `onConsume` statements for a row whose exchange failed or was marked rollback only: the row is consumed again by the next poll, so a row that always fails is now processed at every poll. Handle the exception in the route (for example with `onException(...).handled(true)`) to consume the row anyway. The camel-sql consumer now runs `onConsumeFailed` instead of `onConsume` for a rollback only exchange (no statement when `onConsumeFailed` is not set, so the row is consumed again by the next poll). With `transacted=true` both consumers now break out of the batch at a rollback only exchange, as they do at a failed one.
 
 #### camel-djl - object detection reports absolute coordinates
 
@@ -453,7 +453,7 @@ The Exchange header constants in `MustacheConstants` and `ChunkConstants` have b
 
 Both components read these headers only when `allowTemplateFromHeader=true`. Because the old names sat outside the `Camel` namespace, `DefaultHeaderFilterStrategy` did not strip them, so such a header arriving from an untrusted sender reached the producer; with the `Camel` prefix the headers are now filtered at the component boundary, so the template or resource can only come from the route. For that reason the old names should not simply be restored.
 
-Routes that reference the constants (for example `setHeader(MustacheConstants.MUSTACHE_TEMPLATE, …​)`) are unaffected. Routes that set the header by its literal string name, or that use `allowTemplateFromHeader=true` with the old header names, must switch to the new `Camel`\-prefixed names.
+Routes that reference the constants (for example `setHeader(MustacheConstants.MUSTACHE_TEMPLATE, ...)`) are unaffected. Routes that set the header by its literal string name, or that use `allowTemplateFromHeader=true` with the old header names, must switch to the new `Camel`\-prefixed names.
 
 #### camel-pqc - Bouncy Castle 1.86
 
@@ -530,7 +530,7 @@ Behavior change
 
 -   a file, an `InputStream` (or stream cache) and a `byte[]` are written as they are; before, they were serialized as objects (with Jackson the stream and the file failed with "No serializer found" and the bytes became a Base64 string)
     
--   a `String` whose text is a JSON object or array (it starts with `{` and ends with `}`, or `[` and `]`) is written as it is; before, it was written as one JSON string, `"{\"sku\": …​}"`. Any other `String` is still written as a JSON string (`"hello"`).
+-   a `String` whose text is a JSON object or array (it starts with `{` and ends with `}`, or `[` and `]`) is written as it is; before, it was written as one JSON string, `"{\"sku\": ...}"`. Any other `String` is still written as a JSON string (`"hello"`).
     
 
 POJOs, maps and lists are marshalled as before. A route that relied on a JSON `String` being encoded as a JSON string literal can wrap the value in an object, or set the body to the quoted text.
@@ -626,7 +626,7 @@ Components implementing `SecretRotationAware`, such as `camel-jdbc`, `camel-sql`
 
 Breaking
 
--   The `<` operator (in the Simple language and the Java DSL `isLessThan`) is now `false` when both sides are `null`, as the `>` operator already was. Prior to Camel 4.23, `${header.a} < ${header.b}` was `true` when neither header existed. The `⇐` and `>=` operators are unchanged and are `true` in that case.
+-   The `<` operator (in the Simple language and the Java DSL `isLessThan`) is now `false` when both sides are `null`, as the `>` operator already was. Prior to Camel 4.23, `${header.a} < ${header.b}` was `true` when neither header existed. The `<=` and `>=` operators are unchanged and are `true` in that case.
     
 -   A language that reads its input from a `source` of `variable:name` now fails with `NoSuchVariableException` when the variable does not exist, as it does with `NoSuchHeaderException` for `header:name`. From Camel 4.4 to 4.22 a missing variable was used as a `null` input. This also applies to a `source` without a prefix, as a plain name refers to a variable (`source="myVar"`), and to the `source` option of the `xslt`, `xslt-saxon` and `xquery` endpoints.
     
@@ -653,7 +653,7 @@ The Event developer console now exposes the full structured JSON payload in the 
 
 Behavior change
 
-Camel 4.22 stopped resolving property placeholders (`{{…​}}`) on the _per-message evaluated_ recipient for `toD` and `enrich`, and said that aligning `pollEnrich` was deferred to a follow-up. This is that follow-up: a `{{…​}}` token that appears only in the value produced at runtime by the `pollEnrich` expression is now treated as a literal part of the endpoint URI instead of being expanded.
+Camel 4.22 stopped resolving property placeholders (`{{...}}`) on the _per-message evaluated_ recipient for `toD` and `enrich`, and said that aligning `pollEnrich` was deferred to a follow-up. This is that follow-up: a `{{...}}` token that appears only in the value produced at runtime by the `pollEnrich` expression is now treated as a literal part of the endpoint URI instead of being expanded.
 
 Like `toD` and `enrich`, `pollEnrich` resolves its static endpoint URI at build time, so a placeholder belongs there:
 
@@ -661,7 +661,7 @@ Like `toD` and `enrich`, `pollEnrich` resolves its static endpoint URI at build 
 .pollEnrich("file:{{inbox}}", 5000)
 ```
 
-`recipientList`, `routingSlip` and `dynamicRouter` are unchanged. Their recipient is supplied entirely at runtime and may legitimately carry a placeholder that comes from configuration, so they continue to resolve `{{…​}}` in the computed recipient.
+`recipientList`, `routingSlip` and `dynamicRouter` are unchanged. Their recipient is supplied entirely at runtime and may legitimately carry a placeholder that comes from configuration, so they continue to resolve `{{...}}` in the computed recipient.
 
 #### camel-core - Circular reference through optional property placeholder is an error
 
@@ -955,10 +955,10 @@ Before this change the value was converted to a `Boolean` while the route was be
 
 The accessors changed accordingly:
 
--   `ProcessorDefinition.getInheritErrorHandler()` and `setInheritErrorHandler(…​)` now use `String` instead of `Boolean`, and so do the overrides on `CircuitBreakerDefinition` and the accessors on `FailoverLoadBalancerDefinition`. Use `CamelContextHelper.parseBoolean(camelContext, getInheritErrorHandler())` where a `CamelContext` is available to resolve the value.
+-   `ProcessorDefinition.getInheritErrorHandler()` and `setInheritErrorHandler(...)` now use `String` instead of `Boolean`, and so do the overrides on `CircuitBreakerDefinition` and the accessors on `FailoverLoadBalancerDefinition`. Use `CamelContextHelper.parseBoolean(camelContext, getInheritErrorHandler())` where a `CamelContext` is available to resolve the value.
     
 
-The fluent builder `CircuitBreakerDefinition.inheritErrorHandler(boolean)` and the `failover(…​)` methods on `LoadBalanceDefinition` are unchanged, and a `CircuitBreakerDefinition.inheritErrorHandler(String)` overload was added for placeholders. Routes written in XML, YAML or the Java DSL do not need any change; the `inheritErrorHandler` attribute in the XML schema is now `xs:string` so a placeholder validates.
+The fluent builder `CircuitBreakerDefinition.inheritErrorHandler(boolean)` and the `failover(...)` methods on `LoadBalanceDefinition` are unchanged, and a `CircuitBreakerDefinition.inheritErrorHandler(String)` overload was added for placeholders. Routes written in XML, YAML or the Java DSL do not need any change; the `inheritErrorHandler` attribute in the XML schema is now `xs:string` so a placeholder validates.
 
 #### camel-core - toD now passes the raw URI to useRawUri() components
 
@@ -1174,11 +1174,11 @@ Behavior change
 
 -   option names are matched ignoring dashes, so `access-key` is masked like `accessKey`
     
--   a `RAW(…​)` or `RAW{…​}` value is masked up to the bracket that ends it, also when the value contains that bracket
+-   a `RAW(...)` or `RAW{...}` value is masked up to the bracket that ends it, also when the value contains that bracket
     
 -   the userinfo password of every URI in a text is masked, not only the last one
     
--   the `Unknown parameters=[…​]` message of an endpoint that cannot be created masks the values of sensitive parameters
+-   the `Unknown parameters=[...]` message of an endpoint that cannot be created masks the values of sensitive parameters
     
 
 The keywords added with `camel.main.additionalSensitiveKeywords` (or `URISupport.addSanitizeKeywords()`) now apply to every matching parameter, not only the first one, and they are added to the keywords configured earlier instead of replacing them. The keywords apply to the whole JVM and cannot be removed.
@@ -1274,9 +1274,9 @@ Before this change the value was converted to a `Boolean` while the route was be
 
 The accessors changed accordingly:
 
--   `ParamDefinition.getRequired()` and `setRequired(…​)` now use `String` instead of `Boolean`.
+-   `ParamDefinition.getRequired()` and `setRequired(...)` now use `String` instead of `Boolean`.
     
--   `RouteTemplateParameterDefinition.getRequired()` and `setRequired(…​)` now use `String` instead of `Boolean`. `isRequired()` is unchanged and still returns `boolean`, but it does not resolve property placeholders — use `CamelContextHelper.parseBoolean(camelContext, getRequired())` where a `CamelContext` is available.
+-   `RouteTemplateParameterDefinition.getRequired()` and `setRequired(...)` now use `String` instead of `Boolean`. `isRequired()` is unchanged and still returns `boolean`, but it does not resolve property placeholders — use `CamelContextHelper.parseBoolean(camelContext, getRequired())` where a `CamelContext` is available.
     
 
 The fluent builder `ParamDefinition.required(Boolean)` is unchanged, and a `required(String)` overload was added for placeholders. Routes written in XML, YAML or the Java DSL do not need any change.
@@ -1541,7 +1541,7 @@ For a consumer that is not `Suspendable`, `ThrottlingInflightRoutePolicy` previo
 
 Behavior change
 
-`retainAll` on the key set of `CaseInsensitiveMap`, and so on `exchange.getMessage().getHeaders().keySet()`, now keeps a key when the given collection holds its name in any case, as lookups do. For example `headers.keySet().retainAll(List.of("accept"))` now keeps the `Accept` header. Prior to Camel 4.23 the names were compared case-sensitively, and such a call removed `Accept`. To keep headers by their exact name, remove the others explicitly, for example with `headers.keySet().removeIf(name → !names.contains(name))`.
+`retainAll` on the key set of `CaseInsensitiveMap`, and so on `exchange.getMessage().getHeaders().keySet()`, now keeps a key when the given collection holds its name in any case, as lookups do. For example `headers.keySet().retainAll(List.of("accept"))` now keeps the `Accept` header. Prior to Camel 4.23 the names were compared case-sensitively, and such a call removed `Accept`. To keep headers by their exact name, remove the others explicitly, for example with `headers.keySet().removeIf(name -> !names.contains(name))`.
 
 ### camel-yaml-dsl
 
@@ -1574,7 +1574,7 @@ Routes dumped as YAML (`camel.main.dumpRoutes=yaml`, `camel transform route --fo
 
 Before, such a dump did not load in the YAML DSL.
 
-A route built in Java with its own error handler (`from("…​").errorHandler(deadLetterChannel("…​"))`) now has the error handler in its model, so dumping the route (as XML, YAML or Java) writes it; it was left out before. When written as Java, the error handler of an XML or YAML route is now `.errorHandler(…​)` on the route, instead of an `errorHandler(…​)` that applies to every route of the route builder.
+A route built in Java with its own error handler (`from("...").errorHandler(deadLetterChannel("..."))`) now has the error handler in its model, so dumping the route (as XML, YAML or Java) writes it; it was left out before. When written as Java, the error handler of an XML or YAML route is now `.errorHandler(...)` on the route, instead of an `errorHandler(...)` that applies to every route of the route builder.
 
 The `timeout(long)` of the Resequencer EIP in Java keeps the millis as given (`2000`), instead of a duration (`2s0ms`).
 
@@ -1717,7 +1717,7 @@ from("direct:start")
     .to("aws2-s3://mybucket");
 ```
 
-A header that carries a literal `${…​}` string is now used as the object key verbatim instead of being evaluated.
+A header that carries a literal `${...}` string is now used as the object key verbatim instead of being evaluated.
 
 A configured `keyName` or `bucketName` whose Simple expression resolves to `null` now fails with an `IllegalArgumentException` at the producer, instead of passing a `null` key/bucket on to the AWS SDK.
 
@@ -1759,7 +1759,7 @@ Local downloads configured with `fileDir` now resolve existing filesystem path s
 
 Behavior change
 
-The consumer no longer consumes a blob again while an exchange of an earlier poll is still processing it, which happened with an asynchronous route (for example `to("seda:…​")`), so the next polls now skip such a blob, and no longer download it again. With `deleteAfterRead=false` and `moveAfterRead=false` the blob is consumed again by a later poll once its exchange is done, as before. A listed blob that no longer exists when it is downloaded (for example deleted by another consumer after the listing) is now skipped, and the other blobs of the poll are consumed, instead of the whole poll being dropped.
+The consumer no longer consumes a blob again while an exchange of an earlier poll is still processing it, which happened with an asynchronous route (for example `to("seda:...")`), so the next polls now skip such a blob, and no longer download it again. With `deleteAfterRead=false` and `moveAfterRead=false` the blob is consumed again by a later poll once its exchange is done, as before. A listed blob that no longer exists when it is downloaded (for example deleted by another consumer after the listing) is now skipped, and the other blobs of the poll are consumed, instead of the whole poll being dropped.
 
 ### camel-barcode - text outside ISO-8859-1
 
@@ -1936,7 +1936,7 @@ The CXF consumers (`cxf` and `cxfrs`) are suspendable, so that a graceful shutdo
 
 Behavior change
 
-The pub/sub consumer acknowledged every event with `SUCCESS` as soon as the exchange was handed to the route, also when the route then failed, so Dapr dropped events whose processing failed. The consumer now answers when the exchange is done: `SUCCESS` when it completed, and `RETRY` when it failed (or was marked rollback only), so that Dapr redelivers the event. A route that fails for an event, and relied on the event being dropped, now receives it again; handle the exception in the route (for example with `onException(…​).handled(true)`) to acknowledge the event anyway. A poison event that always fails now gets `RETRY` every time, until a Dapr resiliency policy for the pub/sub component or a dead-letter topic on the subscription limits the redeliveries.
+The pub/sub consumer acknowledged every event with `SUCCESS` as soon as the exchange was handed to the route, also when the route then failed, so Dapr dropped events whose processing failed. The consumer now answers when the exchange is done: `SUCCESS` when it completed, and `RETRY` when it failed (or was marked rollback only), so that Dapr redelivers the event. A route that fails for an event, and relied on the event being dropped, now receives it again; handle the exception in the route (for example with `onException(...).handled(true)`) to acknowledge the event anyway. A poison event that always fails now gets `RETRY` every time, until a Dapr resiliency policy for the pub/sub component or a dead-letter topic on the subscription limits the redeliveries.
 
 ### camel-datasonnet
 
@@ -2088,7 +2088,7 @@ The `acquireLockInterval` of the file lock cluster service must now be at least 
 
 Behavior change
 
-The `google-mail-stream` consumer no longer consumes a message again while an exchange of an earlier poll is still processing it, which happened with an asynchronous route (for example `to("seda:…​")`) as the message is only marked as read when its exchange is done. The next polls now skip such a message (with `markAsRead=false` it is consumed again once its exchange is done).
+The `google-mail-stream` consumer no longer consumes a message again while an exchange of an earlier poll is still processing it, which happened with an asynchronous route (for example `to("seda:...")`) as the message is only marked as read when its exchange is done. The next polls now skip such a message (with `markAsRead=false` it is consumed again once its exchange is done).
 
 ### camel-google-sheets - custom column names of a range that does not start at column A
 
@@ -2106,7 +2106,7 @@ The remote object name is untrusted input, so the consumer now also checks it wh
 
 The containment check is now also applied when `downloadFileName` is configured as a directory followed by an expression, such as `downloadFileName=/tmp/downloads/${file:name}`: the destination must stay within the static directory prefix configured before the first expression token (`/tmp/downloads` in the example). When `downloadFileName` is fully dynamic and has no static directory prefix (for example `downloadFileName=${file:name}`), a relative destination must stay within the working directory. An absolute destination that comes from the route’s own expression is not confined.
 
-The consumer no longer consumes an object again while an exchange of an earlier poll is still processing it, which happened with an asynchronous route (for example `to("seda:…​")`), so the next polls now skip such an object (with `deleteAfterRead=false` it is consumed again once its exchange is done). An object that no longer exists when its content is downloaded (for example deleted by another consumer after the listing) is now skipped instead of failing the poll.
+The consumer no longer consumes an object again while an exchange of an earlier poll is still processing it, which happened with an asynchronous route (for example `to("seda:...")`), so the next polls now skip such an object (with `deleteAfterRead=false` it is consumed again once its exchange is done). An object that no longer exists when its content is downloaded (for example deleted by another consumer after the listing) is now skipped instead of failing the poll.
 
 ### camel-groovy - GroovyShellFactory lookup, script variables and annotated classes
 
@@ -2142,7 +2142,7 @@ grpc://localhost:8080/org.example.MyService?muteException=false
 
 #### Failed exchanges with the AGGREGATION and PROPAGATION consumer strategies
 
-With the `AGGREGATION` and `PROPAGATION` consumer strategies (client streaming and bidirectional streaming calls), a failed exchange now ends the call with an `INTERNAL` error, like unary and server streaming calls already did (the description follows the `muteException` option). Before, the message body of the failed exchange was sent to the client as a regular response. With `PROPAGATION` (the default strategy) the first failed exchange ends the whole call, so the messages that the client sends afterwards are no longer routed; a route that must keep the stream open can handle the exception (`onException(…​).handled(true)`) and answer that message with a body.
+With the `AGGREGATION` and `PROPAGATION` consumer strategies (client streaming and bidirectional streaming calls), a failed exchange now ends the call with an `INTERNAL` error, like unary and server streaming calls already did (the description follows the `muteException` option). Before, the message body of the failed exchange was sent to the client as a regular response. With `PROPAGATION` (the default strategy) the first failed exchange ends the whole call, so the messages that the client sends afterwards are no longer routed; a route that must keep the stream open can handle the exception (`onException(...).handled(true)`) and answer that message with a body.
 
 ### camel-hashicorp-vault - secret refresh
 
@@ -2223,7 +2223,7 @@ The default of `proxyAuthScheme` is now `http` for every target. Before, an endp
 
 Behavior change
 
-The `camel-huaweicloud-obs` and `camel-alibaba-oss` consumers no longer consume an object again while an exchange of an earlier poll is still processing it, which happened with an asynchronous route (for example `to("seda:…​")`), so the next polls now skip such an object. With `deleteAfterRead=false` (and `moveAfterRead=false`) the object is consumed again by a later poll once its exchange is done, as before. A listed object that no longer exists when it is downloaded (for example deleted by another consumer after the listing) is now skipped instead of failing the poll.
+The `camel-huaweicloud-obs` and `camel-alibaba-oss` consumers no longer consume an object again while an exchange of an earlier poll is still processing it, which happened with an asynchronous route (for example `to("seda:...")`), so the next polls now skip such an object. With `deleteAfterRead=false` (and `moveAfterRead=false`) the object is consumed again by a later poll once its exchange is done, as before. A listed object that no longer exists when it is downloaded (for example deleted by another consumer after the listing) is now skipped instead of failing the poll.
 
 The `camel-aws2-s3-vectors` consumer with `deleteAfterRead=true` no longer consumes a vector again while its exchange is still in flight. A vector whose exchange failed is still consumed again by a later poll.
 
@@ -2350,7 +2350,7 @@ Due to the package rename from `com.bazaarvoice.jolt` to `io.joltcommunity.jolt`
 
 Behavior change
 
-With `consumeDelete=true` (the default) the consumer deleted every entity of a poll after the batch, also the entities whose exchange failed (a failed route sets the exception on the exchange instead of throwing it), so those rows were lost. The consumer now deletes only the entities whose exchange completed successfully; an entity whose exchange failed (or was marked rollback only), or that was not processed because the route was stopping (when a graceful shutdown starts in the middle of a batch, the remaining entities are no longer processed), stays in the table and is consumed again by the next poll, so an entity that always fails is now processed at every poll. Handle the exception in the route (for example with `onException(…​).handled(true)`) to delete the entity anyway.
+With `consumeDelete=true` (the default) the consumer deleted every entity of a poll after the batch, also the entities whose exchange failed (a failed route sets the exception on the exchange instead of throwing it), so those rows were lost. The consumer now deletes only the entities whose exchange completed successfully; an entity whose exchange failed (or was marked rollback only), or that was not processed because the route was stopping (when a graceful shutdown starts in the middle of a batch, the remaining entities are no longer processed), stays in the table and is consumed again by the next poll, so an entity that always fails is now processed at every poll. Handle the exception in the route (for example with `onException(...).handled(true)`) to delete the entity anyway.
 
 ### camel-jt400 - the type path option is removed from the metadata
 
@@ -2412,7 +2412,7 @@ Breaking
 
 The Knative HTTP consumer no longer returns the stack trace of a failed exchange to the caller.
 
-When a route consuming from `knative:endpoint/…​` or `knative:event/…​` failed, the response body was the exception’s full stack trace, sent as `text/plain`. A new `muteException` consumer option controls this, and it defaults to `true` — the same default the HTTP consumers carry (`camel-http-common` and therefore `camel-servlet` and `camel-jetty`, plus `camel-http`, `camel-platform-http`, and `camel-netty-http` and `camel-undertow` since 4.21.0).
+When a route consuming from `knative:endpoint/...` or `knative:event/...` failed, the response body was the exception’s full stack trace, sent as `text/plain`. A new `muteException` consumer option controls this, and it defaults to `true` — the same default the HTTP consumers carry (`camel-http-common` and therefore `camel-servlet` and `camel-jetty`, plus `camel-http`, `camel-platform-http`, and `camel-netty-http` and `camel-undertow` since 4.21.0).
 
 The response status is unchanged: a failed exchange still returns 500 (or whatever `CamelHttpResponseCode` the route set), only the body is now empty.
 
@@ -2582,7 +2582,7 @@ It now carries the id in its natural Java type - an `ObjectId` when MongoDB gene
 
 Behavior change
 
-A consumer with `exchangePattern=InOut` answered a request (a message with a reply subject) with the body of the exchange also when the exchange failed, so the requester got a successful reply, usually its own request. NATS has no error reply, so the consumer now sends no reply when the exchange failed or is marked rollback only, as camel-jms does without `transferException`: the requester times out (with the camel-nats producer, an `ExchangeTimedOutException` after `requestTimeout`). A failure that the route handles, for example with `onException(…​).handled(true)`, is answered as before.
+A consumer with `exchangePattern=InOut` answered a request (a message with a reply subject) with the body of the exchange also when the exchange failed, so the requester got a successful reply, usually its own request. NATS has no error reply, so the consumer now sends no reply when the exchange failed or is marked rollback only, as camel-jms does without `transferException`: the requester times out (with the camel-nats producer, an `ExchangeTimedOutException` after `requestTimeout`). A failure that the route handles, for example with `onException(...).handled(true)`, is answered as before.
 
 ### camel-netty
 
@@ -2871,7 +2871,7 @@ The `plc4x` polling consumer (for example `pollEnrich`) now returns an exchange 
 
 Breaking
 
-`FileBasedKeyLifecycleManager` stores private keys unencrypted, as Base64 PKCS#8 inside a JSON file, and used to create both the key directory and those files with whatever the process umask allowed — commonly `rw-r—​r--` and `rwxr-xr-x` under the usual `022`, leaving private keys readable by every account on the host.
+`FileBasedKeyLifecycleManager` stores private keys unencrypted, as Base64 PKCS#8 inside a JSON file, and used to create both the key directory and those files with whatever the process umask allowed — commonly `rw-r--r--` and `rwxr-xr-x` under the usual `022`, leaving private keys readable by every account on the host.
 
 The key directory is now created as `rwx------` and each `<keyId>.private.json` as `rw-------`, on file systems that support POSIX permissions; elsewhere the equivalent owner-only flags are applied. A private key file left behind by an earlier version is tightened the next time that key is stored, because the file is truncated rather than recreated and would otherwise keep its original permissions.
 
@@ -2899,7 +2899,7 @@ The endpoint now destroys the PubNub client only when it created it. A client fr
 
 Breaking
 
-After sending, the producer used to overwrite the message body with the `MessageId` returned by the broker, so every step after the `to("pulsar:…​")` saw a `MessageId` instead of the payload, and a route such as `.to("pulsar:a").to("pulsar:b")` published a Java-serialized `MessageId` to the second topic. That behaviour dates from the asynchronous send added in 3.20 (CAMEL-16030).
+After sending, the producer used to overwrite the message body with the `MessageId` returned by the broker, so every step after the `to("pulsar:...")` saw a `MessageId` instead of the payload, and a route such as `.to("pulsar:a").to("pulsar:b")` published a Java-serialized `MessageId` to the second topic. That behaviour dates from the asynchronous send added in 3.20 (CAMEL-16030).
 
 The body is now left untouched, and the assigned id is reported on the new `CamelPulsarProducerMessageId` header instead.
 
@@ -2971,7 +2971,7 @@ The headers of the path parameters of a contract-first (`rest-openapi` consumer)
 
 Behavior change
 
-The consumer acknowledged a message (`CONSUME_SUCCESS`) whenever the processor returned, also when the route failed: a failed route sets the exception on the exchange instead of throwing it, so the message was lost. The consumer now answers `RECONSUME_LATER` for a failed exchange (or one marked rollback only), and RocketMQ redelivers the message with an increasing delay (up to the maximum reconsume times of the consumer group, 16 by default, then it goes to the dead letter queue of the group). A route that fails for a message, and relied on the message being dropped, now receives it again; handle the exception in the route (for example with `onException(…​).handled(true)`) to acknowledge the message anyway.
+The consumer acknowledged a message (`CONSUME_SUCCESS`) whenever the processor returned, also when the route failed: a failed route sets the exception on the exchange instead of throwing it, so the message was lost. The consumer now answers `RECONSUME_LATER` for a failed exchange (or one marked rollback only), and RocketMQ redelivers the message with an increasing delay (up to the maximum reconsume times of the consumer group, 16 by default, then it goes to the dead letter queue of the group). A route that fails for a message, and relied on the message being dropped, now receives it again; handle the exception in the route (for example with `onException(...).handled(true)`) to acknowledge the message anyway.
 
 ### camel-saga and camel-lra
 
@@ -3013,7 +3013,7 @@ The XQuery language and the `xquery` component now build their default Saxon `Co
 
 Previously, when a message body reached XQuery as an already-built `javax.xml.transform.Source` (for example after a `convertBodyTo(Source.class)`), it was parsed with the Saxon parser defaults, which resolved external entities. A body carrying a `DOCTYPE` declaration on that path is now rejected with a parse error. Bodies without a `DOCTYPE` are unaffected.
 
-A deployment that genuinely needs to parse documents with a `DOCTYPE` or external entities can supply its own pre-configured Saxon `Configuration` through the `configuration` option of the `xquery` endpoint or language (or `XQueryBuilder.setConfiguration(…​)`); a user-supplied `Configuration` is used as-is and is not modified.
+A deployment that genuinely needs to parse documents with a `DOCTYPE` or external entities can supply its own pre-configured Saxon `Configuration` through the `configuration` option of the `xquery` endpoint or language (or `XQueryBuilder.setConfiguration(...)`); a user-supplied `Configuration` is used as-is and is not modified.
 
 ### camel-seda and camel-disruptor
 
@@ -3099,7 +3099,7 @@ The same change was made to camel-platform-http-vertx.
 
 Behavior change
 
-`fileNameExtWhitelist` accepts file name extensions, but ``camel-servlet’s `AttachmentHttpBinding`` checked it against `Part.getName()`, which is the multipart **field** name rather than the submitted file name. A field named `file` carries no extension, so the check found nothing to compare and every upload was accepted. The option is now checked against `Part.getSubmittedFileName()`, which is what `camel-platform-http-vertx` already does.
+`fileNameExtWhitelist` accepts file name extensions, but ``camel-servlet's `AttachmentHttpBinding`` checked it against `Part.getName()`, which is the multipart **field** name rather than the submitted file name. A field named `file` carries no extension, so the check found nothing to compare and every upload was accepted. The option is now checked against `Part.getSubmittedFileName()`, which is what `camel-platform-http-vertx` already does.
 
 A `camel-servlet` consumer that sets `fileNameExtWhitelist` together with `attachmentMultipartBinding=true` therefore starts rejecting uploads whose file extension is not listed, which is what the option always advertised. Uploads with no file name, such as plain form fields, are unaffected, and a route that does not set the option is unaffected. Review the configured extension list before upgrading.
 
@@ -3145,7 +3145,7 @@ When more messages than `maxResults` (default 10) were posted to the channel sin
 
 Breaking
 
-The Smooks data format and the Smooks component now parse XML input with a reader that does not resolve external general or parameter entities, aligning camel-smooks with the XML parser configuration already applied by the other Camel XML components. When a Smooks configuration parses XML with the default reader, an untrusted body can no longer pull in external entities (for example `<!ENTITY x SYSTEM "file:///…​">` or an `http://` reference).
+The Smooks data format and the Smooks component now parse XML input with a reader that does not resolve external general or parameter entities, aligning camel-smooks with the XML parser configuration already applied by the other Camel XML components. When a Smooks configuration parses XML with the default reader, an untrusted body can no longer pull in external entities (for example `<!ENTITY x SYSTEM "file:///...">` or an `http://` reference).
 
 This only affects configurations that use the default XML reader. Configurations that declare their own reader — EDI, CSV, JSON, DFDL, or a custom reader — are unchanged, and marshalling is unchanged. Documents carrying an internal DTD subset still parse.
 
@@ -3172,7 +3172,7 @@ With an 8-bit alphabet (`alphabet=4`, or an 8-bit data coding), the producer now
 
 Behavior change
 
-A `GET_NEXT` walk now ends at the end of the agent’s MIB view (`endOfMibView`, or `noSuchName` for SNMPv1) and at the end of the requested subtree by comparing OIDs (`1.3.6.1.4.1.20…​` is no longer taken as part of `1.3.6.1.4.1.2`). Before, a walk that reached the end of the MIB view requested the same OID again forever. A walk whose request times out now fails with a `TimeoutException`, like `GET`, instead of returning the entries read so far (an empty list for an agent that does not answer), and an agent error other than `noSuchName` fails the exchange. An agent that answers with an OID inside the subtree that does not increase now also fails the exchange with a `CamelExchangeException` ("OID not increasing", like net-snmp’s `snmpwalk`), instead of repeating the request.
+A `GET_NEXT` walk now ends at the end of the agent’s MIB view (`endOfMibView`, or `noSuchName` for SNMPv1) and at the end of the requested subtree by comparing OIDs (`1.3.6.1.4.1.20...` is no longer taken as part of `1.3.6.1.4.1.2`). Before, a walk that reached the end of the MIB view requested the same OID again forever. A walk whose request times out now fails with a `TimeoutException`, like `GET`, instead of returning the entries read so far (an empty list for an agent that does not answer), and an agent error other than `noSuchName` fails the exchange. An agent that answers with an OID inside the subtree that does not increase now also fails the exchange with a `CamelExchangeException` ("OID not increasing", like net-snmp’s `snmpwalk`), instead of repeating the request.
 
 ### camel-spring-boot - starter defaults changed
 
@@ -3192,13 +3192,13 @@ camel.component.jolokia.server-config.host = 0.0.0.0
 
 Doing so should be paired with authentication or a network policy in front of the endpoint.
 
-`CamelRestrictor` also now rejects cross-origin browser requests, where before it inherited ``AllowAllRestrictor’s behaviour of accepting every origin. Requests that carry no `Origin`` or `Referer` header are unaffected, so `curl`, Hawtio and the Jolokia CLI keep working. A browser-based client that drove the agent cross-origin needs a custom `camel.component.jolokia.server-config.restrictorClass`.
+`CamelRestrictor` also now rejects cross-origin browser requests, where before it inherited ``AllowAllRestrictor's behaviour of accepting every origin. Requests that carry no `Origin`` or `Referer` header are unaffected, so `curl`, Hawtio and the Jolokia CLI keep working. A browser-based client that drove the agent cross-origin needs a custom `camel.component.jolokia.server-config.restrictorClass`.
 
 Operations on the allowed MBean domains are still permitted: managing Camel through Jolokia is what the starter is for, and that capability is the reason the agent now binds to loopback.
 
 #### Vault and secrets starters fail closed on early property resolution
 
-The early-resolution parsers used by the `aws-secrets-manager`, `azure-key-vault`, `cyberark-vault`, `google-secret-manager`, `hashicorp-vault`, `ibm-secrets-manager` and `spring-cloud-config` starters used to swallow a per-property lookup failure at `DEBUG` and leave the placeholder in place. The literal `{{aws:…​}}` text then became the effective value of whatever it configured — a password, a token, a URL — with nothing visible at the default log level.
+The early-resolution parsers used by the `aws-secrets-manager`, `azure-key-vault`, `cyberark-vault`, `google-secret-manager`, `hashicorp-vault`, `ibm-secrets-manager` and `spring-cloud-config` starters used to swallow a per-property lookup failure at `DEBUG` and leave the placeholder in place. The literal `{{aws:...}}` text then became the effective value of whatever it configured — a password, a token, a URL — with nothing visible at the default log level.
 
 A placeholder that matched a vault prefix but could not be resolved now aborts startup. To restore the previous tolerance:
 
@@ -3513,7 +3513,7 @@ The Tika dependency has been upgraded from 3.x to 4.x. Tika 4 removed the `TikaC
 
 Behavior change
 
-The `tika:parse` producer copies the metadata of the parsed document onto the Camel message. Those names come out of the document itself, so a document could ask for any header name at all, including names in the Camel-internal namespace — an HTML `<meta name="CamelFileName" content="…​"/>`, for example, reached the message as `CamelFileName` and would then be picked up by a later `file:` producer.
+The `tika:parse` producer copies the metadata of the parsed document onto the Camel message. Those names come out of the document itself, so a document could ask for any header name at all, including names in the Camel-internal namespace — an HTML `<meta name="CamelFileName" content="..."/>`, for example, reached the message as `CamelFileName` and would then be picked up by a later `file:` producer.
 
 Parsed metadata names are now filtered the same way a consumer filters names supplied by an external sender: a name that starts with `Camel`, `camel` or `org.apache.camel.` (matched case-insensitively) is skipped and logged at `DEBUG` instead of being set as a header. Metadata outside that namespace is mapped exactly as before.
 
@@ -3545,7 +3545,7 @@ A WebSocket client that connected without satisfying the configured security pro
 
 Breaking
 
-The HTTP producers no longer resolve property placeholders (`{{…​}}`) in the message-supplied endpoint-URI override headers `CamelHttpUri` and `CamelRestHttpUri`. Those headers carry message content, while property placeholders are a route and configuration authoring feature resolved at build time on the endpoint URI written in the route. This is the same alignment 4.22 applied to `toD` and `enrich`.
+The HTTP producers no longer resolve property placeholders (`{{...}}`) in the message-supplied endpoint-URI override headers `CamelHttpUri` and `CamelRestHttpUri`. Those headers carry message content, while property placeholders are a route and configuration authoring feature resolved at build time on the endpoint URI written in the route. This is the same alignment 4.22 applied to `toD` and `enrich`.
 
 Placeholders written in the route’s endpoint URI continue to be resolved exactly as before:
 
@@ -3554,7 +3554,7 @@ Placeholders written in the route’s endpoint URI continue to be resolved exact
 .to("netty-http:http://localhost/{{basePath}}")
 ```
 
-A `{{…​}}` token arriving in `CamelHttpUri` or `CamelRestHttpUri` is now treated as a literal part of the URI rather than being expanded. Routes that relied on that expansion must resolve the value before it reaches the header, or keep the placeholder in the route.
+A `{{...}}` token arriving in `CamelHttpUri` or `CamelRestHttpUri` is now treated as a literal part of the URI rather than being expanded. Routes that relied on that expansion must resolve the value before it reaches the header, or keep the placeholder in the route.
 
 The affected sites, all of which resolved a header-derived or endpoint-derived value per message:
 
@@ -3709,7 +3709,7 @@ Running an existing Maven project (`camel run pom.xml`) is unchanged, and still 
 
 The file watcher reload strategy (camel-support) now emits the `CamelContextReloadFailure` event when a single file fails to reload, with the file name as the event’s action; before, only a failed reload of the whole context emitted it. A listener of that event fires for these failures too. `camel run` uses it to print the report of `camel validate yaml` when a YAML route file does not load, at start and on a reload in `--dev` mode.
 
-The YAML that `camel init` writes (`camel init foo.yaml`, and the Integration and Kamelet templates), the bundled examples (`camel init --example`) and the routes the `camel_ai_pipeline_scaffold` and `camel_openapi_scaffold` MCP tools generate are now written in the canonical YAML DSL format, with an expression under `expression:` and a step as a map of its options (`setBody: {expression: {simple: {expression: "…​"}}}`, `log: {message: "…​"}`, `to: {uri: "…​"}`). The compact notation they used to be written in (`setBody: {simple: "…​"}`, `log: "…​"`) is deprecated: `camel run` warns about it, `camel validate yaml --canonical` reports it, and `camel validate normalize` rewrites a file in the canonical format. Existing files keep working; only the generated starting point changed. Scripts that post-process the generated YAML by matching the old text need to be updated.
+The YAML that `camel init` writes (`camel init foo.yaml`, and the Integration and Kamelet templates), the bundled examples (`camel init --example`) and the routes the `camel_ai_pipeline_scaffold` and `camel_openapi_scaffold` MCP tools generate are now written in the canonical YAML DSL format, with an expression under `expression:` and a step as a map of its options (`setBody: {expression: {simple: {expression: "..."}}}`, `log: {message: "..."}`, `to: {uri: "..."}`). The compact notation they used to be written in (`setBody: {simple: "..."}`, `log: "..."`) is deprecated: `camel run` warns about it, `camel validate yaml --canonical` reports it, and `camel validate normalize` rewrites a file in the canonical format. Existing files keep working; only the generated starting point changed. Scripts that post-process the generated YAML by matching the old text need to be updated.
 
 `camel export` keeps a Groovy script that a route references as a resource (`resource:classpath:mapping.groovy` or `resource:file:mapping.groovy`, a mapping script used as the body of an expression) at the resources root, where the reference resolves in the exported project. Other Groovy files go to `src/main/resources/camel-groovy` as before, where they are compiled as scripts at startup.
 

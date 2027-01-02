@@ -77,7 +77,7 @@ The body of the message is the event of the function, which FunctionGraph takes 
 
 After the call, the body of the message is the result of the function as text:
 
--   When the result is a JSON object with a top-level `body` field, such as the result of a function behind an API Gateway trigger (`{"statusCode": 200, "headers": {…​}, "body": "…​"}`), the body is that field: a string as it is, an object or an array as JSON. The body is null when the field is null.
+-   When the result is a JSON object with a top-level `body` field, such as the result of a function behind an API Gateway trigger (`{"statusCode": 200, "headers": {...}, "body": "..."}`), the body is that field: a string as it is, an object or an array as JSON. The body is null when the field is null.
     
 -   Otherwise, the body is the whole result as it is, such as a JSON object without a `body` field, a JSON array or plain text.
     

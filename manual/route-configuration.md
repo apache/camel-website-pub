@@ -212,7 +212,7 @@ The `transacted` of a route configuration only holds settings: it cannot have st
     
 -   Each route gets its own copy of the `transacted`, without the id set on the `transacted` of the route configuration, so the node ids stay unique.
     
--   Routes from the Rest DSL and routes of a Kamelet do not get the `transacted`. The route that the Rest DSL calls (for example `to("direct:hello")`) gets it, and so does the route that uses the Kamelet. When the Rest DSL inlines that route (the default), the rest route gets it with the inlined steps. For a route that starts from a Kamelet (`from("kamelet:…​")`), the steps of the Kamelet itself are not wrapped. A rest verb that calls an endpoint that is not a route (for example `to("bean:…​")` or `to("jms:…​")`) runs without the `transacted`.
+-   Routes from the Rest DSL and routes of a Kamelet do not get the `transacted`. The route that the Rest DSL calls (for example `to("direct:hello")`) gets it, and so does the route that uses the Kamelet. When the Rest DSL inlines that route (the default), the rest route gets it with the inlined steps. For a route that starts from a Kamelet (`from("kamelet:...")`), the steps of the Kamelet itself are not wrapped. A rest verb that calls an endpoint that is not a route (for example `to("bean:...")` or `to("jms:...")`) runs without the `transacted`.
     
 
 > **Important**

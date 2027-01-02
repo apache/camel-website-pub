@@ -135,7 +135,7 @@ Each test then fails on its first violation. The options do this:
 
 -   Surefire gives the `-D` options to the test JVM. With Gradle, use `systemProperty` in the `test` task.
     
--   `-Dcamel.sanitizer.overlapSampling=0` turns the pauses of R3 off for the run. A test class that sets its own value with `@CamelSanitizer(overlapSampling = …​)` keeps it.
+-   `-Dcamel.sanitizer.overlapSampling=0` turns the pauses of R3 off for the run. A test class that sets its own value with `@CamelSanitizer(overlapSampling = ...)` keeps it.
     
 -   In the Camel build, `mvn test -Psanitizer` in `core/camel-core` does the same.
     
@@ -305,8 +305,8 @@ Exchange sanitizer: callback called twice (R1)
  
 | Step | Named as processor |
 | --- | --- |
-| `process(…​)` | Your processor |
-| `bean(…​)` | The class of the bean |
+| `process(...)` | Your processor |
+| `bean(...)` | The class of the bean |
 | `to` and other sends | Camel’s `SendProcessor`. The report also has the endpoint: its URI without secrets, and its class |
 
 The stacks start at the code that called the callback, or that threw. So they show the class of the producer or the bean.
@@ -369,7 +369,7 @@ Set a longer `camel.sanitizer.pendingTimeout`, or ignore the warning.
 
 Some steps wait for copies of the exchange, their _parts_: a split, multicast, recipient list, enrich, kamelet or circuit breaker.
 
--   A long split, or a `to("direct:…​")` whose route is busy, is not reported. A step inside it that does not call back is.
+-   A long split, or a `to("direct:...")` whose route is busy, is not reported. A step inside it that does not call back is.
     
 -   A copy that the exchange does not wait for, such as one in a `seda` queue, is an exchange of its own.
     
@@ -408,7 +408,7 @@ A `delay` of [camel-chaos](chaos.md) that is longer than the timeout shows at an
 
 R2 is on by default only in a test. In other places turn it on with `camel.sanitizer.checks=callback,commit,threads`.
 
-A _commit_ is what a consumer does with its message when the exchange is done. For example, the file consumer moves or deletes the file. The consumer adds it to the exchange before it routes it, as an on completion (`Synchronization`, with `exchange.getExchangeExtension().addOnCompletion(…​)`).
+A _commit_ is what a consumer does with its message when the exchange is done. For example, the file consumer moves or deletes the file. The consumer adds it to the exchange before it routes it, as an on completion (`Synchronization`, with `exchange.getExchangeExtension().addOnCompletion(...)`).
 
 The rule: `onComplete` or `onFailure` of each commit runs exactly once.
 

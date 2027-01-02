@@ -4,7 +4,7 @@
 
 Deprecated since2.9.0 The Master trait allows to configure the integration to automatically leverage Kubernetes resources for doing leader election and starting **master** routes only on certain instances.
 
-It’s activated automatically when using the master endpoint in a route, e.g. `from("master:lockname:telegram:bots")…​`.
+It’s activated automatically when using the master endpoint in a route, e.g. `from("master:lockname:telegram:bots")...`.
 
 > **Note**
 > this trait adds special permissions to the integration service account in order to read/write configmaps and read pods. It’s recommended to use a different service account than "default" when running the integration.

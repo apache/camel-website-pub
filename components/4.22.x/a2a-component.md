@@ -62,7 +62,7 @@ How **agentCardSource** determines where the agent card is loaded from:
 | Remote URL (full) | `a2a:\https://agent.example.com/.well-known/agent-card.json` |
 | Classpath | `a2a:classpath:cards/weather.json` |
 | File | `a2a:file:/etc/agents/weather.json` |
-| Plain name | `a2a:weather-agent?name=Weather&description=…​` — card built from params |
+| Plain name | `a2a:weather-agent?name=Weather&description=...` — card built from params |
 
 The same URI works in both `from()` (consumer: "I am this agent") and `to()` (producer: "I am calling this agent").
 

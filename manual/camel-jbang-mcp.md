@@ -141,7 +141,7 @@ The rules are:
 
 The first line is self-contained, as some hosts show only that line.
 
-To replace the text, set `quarkus.mcp.server.server-info.instructions`, for example `-Dquarkus.mcp.server.server-info.instructions="…​"` with `java -jar`. When that property is set, the server sends its value instead of the built-in text.
+To replace the text, set `quarkus.mcp.server.server-info.instructions`, for example `-Dquarkus.mcp.server.server-info.instructions="..."` with `java -jar`. When that property is set, the server sends its value instead of the built-in text.
 
 ## Setup
 
@@ -159,7 +159,7 @@ Add the server to your MCP configuration file. The JSON is the same for all tool
  
 | Tool | Configuration file |
 | --- | --- |
-| Claude Code | `.mcp.json` in the project root, or for all projects run `claude mcp add --scope user camel — camel mcp` (Claude Code keeps user-scoped servers in `~/.claude.json`) |
+| Claude Code | `.mcp.json` in the project root, or for all projects run `claude mcp add --scope user camel -- camel mcp` (Claude Code keeps user-scoped servers in `~/.claude.json`) |
 | OpenAI Codex | MCP configuration file |
 | VS Code / Copilot | `.vscode/mcp.json` (use `"servers"` instead of `"mcpServers"` as the top-level key) |
 | JetBrains IDEs (Junie) | `.junie/mcp/mcp.json` in the project root, or `~/.junie/mcp/mcp.json` for all projects (Settings > Tools > Junie > MCP Settings edits this file) |
@@ -775,7 +775,7 @@ The answer has:
     
 -   `core`: the shared `camel_*` tools that a small model should always get;
     
--   each loaded group, with its tools and one line of guidance for the system prompt, for example `SQL: datasource(s) orders (HikariCP), used by sql endpoints. Table names come from the SQL trace (camel_runtime_sql_trace); don’t guess a schema.`;
+-   each loaded group, with its tools and one line of guidance for the system prompt, for example `SQL: datasource(s) orders (HikariCP), used by sql endpoints. Table names come from the SQL trace (camel_runtime_sql_trace); don't guess a schema.`;
     
 -   `signals`: what in the status loaded each group;
     
@@ -921,4 +921,4 @@ The Read-only and Destructive columns of [All tools at a glance](#_all_tools_at_
 
 The read-only `camel_eval_expression` tool is offered at every access level, but below `admin` it accepts only the data-navigation expression languages (`simple`, `jsonpath`, `jq`, `xpath`) and the default (`simple`, used when no language is given). A call at `read-only` or `read-write` that asks for any other language, such as `groovy`, `java`, `bean`, `python3`, `js` or `mvel`, is refused; set `camel.mcp.security.access-level=admin` for a client that must evaluate those. `camel_eval_dataformat` has no `language` argument and is not affected.
 
-This gate removes the languages that run code outright, but `read-only` is not a hard boundary against running code: the `simple` language stays available, and it can call static methods through a bean reference such as `${bean:type:Foo?method=…​}`. The gate therefore matters mainly for `read-only`, since `read-write` already offers `camel_edit_file` and `camel_run`, which run project code anyway.
+This gate removes the languages that run code outright, but `read-only` is not a hard boundary against running code: the `simple` language stays available, and it can call static methods through a bean reference such as `${bean:type:Foo?method=...}`. The gate therefore matters mainly for `read-only`, since `read-write` already offers `camel_edit_file` and `camel_run`, which run project code anyway.

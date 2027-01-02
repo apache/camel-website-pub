@@ -323,7 +323,7 @@ actions:
         kafka: {}
 ```
 
-Connection settings are exposed as test variables (`CITRUS_CAMEL_INFRA_SERVICE_<NAME>_<PROP>` or `CITRUS_TESTCONTAINERS_<NAME>_<PROP>`). Citrus resolves them in the test, and in the system properties that the run action of the test gives the integration. It does not resolve them in a route or in the `application.properties` of the project, which Camel reads itself: there the integration gets the text `${CITRUS_…​}` as is. So pass them with the `systemProperties` of the run action (see [Running the Camel integration](#_running_the_camel_integration)), after the action that starts the service:
+Connection settings are exposed as test variables (`CITRUS_CAMEL_INFRA_SERVICE_<NAME>_<PROP>` or `CITRUS_TESTCONTAINERS_<NAME>_<PROP>`). Citrus resolves them in the test, and in the system properties that the run action of the test gives the integration. It does not resolve them in a route or in the `application.properties` of the project, which Camel reads itself: there the integration gets the text `${CITRUS_...}` as is. So pass them with the `systemProperties` of the run action (see [Running the Camel integration](#_running_the_camel_integration)), after the action that starts the service:
 
 ```yaml
 actions:

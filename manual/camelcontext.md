@@ -53,7 +53,7 @@ public class MyConfiguration implements CamelConfiguration {
 | Runtime | How Camel finds the class |
 | --- | --- |
 | Camel CLI | It is one of the files of `camel run` |
-| Camel Main | It is in the package of your main class, or you give it to `main.configure().addConfiguration(…​)` |
+| Camel Main | It is in the package of your main class, or you give it to `main.configure().addConfiguration(...)` |
 | Spring Boot | Use a bean of the type `CamelContextConfiguration` instead |
 | Quarkus | See the documentation of [Camel Quarkus](/camel-quarkus/latest/) |
 
@@ -64,7 +64,7 @@ public class MyConfiguration implements CamelConfiguration {
 | --- | --- |
 | Send a message | `createProducerTemplate()`, see [ProducerTemplate](producertemplate.md) |
 | Start or stop a route | `getRouteController()`, see [Route Controller](route-controller.md) |
-| Add a route | `addRoutes(…​)`, see [Routes](routes.md#_managing_routes_at_runtime) |
+| Add a route | `addRoutes(...)`, see [Routes](routes.md#_managing_routes_at_runtime) |
 | Look up or add a bean | `getRegistry()`, see [Registry](registry.md) |
 | Convert a value to another type | `getTypeConverter()`, see [Type Converter](type-converter.md) |
 | Get the value of a placeholder | `resolvePropertyPlaceholders("{{shop.name}}")`, see [Property Placeholders](using-propertyplaceholder.md) |

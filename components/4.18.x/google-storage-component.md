@@ -43,7 +43,7 @@ export GOOGLE_APPLICATION_CREDENTIALS="/home/user/Downloads/my-key.json"
 google-storage://bucketNameOrArn?[options]
 ```
 
-By default, the bucket will be created if it doesn’t already exist. You can append query options to the URI in the following format: `?options=value&option2=value&…​`
+By default, the bucket will be created if it doesn’t already exist. You can append query options to the URI in the following format: `?options=value&option2=value&...`
 
 For example, to read file `hello.txt` from bucket `myCamelBucket`, use the following snippet:
 

@@ -168,7 +168,7 @@ JSON validation also supports:
 
 Citrus XML validation performs a structural DOM tree comparison that correctly handles:
 
--   **XML namespaces** with different prefixes — the comparison is namespace-aware, so `<ns1:element xmlns:ns1="…​">` and `<ns2:element xmlns:ns2="…​">` are treated as equivalent when they share the same namespace URI.
+-   **XML namespaces** with different prefixes — the comparison is namespace-aware, so `<ns1:element xmlns:ns1="...">` and `<ns2:element xmlns:ns2="...">` are treated as equivalent when they share the same namespace URI.
     
 -   **XML schema validation** against XSD and WSDL definitions to verify structural correctness.
     
@@ -253,7 +253,7 @@ citrus.assertIsSatisfied();
 
 You can also use `validate(index)` to target a specific exchange by its 1-based position.
 
-Indexed specs (`validate()`, `validate(index)`, `when().receive()`) imply a minimum message count equal to the highest index, unless the test sets `expectedMessageCount(…​)` or a larger `expectedMinimumMessageCount(…​)`. So `assertIsSatisfied()` fails when fewer exchanges arrive.
+Indexed specs (`validate()`, `validate(index)`, `when().receive()`) imply a minimum message count equal to the highest index, unless the test sets `expectedMessageCount(...)` or a larger `expectedMinimumMessageCount(...)`. So `assertIsSatisfied()` fails when fewer exchanges arrive.
 
 When both `validate(index)` and `validateAll()` are configured, the indexed spec takes priority — it replaces `validateAll()` for that exchange entirely (the two are never combined). The `validateAll()` spec acts as a fallback for exchanges that have no matching indexed spec.
 
@@ -311,11 +311,11 @@ The route under test calls the simulated service like any other endpoint, and ge
 
 The `when()` method returns a `WhenSpec` that provides a chained fluent syntax:
 
--   `when().receive(index).body(…​).then().respond()` — define validation and response for a specific exchange (1-based index)
+-   `when().receive(index).body(...).then().respond()` — define validation and response for a specific exchange (1-based index)
     
--   `when().receive().body(…​).then().respond()` — auto-incrementing index for sequential exchanges
+-   `when().receive().body(...).then().respond()` — auto-incrementing index for sequential exchanges
     
--   `when().receiveAll().body(…​).then().respond()` — define default validation and response for all exchanges
+-   `when().receiveAll().body(...).then().respond()` — define default validation and response for all exchanges
     
 -   `then().send()` — alias for `respond()`
     
@@ -386,7 +386,7 @@ The two operations handle validation failures differently with respect to Camel�
     
 
 > **Note**
-> Each redelivery attempt counts as a new exchange in the mock counter. So if a `receive(1)` spec fails and Camel redelivers, the retry is exchange 2 and `receive(2)` applies to it — not `receive(1)` again. If no spec exists for the retry, it passes without validation and the earlier failure is not recorded, so set `expectedMessageCount(…​)` to catch the extra exchange.
+> Each redelivery attempt counts as a new exchange in the mock counter. So if a `receive(1)` spec fails and Camel redelivers, the retry is exchange 2 and `receive(2)` applies to it — not `receive(1)` again. If no spec exists for the retry, it passes without validation and the earlier failure is not recorded, so set `expectedMessageCount(...)` to catch the extra exchange.
 
 ### Exchange properties and variables as Citrus variables
 

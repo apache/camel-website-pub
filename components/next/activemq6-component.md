@@ -147,7 +147,7 @@ camel.component.activemq6.password = {{env:ACTIVEMQ_PASSWORD}}
 | What you see | What to do |
 | --- | --- |
 | `User name [null] or password is invalid` | The broker wants a login. Set `username` and `password` |
-| `Could not refresh JMS Connection …​ retrying` | The consumer does not reach the broker. It tries again every 5 seconds |
+| `Could not refresh JMS Connection ... retrying` | The consumer does not reach the broker. It tries again every 5 seconds |
 | Nothing at all, and the route waits | With `failover:`, the client tries without an end, also at the start. Add `startupMaxReconnectAttempts=5` after the `?` to get an error |
 | An error about `JmsPoolConnectionFactory` | The library of the pool is missing, see below |
 

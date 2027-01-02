@@ -321,7 +321,7 @@ If more than single instance of the `TransactionStrategy` is found, Camel will l
 
 ### Entity enhancement
 
-JPA providers such as OpenJPA need to enhance (byte-code weave) your `@Entity` classes so they can track field access and manage lazy loading. Without enhancement, you may see errors such as `ArgumentException: …​ were not enhanced at build time or at class load time with a javaagent` when the entity is first used.
+JPA providers such as OpenJPA need to enhance (byte-code weave) your `@Entity` classes so they can track field access and manage lazy loading. Without enhancement, you may see errors such as `ArgumentException: ... were not enhanced at build time or at class load time with a javaagent` when the entity is first used.
 
 OpenJPA supports enhancing entities either dynamically at runtime (for example through a `-javaagent`, or automatic class-loading hooks in a Jakarta EE/OSGi container) or at build time. [Build-time enhancement](https://openjpa.apache.org/entity-enhancement.html) is recommended: it is faster and more reliable than dynamic enhancement, which OpenJPA’s own documentation discourages for production use due to known performance and functional issues.
 

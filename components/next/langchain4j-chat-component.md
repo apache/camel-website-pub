@@ -258,8 +258,8 @@ The body is the question, and afterwards it is the answer, as text. The option `
 | Header that you get | Value |
 | --- | --- |
 | `CamelLangChain4jChatFinishReason` | `STOP` when the answer is complete, and `LENGTH` when it is cut |
-| `CamelLangChain4jChatInputTokenCount`, `…​OutputTokenCount`, `…​TotalTokenCount` | How many tokens you pay for |
-| `CamelLangChain4jChatRequestModel`, `…​ResponseModel` | The model that you asked for, and the one that answered |
+| `CamelLangChain4jChatInputTokenCount`, `...OutputTokenCount`, `...TotalTokenCount` | How many tokens you pay for |
+| `CamelLangChain4jChatRequestModel`, `...ResponseModel` | The model that you asked for, and the one that answered |
 
 -   **Check for cut answers.** When the model reaches its limit of tokens, there is no error. The header is `LENGTH`, and the body is only the first part. It can also be empty, as models that think first use up their tokens for this
     

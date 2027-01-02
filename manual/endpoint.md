@@ -141,7 +141,7 @@ For passwords in a vault, see [Secrets and Vaults](vaults.md).
 
 In a URI, some characters have a meaning. A `+` is a space, `&` starts the next option, and `%` starts a code such as `%20`. So the password `se+re?t&23` is not used as you typed it. To write `%2B` or `%26` does not help.
 
-Put such a value in `RAW(…​)`, and Camel uses it as it is:
+Put such a value in `RAW(...)`, and Camel uses it as it is:
 
 **Java**
 

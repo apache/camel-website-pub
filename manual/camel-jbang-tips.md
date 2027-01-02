@@ -8,11 +8,11 @@ Shortcuts and techniques for `camel run` and `camel init` that save time once yo
 | You want to | Use |
 | --- | --- |
 | Try code you just copied | [`camel run clipboard.yaml`](#_run_from_clipboard) |
-| Run a one-line route | [`camel run --code='…​'`](#_run_with_inline_code) |
+| Run a one-line route | [`camel run --code='...'`](#_run_with_inline_code) |
 | Type in missing configuration at startup | [`camel run --prompt`](#_interactive_prompt_for_placeholder_values) |
 | Run a route whose systems you cannot reach | [`camel run --stub=remote`](#_stub_components) |
-| Run an example from GitHub or a gist | [`camel run https://github.com/…​`](#_run_from_github) |
-| Copy an example from GitHub to edit it | [`camel init https://github.com/…​`](#_download_from_github) |
+| Run an example from GitHub or a gist | [`camel run https://github.com/...`](#_run_from_github) |
+| Copy an example from GitHub to edit it | [`camel init https://github.com/...`](#_download_from_github) |
 | Change the source of a running integration over HTTP | [`curl -T` to `/q/upload`](#_upload_files_via_http) |
 | Keep a long command line in a file | [`camel @run.txt`](#_arguments_from_a_file) |
 

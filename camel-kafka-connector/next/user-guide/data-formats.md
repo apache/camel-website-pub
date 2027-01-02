@@ -138,7 +138,7 @@ camel.source.marshal=jackson
 value.converter=org.apache.kafka.connect.converters.ByteArrayConverter
 ```
 
-The Kafka `StringConverter` writes a `byte[]` value as a Java object reference (`[B@…​`). To get a string value, for example for JSON, convert the value before the converter runs with the `CamelTypeConverterTransform` SMT that every connector includes:
+The Kafka `StringConverter` writes a `byte[]` value as a Java object reference (`[B@...`). To get a string value, for example for JSON, convert the value before the converter runs with the `CamelTypeConverterTransform` SMT that every connector includes:
 
 ```properties
 camel.source.marshal=jackson

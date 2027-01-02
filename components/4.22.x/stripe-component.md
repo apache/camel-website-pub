@@ -254,21 +254,21 @@ The Stripe component requires a Stripe API key for authentication. You can obtai
     
 4.  For testing, use the **Test mode** keys (toggle is at the top right)
     
-    -   Test keys start with `sk_test_…​`
+    -   Test keys start with `sk_test_...`
         
     -   Test mode allows you to make API calls without processing real payments
         
     
 5.  For production, switch to **Live mode** (requires account verification)
     
-    -   Live keys start with `sk_live_…​`
+    -   Live keys start with `sk_live_...`
         
     -   **WARNING**: Never use live keys for testing or development!
         
     
 6.  Click "Reveal test key" to view your secret API key
     
-7.  Copy the key starting with `sk_test_…​`
+7.  Copy the key starting with `sk_test_...`
     
 
 #### Important Security Notes

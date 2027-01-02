@@ -391,7 +391,7 @@ camel top route
  92468  md-shop  tick    timer://tick?incl…          Started  4m16s  0/0/0    128     0         0     0    0    3        1s/1s/-
 ```
 
-`camel top source` shows the code of the slowest steps, with the line of each step marked by `-→`:
+`camel top source` shows the code of the slowest steps, with the line of each step marked by `-->`:
 
 ```text
 camel top source md-shop

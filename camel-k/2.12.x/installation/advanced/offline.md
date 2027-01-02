@@ -72,7 +72,7 @@ The file produced above can be used in a variety of ways. We can only give a few
 
 ### Upload dependencies in the operator
 
-A simple strategy is to identify the Camel K operator maven repository directory (default, `/etc/maven/m2`), and just upload the file in the directory. Once the file is on the Pod, you can extract the content accordingly (ie, `tar -xzf`) accessing to the Pod (ie, `kubectl exec camel-k-<pod> — /bin/bash`).
+A simple strategy is to identify the Camel K operator maven repository directory (default, `/etc/maven/m2`), and just upload the file in the directory. Once the file is on the Pod, you can extract the content accordingly (ie, `tar -xzf`) accessing to the Pod (ie, `kubectl exec camel-k-<pod> -- /bin/bash`).
 
 Once the dependencies are copied, you can edit your `MAVEN_CLI_OPTIONS` env var and include the `--offline` option:
 

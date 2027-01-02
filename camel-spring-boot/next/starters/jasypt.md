@@ -4,7 +4,7 @@
 
 Spring Boot auto-configuration for Camel Jasypt encrypted properties.
 
-This starter integrates [Jasypt](http://www.jasypt.org) with both Camel’s property placeholder mechanism and Spring Boot’s `Environment`, so that encrypted values in `application.properties` (or YAML) are decrypted transparently at runtime. Encrypted values use the `ENC(…​)` syntax.
+This starter integrates [Jasypt](http://www.jasypt.org) with both Camel’s property placeholder mechanism and Spring Boot’s `Environment`, so that encrypted values in `application.properties` (or YAML) are decrypted transparently at runtime. Encrypted values use the `ENC(...)` syntax.
 
 ## Maven coordinates
 
@@ -17,7 +17,7 @@ This starter integrates [Jasypt](http://www.jasypt.org) with both Camel’s prop
 
 ## Usage
 
-Add encrypted values to your `application.properties` using the `ENC(…​)` syntax, and point the starter at the master password:
+Add encrypted values to your `application.properties` using the `ENC(...)` syntax, and point the starter at the master password:
 
 ```properties
 my.secret = ENC(encrypted-value-here)

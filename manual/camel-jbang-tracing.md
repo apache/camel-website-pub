@@ -194,7 +194,7 @@ Each step shows the message as it was after the step:
 
 The dump keeps following new traces until you press Enter; `--follow=false` prints what is there and exits. `--tail=10` shows only the last 10 traces, `--since=5m` the traces of the last 5 minutes, `--grep` only the traces with a text, and `--latest` only the last message, from start to end. `--source` shows the source file and line of each step instead of its id. Use `--action=clear` to discard the traces kept so far.
 
-The `--show-…​` options choose what is shown of each message, such as `--show-headers=false` or `--show-exchange-properties`; they are the same for `camel debug`, `camel cmd send` and `camel cmd receive` (see [What is shown of a message](camel-jbang-debugging.md#_what_is_shown_of_a_message)).
+The `--show-...` options choose what is shown of each message, such as `--show-headers=false` or `--show-exchange-properties`; they are the same for `camel debug`, `camel cmd send` and `camel cmd receive` (see [What is shown of a message](camel-jbang-debugging.md#_what_is_shown_of_a_message)).
 
 ## OpenTelemetry spans
 

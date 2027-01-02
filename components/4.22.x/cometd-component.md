@@ -227,7 +227,7 @@ Because `allowedTransports` configures the underlying Bayeux server for a given 
 
 ### Authentication
 
-You can configure custom `SecurityPolicy` and ``Extension’s to the `CometdComponent`` which allows you to use authentication as [documented here](http://cometd.org/documentation/howtos/authentication)
+You can configure custom `SecurityPolicy` and ``Extension's to the `CometdComponent`` which allows you to use authentication as [documented here](http://cometd.org/documentation/howtos/authentication)
 
 ### Setting up SSL for Cometd Component
 

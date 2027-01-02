@@ -20,7 +20,7 @@ aws2-s3-vectors://vectorBucketName[?options]
 
 You can append query options to the URI:
 
-`?option1=value&option2=value&…​`
+`?option1=value&option2=value&...`
 
 ## Configuring Options
 

@@ -174,7 +174,7 @@ $ camel version
 Camel CLI version: 4.25.0-SNAPSHOT
 ```
 
-When JBang is installed, it also shows the version of JBang (`JBang version: …​`). When `camel version set` changed the Camel version (see below), the output lists it under `User configuration`.
+When JBang is installed, it also shows the version of JBang (`JBang version: ...`). When `camel version set` changed the Camel version (see below), the output lists it under `User configuration`.
 
 ### Use Another Camel Version
 

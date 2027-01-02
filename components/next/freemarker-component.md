@@ -105,7 +105,7 @@ A `resourceUri` without a scheme is loaded by FreeMarker itself, which checks wh
 
 ### Large output
 
-The template is rendered into a `String`, which becomes the message body, so the whole output is held in memory. For a very large output, such as a report over many records, render it in parts: split the data, render each part with the template, and append each result to the file with `file:…​?fileExist=Append`.
+The template is rendered into a `String`, which becomes the message body, so the whole output is held in memory. For a very large output, such as a report over many records, render it in parts: split the data, render each part with the template, and append each result to the file with `file:...?fileExist=Append`.
 
 ### Dynamic templates
 

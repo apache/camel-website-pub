@@ -396,7 +396,7 @@ The [Tokenizer EIP](tokenizer-eip.md) is deprecated. Its options map to the chun
  
 | Tokenizer EIP | Chunk EIP |
 | --- | --- |
-| `.tokenize(tokenizer().byParagraph()…​end())` | `.chunk(chunker().paragraph()…​end())` |
+| `.tokenize(tokenizer().byParagraph()...end())` | `.chunk(chunker().paragraph()...end())` |
 | `tokenizer` with `langChain4jParagraphTokenizer`, `langChain4jSentenceTokenizer`, `langChain4jLineTokenizer`, `langChain4jWordTokenizer`, `langChain4jCharacterTokenizer` | `chunker` with `paragraph`, `sentence`, `line`, `word`, `character`; or `recursive` |
 | `maxTokens` (XML and YAML), `maxSegmentSize` (Java) | `maxSegmentSize` |
 | `maxOverlap` | `maxOverlap` |

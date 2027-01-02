@@ -979,7 +979,7 @@ camel.component.pqc.key-rotation-max-usage = 1000000
 
 When `keyRotationSchedulerEnabled` is `true`, the `pqc` component builds a `KeyRotationScheduler` around the configured `keyLifecycleManager` and starts and stops it with the component. When no manager is set on the component, a `keyLifecycleManager` set on endpoints (for example `keyLifecycleManager=#otherManager` on the URI) gets a scheduler of its own, with the same options, shared by the endpoints that use that manager. That scheduler is created with the first endpoint that uses the manager, and stops and starts with the component. When the component has a manager, only the keys of that manager are rotated.
 
-An endpoint scheduler runs until the component shuts down, even after its endpoint is removed. Avoid creating a new manager per endpoint (for example `keyLifecycleManager=#class:…​` behind a dynamic `toD`), as each one adds a scheduler.
+An endpoint scheduler runs until the component shuts down, even after its endpoint is removed. Avoid creating a new manager per endpoint (for example `keyLifecycleManager=#class:...` behind a dynamic `toD`), as each one adds a scheduler.
 
 `keyRotationMaxAge` is compared with the exact age of the key: with `12h`, a key is due once it is older than 12 hours, and the scheduler rotates it at its next check. The same options are available in the YAML DSL and as `PQCComponent` setters, which makes the scheduler usable from Spring Boot and Quarkus without any Java code.
 

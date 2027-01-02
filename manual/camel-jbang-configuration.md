@@ -104,7 +104,7 @@ Commands target global by default. Use `--global=false` for local configuration.
 > These files were previously named `.camel-jbang-user.properties` (global) and `camel-jbang-user.properties` (local). On first run the CLI automatically renames a pre-existing global `~/.camel-jbang-user.properties` to `~/.camel-cli.properties` and a pre-existing local `./camel-jbang-user.properties` to `./camel-cli.properties`. An existing new file is never overwritten.
 
 > **Important**
-> A version set with `camel config set camel-version=…​` cannot be combined with `--camel-version` on the command line.
+> A version set with `camel config set camel-version=...` cannot be combined with `--camel-version` on the command line.
 
 ### Set, unset, list, and get
 

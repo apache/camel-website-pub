@@ -42,7 +42,7 @@ There are three addresses:
 | `context` | Camel has not started, or is stopping | yes | yes |
 | `route:<id>` | The route is not started | yes | no |
 | `consumer:<id>` | The consumer of the route cannot read, for example the last poll failed | yes | no |
-| `producer:<component>-…​` | A system that the route sends to does not answer. Only some components have it, such as Kafka and many of AWS. | no | no |
+| `producer:<component>-...` | A system that the route sends to does not answer. Only some components have it, such as Kafka and many of AWS. | no | no |
 | `route-controller` | The [supervising route controller](route-controller.md) tries a route again, or gave up | yes | no |
 | `security-policy` | The configuration breaks a rule of the [security policy](security-policy.md) | yes | no |
 | Your own | You decide, see [Writing Your Own Check](#_writing_a_custom_health_check) | yes | no |

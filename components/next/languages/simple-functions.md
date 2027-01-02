@@ -298,23 +298,23 @@ The array and list functions are less commonly used as they are more advanced an
 | Function | Response Type | Description |
 | --- | --- | --- |
 | `collate(size)` | `Iterator<List>` | The collate function iterates the message body and groups the data into sub lists of specified size. This can be used with the Splitter EIP to split a message body and group/batch the split sub message into a group of N sub lists. This method works similar to the collate method in Groovy. |
-| `distinct(val1,val2,…​)` | `Set` | Returns a set of all the values with duplicates removed |
+| `distinct(val1,val2,...)` | `Set` | Returns a set of all the values with duplicates removed |
 | `empty(kind)` | `<T>` | **Deprecated** Use `newEmpty` instead. |
 | `forEach(exp,fun)` | `<List>` | Returns a List containing the values returned by the function when applied to each value from the input expression. |
-| `list(val1,val2,…​)` | `List` | The list function creates an `java.util.ArrayList` with the given set of values. |
+| `list(val1,val2,...)` | `List` | The list function creates an `java.util.ArrayList` with the given set of values. |
 | `listAdd(fun)` | `List` | Adds the result of the function to the message body as a list object. |
 | `listAdd(source,fun)` | `List` | Adds the result of the function to the source expression as a list object. |
 | `listRemove(fun)` | `List` | Removes the result of the function (use int to remove by position index) from the message body as a list object. |
 | `listRemove(source,fun)` | `List` | Removes the result of the function (use int to remove by position index) from the source expression as a list object. |
-| `map(key1,value1,…​)` | `Map` | The map function creates a `java.util.LinkedHashMap` with the given set of pairs. |
+| `map(key1,value1,...)` | `Map` | The map function creates a `java.util.LinkedHashMap` with the given set of pairs. |
 | `mapAdd(key,fun)` | `List` | Adds the result of the function to the message body as a map object. |
 | `mapAdd(source,key,fun)` | `List` | Adds the result of the function to the source expression as a map object. |
 | `mapRemove(key)` | `List` | Removes the key from the message body as a map object. |
 | `mapRemove(source,key)` | `List` | Removes the key from the source expression as a map object. |
 | `newEmpty(kind)` | `<T>` | Creates a new empty object of the given kind. The `string` kind creates an empty `String` object. The `list` creates an empty `ArrayList`, and `map` creates an empty `LinkedHashMap` object. Use `set` to create an empty `java.util.LinkedHashSet`. |
 | `filter(exp,fun)` | `List` | Returns a List containing only the values from the input expression for which the function evaluates to true. |
-| `reverse(val1,val2,…​)` | `List` | Returns a list of all the values, but in reverse order. |
-| `shuffle(val1,val2,…​)` | `List` | Returns a list of all the values shuffled in random order. |
+| `reverse(val1,val2,...)` | `List` | Returns a list of all the values, but in reverse order. |
+| `shuffle(val1,val2,...)` | `List` | Returns a list of all the values shuffled in random order. |
 | `size()` | `int` | Returns the number of elements in collection or array based message body. If the value is null then 0 is returned, otherwise 1. |
 | `size(exp)` | `int` | Returns the number of elements in collection or array based value. If the value is null then 0 is returned, otherwise 1. |
 | `skip(number)` | `Iterator` | The skip function iterates the message body and skips the first number of items. This can be used with the Splitter EIP to split a message body and skip the first N number of items. |
@@ -415,9 +415,9 @@ For example to get the current time use `${date:now}` which is returned as a `ja
 
 If you want to format this to a String value, you can use the pattern command, such as `${date:now:hh:mm:ss}`. And to get the time 8 hours in the future `${date:now+8h:hh:mm:ss}`.
 
-There is also a timezone supported function so you can say `date-with-timezone:header.birthday:GMT+8:yyyy-MM-dd’T’HH:mm:ss:SSS`. This will get the `Date` object from the header with key birthday, and format that using the given pattern in the timezone GMT+8.
+There is also a timezone supported function so you can say `date-with-timezone:header.birthday:GMT+8:yyyy-MM-dd'T'HH:mm:ss:SSS`. This will get the `Date` object from the header with key birthday, and format that using the given pattern in the timezone GMT+8.
 
-You can also use date offsets with headers or exchange properties. For example `${date:header.birthday+24h:yyyyMMdd}` returns the date from the header shifted forward by 24 hours. And `${date:header.birthday-10s:yyyy-MM-dd’T’HH:mm:ss:SSS}` subtracts 10 seconds.
+You can also use date offsets with headers or exchange properties. For example `${date:header.birthday+24h:yyyyMMdd}` returns the date from the header shifted forward by 24 hours. And `${date:header.birthday-10s:yyyy-MM-dd'T'HH:mm:ss:SSS}` subtracts 10 seconds.
 
 Exchange properties work the same way: `${date:exchangeProperty.birthday:yyyyMMdd}` formats the property date.
 
@@ -432,13 +432,13 @@ Various functions to work with numbers.
 | --- | --- | --- |
 | `abs()` | `Number` | Converts the message body to a number and return the absolute value. |
 | `abs(exp)` | `Number` | Converts the expression to a number and return the absolute value. |
-| `average(val1,val2,…​)` | `Number` | Returns the average (mean) of all the values. |
+| `average(val1,val2,...)` | `Number` | Returns the average (mean) of all the values. |
 | `ceil()` | `long` | Converts the message body to a number and return the ceil value (rounded up to nearest integer). |
 | `ceil(exp)` | `long` | Converts the expression to a number and return the ceil value (rounded up to nearest integer). |
 | `floor()` | `long` | Converts the message body to a number and return the floor value (rounded down to nearest integer). |
 | `floor(exp)` | `long` | Converts the expression to a number and return the floor value (rounded down to nearest integer). |
-| `max(val1,val2,…​)` | `Number` | Returns the maximum number from all the values. |
-| `min(val1,val2,…​)` | `Number` | Returns the minimum number from all the values. |
+| `max(val1,val2,...)` | `Number` | Returns the maximum number from all the values. |
+| `min(val1,val2,...)` | `Number` | Returns the minimum number from all the values. |
 | `random(max)` | `int` | Returns a random `Integer` between 0 (included) and max (excluded). |
 | `random(min,max)` | `int` | Returns a random `Integer` between min (included) and max (excluded). |
 | `range(max)` | `List` | Returns a list of increasing integers between 0 (included) and max (excluded). |
@@ -446,7 +446,7 @@ Various functions to work with numbers.
 | `round()` | `long` | Converts the message body to a number and rounds it half up (away from zero) to a whole number. |
 | `round(exp)` | `long` | Converts the expression to a number and rounds it half up (away from zero) to a whole number. |
 | `round(exp,digits)` | `String` | Converts the expression to a number and rounds it half up (away from zero) to the given number of decimals. The result is plain text without an exponent. |
-| `sum(val1,val2,…​)` | `Number` | Sums together all the values. This function can also be used to subtract by using negative numbers. |
+| `sum(val1,val2,...)` | `Number` | Sums together all the values. This function can also be used to subtract by using negative numbers. |
 
 The math functions read whole and decimal numbers. A result that is a whole number is a `Long`, and a result with decimals is a `BigDecimal`: `${sum(12.5,20.0)}` returns `32.5`, and `${sum(12.5,7.5)}` returns `20`. A value that is not a number fails with an error that names the function and the argument. A `null` or empty value is left out, and a function without any value returns `null`.
 
@@ -1014,7 +1014,7 @@ The `stripXmlDeclaration`, `stripXmlComments` and `stripXmlNamespaces` functions
 | Function | What is removed |
 | --- | --- |
 | `stripXmlDeclaration` | the `<?xml version="1.0" encoding="UTF-8"?>` declaration, such as before wrapping the XML inside another element. The rest of the value is kept exactly as written. |
-| `stripXmlComments` | the `<!-- …​ -→` comments, such as before sending the XML to a partner. |
+| `stripXmlComments` | the `<!-- ... -->` comments, such as before sending the XML to a partner. |
 | `stripXmlNamespaces` | the namespace declarations (`xmlns` and `xmlns:prefix`) and the prefixes of elements and attributes, so `<ns1:Order xmlns:ns1="http://example.com" ns1:id="1">` becomes `<Order id="1">`, and XPath expressions do not need `local-name()`. Attributes in the `xml:` namespace, such as `xml:lang`, are kept. Prefixes inside attribute values or text, such as in `xsi:type="ns1:Item"`, are not changed. When two attributes of an element have the same local name, the first one is kept. |
 
 For example, to remove the SOAP envelope namespaces before using XPath:

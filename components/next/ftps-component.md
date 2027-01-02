@@ -144,7 +144,7 @@ This is a file on the disk. For one in your jar, and for the same settings in se
 | The error has | It means |
 | --- | --- |
 | `unable to find valid certification path` | Java does not trust the certificate. Put it in a trust store |
-| `No name matching …​ found`, `No subject alternative` | The certificate is for another host name. Use the name in the certificate. Only for tests, set `hostnameVerification=false` |
+| `No name matching ... found`, `No subject alternative` | The certificate is for another host name. Use the name in the certificate. Only for tests, set `hostnameVerification=false` |
 | `522` in the answer, after a login that works | See [TLS session reuse on the data connection](#_tls_session_reuse_on_the_data_connection) |
 
 ### A Certificate of Your Own

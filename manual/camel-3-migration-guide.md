@@ -189,7 +189,7 @@ There is no replacement for `camel-restlet`. For a REST service, use the [Rest D
 
 The `camel-cache` component (Ehcache 2) is removed. Use the [Ehcache](../components/4.22.x/ehcache-component.md) component (`camel-ehcache`, Ehcache 3) instead.
 
-The `camel-guice` component is removed, and there is no replacement. Create a `DefaultCamelContext` and add the `RouteBuilder` instances from the Guice injector with `context.addRoutes(…​)`, or use Camel Spring Boot or Camel Quarkus.
+The `camel-guice` component is removed, and there is no replacement. Create a `DefaultCamelContext` and add the `RouteBuilder` instances from the Guice injector with `context.addRoutes(...)`, or use Camel Spring Boot or Camel Quarkus.
 
 The `cxfbean` component of `camel-cxf` is removed. To call a JAX-RS resource class from a route, use a [CXF-RS](../components/4.22.x/cxfrs-component.md) consumer with the resource class and `performInvocation=true`: CXF calls the resource method first, and the route continues with its response. Or use the [Rest DSL](rest-dsl.md) with a bean.
 

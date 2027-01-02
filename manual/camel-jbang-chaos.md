@@ -94,7 +94,7 @@ Experiment 1 FAIL  a failed refund is read again (r1, ended after 6s)
 
 An experiment also refuses a feed that does not lead to a route of its expectations, as the experiment would say nothing. The feed leads to the route that it reaches, and to the routes that this one sends to: over `direct`, `seda`, a broker, or HTTP to the integration’s own server. There is one exception: a route of the expectations may get its messages from a route that makes its own, such as a timer.
 
-For example, `--feed=parked` for `expect=refunds:failed⇐0`:
+For example, `--feed=parked` for `expect=refunds:failed<=0`:
 
 ```text
 ERROR: The feed goes to route parked, but not to route refunds of the expectations, so the experiment would say

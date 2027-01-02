@@ -183,7 +183,7 @@ The options of `CamelContextConfiguration`:
 
 ### Property placeholders
 
-`CamelTestSupport` does not load `application.properties`, which a Camel Main application loads by default, so a `{{…​}}` placeholder in a route fails to resolve in the test. Give the values for the test as override properties in `configureContext`:
+`CamelTestSupport` does not load `application.properties`, which a Camel Main application loads by default, so a `{{...}}` placeholder in a route fails to resolve in the test. Give the values for the test as override properties in `configureContext`:
 
 _Java-only: property values for the test_
 

@@ -170,7 +170,7 @@ from("direct:start")
     .to("direct:next");
 ```
 
-There are shortcuts as well: `setBody(exchange → …​)` takes a function of the exchange, and `setHeader(name, () → …​)` a supplier of the value.
+There are shortcuts as well: `setBody(exchange -> ...)` takes a function of the exchange, and `setHeader(name, () -> ...)` a supplier of the value.
 
 These are Java only. In XML and YAML, call a method of a bean instead, and bind its parameters with the method option (see [Parameter binding using method option](bean-binding.md#_parameter_binding_using_method_option)).
 
@@ -234,7 +234,7 @@ The rules for the returned name:
 
 -   The name has no scheme, and it is loaded from the classpath. `camel run` puts the files given on the command line on the classpath, and `camel export` puts them in `src/main/resources`, so the same name works in both.
     
--   A name with a scheme (`resource:file:…​`, `resource:classpath:…​`, `resource:http:…​`, `resource:ref:…​`) or with `..` fails with an `IllegalArgumentException`.
+-   A name with a scheme (`resource:file:...`, `resource:classpath:...`, `resource:http:...`, `resource:ref:...`) or with `..` fails with an `IllegalArgumentException`.
     
 -   A result that is not a `String` starting with `resource:` is returned unchanged.
     

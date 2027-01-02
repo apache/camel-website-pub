@@ -151,10 +151,10 @@ The most useful methods of `MockEndpoint`:
 | --- | --- |
 | `expectedMessageCount(n)` | Exactly `n` messages. |
 | `expectedMinimumMessageCount(n)` | At least `n` messages. |
-| `expectedBodiesReceived(bodies…​)` | These bodies, in this order. |
-| `expectedBodiesReceivedInAnyOrder(bodies…​)` | These bodies, in any order. |
+| `expectedBodiesReceived(bodies...)` | These bodies, in this order. |
+| `expectedBodiesReceivedInAnyOrder(bodies...)` | These bodies, in any order. |
 | `expectedHeaderReceived(name, value)` | A header with this value. `expectedPropertyReceived` and `expectedVariableReceived` do the same for exchange properties and variables. |
-| `expectedMessagesMatches(predicates…​)` | Each message matches the predicate at its position. |
+| `expectedMessagesMatches(predicates...)` | Each message matches the predicate at its position. |
 | `message(index)` | An assertion on one message, such as `message(0).body().contains("Camel")`. |
 | `allMessages()` | An assertion on every message, such as `allMessages().header("id").isNotNull()`. |
 | `expectsNoDuplicates(expression)` | No two messages with the same value of the expression, such as a header. |

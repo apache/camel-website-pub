@@ -65,7 +65,7 @@ public class MathFunctionStub {
 }
 ```
 
-The target function `Math.pow(…​)` is now accessible through the `MathFunctionStub` class that could be registered in the component as below:
+The target function `Math.pow(...)` is now accessible through the `MathFunctionStub` class that could be registered in the component as below:
 
 ```java
 @Named

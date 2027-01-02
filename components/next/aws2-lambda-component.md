@@ -293,7 +293,7 @@ Set the operation with the option `operation`, or for one message with the heade
 | `getAlias`, `deleteAlias` | `AliasFunctionName` |
 | `listAliases` | `FunctionVersion`, `MaxItems`, `Marker` |
 | **A web address for a function** |
-| `createFunctionUrlConfig`, `updateFunctionUrlConfig` | `FunctionUrlAuthType`, which is `NONE` for everybody, or `AWS_IAM` for users of AWS with the right to call it. For browsers, also `FunctionUrlCorsAllowOrigins`, `FunctionUrlCorsAllowMethods` and the other `FunctionUrlCors…​` headers, with lists. Afterwards, `FunctionUrl` has the address |
+| `createFunctionUrlConfig`, `updateFunctionUrlConfig` | `FunctionUrlAuthType`, which is `NONE` for everybody, or `AWS_IAM` for users of AWS with the right to call it. For browsers, also `FunctionUrlCorsAllowOrigins`, `FunctionUrlCorsAllowMethods` and the other `FunctionUrlCors...` headers, with lists. Afterwards, `FunctionUrl` has the address |
 | `getFunctionUrlConfig`, `deleteFunctionUrlConfig` |  |
 | `listFunctionUrlConfigs` | `MaxItems`, `Marker` |
 | **How often it may run at the same time** |

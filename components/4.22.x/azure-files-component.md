@@ -36,7 +36,7 @@ The `autoCreate` option is supported for the directory; when consumer or produce
 
 If no **port** number is provided, Camel will provide default values according to the protocol (https 443).
 
-You can append query options to the URI in the following format `?option=value&option2=value&…​`.
+You can append query options to the URI in the following format `?option=value&option2=value&...`.
 
 To use this component, you have multiple options to provide the required Azure authentication information:
 

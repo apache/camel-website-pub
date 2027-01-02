@@ -95,7 +95,7 @@ The component evaluates these itself, per Exchange, so a plain `to()` is enough 
 >
 > Put the subject where the caller cannot reach it. An exchange property set by the step in your route that **verified** the caller cannot be set from outside the route, and a header usually can. Name that property here, and let authentication decide who the caller is.
 >
-> There is a convention worth following rather than inventing one: ``camel-keycloak’s `KeycloakSecurityPolicy`` reads the subject from the `CamelKeycloakTokenSubject` exchange property in preference to the header of the same name — its `preferPropertyOverHeader` option defaults to `true`, for exactly the reason above. Nothing in Camel sets that property for you, so the step in your route that validates the token is what has to record it; but recording it under that name means the same identity serves both components.
+> There is a convention worth following rather than inventing one: ``camel-keycloak's `KeycloakSecurityPolicy`` reads the subject from the `CamelKeycloakTokenSubject` exchange property in preference to the header of the same name — its `preferPropertyOverHeader` option defaults to `true`, for exactly the reason above. Nothing in Camel sets that property for you, so the step in your route that validates the token is what has to record it; but recording it under that name means the same identity serves both components.
 >
 > Taking the **object** from a header is a different matter and is entirely normal: the caller is entitled to say **which** resource it wants, and the check is what decides whether it may have it.
 
@@ -561,7 +561,7 @@ Contextual tuples supplied by the **message** are deliberately not supported. If
 
 ### Reading the graph
 
-`readTuples` answers "what access exists", as opposed to ``check’s "may this subject do this". Here `user``, `relation` and `object` are a **filter** rather than a subject, and the body comes back as a list of maps keyed `user`, `relation`, `object` and `timestamp`, plus a `condition` map of `name` and `context` when the stored tuple has one — deliberately the keys `writeTuples` and `deleteTuples` accept, so a route can revoke what it just read, or re-grant it with its condition intact, without reshaping anything:
+`readTuples` answers "what access exists", as opposed to ``check's "may this subject do this". Here `user``, `relation` and `object` are a **filter** rather than a subject, and the body comes back as a list of maps keyed `user`, `relation`, `object` and `timestamp`, plus a `condition` map of `name` and `context` when the stored tuple has one — deliberately the keys `writeTuples` and `deleteTuples` accept, so a route can revoke what it just read, or re-grant it with its condition intact, without reshaping anything:
 
 **Java**
 

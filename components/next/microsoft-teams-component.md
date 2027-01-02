@@ -37,7 +37,7 @@ microsoft-teams:teamId/channelId[?options]
 
 Jump to: [Endpoint Options](#_generated_endpoint) (33) | [Component Options](#_generated_component) (14) | [Message Headers](#_generated_headers) (9)
 
-The `teamId` and the `channelId` are the IDs that Microsoft Graph uses, such as `19:abc…​@thread.tacv2` for a channel. Both are required.
+The `teamId` and the `channelId` are the IDs that Microsoft Graph uses, such as `19:abc...@thread.tacv2` for a channel. Both are required.
 
 ## Usage
 

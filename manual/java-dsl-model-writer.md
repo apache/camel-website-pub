@@ -81,12 +81,12 @@ Each method returns the Java code as a `String`:
  
 | Method | Result starts with |
 | --- | --- |
-| `writeRouteDefinition` | `from("…​")` |
-| `writeRest` | `rest("…​")` |
+| `writeRouteDefinition` | `from("...")` |
+| `writeRest` | `rest("...")` |
 | `writeRestConfiguration` | `restConfiguration()` |
-| `writeRouteTemplate` | `routeTemplate("…​")` |
-| `writeTemplatedRoute` | `templatedRoute("…​")` |
-| `writeRouteConfiguration` | `routeConfiguration("…​")`, for a `RouteConfigurationBuilder`, with its error handler |
+| `writeRouteTemplate` | `routeTemplate("...")` |
+| `writeTemplatedRoute` | `templatedRoute("...")` |
+| `writeRouteConfiguration` | `routeConfiguration("...")`, for a `RouteConfigurationBuilder`, with its error handler |
 | `writeTransformer` | `transformer()` |
 | `writeValidator` | `validator()` |
 

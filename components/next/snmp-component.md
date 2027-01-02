@@ -108,7 +108,7 @@ The body is the result as XML text, written on one line without an XML declarati
 </snmp>
 ```
 
-As you maybe recognized, there is one more result than requested: `…​.1.3.6.1.2.1.1.1.0`. The device fills in this one automatically in this special case. So it may absolutely happen that you receive more than you requested. Be prepared.
+As you maybe recognized, there is one more result than requested: `....1.3.6.1.2.1.1.1.0`. The device fills in this one automatically in this special case. So it may absolutely happen that you receive more than you requested. Be prepared.
 
 **OID starting with dot representation**
 

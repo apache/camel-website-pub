@@ -53,7 +53,7 @@ Jump to: [Endpoint Options](#_generated_endpoint) (15) | [Component Options](#_g
 caffeine-cache://cacheName[?options]
 ```
 
-You can append query options to the URI in the following format: `?option=value&option=#beanRef&…​`.
+You can append query options to the URI in the following format: `?option=value&option=#beanRef&...`.
 
 ## Usage
 

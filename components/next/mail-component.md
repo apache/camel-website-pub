@@ -56,7 +56,7 @@ The version comes from the BOM of your runtime, see [Adding Camel to an existing
 > **Note**
 > **Testing without a mail server**
 >
-> Use an embedded mail server such as GreenMail (`com.icegreen:greenmail`, or `com.icegreen:greenmail-junit5`), which serves SMTP, POP3 and IMAP. GreenMail 2.x uses Jakarta Mail, as Camel does. Start it on a free port and point the endpoints at it, for example `smtp://localhost:<port>` and `imap://localhost:<port>?username=…​&password=…​`. The tests of camel-mail itself do this.
+> Use an embedded mail server such as GreenMail (`com.icegreen:greenmail`, or `com.icegreen:greenmail-junit5`), which serves SMTP, POP3 and IMAP. GreenMail 2.x uses Jakarta Mail, as Camel does. Start it on a free port and point the endpoints at it, for example `smtp://localhost:<port>` and `imap://localhost:<port>?username=...&password=...`. The tests of camel-mail itself do this.
 
 ## URI format
 

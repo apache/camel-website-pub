@@ -415,7 +415,7 @@ from("direct:projects")
 
 #### Using expression parameters with toD
 
-The expression parameters (`:#${…​}`, `:#$simple{…​}` and `:#in:${…​}`) also work in a dynamic uri, such as `toD`, `enrich` and `wireTap` with a dynamic uri. They keep the text that is written in the route, and the producer binds their values for each message, as with `to`. The rest of the uri is computed from the message as usual, such as the table name in the example below:
+The expression parameters (`:#${...}`, `:#$simple{...}` and `:#in:${...}`) also work in a dynamic uri, such as `toD`, `enrich` and `wireTap` with a dynamic uri. They keep the text that is written in the route, and the producer binds their values for each message, as with `to`. The rest of the uri is computed from the message as usual, such as the table name in the example below:
 
 ```java
 from("direct:projects")

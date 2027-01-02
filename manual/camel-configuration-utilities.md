@@ -115,9 +115,9 @@ The `resource` of a `KeyStoreParameters` says where the store is. In XML, YAML a
 | `classpath:server.p12` | A file in the application. Without a prefix, Camel looks here first, and then for a file. |
 | `https://...` | A URL |
 | `ref:myKeyStore` | A `java.security.KeyStore` bean of the registry |
-| `base64:…​` | The bytes of a key store as Base64 text |
-| `pem:…​` | Certificates and a private key as PEM text |
-| `pem-base64:…​` | The same, as Base64 text |
+| `base64:...` | The bytes of a key store as Base64 text |
+| `pem:...` | Certificates and a private key as PEM text |
+| `pem-base64:...` | The same, as Base64 text |
 
 The other options of a `KeyStoreParameters` are `password`, `type` (such as `PKCS12` or `JKS`, by default the one of the JVM) and `provider`.
 

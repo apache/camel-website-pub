@@ -104,7 +104,7 @@ When `camel-jfr` is on the classpath, a `jfr` dev console is available with five
 | --- | --- |
 | `status` | Whether runtime instrumentation is registered, any recording(s), and the current enabled/disabled state of each of the six events. |
 | `enable` / `disable` | Take an `event` option (`route`, `processor`, `exchange`, `send`, `failed`, `redelivery`, or `all`, the default). Live-toggles the event on every **running** recording. Reports plainly if no recording is running rather than silently doing nothing. |
-| `jfc` | Generates a `.jfc` overlay for the six events, honoring an optional comma-separated `disable` option, and a ready-to-copy `jcmd JFR.start settings=…​` line. |
+| `jfc` | Generates a `.jfc` overlay for the six events, honoring an optional comma-separated `disable` option, and a ready-to-copy `jcmd JFR.start settings=...` line. |
 | `snapshot` | Takes a point-in-time snapshot of the active JFR recording and aggregates Camel runtime events into per-route, per-processor, and per-endpoint duration statistics, plus recent failures and redeliveries. Accepts optional `routeId` and `limit` options. |
 
 The console is reachable wherever dev consoles are, for example over HTTP when the developer console is enabled:

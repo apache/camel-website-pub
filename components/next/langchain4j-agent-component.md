@@ -252,7 +252,7 @@ from("direct:ask")
 | `CamelLangChain4jAgentExcludeTags` | Takes tools away for this message. See [Fewer Tools for Some Users](#_exclude_tools) | 
 | Header that you get | Value |
 | --- | --- |
-| `CamelLangChain4jAgentInputTokenCount`, `…​OutputTokenCount`, `…​TotalTokenCount` | The number of tokens, over all calls of the model for this message. Most providers bill by them |
+| `CamelLangChain4jAgentInputTokenCount`, `...OutputTokenCount`, `...TotalTokenCount` | The number of tokens, over all calls of the model for this message. Most providers bill by them |
 | `CamelLangChain4jAgentFinishReason` | `STOP` is the normal end. `LENGTH` means that the answer is cut off, or even missing, as it got too long |
 | `CamelLangChain4jAgentToolExecutions` | The tools that the model called, with their input and result |
 | `CamelLangChain4jAgentSources` | The texts from [your documents](#_rag) |
@@ -270,7 +270,7 @@ from("direct:ask")
 | Tool | How you add it |
 | --- | --- |
 | A Camel route | The route starts with [ai-tool](ai-tool-component.md), and the agent has one of its tags: `tags=orders,billing` |
-| An MCP server | `mcpServer.time.url=…​`. See [MCP Servers as Tools](others/langchain4j-agent-mcp.md) |
+| An MCP server | `mcpServer.time.url=...`. See [MCP Servers as Tools](others/langchain4j-agent-mcp.md) |
 | A Java method | `withCustomTools` of the [agent configuration](#_java_tools) |
 
 You can use all three together. The model only knows the name, the description and the parameters of a tool, so write a clear description.

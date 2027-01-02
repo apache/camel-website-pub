@@ -796,11 +796,11 @@ The component provides clear error messages for common failure scenarios:
 
 -   **Invalid chmod**: `Invalid chmod value: '999'. Must be a valid octal number (e.g., 644, 755)`
     
--   **Invalid cipher**: `Unknown or unsupported cipher: xxx. Available ciphers: [aes128-ctr, aes256-ctr, …​]`
+-   **Invalid cipher**: `Unknown or unsupported cipher: xxx. Available ciphers: [aes128-ctr, aes256-ctr, ...]`
     
--   **Invalid key exchange**: `Unknown or unsupported key exchange protocol: xxx. Available protocols: [curve25519-sha256, …​]`
+-   **Invalid key exchange**: `Unknown or unsupported key exchange protocol: xxx. Available protocols: [curve25519-sha256, ...]`
     
--   **Invalid host key algorithm**: `Unknown or unsupported server host key algorithm: xxx. Available algorithms: [ssh-ed25519, …​]`
+-   **Invalid host key algorithm**: `Unknown or unsupported server host key algorithm: xxx. Available algorithms: [ssh-ed25519, ...]`
     
 
 #### Host Key Verification Errors
@@ -940,7 +940,7 @@ Common permission values:
 | Value | Permissions | Description |
 | --- | --- | --- |
 | `755` | `rwxr-xr-x` | Owner full, group/others read+execute |
-| `644` | `rw-r—​r--` | Owner read+write, group/others read-only |
+| `644` | `rw-r--r--` | Owner read+write, group/others read-only |
 | `600` | `rw-------` | Owner read+write only |
 
 Values are validated at endpoint startup. Invalid values cause a clear error message.

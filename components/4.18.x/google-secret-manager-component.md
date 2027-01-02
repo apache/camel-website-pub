@@ -41,7 +41,7 @@ export GOOGLE_APPLICATION_CREDENTIALS="/home/user/Downloads/my-key.json"
 google-secret-manager://functionName[?options]
 ```
 
-You can append query options to the URI in the following format, `?options=value&option2=value&…​`
+You can append query options to the URI in the following format, `?options=value&option2=value&...`
 
 For example, in order to call the function `myCamelFunction` from the project `myProject` and location `us-central1`, use the following snippet:
 

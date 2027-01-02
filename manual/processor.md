@@ -121,8 +121,8 @@ from("direct:start")
 | --- | --- |
 | Read the body, converted to a type | `exchange.getMessage().getBody(Order.class)` |
 | Fail when the body is missing or has the wrong type | `exchange.getMessage().getMandatoryBody(Order.class)` |
-| Set the body or a header | `exchange.getMessage().setBody(…​)`, `setHeader(name, …​)` |
-| Keep a value for a later step | `exchange.setVariable(name, …​)`, see [Variables](variables.md) |
+| Set the body or a header | `exchange.getMessage().setBody(...)`, `setHeader(name, ...)` |
+| Keep a value for a later step | `exchange.setVariable(name, ...)`, see [Variables](variables.md) |
 | Let the message fail | Throw an exception. The [error handler](error-handler.md) takes it. |
 | End the route here, without an error | `exchange.setRouteStop(true)`, like the [Stop](../components/4.22.x/eips/stop-eip.md) EIP |
 | Find a bean | `exchange.getContext().getRegistry().lookupByNameAndType(name, type)` |

@@ -396,7 +396,7 @@ With `pollStrategy`, your own `PollingConsumerPollStrategy` gets the error. When
 
 ## When a Step Throws a Java Error
 
-A plain `Processor` (in `process(…​)`, in `bean(…​)` for a bean that is a `Processor`, or a producer that is not an `AsyncProcessor`) may throw an `Error` instead of an exception. The same rules apply to an `Error` of the expression of a `recipientList`, of the expression of a `split` with `synchronous=true`, of the watermark expression of a `split` (it fails that item), of the `AggregationStrategy` of a `split`, `multicast` or `recipientList` (also when its `timeout` is called), of the iterator of a `split` with `streaming()`, of the `AggregationStrategy` of an `enrich` or `pollEnrich`, of a data type transformer, of a transformer or validator of the input or output type of a route (`inputType`, `outputType`), and of a plain `Processor` of a transacted exchange in a step without an error handler of its own (such as in a `doTry` block):
+A plain `Processor` (in `process(...)`, in `bean(...)` for a bean that is a `Processor`, or a producer that is not an `AsyncProcessor`) may throw an `Error` instead of an exception. The same rules apply to an `Error` of the expression of a `recipientList`, of the expression of a `split` with `synchronous=true`, of the watermark expression of a `split` (it fails that item), of the `AggregationStrategy` of a `split`, `multicast` or `recipientList` (also when its `timeout` is called), of the iterator of a `split` with `streaming()`, of the `AggregationStrategy` of an `enrich` or `pollEnrich`, of a data type transformer, of a transformer or validator of the input or output type of a route (`inputType`, `outputType`), and of a plain `Processor` of a transacted exchange in a step without an error handler of its own (such as in a `doTry` block):
 
  
 | Thrown by the processor | What happens |
@@ -434,7 +434,7 @@ camelContext.getManagementStrategy().addEventNotifier(new EventNotifierSupport()
 });
 ```
 
-`template.send(…​)`, `template.request(…​)` and `template.asyncSend(…​)` return the failed exchange (or its future) without throwing the exception; `sendBody(…​)` and `requestBody(…​)` throw a `CamelExecutionException` that holds the `Error`, unless the failure was handled (such as by a dead letter channel, `onException(…​).handled(true)` or `doCatch`).
+`template.send(...)`, `template.request(...)` and `template.asyncSend(...)` return the failed exchange (or its future) without throwing the exception; `sendBody(...)` and `requestBody(...)` throw a `CamelExecutionException` that holds the `Error`, unless the failure was handled (such as by a dead letter channel, `onException(...).handled(true)` or `doCatch`).
 
 ## See Also
 

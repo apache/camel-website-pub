@@ -7,10 +7,10 @@ This document is for helping you upgrade your Apache Camel application from Came
 > **Note**
 > [The Camel Upgrade Recipes project](https://github.com/apache/camel-upgrade-recipes/) provides automated assistance for some common migration tasks. Note that manual migration is still required. See the [documentation](camel-upgrade-recipes-tool.md) page for details.
 
-599 entries in this guide:
+601 entries in this guide:
 
 -   209 Breaking
--   349 Behavior change
+-   351 Behavior change
 -   23 Deprecation
 -   18 Good to know
 
@@ -135,7 +135,7 @@ Several dev consoles return different data, which matters to a tool that reads t
 
 Behavior change
 
-A `constant` is used as written, so `constant("Hello ${body}")` gives the text `Hello ${body}`. Camel now logs a WARN for such a constant when it creates the route, and the WARN says to use `simple`. The route works as before. There is no WARN for a header, property or variable with `template` in its name, such as `CamelVelocityTemplate`. If another constant is meant to have the `${…​}`, the WARN can be ignored, or turned off by setting the level of the logger `org.apache.camel.reifier.AbstractReifier` to `ERROR`.
+A `constant` is used as written, so `constant("Hello ${body}")` gives the text `Hello ${body}`. Camel now logs a WARN for such a constant when it creates the route, and the WARN says to use `simple`. The route works as before. There is no WARN for a header, property or variable with `template` in its name, such as `CamelVelocityTemplate`. If another constant is meant to have the `${...}`, the WARN can be ignored, or turned off by setting the level of the logger `org.apache.camel.reifier.AbstractReifier` to `ERROR`.
 
 The errors of some Simple functions also say more, such as the valid commands of `date` and the type of a value that is not a number. An application that compares the full text of these messages needs to be changed.
 
@@ -156,7 +156,7 @@ Examples of such options are:
 -   the `fileName`, `move` and `filterFile` options of the file components
     
 
-Before, the text that the dynamic uri computed from the message became the option value, and the component then evaluated that text as an expression of its own. Now a header value with `${…​}` in it is used as it is. Routes that put an expression into a header for such an option need to write the expression in the uri instead.
+Before, the text that the dynamic uri computed from the message became the option value, and the component then evaluated that text as an expression of its own. Now a header value with `${...}` in it is used as it is. Routes that put an expression into a header for such an option need to write the expression in the uri instead.
 
 -   Such an option that is not written in the uri, and only comes up in the computed uri (for example because a header value contains `&`), now fails with a `ResolveEndpointFailedException`.
     
@@ -173,7 +173,7 @@ Before, the text that the dynamic uri computed from the message became the optio
 
 Behavior change
 
-When an exchange fails before the first step of a route runs, such as an invalid request body in the rest-dsl binding, a failed input type validation, or a consumer failure with `bridgeErrorHandler`, the failure is now reported at the route input: the `Failed delivery …​ at` log, and the `CamelFailureNodeId` and `CamelFailureLocation` exchange properties, name the route id and the line of its `from`. Before, they named the first step of the route, which did not run.
+When an exchange fails before the first step of a route runs, such as an invalid request body in the rest-dsl binding, a failed input type validation, or a consumer failure with `bridgeErrorHandler`, the failure is now reported at the route input: the `Failed delivery ... at` log, and the `CamelFailureNodeId` and `CamelFailureLocation` exchange properties, name the route id and the line of its `from`. Before, they named the first step of the route, which did not run.
 
 ### camel-core - a failure before the first step does not run any step
 
@@ -236,7 +236,7 @@ A test that expects the higher counts on the mock endpoints of such an intercept
 
 Behavior change
 
-`AdviceWith` `weaveById` now also resolves property placeholders and route template parameters in node ids before matching. On a `CamelContext` that has not been started yet, a wildcard pattern (such as `step-*`) or `selectLast()` can now match additional steps whose ids use `{{…​}}` placeholders, matching the behavior when the context is already started. Update any test whose `replace()`, `remove()`, or `selectLast()` matches more steps than before.
+`AdviceWith` `weaveById` now also resolves property placeholders and route template parameters in node ids before matching. On a `CamelContext` that has not been started yet, a wildcard pattern (such as `step-*`) or `selectLast()` can now match additional steps whose ids use `{{...}}` placeholders, matching the behavior when the context is already started. Update any test whose `replace()`, `remove()`, or `selectLast()` matches more steps than before.
 
 ### camel-core - Aggregate EIP: completeAllOnStop completes the groups that form while the route or CamelContext stops
 
@@ -311,7 +311,7 @@ The check for duplicate node ids now also looks at the steps inside a `transacte
 
 Behavior change
 
-When the endpoint of an `endpointTransformer` (`transformer().withUri(…​)` in Java) fails, the message fails too, and the error handler of the route handles the error. Before, the error was ignored, and the route went on with the old body.
+When the endpoint of an `endpointTransformer` (`transformer().withUri(...)` in Java) fails, the message fails too, and the error handler of the route handles the error. Before, the error was ignored, and the route went on with the old body.
 
 An `endpointValidator` that runs after such a transformer now rejects a message that is not valid. Before, the message was accepted. Check that your routes can handle these errors, such as with `onException`.
 
@@ -362,7 +362,7 @@ As a result, reloading a file with a global route configuration now replaces the
 
 Behavior change
 
-While a graceful shutdown waits for the inflight exchanges, Camel logged the full list of the inflight exchanges at INFO level every second (with `shutdownLogInflightExchangesOnTimeout`, which is on by default). Now the list is logged at INFO level once, when the timeout occurs, as the option says, and at DEBUG level while Camel waits. The line that Camel logs every second while it waits now also says where the exchanges are (`Waiting at: …​`), when browsing of the inflight repository is enabled.
+While a graceful shutdown waits for the inflight exchanges, Camel logged the full list of the inflight exchanges at INFO level every second (with `shutdownLogInflightExchangesOnTimeout`, which is on by default). Now the list is logged at INFO level once, when the timeout occurs, as the option says, and at DEBUG level while Camel waits. The line that Camel logs every second while it waits now also says where the exchanges are (`Waiting at: ...`), when browsing of the inflight repository is enabled.
 
 The total in that line counted an exchange once for each of the routes it is in, such as an exchange of a route that calls another route with `direct`. Now it counts each exchange once; the count per route is unchanged.
 
@@ -386,13 +386,13 @@ The [interceptSendToEndpoint](../components/4.22.x/eips/intercept.md#Intercept-I
 
 Behavior change
 
-`process(processor)` with a `Processor` that is null now throws an `IllegalArgumentException` where the route is built. Before, it failed when the route was created, so a null processor was accepted in a route that is never created, such as an unused route template, or when `adviceWith` replaced the step before the `CamelContext` started. Pass a processor that does nothing instead, such as `exchange → { }`.
+`process(processor)` with a `Processor` that is null now throws an `IllegalArgumentException` where the route is built. Before, it failed when the route was created, so a null processor was accepted in a route that is never created, such as an unused route template, or when `adviceWith` replaced the step before the `CamelContext` started. Pass a processor that does nothing instead, such as `exchange -> { }`.
 
 The other changes are to routes that failed before and still fail, with a message that says what to write instead:
 
 -   `endDoTry()`, `endDoCatch()` and `endCircuitBreaker()` throw an `IllegalArgumentException`, and no longer a `ClassCastException`, when they do not get back to their block: they are called outside it, or inner blocks are still open. The message of `endChoice()` is new too.
     
--   The messages for an EIP without steps (`Definition has no children on …​`) and for a second `from` in a route (`Only one input is allowed per route`) have a new text.
+-   The messages for an EIP without steps (`Definition has no children on ...`) and for a second `from` in a route (`Only one input is allowed per route`) have a new text.
     
 
 A test or a log alert that checks the old messages or the exception type can need an update.
@@ -507,9 +507,9 @@ Before, all the steps of the route were moved into the saga: the steps before it
     
 -   In the Java DSL, the steps written before `.saga()` run outside the saga. The steps after `.saga()` are still in the saga until `.end()`, so a route such as `from("direct:a").saga().to("direct:b").to("direct:c")` works as before. Check for a superfluous `.end()`: one more `.end()` than the EIPs nested in the saga now ends the saga, and the steps after it run outside the saga.
     
--   With `adviceWith`, `weaveAddFirst()` and `weaveAddLast()` on a route with a saga add the steps outside the saga block, as the saga is now a step of the route. To add a step inside the saga, weave it next to a step of the saga, for example with `weaveById(…​).after()`.
+-   With `adviceWith`, `weaveAddFirst()` and `weaveAddLast()` on a route with a saga add the steps outside the saga block, as the saga is now a step of the route. To add a step inside the saga, weave it next to a step of the saga, for example with `weaveById(...).after()`.
     
--   A saga without nested steps fails at startup with `The saga in route …​ has no steps`, instead of silently running the steps after it outside the saga. This is the case of the common XML idiom of an empty `<saga>` element followed by the steps (a YAML `saga` without `steps` is not affected, see above). Move these steps into the saga:
+-   A saga without nested steps fails at startup with `The saga in route ... has no steps`, instead of silently running the steps after it outside the saga. This is the case of the common XML idiom of an empty `<saga>` element followed by the steps (a YAML `saga` without `steps` is not affected, see above). Move these steps into the saga:
     
     ```xml
     <!-- before -->
@@ -524,7 +524,7 @@ Before, all the steps of the route were moved into the saga: the steps before it
     
 -   A `transacted` inside a saga (such as `.saga().transacted()` in the Java DSL) fails with `The transacted cannot be inside a saga`, as `transacted` still applies to the entire route. Place the `transacted` before the saga.
     
--   The same applies to `onException`, `onCompletion` and `intercept` inside a saga (such as `.saga().onException(…​)` in the Java DSL), which were accepted before. Place them at the top of the route, before the saga.
+-   The same applies to `onException`, `onCompletion` and `intercept` inside a saga (such as `.saga().onException(...)` in the Java DSL), which were accepted before. Place them at the top of the route, before the saga.
     
 -   A route can have more than one saga, and a saga can be nested in a saga or in another EIP. The propagation mode of the inner saga decides whether it joins the outer saga (`REQUIRED`, the default) or runs as a saga of its own (`REQUIRES_NEW`).
     
@@ -728,7 +728,7 @@ Behavior change
 
 When stream caching of the message body fails, the exchange now fails with the `StreamCacheException` before the next step. This happens for example when the connection of an `InputStream` body is lost while it is read, or when a `SAXSource` body has XML that is not well-formed. Before, with the default error handler and no `onException` or redelivery, the next step was called with a body that may be partly read, and a failure of that step could replace the cause.
 
--   The default error handler now logs this failure at `ERROR` level (`Failed delivery for …​`) and calls `onExceptionOccurred`, as for other failures. Before, it did neither.
+-   The default error handler now logs this failure at `ERROR` level (`Failed delivery for ...`) and calls `onExceptionOccurred`, as for other failures. Before, it did neither.
     
 -   A route with its own dead letter channel, `onException` or redeliveries works as before.
     
@@ -799,7 +799,7 @@ Behavior change
 
 Camel Main and the Camel CLI now configure camel-jasypt from the `camel.security.jasypt` options in `application.properties` (such as `camel.security.jasypt.password = sysenv:CAMEL_ENCRYPTION_PASSWORD`), the same options as with Spring Boot. Before, camel-jasypt could only be configured in Java.
 
-When these options are set, the encrypted values (`ENC(…​)`) of the Camel options (such as `camel.component.*`, `camel.main` or `camel.beans`) are decrypted too, as `earlyDecryptionEnabled` defaults to `true` (with Spring Boot it defaults to `false`). A properties parser that is set on the properties component in Java is kept, and the `camel.security.jasypt` options are not used then. See the [Jasypt](../components/4.22.x/others/jasypt.md) documentation.
+When these options are set, the encrypted values (`ENC(...)`) of the Camel options (such as `camel.component.*`, `camel.main` or `camel.beans`) are decrypted too, as `earlyDecryptionEnabled` defaults to `true` (with Spring Boot it defaults to `false`). A properties parser that is set on the properties component in Java is kept, and the `camel.security.jasypt` options are not used then. See the [Jasypt](../components/4.22.x/others/jasypt.md) documentation.
 
 ### camel-main - camel.opentelemetry2.encoding and camel.opentelemetry2.instrumentationName are deprecated
 
@@ -1046,12 +1046,12 @@ Where Camel shows the URI of an endpoint, such as in the log, in JMX and in span
     
 -   a secret option whose name is percent-encoded, such as `api%5Fkey`;
     
--   the whole value of a secret option set with `RAW{…​}`, also when it has a `&`, where the brackets are percent-encoded (`RAW%7B…​%7D`), as they are in the URI of an endpoint;
+-   the whole value of a secret option set with `RAW{...}`, also when it has a `&`, where the brackets are percent-encoded (`RAW%7B...%7D`), as they are in the URI of an endpoint;
     
 -   the user of an `http` or `https` URL without a password, such as `[https://user@host](https://user@host)`.
     
 
-The names are matched as a whole and in the URI of any component, so the `account` option of `camel-cyberark-vault` and the `keyPair` option of `camel-pqc` are shown as `xxxxxx` too. The endpoints work as before. As the name of an endpoint MBean has the URI, adapt the tools that look up such an endpoint by its full JMX name. Adapt also the tests that find a step by its text with one of these options, such as `weaveByToString("to[pgevent:…​?pass=xxxxxx]")`.
+The names are matched as a whole and in the URI of any component, so the `account` option of `camel-cyberark-vault` and the `keyPair` option of `camel-pqc` are shown as `xxxxxx` too. The endpoints work as before. As the name of an endpoint MBean has the URI, adapt the tools that look up such an endpoint by its full JMX name. Adapt also the tests that find a step by its text with one of these options, such as `weaveByToString("to[pgevent:...?pass=xxxxxx]")`.
 
 ### camel-xml-io - the data formats of <camel><dataFormats> are in the XML schema
 
@@ -1149,7 +1149,7 @@ If you have such definitions in your files, check them before you upgrade:
 
 Breaking
 
-`XmlConverter.createSAXParserFactory()` now sets `[http://apache.org/xml/features/disallow-doctype-decl](http://apache.org/xml/features/disallow-doctype-decl)` to `true`, as `createDocumentBuilderFactory()` already does. A document with a `<!DOCTYPE …​>` declaration, also one with only an internal DTD subset, is now refused when it is parsed through a `SAXSource` that Camel creates. Before, it was parsed without its external entities. Documents without a `DOCTYPE` are not affected.
+`XmlConverter.createSAXParserFactory()` now sets `[http://apache.org/xml/features/disallow-doctype-decl](http://apache.org/xml/features/disallow-doctype-decl)` to `true`, as `createDocumentBuilderFactory()` already does. A document with a `<!DOCTYPE ...>` declaration, also one with only an internal DTD subset, is now refused when it is parsed through a `SAXSource` that Camel creates. Before, it was parsed without its external entities. Documents without a `DOCTYPE` are not affected.
 
 This affects:
 
@@ -1210,7 +1210,7 @@ The top-level `errorHandler` of a file is now also used before the one of a rout
 
 Behavior change
 
-In the properties of a bean and the parameters of a Kamelet in YAML, keys inside `[…​]` are now passed as written instead of being converted from dash-case to camelCase. For example, `args[x-message-ttl]` used to bind as the key `xMessageTtl`, and now binds as `x-message-ttl`. Code that reads the camel-cased key from that map must be updated. The property name outside the brackets is still converted from dash-case to camelCase.
+In the properties of a bean and the parameters of a Kamelet in YAML, keys inside `[...]` are now passed as written instead of being converted from dash-case to camelCase. For example, `args[x-message-ttl]` used to bind as the key `xMessageTtl`, and now binds as `x-message-ttl`. Code that reads the camel-cased key from that map must be updated. The property name outside the brackets is still converted from dash-case to camelCase.
 
 A YAML list as a property value still fails, but the error now names the property and suggests `name[0]: value` or `name[key]: value` instead of only `Unsupported type: SEQUENCE`.
 
@@ -1266,7 +1266,7 @@ An uploaded JSON or XML file with `camel-platform-http-vertx` now reaches the ro
 
 Deprecation
 
-The [Tokenizer EIP](../components/4.22.x/eips/tokenizer-eip.md) (`.tokenize(tokenizer()…​)` in Java, `tokenizer` in XML and YAML) and the `camel-langchain4j-tokenizer` module are deprecated, and will be removed in a future release. Use the new Chunk EIP (`.chunk(chunker()…​)` in Java, `chunker` in XML and YAML) of the new `camel-langchain4j-chunker` module instead, which packs the parts of the text into segments of at most `maxSegmentSize` with an overlap, and can parse documents such as PDF files. The page of the Chunk EIP has a migration table.
+The [Tokenizer EIP](../components/4.22.x/eips/tokenizer-eip.md) (`.tokenize(tokenizer()...)` in Java, `tokenizer` in XML and YAML) and the `camel-langchain4j-tokenizer` module are deprecated, and will be removed in a future release. Use the new Chunk EIP (`.chunk(chunker()...)` in Java, `chunker` in XML and YAML) of the new `camel-langchain4j-chunker` module instead, which packs the parts of the text into segments of at most `maxSegmentSize` with an overlap, and can parse documents such as PDF files. The page of the Chunk EIP has a migration table.
 
 Routes that use the Tokenizer EIP keep working, with the same results. The implementation of the Tokenizer EIP moved, in the same package, to `camel-langchain4j-chunker`, and `camel-langchain4j-tokenizer` is now an empty module that depends on `camel-langchain4j-chunker`: either dependency runs the Tokenizer EIP. The Tokenizer EIP still needs the LangChain4j module of its `tokenizerType` (`langchain4j-open-ai`, `langchain4j-azure-open-ai` or `langchain4j-community-dashscope`) when it sets a `modelName`.
 
@@ -1422,7 +1422,7 @@ Breaking
 
 The `alibaba-fc`, `alibaba-kms`, `alibaba-sls` and `alibaba-sms` components now use version 0.3.22 of `com.aliyun:tea-openapi`. They depend on it and on `com.aliyun:tea-util` directly, so an application gets these versions also when it does not manage them.
 
-By default, this version of `tea-openapi` adds an `acua/…​` block to the `User-Agent` header of every request, with details of the runtime such as the Java version and the coding agent that it detects from environment variables. The clients that these endpoints create turn this block off, so their `User-Agent` keeps the format that it had before.
+By default, this version of `tea-openapi` adds an `acua/...` block to the `User-Agent` header of every request, with details of the runtime such as the Java version and the coding agent that it detects from environment variables. The clients that these endpoints create turn this block off, so their `User-Agent` keeps the format that it had before.
 
 A client that is set or autowired in the `fcClient`, `kmsClient`, `slsClient` or `smsClient` option keeps its own configuration. To leave the block out of its requests, call `setDisableSdkUserAgentInsights(true)` on the `Config` that creates it.
 
@@ -1723,7 +1723,7 @@ The `camel-amqp` component now maps the `CamelAmqpContentType` header to and fro
 
 Before, the default `Camel*`/`camel*` out filter of `JmsHeaderFilterStrategy` dropped `CamelAmqpContentType`, and it was never sent.
 
-A bridging route (`from("amqp:…​") …​ .to("amqp:…​")`) now forwards the received `content-type` when it sends a `BytesMessage`, even if the route changed the body. To opt out, remove the header with `removeHeader("CamelAmqpContentType")` before the producer.
+A bridging route (`from("amqp:...") ... .to("amqp:...")`) now forwards the received `content-type` when it sends a `BytesMessage`, even if the route changed the body. To opt out, remove the header with `removeHeader("CamelAmqpContentType")` before the producer.
 
 ### camel-amqp - includeAmqpAnnotations with a plain JmsConfiguration
 
@@ -1806,7 +1806,7 @@ The `setAttachment` function of the Simple language now always stores the value 
 
 Loading the content from a file or the classpath by writing `resource:` in the function works as before, with a fixed location such as `${setAttachment(mydata.xml,resource:file:/inbox/mydata.xml)}` or with one built from a variable such as `${setAttachment(mydata.xml,resource:file:${variable.fileName})}`. A route that wrote a location without the `resource:` prefix, such as `${setAttachment(mydata.xml,file:/inbox/mydata.xml)}`, now stores that text.
 
-Note that the content of a `resource:` location is read as text and evaluated as a Simple expression, whereas the removed behavior read the location as raw bytes. Adding the `resource:` prefix therefore suits text content without `${…​}` in it. A binary file (such as a PDF, an image or a zip file) can be corrupted, and a `${…​}` in the file is evaluated.
+Note that the content of a `resource:` location is read as text and evaluated as a Simple expression, whereas the removed behavior read the location as raw bytes. Adding the `resource:` prefix therefore suits text content without `${...}` in it. A binary file (such as a PDF, an image or a zip file) can be corrupted, and a `${...}` in the file is evaluated.
 
 For binary content, or content to keep as it is, set a `java.io.File`, a `byte[]` or a stream as the value instead, for example `${setAttachment(mydata.pdf,${variable.myFile})}`.
 
@@ -1872,7 +1872,7 @@ Because uniqueness and element types are evaluated per item, the same attribute 
 
 Breaking
 
-The `amazonEc2Client` option is now in the advanced group, as it was meant to be. In the endpoint DSL, the `amazonEc2Client(…​)` method moved from the `aws2Ec2(…​)` builder to its advanced builder: call `advanced().amazonEc2Client(…​)` instead. The option is still autowired from the registry, so most routes do not set it at all.
+The `amazonEc2Client` option is now in the advanced group, as it was meant to be. In the endpoint DSL, the `amazonEc2Client(...)` method moved from the `aws2Ec2(...)` builder to its advanced builder: call `advanced().amazonEc2Client(...)` instead. The option is still autowired from the registry, so most routes do not set it at all.
 
 ### camel-aws2-eventbridge - the SQS client of the consumer takes the region and credentials of a custom client
 
@@ -1884,7 +1884,7 @@ When a custom `eventbridgeClient` is set (or autowired), the SQS client of the c
 
 Breaking
 
-The `iamClient` option is now in the advanced group, like the client options of the other AWS components. In the endpoint DSL, the `iamClient(…​)` method moved from the `aws2Iam(…​)` builder to its advanced builder: call `advanced().iamClient(…​)` instead. The option is still autowired from the registry, so most routes do not set it at all.
+The `iamClient` option is now in the advanced group, like the client options of the other AWS components. In the endpoint DSL, the `iamClient(...)` method moved from the `aws2Iam(...)` builder to its advanced builder: call `advanced().iamClient(...)` instead. The option is still autowired from the registry, so most routes do not set it at all.
 
 ### camel-aws2-kinesis - CamelMessageTimestamp header now carries milliseconds
 
@@ -1898,7 +1898,7 @@ Breaking
 
 The DynamoDB and CloudWatch clients that the KCL consumer creates for its lease table and metrics are now built through `AwsClientBuilderUtil`, the same utility used for the main Kinesis client. This means they now honour `uriEndpointOverride`/`overrideEndpoint`, proxy settings, `trustAllCertificates`, and the `use*Credentials*` flags (`useSessionCredentials`, `useProfileCredentialsProvider`, `useDefaultCredentialsProvider`).
 
-If you use `overrideEndpoint=true` to point to a Kinesis-only endpoint (for example an interface VPC endpoint `vpce-…​kinesis…​`), DynamoDB and CloudWatch calls will now be sent to the same override URL, which will likely fail. In that configuration, supply your own `dynamoDbAsyncClient` and `cloudWatchAsyncClient` on the endpoint.
+If you use `overrideEndpoint=true` to point to a Kinesis-only endpoint (for example an interface VPC endpoint `vpce-...kinesis...`), DynamoDB and CloudWatch calls will now be sent to the same override URL, which will likely fail. In that configuration, supply your own `dynamoDbAsyncClient` and `cloudWatchAsyncClient` on the endpoint.
 
 If a route previously relied on the old credential selection (which used `profileCredentialsName` or `sessionToken` without requiring the corresponding `useProfileCredentialsProvider`/`useSessionCredentials` flags), it now needs those flags set.
 
@@ -2101,7 +2101,7 @@ A storage account in a different resource group or subscription is not supported
 
 The `storageAccountConnectionString` is still set as the `AzureWebJobsStorage` app setting on the created function app.
 
-A connection string without an `AccountName` segment — such as a SAS URL (`BlobEndpoint=…​;SharedAccessSignature=…​`) or `UseDevelopmentStorage=true` — will cause `createFunctionApp` to fail with an `IllegalArgumentException`. Only standard account-key connection strings (`DefaultEndpointsProtocol=…​;AccountName=…​;AccountKey=…​`) are supported.
+A connection string without an `AccountName` segment — such as a SAS URL (`BlobEndpoint=...;SharedAccessSignature=...`) or `UseDevelopmentStorage=true` — will cause `createFunctionApp` to fail with an `IllegalArgumentException`. Only standard account-key connection strings (`DefaultEndpointsProtocol=...;AccountName=...;AccountKey=...`) are supported.
 
 ### camel-azure-key-vault - EventhubsReloadTriggerTask now checkpoints after processing
 
@@ -2775,7 +2775,7 @@ Before, the operation took the columns from the keys of the first `Map` only. A 
 
 Behavior change
 
-A control message to `dynamic-router-control` that cannot be applied now fails the exchange with an `IllegalArgumentException` that names the channel and the subscription ID. Before, the exchange succeeded with a message body such as `Error: Filter could not be added — existing filter found with matching ID: true`. This applies to:
+A control message to `dynamic-router-control` that cannot be applied now fails the exchange with an `IllegalArgumentException` that names the channel and the subscription ID. Before, the exchange succeeded with a message body such as `Error: Filter could not be added -- existing filter found with matching ID: true`. This applies to:
 
 -   `subscribe` with the ID of a subscription that already exists on the channel. To change a subscription, use `update`.
     
@@ -3229,7 +3229,7 @@ Breaking
 
 With `authenticationPreemptive=true`, the Basic credentials or the Bearer token of the endpoint now go only to the scheme, host and port of the endpoint URI, or to `authHost` (on any port) when it is set. This is the same scope as when the server asks for the credentials.
 
-Before, they were also sent with the first request to a host that the `CamelHttpUri` header names, as in `setHeader("CamelHttpUri", constant("http://newhost"))` before `to("http://oldhost?authUsername=…​&authPassword=…​&authenticationPreemptive=true")`.
+Before, they were also sent with the first request to a host that the `CamelHttpUri` header names, as in `setHeader("CamelHttpUri", constant("http://newhost"))` before `to("http://oldhost?authUsername=...&authPassword=...&authenticationPreemptive=true")`.
 
 A request that the `CamelHttpUri` or `CamelRestHttpUri` header sends to another scheme, host or port is now sent without credentials. A server that requires them answers `401 Unauthorized`.
 
@@ -3355,6 +3355,14 @@ The `CamelIBMWatsonxAiModelId` header is now only the model of `chat` and `chatS
 
 The `chat`, `chatStreaming` and `deploymentChat` operations set the model that answered in `CamelIBMWatsonxAiResponseModelId` too.
 
+### camel-iggy - autoCommit=false keeps an offset for each partition
+
+Behavior change
+
+With `autoCommit=false`, an `iggy` consumer kept one offset for all partitions of the topic, so it did not route all messages of a topic with several partitions. It now keeps an offset for each partition, and `startingOffset` applies to each of them. Such a route gets more messages than before.
+
+Each offset now follows the last message that was polled, and not the number of messages. This also applies to a topic with one partition and to `partitionId`: when the server had deleted the messages at `startingOffset`, the consumer routed some messages more than once.
+
 ### camel-iggy - pollingStrategy first and last apply only without a stored offset
 
 Behavior change
@@ -3366,7 +3374,7 @@ With `pollingStrategy=first` or `pollingStrategy=last`, an `iggy` consumer sent 
 -   `last` starts with the last messages of each partition, at most `pollBatchSize`.
     
 
-A consumer group that has a stored offset continues after it. An earlier version has stored offsets too, so after the upgrade a group does not start from the first or last messages again. To read a topic again from its start, use a new `consumerGroupName`. To do so at each start of the route, for a topic with one partition, use `autoCommit=false` with `startingOffset=0`.
+A consumer group that has a stored offset continues after it. An earlier version has stored offsets too, so after the upgrade a group does not start from the first or last messages again. To read a topic again from its start, use a new `consumerGroupName`. To do so at each start of the route, use `autoCommit=false` with `startingOffset=0`.
 
 ### camel-iggy - sslContextParameters fails the endpoint
 
@@ -3610,7 +3618,7 @@ The Jira client that the component creates adds the authentication of the endpoi
 
 Behavior change
 
-An endpoint without a `serverURL` (such as `jmx:?objectDomain=…​`) now fails when it is created. Before, the consumer failed when it started, or with `testConnectionOnStartup=false` tried to connect again every `reconnectDelay` seconds.
+An endpoint without a `serverURL` (such as `jmx:?objectDomain=...`) now fails when it is created. Before, the consumer failed when it started, or with `testConnectionOnStartup=false` tried to connect again every `reconnectDelay` seconds.
 
 ### camel-jooq - a consumer or a NONE producer whose entityType class cannot be found fails to start
 
@@ -3621,6 +3629,12 @@ When the class name in the URI path cannot be found (for example a typo, as in `
 Before, the route started. Then the consumer failed at every poll, and the producer for every message, with a `NullPointerException` that did not name the class. For the consumer, it was wrapped in a `RuntimeCamelException`.
 
 A producer with the operation `EXECUTE` or `FETCH` does not use the `entityType`, and still starts.
+
+### camel-jooq - the fetch operation keeps the message headers
+
+Behavior change
+
+In a route with request/reply (the exchange pattern `InOut`), such as a route that starts from HTTP, the `fetch` operation removed all headers of the message. They now stay, as in a route without a reply. When `fetch` is the last step of such a route, the headers are also in the reply. To remove them, add `removeHeaders` after it.
 
 ### camel-jpa - an entity that changed after the query is not routed
 
@@ -3892,7 +3906,7 @@ With `CHAT_MULTIPLE_MESSAGES` and the `CamelLangChain4jChatAugmentedData` header
 
 The RAG data is now only injected into a `UserMessage` with a single text content, with every chat operation. Any other message, such as a `SystemMessage` body with `CHAT_SINGLE_MESSAGE` or a `UserMessage` with an image, is sent unchanged. Before, such a body failed with a `ClassCastException` or a `RuntimeException` from LangChain4j.
 
-The token count headers (`CamelLangChain4jChatInputTokenCount`, `CamelLangChain4jChatOutputTokenCount` and `CamelLangChain4jChatTotalTokenCount`) are no longer set with a `null` value when the provider does not report that count. `getHeader(…​)` still returns `null`; only code that checks that the header exists sees the difference. The producer now also removes these headers before each call, so a count from an earlier chat call on the same message no longer remains when the response reports no token usage or not that count.
+The token count headers (`CamelLangChain4jChatInputTokenCount`, `CamelLangChain4jChatOutputTokenCount` and `CamelLangChain4jChatTotalTokenCount`) are no longer set with a `null` value when the provider does not report that count. `getHeader(...)` still returns `null`; only code that checks that the header exists sees the difference. The producer now also removes these headers before each call, so a count from an earlier chat call on the same message no longer remains when the response reports no token usage or not that count.
 
 ### camel-langchain4j-chat - the RAG aggregation strategy also adds a text that is not in a List
 
@@ -3918,7 +3932,7 @@ Behavior change
 
 A `langchain4j-embeddings` endpoint without `embeddingModel` (set or autowired), `provider` or `customProvider` now fails to start with an `IllegalArgumentException`. Before, the route started and every message failed with a `NullPointerException`. With `lazyStartProducer=true`, or when sending with a `ProducerTemplate`, the failure comes on the first message.
 
-The token count headers (`CamelLangChain4jEmbeddingsInputTokenCount`, `CamelLangChain4jEmbeddingsOutputTokenCount` and `CamelLangChain4jEmbeddingsTotalTokenCount`) are no longer set with a `null` value when the provider does not report that count: OpenAI and Ollama report no output tokens, so `CamelLangChain4jEmbeddingsOutputTokenCount` is now absent. `getHeader(…​)` still returns `null`; only code that checks that the header exists sees the difference.
+The token count headers (`CamelLangChain4jEmbeddingsInputTokenCount`, `CamelLangChain4jEmbeddingsOutputTokenCount` and `CamelLangChain4jEmbeddingsTotalTokenCount`) are no longer set with a `null` value when the provider does not report that count: OpenAI and Ollama report no output tokens, so `CamelLangChain4jEmbeddingsOutputTokenCount` is now absent. `getHeader(...)` still returns `null`; only code that checks that the header exists sees the difference.
 
 ### camel-langchain4j-embeddingstore - invalid Filter header and missing store fail early
 
@@ -3977,7 +3991,7 @@ From this release the default is applied lazily at endpoint creation time, after
 
 -   The userinfo form `smtp://svc@myhost?bcc=list@x` no longer acquires an unwanted `To: svc@myhost` header. The mail is sent to the bcc list only, as intended.
     
--   Code that calls `configuration.setUsername(…​)` before `configuration.setBcc(…​)` on a manually built configuration no longer picks up an unwanted To. The endpoint creation step is where the default is applied.
+-   Code that calls `configuration.setUsername(...)` before `configuration.setBcc(...)` on a manually built configuration no longer picks up an unwanted To. The endpoint creation step is where the default is applied.
     
 -   A `username` configured at the component level (via `MailComponent`) no longer produces a bogus `user@null` address when the host is not yet known.
     
@@ -3986,7 +4000,7 @@ The default `To` derived from the username is still applied for the common case:
 
 If you relied on the implicit To being set alongside an explicit cc or bcc, add an explicit `to` option to the URI.
 
-Note: a `MailConfiguration` set directly on an endpoint (via `endpoint.setConfiguration(…​)`) does not receive the default To, since the lazy application runs only inside `MailComponent.createEndpoint`.
+Note: a `MailConfiguration` set directly on an endpoint (via `endpoint.setConfiguration(...)`) does not receive the default To, since the lazy application runs only inside `MailComponent.createEndpoint`.
 
 ### camel-mcp-server - the stdio transport answers once the routes are warmed up
 
@@ -4223,7 +4237,7 @@ Behavior change
 
 `reset()` of a mock endpoint, and `MockEndpoint.resetMocks(context)`, now set some options back to the values in the endpoint URI. camel-test calls `MockEndpoint.resetMocks(context)` between the test methods when the CamelContext is per class. The options are `expectedCount`, `assertPeriod`, `resultWaitTime`, `resultMinimumWaitTime`, `sleepForEmptyTest`, `retainFirst` and `retainLast`.
 
-Before, they went back to their defaults. So from the second test method on, an endpoint such as `mock:result?expectedCount=2` had no expected count. A test method that relied on that now has the expectation of the URI. Set another one with `expectedMessageCount(…​)` in the test method.
+Before, they went back to their defaults. So from the second test method on, an endpoint such as `mock:result?expectedCount=2` had no expected count. A test method that relied on that now has the expectation of the URI. Set another one with `expectedMessageCount(...)` in the test method.
 
 The `browseLimit` option of `mock` (and of `dataset`, `dataset-test` and `citrus`) is deprecated. It never had an effect; use `retainFirst` and `retainLast` to limit the Exchanges that a mock endpoint keeps.
 
@@ -4245,7 +4259,7 @@ Breaking
     
 -   With `dynamicity=true` and the `CamelMongoDbCollection` header, the producer creates each index of `collectionIndex` or of the `CamelMongoDbCollectionIndex` header once for a collection, instead of asking the server to create it on every exchange. When the collection is dropped while the route runs, its indexes are created again after a restart of the route.
     
--   In the endpoint DSL, `outputType` is now only on the producer builder and `cursorRegenerationDelay` only on the advanced consumer builder, as the endpoint rejects them on the other side. On the `mongodb(…​)` builder, `outputType(…​)` therefore returns `MongoDbEndpointProducerBuilder` and `advanced().cursorRegenerationDelay(…​)` returns `AdvancedMongoDbEndpointConsumerBuilder`. Code that assigns the result to `MongoDbEndpointBuilder` or `AdvancedMongoDbEndpointBuilder` no longer compiles: use the returned type for the variable.
+-   In the endpoint DSL, `outputType` is now only on the producer builder and `cursorRegenerationDelay` only on the advanced consumer builder, as the endpoint rejects them on the other side. On the `mongodb(...)` builder, `outputType(...)` therefore returns `MongoDbEndpointProducerBuilder` and `advanced().cursorRegenerationDelay(...)` returns `AdvancedMongoDbEndpointConsumerBuilder`. Code that assigns the result to `MongoDbEndpointBuilder` or `AdvancedMongoDbEndpointBuilder` no longer compiles: use the returned type for the variable.
     
 
 ### camel-mongodb-gridfs - the endpoint no longer closes the MongoClient
@@ -4312,7 +4326,7 @@ and kqueue on macOS and BSD:
 </dependency>
 ```
 
-Without them, `nativeTransport=true` and `unixDomainSocketPath` fail with `Unable to use native transport - both Epoll and KQueue are not available` (respectively `Unable to use unix domain sockets - …​`), as they already did when the jar of the platform was missing.
+Without them, `nativeTransport=true` and `unixDomainSocketPath` fail with `Unable to use native transport - both Epoll and KQueue are not available` (respectively `Unable to use unix domain sockets - ...`), as they already did when the jar of the platform was missing.
 
 ### camel-netty-http - a request that cannot be turned into a message gets HTTP status 400
 
@@ -4517,7 +4531,7 @@ Breaking
 
 The producer now ignores a `CamelRestHttpQuery` header, like the other HTTP routing headers. Before, such a header on the message, for example one set in the route, replaced the whole query of the OData request.
 
-A `?` or `#` in `CamelODataKey` is now percent-encoded, so it stays in the key. Before, the rest of the key after a `?` became part of the query, so a key such as `(101)?$expand=Orders` or `(101)?sap-client=100` added query options to the request. Such a key is now sent as `(101)%3F…​` in the path. Set the OData options with their headers (`CamelODataExpand`, `CamelODataFilter`, `CamelODataSelect` and so on), and any other query option as a parameter of the `odata` endpoint URI, with `toD` when it changes per message.
+A `?` or `#` in `CamelODataKey` is now percent-encoded, so it stays in the key. Before, the rest of the key after a `?` became part of the query, so a key such as `(101)?$expand=Orders` or `(101)?sap-client=100` added query options to the request. Such a key is now sent as `(101)%3F...` in the path. Set the OData options with their headers (`CamelODataExpand`, `CamelODataFilter`, `CamelODataSelect` and so on), and any other query option as a parameter of the `odata` endpoint URI, with `toD` when it changes per message.
 
 A percent-encoded character in the key is now sent as given: before, it was decoded when the query options were appended, so a key such as `'A%2FB'` was sent as `'A/B'`.
 
@@ -4544,19 +4558,19 @@ The `audio-transcription` and `audio-translation` operations read the replies of
 
 Behavior change
 
-The `audioKnownSpeakerReferences` option and the `CamelOpenAIAudioKnownSpeakerReferences` header of the `audio-transcription` operation are now split only at a comma followed by `data:`, so the comma inside each data URL (`data:audio/wav;base64,…​`) is kept. Before, the value was split at every comma, which cut each sample in two and made the option unusable. A value whose samples are not data URLs is now sent as one sample.
+The `audioKnownSpeakerReferences` option and the `CamelOpenAIAudioKnownSpeakerReferences` header of the `audio-transcription` operation are now split only at a comma followed by `data:`, so the comma inside each data URL (`data:audio/wav;base64,...`) is kept. Before, the value was split at every comma, which cut each sample in two and made the option unusable. A value whose samples are not data URLs is now sent as one sample.
 
 ### camel-openai - embeddings fails a Map or POJO body, or List element, instead of embedding its toString()
 
 Behavior change
 
-The `embeddings` operation now reads each element of a `List` body as the text Camel converts it to. A `byte[]`, a stream, a `char[]` or a type with its own type converter to `String` is now embedded as its text. Before, an element that was not a `String` was embedded as its `toString()`: a `File` as its path, a `byte[]` as `[B@…​`, an `InputStream` as `java.io.ByteArrayInputStream@…​`.
+The `embeddings` operation now reads each element of a `List` body as the text Camel converts it to. A `byte[]`, a stream, a `char[]` or a type with its own type converter to `String` is now embedded as its text. Before, an element that was not a `String` was embedded as its `toString()`: a `File` as its path, a `byte[]` as `[B@...`, an `InputStream` as `java.io.ByteArrayInputStream@...`.
 
 A `File` element is read with the charset of the exchange (the `CamelCharsetName` header or exchange property) or the default charset of the JVM, and fails when the file does not exist. A `File` body is still read as UTF-8.
 
 A `URL` element is now read as the content at that address, as a `URL` body already was. To embed the address, set the element to `URL.toExternalForm()` first.
 
-A body, or element of a `List` body, that Camel reads only as its `toString()`, such as a `Map` or a POJO, now fails the exchange with an `InvalidPayloadException`. Before, it was embedded as that `toString()`, which gave vectors of no use. Examples are `{text=Revenue grew 12%}`, and the `Chunk(filename=…​, chunkIndex=…​, text=…​)` of each chunk of a camel-docling chunking step.
+A body, or element of a `List` body, that Camel reads only as its `toString()`, such as a `Map` or a POJO, now fails the exchange with an `InvalidPayloadException`. Before, it was embedded as that `toString()`, which gave vectors of no use. Examples are `{text=Revenue grew 12%}`, and the `Chunk(filename=..., chunkIndex=..., text=...)` of each chunk of a camel-docling chunking step.
 
 Change such a body before the endpoint:
 
@@ -4956,7 +4970,7 @@ The producer body metadata for KEM operations now declares the standard `javax.c
 
 Breaking
 
-When `cloud=true` and `namespace` is configured on `HashicorpVaultKeyLifecycleManager`, key writes, metadata updates, and deletes now use the same `<namespace>/<secretsEngine>` path prefix as reads and lists. Keys previously written with `cloud=true` and a `namespace` were stored under `<secretsEngine>/data/…​` without the namespace prefix, so they will no longer be found at `<namespace>/<secretsEngine>/data/…​` after upgrading and must be re-stored or moved to the namespaced path. If your `VaultTemplate` already sends the `X-Vault-Namespace` header, pass `cloud=false` to avoid double-prefixing the namespace.
+When `cloud=true` and `namespace` is configured on `HashicorpVaultKeyLifecycleManager`, key writes, metadata updates, and deletes now use the same `<namespace>/<secretsEngine>` path prefix as reads and lists. Keys previously written with `cloud=true` and a `namespace` were stored under `<secretsEngine>/data/...` without the namespace prefix, so they will no longer be found at `<namespace>/<secretsEngine>/data/...` after upgrading and must be re-stored or moved to the namespaced path. If your `VaultTemplate` already sends the `X-Vault-Namespace` header, pass `cloud=false` to avoid double-prefixing the namespace.
 
 ### camel-pqc - key lifecycle default parameter sets and rotation validation
 
@@ -5049,7 +5063,7 @@ The endpoint option `autoStartScheduler` is deprecated: the scheduler is shared 
 
 Behavior change
 
-A consumer whose `sessionID` ends with a session qualifier, such as `FIX.4.4:MARKET→TRADER:q1`, now receives only the events of the sessions with that qualifier. Before, the qualifier was not compared, and the consumer also received the events of the sessions with another qualifier or none. A `sessionID` without a qualifier still matches every qualifier.
+A consumer whose `sessionID` ends with a session qualifier, such as `FIX.4.4:MARKET->TRADER:q1`, now receives only the events of the sessions with that qualifier. Before, the qualifier was not compared, and the consumer also received the events of the sessions with another qualifier or none. A `sessionID` without a qualifier still matches every qualifier.
 
 ### camel-reactive-streams - default worker pool minimum size is increased
 
@@ -5094,7 +5108,7 @@ Breaking
 
 The `config` option of the Resilience4j EIP configuration (and `camel.resilience4j.config`) refers to a `io.github.resilience4j.circuitbreaker.CircuitBreakerConfig` in the registry, but it was never read, so the circuit breaker used the resilience4j defaults instead. The referenced config is now used as the base configuration, and the other circuit breaker options that are set on the EIP are applied on top of it. This includes the record and ignore exceptions of the referenced config, which now also decide whether the fallback runs.
 
-When `recordExceptions` or `ignoreExceptions` are also set on the EIP, they replace a custom record or ignore exception predicate (`recordException(Predicate)` or `ignoreException(Predicate)`) of the referenced config instead of combining with it. The exception classes of the referenced config (`recordExceptions(…​)` and `ignoreExceptions(…​)`) are kept.
+When `recordExceptions` or `ignoreExceptions` are also set on the EIP, they replace a custom record or ignore exception predicate (`recordException(Predicate)` or `ignoreException(Predicate)`) of the referenced config instead of combining with it. The exception classes of the referenced config (`recordExceptions(...)` and `ignoreExceptions(...)`) are kept.
 
 The exceptions are also matched against the causes of the exception that the route threw, so a checked exception such as an `IOException` in the record or ignore list of the referenced config matches, as it does for the `recordExceptions` and `ignoreExceptions` options of the EIP.
 
@@ -5497,7 +5511,7 @@ Camel uses Spring AI 2.1.1, which changes the models that its OpenAI provider us
 | `OpenAiChatModel`, `OpenAiResponsesChatModel` | `gpt-5-mini` | `gpt-5.4-mini` |
 | `OpenAiImageModel` | `gpt-image-1-mini` | `gpt-image-2.6-flare` |
 
-OpenAI has shut down the previous models, so an application that relied on them already fails when it calls OpenAI. To use another model than the new default, set it in the options of the model, for example with `OpenAiChatOptions.builder().model(…​)`. This also applies to an OpenAI-compatible server that still serves the previous models.
+OpenAI has shut down the previous models, so an application that relied on them already fails when it calls OpenAI. To use another model than the new default, set it in the options of the model, for example with `OpenAiChatOptions.builder().model(...)`. This also applies to an OpenAI-compatible server that still serves the previous models.
 
 ### camel-spring-ai-chat - endpoint chatModel, systemMetadata and the SafeGuard headers
 
@@ -5531,7 +5545,7 @@ ADD of a `float[]` or a List of `float[]` body (the output of spring-ai-embeddin
 
 The Spring AI vector stores did not use this metadata as the vector: they embedded the text again, as they still do. The metadata was also stored with the document, so the vector ended up in the payload of a Qdrant point, for example.
 
-An embedding model that also embeds the metadata, such as the OpenAI one with its default `MetadataMode.EMBED`, embedded the text together with lines like `embedding: [F@…​`. So with such a model the vectors of ADD now change. Documents added this way before can be deleted and added again. ADD gives each document a new id, so adding them again without deleting them makes a second copy.
+An embedding model that also embeds the metadata, such as the OpenAI one with its default `MetadataMode.EMBED`, embedded the text together with lines like `embedding: [F@...`. So with such a model the vectors of ADD now change. Documents added this way before can be deleted and added again. ADD gives each document a new id, so adding them again without deleting them makes a second copy.
 
 A DELETE without ids, in the body or in the `CamelSpringAiVectorStoreDocumentIds` header, now always fails with an `IllegalArgumentException`. Before, it failed with an `UnsupportedOperationException` when the `filterExpression` option or the `CamelSpringAiVectorStoreFilterExpression` header was set. DELETE does not delete by filter; the filter is only used by SIMILARITY\_SEARCH.
 
@@ -5649,7 +5663,7 @@ Set `arg.queue.durable=true`, `arg.queue.autoDelete=false` and `arg.queue.exclus
 
 Breaking
 
-Creating a `spring-rabbitmq` producer (as well as `createConsumer`, `createPollingConsumer`, `createInOnlyTemplate`, `createInOutTemplate`, and `createMessageListenerContainer`) now fails with an `IllegalArgumentException` when no `connectionFactory` is configured on the component or endpoint, or bound in the registry for autowiring. Previously, with the default `autoDeclareProducer=false` and `testConnectionOnStartup=false`, a route with a `to("spring-rabbitmq:…​")` producer and no `connectionFactory` started and only failed when sending a message; now the route fails to start.
+Creating a `spring-rabbitmq` producer (as well as `createConsumer`, `createPollingConsumer`, `createInOnlyTemplate`, `createInOutTemplate`, and `createMessageListenerContainer`) now fails with an `IllegalArgumentException` when no `connectionFactory` is configured on the component or endpoint, or bound in the registry for autowiring. Previously, with the default `autoDeclareProducer=false` and `testConnectionOnStartup=false`, a route with a `to("spring-rabbitmq:...")` producer and no `connectionFactory` started and only failed when sending a message; now the route fails to start.
 
 `SpringRabbitMQEndpoint` also logs a `WARN` during initialization when an entry in the `args` option (or an `arg.*` endpoint URI parameter) does not start with one of the recognized prefixes (`consumer.`, `exchange.`, `queue.`, `binding.`, `dlq.exchange.`, `dlq.queue.`, `dlq.binding.`) or match `x-dead-letter-exchange` or `x-dead-letter-routing-key`.
 
@@ -5908,7 +5922,7 @@ The Camel annotations are now also applied in two more cases:
 
 Behavior change
 
-In a `@CamelSpringBootTest` class, `@UseOverridePropertiesWithPropertiesComponent` now applies its properties directly to the `PropertiesComponent` of each `SpringCamelContext` before the context starts. Before, it registered a `BeanFactoryPostProcessor` after the Spring context had already refreshed, so the returned properties were ignored without a message. Placeholders resolved earlier while creating Spring beans still keep their original values; use `@SpringBootTest(properties = …​)` or `@TestPropertySource` for those.
+In a `@CamelSpringBootTest` class, `@UseOverridePropertiesWithPropertiesComponent` now applies its properties directly to the `PropertiesComponent` of each `SpringCamelContext` before the context starts. Before, it registered a `BeanFactoryPostProcessor` after the Spring context had already refreshed, so the returned properties were ignored without a message. Placeholders resolved earlier while creating Spring beans still keep their original values; use `@SpringBootTest(properties = ...)` or `@TestPropertySource` for those.
 
 ### camel-test-spring-junit5, camel-test-spring-junit6 - a @Nested class with its own Spring configuration starts its CamelContext
 
@@ -6024,7 +6038,7 @@ A handler bean of the `handlers` option can now be shared by several endpoints, 
 
 A handler bean now always gets an internal handler as its next handler, which continues with the chain of the endpoint of the request. A bean that keeps the next handler should call it as before.
 
-The rest-dsl consumers now apply the `headerFilterStrategy` and `transferException` options of the endpoint, for example set with `restConfiguration().endpointProperty(…​)`. Before, only `muteException` was applied, and the default header filter strategy and `transferException=false` were used.
+The rest-dsl consumers now apply the `headerFilterStrategy` and `transferException` options of the endpoint, for example set with `restConfiguration().endpointProperty(...)`. Before, only `muteException` was applied, and the default header filter strategy and `transferException=false` were used.
 
 ### camel-undertow - several uploaded files with the same field name are all bound, empty files
 
@@ -6146,7 +6160,7 @@ A webhook without a `webhookComponentName`, and without a REST component in the 
 
 Breaking
 
-The `webhookPath` option of a `webhook:whatsapp:…​` endpoint (or of the webhook component) is now used. Before, the WhatsApp component always replaced it with its own `webhookPath` (`camel-whatsapp/webhook` by default), so the webhook was exposed at that path whatever `webhookPath` was set to. A route that sets `webhookPath` on a WhatsApp webhook endpoint now receives the requests of WhatsApp at that path, and the callback URL in the Meta app dashboard must match it. Without `webhookPath`, the path stays `camel-whatsapp/webhook`.
+The `webhookPath` option of a `webhook:whatsapp:...` endpoint (or of the webhook component) is now used. Before, the WhatsApp component always replaced it with its own `webhookPath` (`camel-whatsapp/webhook` by default), so the webhook was exposed at that path whatever `webhookPath` was set to. A route that sets `webhookPath` on a WhatsApp webhook endpoint now receives the requests of WhatsApp at that path, and the callback URL in the Meta app dashboard must match it. Without `webhookPath`, the path stays `camel-whatsapp/webhook`.
 
 A `webhookComponentName` set on the endpoint is now checked against the `component` of the REST configuration, as one set on the webhook component already was. When both are set and differ, creating the endpoint now fails with an `IllegalArgumentException`, instead of starting the webhook on another REST component than the one the REST configuration is meant for.
 
@@ -6586,7 +6600,7 @@ With the security layer of the Camel CLI MCP server enabled (`camel.mcp.security
 
 A call at `read-only` or `read-write` that asks for any other language, such as `groovy`, `java`, `bean`, `python3`, `js` or `mvel`, is now refused where it was evaluated before. Set `camel.mcp.security.access-level=admin` for a client that must evaluate those languages. The access level defaults to `admin`, so a server left at the default, or with the security layer off, is unchanged.
 
-This is not a hard boundary against running code. The `simple` language stays available below `admin` and can still call static methods through a bean reference (`${bean:type:Foo?method=…​}`). `read-write` also still offers `camel_edit_file` and `camel_run`. `camel_eval_dataformat` has no `language` argument and is unaffected.
+This is not a hard boundary against running code. The `simple` language stays available below `admin` and can still call static methods through a bean reference (`${bean:type:Foo?method=...}`). `read-write` also still offers `camel_edit_file` and `camel_run`. `camel_eval_dataformat` has no `language` argument and is unaffected.
 
 ### camel-jbang-mcp - camel\_security\_advisories needs a camelVersion of the form x.y.z
 
@@ -6673,7 +6687,7 @@ The command line property of the `durationMaxMessages` option is renamed from `c
 
 Behavior change
 
-When a `citrus:validate/…​?messageType=BINARY` (or `BINARY_BASE64`, `GZIP_BASE64`) endpoint cannot find a Citrus message validator and no other validator matches, validation now fails with a `CitrusRuntimeException` naming the type and listing the modules to add (for example `citrus-validation-binary` for `binary` and `binary_base64`, or `citrus-validation-text` for `gzip_base64` and for the `plaintext` type).
+When a `citrus:validate/...?messageType=BINARY` (or `BINARY_BASE64`, `GZIP_BASE64`) endpoint cannot find a Citrus message validator and no other validator matches, validation now fails with a `CitrusRuntimeException` naming the type and listing the modules to add (for example `citrus-validation-binary` for `binary` and `binary_base64`, or `citrus-validation-text` for `gzip_base64` and for the `plaintext` type).
 
 Previously, `MessageValidatorRegistry.findMessageValidators` silently fell back to `DefaultTextEqualsMessageValidator` when no type-specific validator was registered, so a missing binary validation module caused plain-text body comparison (which always fails for byte payloads, but without a meaningful error message).
 

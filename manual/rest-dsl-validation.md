@@ -68,7 +68,7 @@ onException(OutOfStockException.class)
               expression: '{"error": "${escape(json,${exception.message})}"}'
 ```
 
-`escape(json,…​)` takes care of quotes in the message. Only send messages that are made for the client, as the message of any other exception can have internal details in it.
+`escape(json,...)` takes care of quotes in the message. Only send messages that are made for the client, as the message of any other exception can have internal details in it.
 
 You can set the header in a [Choice](../components/4.22.x/eips/choice-eip.md) too, such as `404` when there is no such order. See [Status Codes](rest-dsl.md#_returning_an_http_status_code).
 

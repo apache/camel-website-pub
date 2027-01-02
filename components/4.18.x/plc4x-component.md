@@ -16,7 +16,7 @@ plc4x://driver[?options]
 
 The bucket will be created if it doesn’t already exist.
 
-You can append query options to the URI in the following format: `?options=value&option2=value&…​`.
+You can append query options to the URI in the following format: `?options=value&option2=value&...`.
 
 ## Configuring Options
 

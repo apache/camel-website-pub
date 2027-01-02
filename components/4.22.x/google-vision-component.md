@@ -43,7 +43,7 @@ export GOOGLE_APPLICATION_CREDENTIALS="/home/user/Downloads/my-key.json"
 google-vision://operation[?options]
 ```
 
-You can append query options to the URI in the following format, `?options=value&option2=value&…​`
+You can append query options to the URI in the following format, `?options=value&option2=value&...`
 
 For example, in order to perform label detection on an image, use the following snippet:
 

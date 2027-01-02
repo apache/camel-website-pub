@@ -148,7 +148,7 @@ Camel provides Post-Quantum Cryptography (PQC) protection at two layers that com
 
 The [Properties](../components/4.22.x/properties-component.md) component externalizes configuration values to property files. Those values often contain sensitive information, such as user names and passwords. Camel offers three ways to keep them safe:
 
--   Encrypt the values in the property files with [Jasypt](../components/next/others/jasypt.md). Camel decrypts each `ENC(…​)` value when it reads it. With Camel Main and the Camel CLI, configure it with the `camel.security.jasypt.*` options.
+-   Encrypt the values in the property files with [Jasypt](../components/next/others/jasypt.md). Camel decrypts each `ENC(...)` value when it reads it. With Camel Main and the Camel CLI, configure it with the `camel.security.jasypt.*` options.
     
 -   Keep the secrets out of the files, and read them from a vault. See [Configuration Security using Vaults](#_configuration_security_using_vaults).
     

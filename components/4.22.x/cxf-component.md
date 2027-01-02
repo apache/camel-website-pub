@@ -262,7 +262,7 @@ MTOM is supported, and Attachments can be retrieved by Camel Message APIs mentio
 
 ### Streaming Support in PAYLOAD mode
 
-The Camel CXF component now supports streaming of incoming messages when using PAYLOAD mode. Previously, the incoming messages would have been completely DOM parsed. For large messages, this is time-consuming and uses a significant amount of memory. The incoming messages can remain as a `javax.xml.transform.Source` while being routed and, if nothing modifies the payload, can then be directly streamed out to the target destination. For common "simple proxy" use cases (example: `from("cxf:…​").to("cxf:…​")`), this can provide very significant performance increases as well as significantly lowered memory requirements.
+The Camel CXF component now supports streaming of incoming messages when using PAYLOAD mode. Previously, the incoming messages would have been completely DOM parsed. For large messages, this is time-consuming and uses a significant amount of memory. The incoming messages can remain as a `javax.xml.transform.Source` while being routed and, if nothing modifies the payload, can then be directly streamed out to the target destination. For common "simple proxy" use cases (example: `from("cxf:...").to("cxf:...")`), this can provide very significant performance increases as well as significantly lowered memory requirements.
 
 However, there are cases where streaming may not be appropriate or desired. Due to the streaming nature, invalid incoming XML may not be caught until later in the processing chain. Also, certain actions may require the message to be DOM parsed anyway (like WS-Security or message tracing and such) in which case, the advantages of the streaming are limited. At this point, there are two ways to control the streaming:
 
@@ -695,7 +695,7 @@ from(simpleEndpointURI + "&dataFormat=PAYLOAD").to("log:info").process(exchange 
 
 `POJO` means that the data format is a _"list of Java objects"_ when the Camel CXF endpoint produces or consumes Camel exchanges. Even though Camel exposes the message body as POJOs in this mode, Camel CXF still provides access to read and write SOAP headers. However, since CXF interceptors remove in-band SOAP headers from the header list, after they have been processed, only out-of-band SOAP headers are available to Camel CXF in POJO mode.
 
-The following example illustrates how to get/set SOAP headers. Suppose we have a route that forwards from one Camel CXF endpoint to another. That is, `SOAP Client → Camel → CXF service`. We can attach two processors to obtain/insert SOAP headers at (1) before a request goes out to the CXF service and (2) before the response comes back to the SOAP Client. Processors (1) and (2) in this example are `InsertRequestOutHeaderProcessor` and `InsertResponseOutHeaderProcessor`. Our route looks like this:
+The following example illustrates how to get/set SOAP headers. Suppose we have a route that forwards from one Camel CXF endpoint to another. That is, `SOAP Client -> Camel -> CXF service`. We can attach two processors to obtain/insert SOAP headers at (1) before a request goes out to the CXF service and (2) before the response comes back to the SOAP Client. Processors (1) and (2) in this example are `InsertRequestOutHeaderProcessor` and `InsertResponseOutHeaderProcessor`. Our route looks like this:
 
 **Java**
 
@@ -797,7 +797,7 @@ from(getRouterEndpointURI()).process(exchange -> {
 .to(getServiceEndpointURI());
 ```
 
-You can also use the same way as described in subchapter "How to get and set SOAP headers in POJO mode" to set or get the SOAP headers. So, you can use the header `org.apache.cxf.headers.Header.list` to get and set a list of SOAP headers.This does also mean that if you have a route that forwards from one Camel CXF endpoint to another (`SOAP Client → Camel → CXF service`), now also the SOAP headers sent by the SOAP client are forwarded to the CXF service. If you do not want that these headers are forwarded, you have to remove them in the Camel header `org.apache.cxf.headers.Header.list`.
+You can also use the same way as described in subchapter "How to get and set SOAP headers in POJO mode" to set or get the SOAP headers. So, you can use the header `org.apache.cxf.headers.Header.list` to get and set a list of SOAP headers.This does also mean that if you have a route that forwards from one Camel CXF endpoint to another (`SOAP Client -> Camel -> CXF service`), now also the SOAP headers sent by the SOAP client are forwarded to the CXF service. If you do not want that these headers are forwarded, you have to remove them in the Camel header `org.apache.cxf.headers.Header.list`.
 
 ### SOAP headers are not available in RAW mode
 

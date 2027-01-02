@@ -247,7 +247,7 @@ The request body is the message body. This is also the case for an `application/
 
 ### Rest DSL
 
-The Rest DSL consumers of the servlet component use the endpoint options set with `restConfiguration().endpointProperty(…​)`, or as component options, such as `attachmentMultipartBinding` and `mapHttpMessageBody`. A custom `httpBinding` set with `endpointProperty("httpBinding", "#myBinding")` is used as it is. A custom `httpBinding` set on the component is used only when it extends `org.apache.camel.component.servlet.ServletRestHttpBinding`, which maps the path placeholders such as `{id}` to headers.
+The Rest DSL consumers of the servlet component use the endpoint options set with `restConfiguration().endpointProperty(...)`, or as component options, such as `attachmentMultipartBinding` and `mapHttpMessageBody`. A custom `httpBinding` set with `endpointProperty("httpBinding", "#myBinding")` is used as it is. A custom `httpBinding` set on the component is used only when it extends `org.apache.camel.component.servlet.ServletRestHttpBinding`, which maps the path placeholders such as `{id}` to headers.
 
 The paths of the Rest DSL services are relative to the servlet mapping, as the path of a `servlet:` endpoint is. The `contextPath` of the REST configuration does not change which requests a servlet consumer receives. Camel uses it in the URLs it shows for the services, such as the server URL of the OpenAPI document that `apiContextPath` serves. Set it to the servlet mapping, such as `/camel` on Camel Spring Boot, so that these URLs are the ones the clients call.
 

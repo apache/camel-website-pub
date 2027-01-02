@@ -274,7 +274,7 @@ quartz://groupName/timerName?cron=0+0/5+12-18+?+*+MON-FRI&trigger.startAt=2023-1
 
 ### Specifying end date
 
-The Quartz Scheduler allows you to configure end date per trigger. You can provide the end date in the date format `yyyy-MM-dd’T’HH:mm:ssz`.
+The Quartz Scheduler allows you to configure end date per trigger. You can provide the end date in the date format `yyyy-MM-dd'T'HH:mm:ssz`.
 
 ```
 quartz://groupName/timerName?cron=0+0/5+12-18+?+*+MON-FRI&trigger.endAt=2023-11-22T14:32:36UTC

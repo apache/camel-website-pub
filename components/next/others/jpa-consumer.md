@@ -264,7 +264,7 @@ The second route may store the ticket, as the poll is over, or ends soon. A tick
 
 ## When a Row Is Locked
 
-Camel locks each row before your route gets it (`consumeLockEntity`), with `select …​ for update` on most databases. When somebody else has the lock, the poll waits. **PostgreSQL waits without a limit.** When another application lost its connection, its lock can stay for about two hours, and your route reads nothing in this time.
+Camel locks each row before your route gets it (`consumeLockEntity`), with `select ... for update` on most databases. When somebody else has the lock, the poll waits. **PostgreSQL waits without a limit.** When another application lost its connection, its lock can stay for about two hours, and your route reads nothing in this time.
 
  
 | You can set | What it does |

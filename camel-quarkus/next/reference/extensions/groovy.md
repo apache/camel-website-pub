@@ -68,7 +68,7 @@ In native mode, a `RouteBuilder` with Groovy expressions must not use CDI inject
 
 In native mode, Groovy expressions cannot contain `import` statements or method definitions. Use fully qualified class names instead.
 
-In native mode, scripts in `language:groovy:` endpoint URIs are not supported. Use the Groovy DSL expressions, such as `.groovy(…​)`, instead.
+In native mode, scripts in `language:groovy:` endpoint URIs are not supported. Use the Groovy DSL expressions, such as `.groovy(...)`, instead.
 
 #### InvokeDynamic support in native mode
 

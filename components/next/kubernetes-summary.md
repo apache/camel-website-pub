@@ -299,9 +299,9 @@ The options of the endpoint for the login are then not used. With more than one 
  
 | Error | Cause |
 | --- | --- |
-| `pods is forbidden: User "system:serviceaccount:shop:default" cannot list resource "pods" …​ in the namespace "shop"` | The service account has no role, see [Permissions](#_permissions). |
+| `pods is forbidden: User "system:serviceaccount:shop:default" cannot list resource "pods" ... in the namespace "shop"` | The service account has no role, see [Permissions](#_permissions). |
 | The same with `at the cluster scope` | The route has no `namespace` option, so it asks for all namespaces. |
-| `Failed to watch for Consumer[…​] Received 403 on websocket` | The same for a consumer: the verb `watch` is missing. Camel goes on trying, so it works as soon as the role is there. |
+| `Failed to watch for Consumer[...] Received 403 on websocket` | The same for a consumer: the verb `watch` is missing. Camel goes on trying, so it works as soon as the role is there. |
 | `PKIX path building failed` | The certificate of the cluster is missing: `caCertData` or `caCertFile`. |
 | `java.io.IOException: kubernetes.default.svc` | `local`, but there is no kubeconfig file, and the application is not in a pod. |
 

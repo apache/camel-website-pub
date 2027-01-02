@@ -16,7 +16,7 @@ chunk:templateName[?options]
 
 Where **templateName** is the classpath-local URI of the template to invoke.
 
-You can append query options to the URI in the following format: `?option=value&option=value&…​`
+You can append query options to the URI in the following format: `?option=value&option=value&...`
 
 ## Configuring Options
 

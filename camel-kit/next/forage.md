@@ -42,7 +42,7 @@ forage.myDb.jdbc.username={{db.username}}
 forage.myDb.jdbc.password={{db.password}}
 ```
 
-A route then uses `sql:…​?dataSource=#myDb`. Derived beans hang off the same data source: `forage.myDb.jdbc.transaction.enabled=true` registers the transaction policy beans, `forage.myDb.jdbc.idempotent.repository.enabled=true` with `…​repository.table.name=myRepo` registers `#myRepo`, and `forage.myDb.jdbc.aggregation.repository.enabled=true` with `…​repository.name=myAgg` registers `#myAgg`.
+A route then uses `sql:...?dataSource=#myDb`. Derived beans hang off the same data source: `forage.myDb.jdbc.transaction.enabled=true` registers the transaction policy beans, `forage.myDb.jdbc.idempotent.repository.enabled=true` with `...repository.table.name=myRepo` registers `#myRepo`, and `forage.myDb.jdbc.aggregation.repository.enabled=true` with `...repository.name=myAgg` registers `#myAgg`.
 
 Artemis connection factory, the preferred design for Artemis brokers
 

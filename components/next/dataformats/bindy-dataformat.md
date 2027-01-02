@@ -1809,7 +1809,7 @@ from("file://inbox")
                   uri: direct:handleSingleOrder
 ```
 
-The last argument of `tokenize` (`skipFirst` in XML and YAML) skips the first line of the file, which is the header line here. Do not use `skipFirstLine = true` in the `@CsvRecord` of the model for this: Bindy applies it to each unmarshal, so it would skip the only line of each split message, which then fails with `No records have been defined in the CSV`. In Java, `body().tokenize("\n", 1, true)` is the same expression, for use in `split(…​)`.
+The last argument of `tokenize` (`skipFirst` in XML and YAML) skips the first line of the file, which is the header line here. Do not use `skipFirstLine = true` in the `@CsvRecord` of the model for this: Bindy applies it to each unmarshal, so it would skip the only line of each split message, which then fails with `No records have been defined in the CSV`. In Java, `body().tokenize("\n", 1, true)` is the same expression, for use in `split(...)`.
 
 This works because Bindy reads one record per line: a CSV record with a quoted value that spans several lines is not supported.
 

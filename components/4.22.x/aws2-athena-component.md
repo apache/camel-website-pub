@@ -18,7 +18,7 @@ You must have a valid Amazon Web Services developer account, and be signed up to
 aws2-athena://label[?options]
 ```
 
-You can append query options to the URI in the following format: `?options=value&option2=value&…​`
+You can append query options to the URI in the following format: `?options=value&option2=value&...`
 
 ## Configuring Options
 

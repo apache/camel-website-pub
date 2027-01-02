@@ -9,7 +9,7 @@
 Starting from **Camel 4.18** you can in the top of your Simple expressions declare an _initialization_ block that are used to define a set of local variables that are pre-computed, and can be used in the following Simple expression. This allows to reuse variables, and also avoid making the simple expression complicated when having inlined functions, and in general make the simple expression easier to maintain and understand.
 
 > **Note**
-> The init block declaration `$init{ …​ }init$` may be changed in the future.
+> The init block declaration `$init{ ... }init$` may be changed in the future.
 
 The _init block_ is declared as follows:
 
@@ -165,7 +165,7 @@ simple("Incoming message: $cleanUp()");
 
 Would then call the _clean_ function with the message body as the input, which will then be used for trim, normalize and upper-casing.
 
-A custom function can also use a **single** parameter, however then the syntax must use `${name(…​)}` style, such as:
+A custom function can also use a **single** parameter, however then the syntax must use `${name(...)}` style, such as:
 
 ```java
 simple("Incoming message: ${cleanUp('  Please   clean  this   text for    me ')}");
@@ -967,7 +967,7 @@ The `.js` file is auto-generated from `simple.json` during the Maven build, so i
 
 The validator exposes these functions:
 
--   `validate(input, mode)` — validate a Simple expression or predicate. `mode` is `'expression'` (default) or `'predicate'`. Returns `{ valid: boolean, diagnostics: […​] }`.
+-   `validate(input, mode)` — validate a Simple expression or predicate. `mode` is `'expression'` (default) or `'predicate'`. Returns `{ valid: boolean, diagnostics: [...] }`.
     
 -   `complete(input, pos)` — return completion suggestions at the given cursor position.
     

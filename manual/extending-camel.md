@@ -13,19 +13,19 @@ This page is for advanced users: library and platform authors, and authors of te
 | --- | --- | --- |
 | `ContextServicePlugin` | Set up a library in every CamelContext: bind beans, add event notifiers, install hooks | A `META-INF/services/org.apache.camel.spi.ContextServicePlugin` file in your JAR (Java `ServiceLoader`) |
 | `OnCamelContextInitializing`, `OnCamelContextInitialized`, `OnCamelContextStarting`, `OnCamelContextStarted`, `OnCamelContextStopping`, `OnCamelContextStopped` | Run code at one phase of the CamelContext lifecycle | A bean in the registry |
-| `LifecycleStrategy` | Be told when components, endpoints, routes, services and thread pools are added or removed | `camelContext.addLifecycleStrategy(…​)`, or a bean in the registry (Camel Main, Spring XML) |
+| `LifecycleStrategy` | Be told when components, endpoints, routes, services and thread pools are added or removed | `camelContext.addLifecycleStrategy(...)`, or a bean in the registry (Camel Main, Spring XML) |
 | `CamelContextCustomizer` | Configure the CamelContext when it is created | A bean in the registry (Camel Main, Spring Boot, Quarkus); see [CamelContext Auto Configuration](camelcontext-autoconfigure.md) |
-| `EventNotifier` | React to events: an exchange created, sent, completed or failed, a route started, and more | `camelContext.getManagementStrategy().addEventNotifier(…​)`, or a bean (Camel Main); see [Event Notifier](event-notifier.md) |
-| `RoutePolicy`, `RoutePolicyFactory` | Control a route (start, stop, throttle) and see each exchange it begins and completes | On the route, or `camelContext.addRoutePolicyFactory(…​)`; see [RoutePolicy](route-policy.md) |
-| `SendHook` | Change, delay, skip or fail the sends to endpoints, and change the reply | `camelContext.getCamelContextExtension().addSendHook(…​)` |
-| `StepHook` | Delay or fail a step of a route | `camelContext.getCamelContextExtension().addStepHook(…​)` |
-| `StepListener` | Observe each call of the processor of a step (for development and test tools) | `camelContext.getCamelContextExtension().addStepListener(…​)`, before the routes are created |
-| `InterceptStrategy` | Wrap the processor of each step of the routes | `camelContext.getCamelContextExtension().addInterceptStrategy(…​)`, or a bean (Camel Main, Spring XML) |
-| `SimpleFunction` | Add a function to the [Simple](../components/4.22.x/languages/simple-language.md) language | A bean in the registry, or `SimpleFunctionRegistry.addFunction(…​)` |
-| `PeriodTaskScheduler` | Run a small task in the background, periodically | `PluginHelper.getPeriodTaskScheduler(camelContext).schedulePeriodTask(…​)` |
+| `EventNotifier` | React to events: an exchange created, sent, completed or failed, a route started, and more | `camelContext.getManagementStrategy().addEventNotifier(...)`, or a bean (Camel Main); see [Event Notifier](event-notifier.md) |
+| `RoutePolicy`, `RoutePolicyFactory` | Control a route (start, stop, throttle) and see each exchange it begins and completes | On the route, or `camelContext.addRoutePolicyFactory(...)`; see [RoutePolicy](route-policy.md) |
+| `SendHook` | Change, delay, skip or fail the sends to endpoints, and change the reply | `camelContext.getCamelContextExtension().addSendHook(...)` |
+| `StepHook` | Delay or fail a step of a route | `camelContext.getCamelContextExtension().addStepHook(...)` |
+| `StepListener` | Observe each call of the processor of a step (for development and test tools) | `camelContext.getCamelContextExtension().addStepListener(...)`, before the routes are created |
+| `InterceptStrategy` | Wrap the processor of each step of the routes | `camelContext.getCamelContextExtension().addInterceptStrategy(...)`, or a bean (Camel Main, Spring XML) |
+| `SimpleFunction` | Add a function to the [Simple](../components/4.22.x/languages/simple-language.md) language | A bean in the registry, or `SimpleFunctionRegistry.addFunction(...)` |
+| `PeriodTaskScheduler` | Run a small task in the background, periodically | `PluginHelper.getPeriodTaskScheduler(camelContext).schedulePeriodTask(...)` |
 | `RouteTemplateLoaderListener` | Be told before a route template (such as a Kamelet) is loaded from a resource | A single bean in the registry |
-| `UuidGenerator` | Choose how the ids of exchanges and messages are made | `camel.main.uuidGenerator` for the ones of Camel, or `camelContext.setUuidGenerator(…​)` |
-| `Injector` | Choose how Camel creates objects from a class | `camelContext.setInjector(…​)` |
+| `UuidGenerator` | Choose how the ids of exchanges and messages are made | `camel.main.uuidGenerator` for the ones of Camel, or `camelContext.setUuidGenerator(...)` |
+| `Injector` | Choose how Camel creates objects from a class | `camelContext.setInjector(...)` |
 | `ClassResolver` and other resolvers | Load classes and resources in another way | See [Class and resource resolvers](#_class_and_resource_resolvers) |
 > **Note**
 > With Camel Main and Camel CLI, `@BindToRegistry` on the class is not enough for an `InterceptStrategy`, a `LifecycleStrategy` or a `RoutePolicyFactory`. Camel does not use it, and there is no message. Add it in a `CamelConfiguration` class with the method of the table.
@@ -69,7 +69,7 @@ An exception that a plugin throws is logged at WARN level and ignored, so the ot
 
 ## Lifecycle callbacks
 
-To run code at one phase of the CamelContext lifecycle, bind a bean that implements one or more of the `OnCamelContext…​` interfaces. Camel finds them in the registry:
+To run code at one phase of the CamelContext lifecycle, bind a bean that implements one or more of the `OnCamelContext...` interfaces. Camel finds them in the registry:
 
  
 | Interface | Called |
@@ -103,7 +103,7 @@ context.getRegistry().bind("startedHook",
 > **Note**
 > A `RouteBuilder` can implement these interfaces too, with no binding: Camel registers it when it adds its routes. A `RouteBuilder` in the registry is therefore skipped there, so it is not called twice.
 
-For more events (components, endpoints, routes, services and thread pools added or removed), implement `LifecycleStrategy`, by extending `org.apache.camel.support.LifecycleStrategySupport`, and add it with `camelContext.addLifecycleStrategy(…​)`. See [Camel Lifecycle](lifecycle.md).
+For more events (components, endpoints, routes, services and thread pools added or removed), implement `LifecycleStrategy`, by extending `org.apache.camel.support.LifecycleStrategySupport`, and add it with `camelContext.addLifecycleStrategy(...)`. See [Camel Lifecycle](lifecycle.md).
 
 ## SendHook
 
@@ -146,11 +146,11 @@ The value that `beforeSend` returns decides what happens to the send:
 
 To fail the send, set an exception on the exchange (or throw one): the producer is not called. The hook runs inside the error handler of the send, so `onException`, redelivery and the dead letter channel handle that failure, and each redelivery runs the hook again (a send of a `ProducerTemplate` has no error handler: the caller gets the exception). `afterSend` is called exactly once for each `beforeSend` that returned, also when the producer was not called.
 
-Several hooks can be installed: they run in their `Ordered` order (lower first), and the `afterSend` calls nest in the reverse order. A hook is called by many threads at the same time and must be thread-safe. Remove a hook with `removeSendHook(…​)`.
+Several hooks can be installed: they run in their `Ordered` order (lower first), and the `afterSend` calls nest in the reverse order. A hook is called by many threads at the same time and must be thread-safe. Remove a hook with `removeSendHook(...)`.
 
 ## StepHook
 
-A `StepHook` is asked before every step of every route (each node with its id, such as `to1`, `log2` or an id you set with `id("…​")`, also the steps inside `split` or `choice`), and before each redelivery of the step. It can delay the step or fail it, for example to simulate a slow or failing step in a test:
+A `StepHook` is asked before every step of every route (each node with its id, such as `to1`, `log2` or an id you set with `id("...")`, also the steps inside `split` or `choice`), and before each redelivery of the step. It can delay the step or fail it, for example to simulate a slow or failing step in a test:
 
 ```java
 StepHook slowStep = (exchange, nodeId) -> "enrich-customer".equals(nodeId) ? 2000 : StepHook.PROCEED;
@@ -246,7 +246,7 @@ public class StuckExchangeWatcher implements Runnable, CamelContextAware {
 PluginHelper.getPeriodTaskScheduler(context).schedulePeriodTask(new StuckExchangeWatcher(), 10_000);
 ```
 
-Camel sets the CamelContext on a task that is `CamelContextAware`, and a task that extends `ServiceSupport` is started and stopped with the CamelContext. The timer ticks once a second, so the period is approximate, and a periodic task runs on the timer thread: keep it short. For a task that runs all the time, use `scheduledTask(…​)`, which runs it once on a thread of its own.
+Camel sets the CamelContext on a task that is `CamelContextAware`, and a task that extends `ServiceSupport` is started and stopped with the CamelContext. The timer ticks once a second, so the period is approximate, and a periodic task runs on the timer thread: keep it short. For a task that runs all the time, use `scheduledTask(...)`, which runs it once on a thread of its own.
 
 ## RouteTemplateLoaderListener
 

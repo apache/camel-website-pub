@@ -306,7 +306,7 @@ camel.component.kafka.sasl-jaas-config=org.apache.kafka.common.security.plain.Pl
   password="my_password";
 ```
 
-Put each value of the JAAS configuration in double quotes. Kafka reads an unquoted value only when it is a plain word, so a value such as `my.user@example.com`, or one that starts with a digit, fails with `Value not specified for key …​ in JAAS config`. For PLAIN and SCRAM, the `saslAuthType`, `saslUsername` and `saslPassword` options build the JAAS configuration for you (see [Simplified Authentication Configuration](#_simplified_authentication_configuration)).
+Put each value of the JAAS configuration in double quotes. Kafka reads an unquoted value only when it is a plain word, so a value such as `my.user@example.com`, or one that starts with a digit, fails with `Value not specified for key ... in JAAS config`. For PLAIN and SCRAM, the `saslAuthType`, `saslUsername` and `saslPassword` options build the JAAS configuration for you (see [Simplified Authentication Configuration](#_simplified_authentication_configuration)).
 
 To set `saslJaasConfig` in an endpoint URI, wrap the value in `RAW()`, so Camel keeps its spaces, quotes and characters such as `&` or `+` as they are. In YAML, the `parameters` of an endpoint need no `RAW()`: Camel wraps secret options such as `saslJaasConfig` in `RAW()` itself.
 

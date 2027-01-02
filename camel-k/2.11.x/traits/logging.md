@@ -58,7 +58,7 @@ The following table shows how to map Logging trait properties to Quarkus propert
 | --- | --- | --- |
 | `logging.level=DEBUG` | `quarkus.log.level=DEBUG` | `kamel run -p quarkus.log.level=DEBUG MyRoute.java` |
 | `logging.color=true` | `quarkus.console.color=true` | `kamel run -p quarkus.console.color=true MyRoute.java` |
-| `logging.format=…​` | `quarkus.log.console.format=…​` | `kamel run -p quarkus.log.console.format="%d{HH:mm:ss} %-5p %s%e%n" MyRoute.java` |
+| `logging.format=...` | `quarkus.log.console.format=...` | `kamel run -p quarkus.log.console.format="%d{HH:mm:ss} %-5p %s%e%n" MyRoute.java` |
 | `logging.json=true` | `quarkus.log.console.json=true` | `kamel run -p quarkus.log.console.json=true MyRoute.java` |
 | `logging.json-pretty-print=true` | `quarkus.log.console.json.pretty-print=true` | `kamel run -p quarkus.log.console.json.pretty-print=true MyRoute.java` |
 

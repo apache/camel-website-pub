@@ -67,7 +67,7 @@ The bottom border of the source says whether the integration runs the routes of 
 
 -   `● running as saved` — the integration loaded the file after it was last saved.
     
--   `○ reloading…​` — the file was saved a moment ago, and the integration runs in dev mode, which reloads it.
+-   `○ reloading...` — the file was saved a moment ago, and the integration runs in dev mode, which reloads it.
     
 -   `○ not running yet` — the file was saved after the integration loaded it. An integration that runs without `--dev` does not reload a file when it is saved: restart it. The log of one in dev mode says why it did not reload the file.
     
@@ -159,7 +159,7 @@ This requires a running integration, including a running process linked to a loc
 
 `Tab` completion is light assistance for smaller, hand-written edits. It reads the line you are on and the text above the cursor, so it keeps working while the file is half typed, but it is no compiler and does not know the whole project:
 
--   **Java routes** — the chain is followed from what a route builder starts it with (`from(…​)`, `onException(…​)`, `rest(…​)`, `routeTemplate(…​)`, or `body()`, `header(..)`…​ in an argument). A route kept in a variable (`RouteDefinition route = from(…​); route.`), the code of lambdas and processors, the fluent language builders (`expression().jsonpath()…​`), and your own builder methods get no completion. The methods come from the Camel version of the TUI, their documentation from the catalog of your project. Deprecated methods are not offered.
+-   **Java routes** — the chain is followed from what a route builder starts it with (`from(...)`, `onException(...)`, `rest(...)`, `routeTemplate(...)`, or `body()`, `header(..)`…​ in an argument). A route kept in a variable (`RouteDefinition route = from(...); route.`), the code of lambdas and processors, the fluent language builders (`expression().jsonpath()...`), and your own builder methods get no completion. The methods come from the Camel version of the TUI, their documentation from the catalog of your project. Deprecated methods are not offered.
     
 -   **XML routes** — the routes of the XML DSL (`camel-xml-io`); the wrapper elements of Spring XML are not completed. Values are completed for options with a fixed set of values (enums, `true`/`false`) and `{{placeholders}}`.
     

@@ -99,7 +99,7 @@ The following variables are bound for each evaluation. Values are JSON snapshots
 
 `message`, `exchange`, and `context` are not bound. Scripts that refer to them raise a JavaScript `ReferenceError`.
 
-Assigning to `headers`, `properties`, `variables` or `body` inside a script changes only the JavaScript snapshot. It does not mutate the Camel `Exchange`. Use the `camel` API, or the expression result (for example `.transform().quickjs(…​)`) when you need to change the message.
+Assigning to `headers`, `properties`, `variables` or `body` inside a script changes only the JavaScript snapshot. It does not mutate the Camel `Exchange`. Use the `camel` API, or the expression result (for example `.transform().quickjs(...)`) when you need to change the message.
 
 ### The camel API
 
@@ -185,9 +185,9 @@ Serialization failures of the message body raise a Camel evaluation exception th
 
 ## Expression and predicate
 
-As an expression, the JSON value of the script becomes the Camel result (then converted with Camel type converters when a result type is requested): an object becomes a `Map` and an array a `List`, a `Date` becomes its ISO text, and `undefined`, `NaN` or a function becomes `null`. A `Set` becomes a `List`, a JavaScript `Map` a `Map` (its keys as text), a typed array or an `ArrayBuffer` a `List` of numbers, and a `DataView` a `List` of its bytes, also when nested. A result that has no JSON form, such as a `BigInt` or a cyclic object, fails the evaluation, as does a `Promise` that is rejected; a `Promise` that resolves gives its value. In `setBody` and `transform` this result replaces a body the script set with `camel.setBody(…​)`.
+As an expression, the JSON value of the script becomes the Camel result (then converted with Camel type converters when a result type is requested): an object becomes a `Map` and an array a `List`, a `Date` becomes its ISO text, and `undefined`, `NaN` or a function becomes `null`. A `Set` becomes a `List`, a JavaScript `Map` a `Map` (its keys as text), a typed array or an `ArrayBuffer` a `List` of numbers, and a `DataView` a `List` of its bytes, also when nested. A result that has no JSON form, such as a `BigInt` or a cyclic object, fails the evaluation, as does a `Promise` that is rejected; a `Promise` that resolves gives its value. In `setBody` and `transform` this result replaces a body the script set with `camel.setBody(...)`.
 
-As a predicate (`.when().quickjs(…​)` or `.filter().quickjs(…​)`), the result is converted to boolean with Camel’s standard `ObjectHelper.evaluateValuePredicate` rules: a `Boolean` is used directly; the strings `true`/`false` are parsed; any other non-empty, non-null value is true.
+As a predicate (`.when().quickjs(...)` or `.filter().quickjs(...)`), the result is converted to boolean with Camel’s standard `ObjectHelper.evaluateValuePredicate` rules: a `Boolean` is used directly; the strings `true`/`false` are parsed; any other non-empty, non-null value is true.
 
 ## Engine lifecycle
 
@@ -198,7 +198,7 @@ camel.language.quickjs.engineMaxMemory = 134217728
 camel.language.quickjs.engineMaxEvaluations = 100000
 ```
 
-or programmatically through `QuickjsLanguage) context.resolveLanguage("quickjs".setEngineMaxMemory(…​)`.
+or programmatically through `QuickjsLanguage) context.resolveLanguage("quickjs".setEngineMaxMemory(...)`.
 
 ## Security
 

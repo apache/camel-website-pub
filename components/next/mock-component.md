@@ -112,8 +112,8 @@ mock://orders Body of message: 0. Expected: <Order: 2 pens> but was: <Order: 3 p
 | No message came | `expectedMessageCount(0)`, see also [Time](#_using_assertperiod) |
 | The bodies, in this order | `expectedBodiesReceived("a", "b")` |
 | The bodies, in any order | `expectedBodiesReceivedInAnyOrder("a", "b")` |
-| A header, a variable or an exchange property | `expectedHeaderReceived("priority", "high")`, `expectedVariableReceived(…​)`, `expectedPropertyReceived(…​)` |
-| The messages are sorted | `expectsAscending(header("number"))`, `expectsDescending(…​)` |
+| A header, a variable or an exchange property | `expectedHeaderReceived("priority", "high")`, `expectedVariableReceived(...)`, `expectedPropertyReceived(...)` |
+| The messages are sorted | `expectsAscending(header("number"))`, `expectsDescending(...)` |
 | No message came twice | `expectsNoDuplicates(header("id"))` |
 | A file was written | `expectedFileExists("target/out/order.txt", "Order: 2 pens")` |
 | The first message | `message(0).header("priority").isEqualTo("high")`. The first one has the number 0 |
@@ -180,7 +180,7 @@ public void configureContext(CamelContextConfiguration configuration) {
 | `withMockEndpointsAndSkip("kafka:*")` | The message goes only to the mock. The real endpoint gets nothing |
 | `withMockEndpoints("kafka:*")` | The message goes to the mock, and then to the real endpoint |
 
-The name of the mock is `mock:` and the address without its options. So for `to("kafka:orders?brokers=…​")`, use `getMockEndpoint("mock:kafka:orders")`.
+The name of the mock is `mock:` and the address without its options. So for `to("kafka:orders?brokers=...")`, use `getMockEndpoint("mock:kafka:orders")`.
 
 The pattern is an address, one with a `*` at the end, or a regular expression.
 

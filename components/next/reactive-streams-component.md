@@ -128,7 +128,7 @@ Add the reactive library to your project, as Camel does not bring one:
 | [Get values](#_get_values_from_camel) from Camel | `fromStream("orders")` | `from("file:orders")` |
 | [Send values](#_send_values_to_camel) to Camel | `streamSubscriber("orders")` | `subscriber("jms:orders")` |
 | [Ask Camel](#_ask_camel_for_each_value) for each value, and get the answer | `toStream("price", item)` | `to("direct:price", item)` |
-| [Do a step](#_a_reactive_step_in_a_route) of a route in reactive code | \- | `process("direct:enrich", …​)` |
+| [Do a step](#_a_reactive_step_in_a_route) of a route in reactive code | \- | `process("direct:enrich", ...)` |
 
 All of them take a class as the last parameter, such as `String.class`, to get the body in this type. Without it, you get the whole `Exchange`, with the headers.
 

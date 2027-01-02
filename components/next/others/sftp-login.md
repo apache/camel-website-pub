@@ -59,7 +59,7 @@ from("sftp:shop@sftp.example.com/orders"
 -   When the port is not 22, a line in the file starts with the port too, such as `[sftp.example.com]:2222`. The command `ssh-keyscan -p 2222 sftp.example.com` writes it in the right way.
     
 
-With `strictHostKeyChecking=no`, which is the default, Camel accepts any key. It logs `Permanently added …​ to the list of known hosts`, and also writes the key to the file `.ssh/known_hosts` of the user, when there is one. Set `useUserKnownHostsFile=false` to leave this file alone.
+With `strictHostKeyChecking=no`, which is the default, Camel accepts any key. It logs `Permanently added ... to the list of known hosts`, and also writes the key to the file `.ssh/known_hosts` of the user, when there is one. Set `useUserKnownHostsFile=false` to leave this file alone.
 
 ## Your Key
 

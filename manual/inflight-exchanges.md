@@ -152,7 +152,7 @@ Each browsed entry is an `InflightRepository.InflightExchange`:
 | `getElapsed()` | How long, in millis, the exchange has been at its current step. This needs [message history](../components/4.22.x/eips/message-history.md); without it the value is `0`. |
 | `getFromRouteId()` | The route that created the exchange |
 | `getAtRouteId()` | The route the exchange is in now |
-| `getNodeId()` | The id of the step the exchange is at, such as `delay1` or an id you set with `id("…​")` |
+| `getNodeId()` | The id of the step the exchange is at, such as `delay1` or an id you set with `id("...")` |
 | `getNodeSource()` | Where that step is in the source, such as `orders.camel.yaml:18`. This needs source location (`camel.main.sourceLocationEnabled = true`). |
 | `isFromRemoteEndpoint()` | Whether the route started from a remote endpoint (such as HTTP or JMS), not a local one (such as `timer` or `direct`) |
 
@@ -172,7 +172,7 @@ Each route MBean also has the `ExchangesInflight` count of the route, and the `O
 
 ## Blocked Threads
 
-Camel routes are asynchronous: a step can hand the exchange over to another thread and return, and the exchange goes on when that thread is done. But some callers must wait for the result on their own thread, such as a `ProducerTemplate.requestBody(…​)` call, or a consumer that is not asynchronous. When the exchange goes on on another thread (after an asynchronous component, a `delay`, or `threads`), the caller’s thread is blocked until the other thread completes the exchange.
+Camel routes are asynchronous: a step can hand the exchange over to another thread and return, and the exchange goes on when that thread is done. But some callers must wait for the result on their own thread, such as a `ProducerTemplate.requestBody(...)` call, or a consumer that is not asynchronous. When the exchange goes on on another thread (after an asynchronous component, a `delay`, or `threads`), the caller’s thread is blocked until the other thread completes the exchange.
 
 `camel get blocked` shows these threads. Here, a program has asked the route `slow`, which waits at a `delay`:
 
@@ -199,7 +199,7 @@ The `blocked` console of the developer console has them too. In JMX, the manager
 
 ### Release a Blocked Thread
 
-When a thread has waited for a long time, the exchange is probably stuck: a remote system that never answers, a callback that is never called, a timeout that did not fire. `interrupt` releases the blocked thread: it sets a `RejectedExecutionException` (`Interrupted while waiting for asynchronous callback for exchangeId: …​`) on the exchange and lets the thread go on, so the error handler of the caller deals with the failure. Camel logs the blocked thread and the route stack of the exchange at WARN level.
+When a thread has waited for a long time, the exchange is probably stuck: a remote system that never answers, a callback that is never called, a timeout that did not fire. `interrupt` releases the blocked thread: it sets a `RejectedExecutionException` (`Interrupted while waiting for asynchronous callback for exchangeId: ...`) on the exchange and lets the thread go on, so the error handler of the caller deals with the failure. Camel logs the blocked thread and the route stack of the exchange at WARN level.
 
 ```java
 AsyncProcessorAwaitManager manager = PluginHelper.getAsyncProcessorAwaitManager(context);

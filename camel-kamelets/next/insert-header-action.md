@@ -14,7 +14,7 @@ Input: any message.
 
 Output: the same body. The header named by `name` is set to `value`, and replaces a header of the same name.
 
-Good to know: `value` is written in the Camel Simple language: plain text is used as it is, and the `${…​}` parts are filled in from the message, such as `${body}` for the body, or `${header.source}` for the value of the header `source`.
+Good to know: `value` is written in the Camel Simple language: plain text is used as it is, and the `${...}` parts are filled in from the message, such as `${body}` for the body, or `${header.source}` for the value of the header `source`.
 
 ## Configuration Options
 
@@ -24,7 +24,7 @@ The following table summarizes the configuration options available for the `inse
 | Property | Name | Description | Type | Default | Example |
 | --- | --- | --- | --- | --- | --- |
 | **name** | Header Name | **Required** The name of the header to set, such as `source`. With Knative, the name must start with `ce-`, the prefix of the CloudEvent attributes. | string |  | source |
-| **value** | Header Value | **Required** The value of the header: plain text, such as `orders-app`, or a Simple expression whose `$\{…​}` parts are filled in from the message, such as `$\{body}` or `$\{header.customerId}`. | string |  | ${header.customerId} |
+| **value** | Header Value | **Required** The value of the header: plain text, such as `orders-app`, or a Simple expression whose `$\{...}` parts are filled in from the message, such as `$\{body}` or `$\{header.customerId}`. | string |  | ${header.customerId} |
 
 ## Dependencies
 

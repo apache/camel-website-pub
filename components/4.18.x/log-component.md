@@ -23,7 +23,7 @@ Camel uses [SLF4J](http://www.slf4j.org/), which allows you to configure logging
 log:loggingCategory[?options]
 ```
 
-Where **loggingCategory** is the name of the logging category to use. You can append query options to the URI in the following format, `?option=value&option=value&…​`
+Where **loggingCategory** is the name of the logging category to use. You can append query options to the URI in the following format, `?option=value&option=value&...`
 
 > **Note**
 > **Using Logger instance from the Registry**

@@ -61,13 +61,13 @@ Three places tell almost everything:
 
 ## The application does not start
 
-The error says where: `Failed to create route: work at: >>> to[…​] <<<` marks the step.
+The error says where: `Failed to create route: work at: >>> to[...] <<<` marks the step.
 
   
 | The text has | It means | What to do |
 | --- | --- | --- |
 | `Unknown parameters=[{showHeader=true}]` | The endpoint has no option with this name. | Look it up: `camel doc log`. Here it is `showHeaders`. |
-| `No endpoint could be found for: …​, please check your classpath contains the needed Camel component jar` | The dependency of the component is missing, or its name has a typo. | Add the dependency that the message names. On Spring Boot use the starter, on Quarkus the extension. |
+| `No endpoint could be found for: ..., please check your classpath contains the needed Camel component jar` | The dependency of the component is missing, or its name has a typo. | Add the dependency that the message names. On Spring Boot use the starter, on Quarkus the extension. |
 | `Cannot find component with name: kafak. Did you mean: kafka` | The same, in the Camel CLI. | Correct the name. |
 | `Property with key [order.log] not found in properties` | A placeholder has no value. | Set it, or give a default: `{{order.log:mylog}}`. Is the right [profile](profiles.md) on? |
 | `No bean could be found in the registry for: orderService` | Nothing registered a bean with this name. | See [Registry](registry.md) for how to add one. On Spring Boot, is the class in a package that is scanned? On Quarkus, can the bean be removed as unused? |
@@ -87,9 +87,9 @@ The error says where: `Failed to create route: work at: >>> to[…​] <<<` mark
 | --- | --- | --- |
 | `No consumers available on endpoint: direct://missing` | No route that runs starts with this endpoint. | The message says if a route is stopped, or if a similar name exists. See [Direct](../components/4.22.x/direct-component.md) for all causes. |
 | The same, and the name looks like `direct://$%7Bheader.name%7D` | `to` does not evaluate expressions. | Use [toD](../components/4.22.x/eips/toD-eip.md). |
-| `No type converter available to convert from type: …​ to the required type: …​` | Camel does not know how to make one type from the other. | Often an `unmarshal` or `marshal` is missing before this step. See [Type Converter](type-converter.md). |
-| `Error during type conversion from type: …​` | Camel knows how, but not with this value. | Look at the value in the last `Caused by`. |
-| `HTTP operation failed invoking …​ with statusCode: 404` | The server answered with an error. | Its answer is in the exception. `throwExceptionOnFailure=false` makes it a normal response. See [HTTP](../components/4.22.x/http-component.md). |
+| `No type converter available to convert from type: ... to the required type: ...` | Camel does not know how to make one type from the other. | Often an `unmarshal` or `marshal` is missing before this step. See [Type Converter](type-converter.md). |
+| `Error during type conversion from type: ...` | Camel knows how, but not with this value. | Look at the value in the last `Caused by`. |
+| `HTTP operation failed invoking ... with statusCode: 404` | The server answered with an error. | Its answer is in the exception. `throwExceptionOnFailure=false` makes it a normal response. See [HTTP](../components/4.22.x/http-component.md). |
 | `Connection refused` | Nothing listens on that address. | In a container, `localhost` is the container itself. |
 | `The OUT message was not received within: 20000 millis` | A request over JMS or SEDA got no reply in time. | Does someone read the queue? Is a reply needed at all? If not, use `exchangePattern=InOnly`. |
 | `Unexpected character`, `Unrecognized token` | The body is not JSON. | Log it before this step. It may be an error page, or empty. |

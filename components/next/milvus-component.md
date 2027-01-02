@@ -588,7 +588,7 @@ The message of the exception has the reason:
  
 | Message | What to do |
 | --- | --- |
-| `can’t find collection` | Create the collection first. When the name is `embeddings`, the header `CamelMilvusCollectionName` is missing |
+| `can't find collection` | Create the collection first. When the name is `embeddings`, the header `CamelMilvusCollectionName` is missing |
 | `index not found` | Use `CREATE_INDEX` on the field with the vector |
 | `vector dimension mismatch` | The collection was made for another model. Create a new one with the right size |
 | `Type mismatch for field 'id'` | The header `CamelMilvusKeyValue` has another type than the key, often a `String` in place of a `Long` |

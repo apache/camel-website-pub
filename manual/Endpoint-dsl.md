@@ -48,7 +48,7 @@ public class OrderRoute extends EndpointRouteBuilder {
     
 -   The rare options are behind `advanced()`. With `basic()`, you go back.
     
--   Write a password as it is, also when it has a `+` or a `%`. A URI needs `RAW(…​)` for this.
+-   Write a password as it is, also when it has a `+` or a `%`. A URI needs `RAW(...)` for this.
     
 -   An option with the value `null` counts as not set.
     

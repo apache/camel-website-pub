@@ -185,7 +185,7 @@ from("direct:startMap")
     .to("direct:b");
 ```
 
-If the ordering is not critical, then `Map.of(name1, expr1, name2, expr2…​)` can be used.
+If the ordering is not critical, then `Map.of(name1, expr1, name2, expr2...)` can be used.
 
 _Java-only: using Map.of for unordered variables_
 

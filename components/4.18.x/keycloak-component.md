@@ -25,7 +25,7 @@ keycloak://label[?options]
 
 You can append query options to the URI in the following format:
 
-`?options=value&option2=value&…​`
+`?options=value&option2=value&...`
 
 ## Configuring Options
 
@@ -4146,7 +4146,7 @@ beans:
 
 ### Audience Validation
 
-By default, the security policy does not check the token’s `aud` (audience) claim. In a multi-client Keycloak realm this means a token issued for one client could be accepted by a route intended for another client. Setting `expectedAudience` closes this gap: tokens whose `aud` claim does not contain every one of the configured audiences are rejected, for both local JWT verification and token introspection. This matches the behavior of Keycloak’s own `TokenVerifier.audience(String…​)` check.
+By default, the security policy does not check the token’s `aud` (audience) claim. In a multi-client Keycloak realm this means a token issued for one client could be accepted by a route intended for another client. Setting `expectedAudience` closes this gap: tokens whose `aud` claim does not contain every one of the configured audiences are rejected, for both local JWT verification and token introspection. This matches the behavior of Keycloak’s own `TokenVerifier.audience(String...)` check.
 
 **Java**
 

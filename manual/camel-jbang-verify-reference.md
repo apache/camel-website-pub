@@ -83,7 +83,7 @@ These are limits:
 | --- | --- |
 | In a route | Any EIP that has no [model](camel-jbang-verify.md#_models), such as `choice`, `multicast` or `wireTap`, or an `onException` |
 | In a route builder | `onException`, `onCompletion`, `intercept`, `interceptFrom` and `interceptSendToEndpoint`, which apply to all its routes |
-| Error handling | An error handler of a route or its builder (`errorHandler(…​)`, `errorHandlerRef`), a route configuration, and a `routeConfigurationId` |
+| Error handling | An error handler of a route or its builder (`errorHandler(...)`, `errorHandlerRef`), a route configuration, and a `routeConfigurationId` |
 | A step | `disabled` |
 | A send | `variableSend`, `variableReceive` |
 | `toD` | `ignoreInvalidEndpoint`, `allowedSchemes` |
@@ -91,7 +91,7 @@ These are limits:
 | A route | `autoStartup`, a `precondition`, a route policy, `shutdownRoute`, `shutdownRunningTask`, `inputType` and `outputType` |
 | An option of a model given as an object | For example `split(body(), new MyStrategy())`, and any other object of the route that the Java parser does not create |
 
-Some objects are no limit: an aggregation strategy, a processor and a bean are assumptions instead. A repository object is read by its class, from `new X(…​)` or a known factory such as `memoryIdempotentRepository(200)`.
+Some objects are no limit: an aggregation strategy, a processor and a bean are assumptions instead. A repository object is read by its class, from `new X(...)` or a known factory such as `memoryIdempotentRepository(200)`.
 
 ### Components and endpoints
 
@@ -145,7 +145,7 @@ This code is read:
     
 -   a logging call of plain values, but not of a lambda, on `System.out`, `System.err`, the `log` of `RouteBuilder`, or a logger of the class (see below);
     
--   a field or local of an anonymous class of an interface of Java or Camel (`Processor p = new Processor() { …​ }`). Its body may have only methods, and fields of literal values: no initializer block, no class, and no field made by a call. Its methods run when they are called.
+-   a field or local of an anonymous class of an interface of Java or Camel (`Processor p = new Processor() { ... }`). Its body may have only methods, and fields of literal values: no initializer block, no class, and no field made by a call. Its methods run when they are called.
     
 
 A logger of the class is a field or local of the type `org.slf4j.Logger`, `java.util.logging.Logger`, `org.apache.logging.log4j.Logger` or `System.Logger`, imported by name or with `*`, or a `var` made by `getLogger`.
@@ -157,31 +157,31 @@ This code is a limit:
 | --- | --- |
 | A call of a helper method, or of a helper class that gets the builder | `configureErrors()`, `ErrorConfig.apply(this)` |
 | A call of the superclass | `super.configure()` |
-| A setting of the `CamelContext` | `getContext().getComponent(…​)` |
+| A setting of the `CamelContext` | `getContext().getComponent(...)` |
 | A local variable made by a call | `Foo foo = helper(this)` |
 | A condition that calls a method |  |
 | A field whose value runs code when the builder is made | `Helper h = new Helper(this)` |
-| A constructor or an initializer block, static or not, that does more than call `super(…​)` or `this(…​)` and assign plain values | `public R() { errorHandler(…​); }` |
+| A constructor or an initializer block, static or not, that does more than call `super(...)` or `this(...)` and assign plain values | `public R() { errorHandler(...); }` |
 | A superclass other than `RouteBuilder`, `EndpointRouteBuilder` and the route configuration builders of Camel, as its constructor, fields and methods are not read | `class R extends MyBase` |
-| An anonymous subclass of a class, such as a class of the project, as the constructor of that class may call a method of the anonymous class | `Base b = new Base() { …​ }` |
+| An anonymous subclass of a class, such as a class of the project, as the constructor of that class may call a method of the anonymous class | `Base b = new Base() { ... }` |
 | A change of the system properties, also with a static import, as they override `application.properties` for the placeholders that Camel resolves after the routes are built | `System.setProperty`, `System.clearProperty`, `System.setProperties`, `System.getProperties()` |
 
 The properties of the exchange and the `setProperty` of the DSL are not system properties, so they are read.
 
 ### Objects of a step
 
-An object in a step, such as the processor of `process(…​)`, may run code while the routes are built, and this code may change any route. Verify reads only the objects of this table. Any other object is a limit of every route.
+An object in a step, such as the processor of `process(...)`, may run code while the routes are built, and this code may change any route. Verify reads only the objects of this table. Any other object is a limit of every route.
 
   
 | Object that is read | Example | Conditions |
 | --- | --- | --- |
-| A lambda or a method reference | `process(e → helper(e))` | None, as its code runs when a message comes. For `bean(…​)`, see [The object of a bean step](#bean-objects). |
+| A lambda or a method reference | `process(e -> helper(e))` | None, as its code runs when a message comes. For `bean(...)`, see [The object of a bean step](#bean-objects). |
 | A name | `process(p)`, `process(this.p)` | For `this.p`, the route file must declare `p`. |
-| A call on a lambda of the route file, with literal arguments | `process(s.get())`, `process(f.apply("a"))` | The file declares the name once, as `final`. The lambda has at most one parameter. Its body is a lambda, or `new X(…​)` of literals and that parameter. |
-| A new object, or a static factory | `new X(…​)`, `new X(header("a"))` | Its names and calls are those of the lists below. |
-| A new object of an anonymous class | `new Processor() { …​ }` | The base is an interface of Java or Camel, or a class of Java or Camel and the body is empty. Its methods run when a message comes. An initializer in it must follow the same rules as the object. |
+| A call on a lambda of the route file, with literal arguments | `process(s.get())`, `process(f.apply("a"))` | The file declares the name once, as `final`. The lambda has at most one parameter. Its body is a lambda, or `new X(...)` of literals and that parameter. |
+| A new object, or a static factory | `new X(...)`, `new X(header("a"))` | Its names and calls are those of the lists below. |
+| A new object of an anonymous class | `new Processor() { ... }` | The base is an interface of Java or Camel, or a class of Java or Camel and the body is empty. Its methods run when a message comes. An initializer in it must follow the same rules as the object. |
 
-Two lambdas that can be called: `final Supplier<Processor> s = () → e → { …​ };` and `n → new MyProcessor(n, "a")`.
+Two lambdas that can be called: `final Supplier<Processor> s = () -> e -> { ... };` and `n -> new MyProcessor(n, "a")`.
 
 In a new object or a static factory, every _name_ must be one of these:
 
@@ -200,7 +200,7 @@ And every _call_ must be one of these, but never a method that the route file de
 
 -   a call on one of the names above, or on what a call returns
     
--   a method imported by name (`import static …​`)
+-   a method imported by name (`import static ...`)
     
 -   an expression of the DSL (`header("a")`)
     
@@ -212,25 +212,25 @@ And every _call_ must be one of these, but never a method that the route file de
 | --- | --- |
 | A method of the builder | `process(helper())` |
 | An object that gets the builder or its context | `new X(this)`, `new X(getContext())` |
-| A call on an anonymous class as it is made | `new X() { …​ }.init()` |
-| A call on a lambda of the file with a block as its body | `s.get()` of `s = () → { …​ }` |
+| A call on an anonymous class as it is made | `new X() { ... }.init()` |
+| A call on a lambda of the file with a block as its body | `s.get()` of `s = () -> { ... }` |
 | A lambda of the file given to another call | `Optional.of(s).get().get()` |
 | A field that is not `final`, or that is of another class, also when imported with `import static` | `Procs.SUPPLIER.get()` |
 | A name that the file declares twice | A field, and a local or pattern variable with the same name |
 | A call on a logger field | `LOG.isDebugEnabled() ? a : b` |
 | A call on a map of processors | `procs.get("a")` |
 | A method of a class of the file | `new Inner().make()`, `Helpers.upper()` |
-| A class of the file that extends another, or an anonymous class of a class. The constructor of the superclass may call a method that the class overrides. | `new Inner()` with `class Inner extends Base`, `new BaseProcessor() { …​ }` |
+| A class of the file that extends another, or an anonymous class of a class. The constructor of the superclass may call a method that the class overrides. | `new Inner()` with `class Inner extends Base`, `new BaseProcessor() { ... }` |
 
 #### The object of a bean step
 
-Java gives a lambda, a method reference or a `Supplier` to `bean(Supplier)`, which calls `get()` while the routes are built. So verify judges the object of `bean(…​)` as a `Supplier` that is called:
+Java gives a lambda, a method reference or a `Supplier` to `bean(Supplier)`, which calls `get()` while the routes are built. So verify judges the object of `bean(...)` as a `Supplier` that is called:
 
  
 | Object | What happens |
 | --- | --- |
-| `bean(s)` | Read only when `s` is a lambda of the file, as in the table above, whose body is `new X(…​)` |
-| `bean) → new MyBean(` | Read by the body of the lambda |
+| `bean(s)` | Read only when `s` is a lambda of the file, as in the table above, whose body is `new X(...)` |
+| `bean) -> new MyBean(` | Read by the body of the lambda |
 | `bean(this::make)` | A limit |
 | `bean(sup)`, where `sup` is an anonymous `Supplier`, or a lambda with a block as its body | A limit |
 
@@ -247,7 +247,7 @@ Camel takes some beans from the registry by their type, and applies them to ever
 | A bean whose code can get the `CamelContext`, as this code can add an `InterceptStrategy` when Camel binds the bean | A limit |
 | A bean whose class verify cannot tell, in any other case | A limit |
 
-Verify can tell the class from `return new X(…​)`, from a field `= new X(…​)`, or from the `type` of a bean of the XML DSL.
+Verify can tell the class from `return new X(...)`, from a field `= new X(...)`, or from the `type` of a bean of the XML DSL.
 
 Code can get the `CamelContext` in:
 
@@ -278,7 +278,7 @@ Camel or the runtime can inject a field, a setter or a constructor (`@Inject`, `
 
 Verify trusts the authors of the routes, and assumes what it cannot see:
 
--   A constructor or a static method of a class of the project or of a library can run while the routes are built, such as `new com.acme.Tuner()` or `Factory.create(…​)`. It could change a system property or other static state. Verify takes it, and the objects it returns, as changing nothing that the routes read. The Assumed line names each such class, also when a lambda of the file makes the object (`s.get()`, `f.apply(…​)`, `bean(s)`).
+-   A constructor or a static method of a class of the project or of a library can run while the routes are built, such as `new com.acme.Tuner()` or `Factory.create(...)`. It could change a system property or other static state. Verify takes it, and the objects it returns, as changing nothing that the routes read. The Assumed line names each such class, also when a lambda of the file makes the object (`s.get()`, `f.apply(...)`, `bean(s)`).
     
 -   The checks of the beans read the source as text. Code that gets the `CamelContext` in another way, such as through a static field of a class that is not given, is not seen.
     
@@ -341,7 +341,7 @@ A send waits for the reply when its exchange pattern is InOut. Verify takes the 
 
 1.  the `exchangePattern` on the URI of the send
     
-2.  the pattern of `to(ExchangePattern.InOut, …​)`
+2.  the pattern of `to(ExchangePattern.InOut, ...)`
     
 3.  the pattern of the exchange, which is InOut for a consumer that replies, such as `platform-http`
     

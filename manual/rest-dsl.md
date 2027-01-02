@@ -265,7 +265,7 @@ restConfiguration()
 ```
 
 > **Note**
-> The [Rest](../components/4.22.x/rest-component.md) component is something else. A route that starts with `from("rest:…​")` has none of the Rest binding. To _call_ a REST service, use `to("rest:…​")` or the [HTTP](../components/4.22.x/http-component.md) component.
+> The [Rest](../components/4.22.x/rest-component.md) component is something else. A route that starts with `from("rest:...")` has none of the Rest binding. To _call_ a REST service, use `to("rest:...")` or the [HTTP](../components/4.22.x/http-component.md) component.
 
 ## The OpenAPI Document
 

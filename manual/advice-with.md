@@ -150,7 +150,7 @@ Mocks are for the whole `CamelContext`, and not only for the route that you chan
     
 -   It is never the input of a route. Use `replaceFromWith` for this.
     
--   `.bean(…​)` calls the bean, and has no endpoint. Replace this step, as below.
+-   `.bean(...)` calls the bean, and has no endpoint. Replace this step, as below.
     
 
 > **Warning**
@@ -158,7 +158,7 @@ Mocks are for the whole `CamelContext`, and not only for the route that you chan
 
 ## Changing Steps
 
-First select the steps with a `weaveBy…​` method, and then say what to do:
+First select the steps with a `weaveBy...` method, and then say what to do:
 
  
 | Method | What it does |
@@ -192,7 +192,7 @@ A step has an ID when you give it one: `.to("jms:queue:orders").id("send")`. Thi
 
 ### When Several Steps Match
 
-All the steps that match are changed. To change only some of them, add one of these after `weaveBy…​`:
+All the steps that match are changed. To change only some of them, add one of these after `weaveBy...`:
 
  
 | Method | Selects |

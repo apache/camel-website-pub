@@ -220,14 +220,14 @@ The array and list functions are less commonly used as they are more advanced an
 | Function | Response Type | Description |
 | --- | --- | --- |
 | `collate(size)` | `Iterator<List>` | The collate function iterates the message body and groups the data into sub lists of specified size. This can be used with the Splitter EIP to split a message body and group/batch the split sub message into a group of N sub lists. This method works similar to the collate method in Groovy. |
-| `distinct(val1,val2,…​)` | `Set` | Returns a set of all the values with duplicates removed |
+| `distinct(val1,val2,...)` | `Set` | Returns a set of all the values with duplicates removed |
 | `empty(kind)` | `<T>` | **Deprecated** Use `createEmpty` instead. |
 | `forEach(exp,fun)` | `<List>` | Returns a List containing the values returned by the function when applied to each value from the input expression. This function is not supported when using csimple. |
-| `list(val1,val2,…​)` | `List` | The list function creates an `java.util.ArrayList` with the given set of values. |
-| `map(key1,value1,…​)` | `Map` | The map function creates a `java.util.LinkedHashMap` with the given set of pairs. |
+| `list(val1,val2,...)` | `List` | The list function creates an `java.util.ArrayList` with the given set of values. |
+| `map(key1,value1,...)` | `Map` | The map function creates a `java.util.LinkedHashMap` with the given set of pairs. |
 | `createEmpty(kind)` | `<T>` | Creates a new empty object of the given kind. The `string` kind creates an empty `String` object. The `list` creates an empty `ArrayList`, and `map` creates an empty `LinkedHashMap` object. Use `set` to create an empty `java.util.LinkedHashSet`. |
-| `reverse(val1,val2,…​)` | `List` | Returns a list of all the values, but in reverse order. |
-| `shuffle(val1,val2,…​)` | `List` | Returns a list of all the values shuffled in random order. |
+| `reverse(val1,val2,...)` | `List` | Returns a list of all the values, but in reverse order. |
+| `shuffle(val1,val2,...)` | `List` | Returns a list of all the values shuffled in random order. |
 | `size()` | `int` | Returns the number of elements in collection or array based message body. If the value is null then 0 is returned, otherwise 1. |
 | `size(exp)` | `int` | Returns the number of elements in collection or array based value. If the value is null then 0 is returned, otherwise 1. |
 | `skip(number)` | `Iterator` | The skip function iterates the message body and skips the first number of items. This can be used with the Splitter EIP to split a message body and skip the first N number of items. |
@@ -315,7 +315,7 @@ For example to get the current time use `${date:now}` which is returned as a `ja
 
 If you want to format this to a String value, you can use the pattern command, such as `${date:now:hh:mm:ss}`. And to get the time 8 hours in the future `${date:now+8h:hh:mm:ss}`.
 
-There is also a timezone supported function so you can say `date-with-timezone:header.birthday:GMT+8:yyyy-MM-dd’T’HH:mm:ss:SSS`. This will get the `Date` object from the header with key birthday, and format that using the given pattern in the timezone GMT+8.
+There is also a timezone supported function so you can say `date-with-timezone:header.birthday:GMT+8:yyyy-MM-dd'T'HH:mm:ss:SSS`. This will get the `Date` object from the header with key birthday, and format that using the given pattern in the timezone GMT+8.
 
 ### Math & Numeric Functions
 
@@ -326,18 +326,18 @@ Various functions to work with numbers.
 | --- | --- | --- |
 | `abs()` | `long` | Converts the message body to a long number and return the absolute value. |
 | `abs(exp)` | `Long` | Converts the message body (or expression) to a long number and return the absolute value. |
-| `average(val1,val2,…​)` | `long` | Returns the average number from all the values (integral numbers only). |
+| `average(val1,val2,...)` | `long` | Returns the average number from all the values (integral numbers only). |
 | `ceil()` | `int` | Converts the message body to a floating number and return the ceil value (rounded up to nearest integer). |
 | `ceil(exp)` | `int` | Converts the expression to a floating number and return the ceil value (rounded up to nearest integer). |
 | `floor()` | `int` | Converts the message body to a floating number and return the floor value (rounded down to nearest integer). |
 | `floor(exp)` | `int` | Converts the expression to a floating number and return the floor value (rounded down to nearest integer). |
-| `max(val1,val2,…​)` | `long` | Returns the maximum number from all the values (integral numbers only). |
-| `min(val1,val2,…​)` | `long` | Returns the minimum number from all the values (integral numbers only). |
+| `max(val1,val2,...)` | `long` | Returns the maximum number from all the values (integral numbers only). |
+| `min(val1,val2,...)` | `long` | Returns the minimum number from all the values (integral numbers only). |
 | `random(max)` | `int` | Returns a random `Integer` between 0 (included) and max (excluded). |
 | `random(min,max)` | `int` | Returns a random `Integer` between min (included) and max (excluded). |
 | `range(max)` | `List` | Returns a list of increasing integers between 0 (included) and max (excluded). |
 | `range(min,max)` | `List` | Returns a list of increasing integers between min (included) and max (excluded). |
-| `sum(val1,val2,…​)` | `long` | Sums together all the values as integral numbers. This function can also be used to subtract by using negative numbers. |
+| `sum(val1,val2,...)` | `long` | Sums together all the values as integral numbers. This function can also be used to subtract by using negative numbers. |
 
 The `abs` function returns the absolute value of a numeric value. It converts the input (either the message body or the result of an expression) to a long number and computes its absolute value. A few examples `${abs(-5)}` returns `5`, and `${abs(5)}` also returns `5`.
 
@@ -969,7 +969,7 @@ Starting from **Camel 4.18** you can in the top of your Simple expressions decla
 > Init Blocks is not supported with [CSimple](csimple-language.md) language.
 
 > **Note**
-> The init block declaration `$init{ …​ }init$` may be changed in the future.
+> The init block declaration `$init{ ... }init$` may be changed in the future.
 
 The _init block_ is declared as follows:
 
@@ -1125,7 +1125,7 @@ simple("Incoming message: $cleanUp()");
 
 Would then call the _clean_ function with the message body as the input, which will then be used for trim, normalize and upper-casing.
 
-A custom function can also use a **single** parameter, however then the syntax must use `${name(…​)}` style, such as:
+A custom function can also use a **single** parameter, however then the syntax must use `${name(...)}` style, such as:
 
 ```java
 simple("Incoming message: ${cleanUp('  Please   clean  this   text for    me ')}");

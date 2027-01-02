@@ -20,7 +20,7 @@ This document is for helping you upgrade your Apache Camel application from Came
 
 Breaking
 
-Some components evaluate an endpoint option as an expression for each message, for example the meter name and the `tags.` options of `camel-micrometer` and `camel-opentelemetry-metrics`, the `keyName` of `camel-aws2-s3`, the `parameters.` of `camel-jpa`, or the `fileName`, `move` and `filterFile` options of the file components. With a dynamic uri (`toD`, `enrich` and `pollEnrich` with an expression, and `wireTap` with a dynamic uri), these options now keep the text that is written in the uri, and the component evaluates that text once for each message, as with a static `to`. Before, the text that the dynamic uri computed from the message became the option value, and the component then evaluated that text as an expression of its own. A header value with `${…​}` in it is now used as it is. Routes that put an expression into a header for such an option need to write the expression in the uri instead.
+Some components evaluate an endpoint option as an expression for each message, for example the meter name and the `tags.` options of `camel-micrometer` and `camel-opentelemetry-metrics`, the `keyName` of `camel-aws2-s3`, the `parameters.` of `camel-jpa`, or the `fileName`, `move` and `filterFile` options of the file components. With a dynamic uri (`toD`, `enrich` and `pollEnrich` with an expression, and `wireTap` with a dynamic uri), these options now keep the text that is written in the uri, and the component evaluates that text once for each message, as with a static `to`. Before, the text that the dynamic uri computed from the message became the option value, and the component then evaluated that text as an expression of its own. A header value with `${...}` in it is now used as it is. Routes that put an expression into a header for such an option need to write the expression in the uri instead.
 
 -   Such an option that is not written in the uri, and only comes up in the computed uri (for example because a header value contains `&`), now fails with a `ResolveEndpointFailedException`.
     
@@ -70,7 +70,7 @@ The `setAttachment` function of the Simple language now always stores the value 
 
 Loading the content from a file or the classpath by writing `resource:` in the function works as before, with a fixed location such as `${setAttachment(mydata.xml,resource:file:/inbox/mydata.xml)}` or with one built from a variable such as `${setAttachment(mydata.xml,resource:file:${variable.fileName})}`. A route that wrote a location without the `resource:` prefix, such as `${setAttachment(mydata.xml,file:/inbox/mydata.xml)}`, now stores that text.
 
-Note that the content of a `resource:` location is read as text and evaluated as a Simple expression, whereas the removed behavior read the location as raw bytes. Adding the `resource:` prefix therefore suits text content without `${…​}` in it: a binary file (such as a PDF, an image or a zip file) can be corrupted, and a `${…​}` in the file is evaluated. For binary content, or content to keep as it is, set a `java.io.File`, a `byte[]` or a stream as the value instead, for example `${setAttachment(mydata.pdf,${variable.myFile})}`.
+Note that the content of a `resource:` location is read as text and evaluated as a Simple expression, whereas the removed behavior read the location as raw bytes. Adding the `resource:` prefix therefore suits text content without `${...}` in it: a binary file (such as a PDF, an image or a zip file) can be corrupted, and a `${...}` in the file is evaluated. For binary content, or content to keep as it is, set a `java.io.File`, a `byte[]` or a stream as the value instead, for example `${setAttachment(mydata.pdf,${variable.myFile})}`.
 
 The `setAttachment` function of the csimple language now also stores a `String` value, such as the message body or a variable, as its text. A location written in the function itself is loaded as before, also without the `resource:` prefix (unlike in the Simple language), and csimple stores its content as it is.
 
@@ -100,7 +100,7 @@ The `createFunction` and `updateFunction` operations now use the local file name
 
 Behavior change
 
-With `credentialType` `AZURE_IDENTITY`, which these components also choose when the `tokenCredential` option is a `DefaultAzureCredential`, the clients now authenticate with the configured `tokenCredential` instance. Before, they built a new `DefaultAzureCredential` with the default settings, so a credential built with `managedIdentityClientId(…​)`, `tenantId(…​)` or other settings was not used. Without `tokenCredential`, `AZURE_IDENTITY` still builds a new `DefaultAzureCredential`. In camel-azure-eventgrid, an explicit `credentialType` `TOKEN_CREDENTIAL` or `AZURE_IDENTITY` is no longer replaced when `tokenCredential` is set. In camel-azure-servicebus and camel-azure-eventhubs on 4.18.x, the components still choose the `credentialType` from `tokenCredential` when it is set, also over an explicit `credentialType`: `AZURE_IDENTITY` for a `DefaultAzureCredential` and `TOKEN_CREDENTIAL` for any other credential. Both use the `tokenCredential` instance.
+With `credentialType` `AZURE_IDENTITY`, which these components also choose when the `tokenCredential` option is a `DefaultAzureCredential`, the clients now authenticate with the configured `tokenCredential` instance. Before, they built a new `DefaultAzureCredential` with the default settings, so a credential built with `managedIdentityClientId(...)`, `tenantId(...)` or other settings was not used. Without `tokenCredential`, `AZURE_IDENTITY` still builds a new `DefaultAzureCredential`. In camel-azure-eventgrid, an explicit `credentialType` `TOKEN_CREDENTIAL` or `AZURE_IDENTITY` is no longer replaced when `tokenCredential` is set. In camel-azure-servicebus and camel-azure-eventhubs on 4.18.x, the components still choose the `credentialType` from `tokenCredential` when it is set, also over an explicit `credentialType`: `AZURE_IDENTITY` for a `DefaultAzureCredential` and `TOKEN_CREDENTIAL` for any other credential. Both use the `tokenCredential` instance.
 
 ### camel-braintree - each endpoint uses the environment, keys and HTTP options configured on it
 
@@ -199,7 +199,7 @@ The producers no longer set the standard Google API parameters `oauthToken`, `ke
 
 Breaking
 
-With `authenticationPreemptive=true`, the Basic credentials or the Bearer token of the endpoint were also sent with the first request to a host that the `CamelHttpUri` header names, as in `setHeader("CamelHttpUri", constant("http://newhost"))` before `to("http://oldhost?authUsername=…​&authPassword=…​&authenticationPreemptive=true")`. They now go only to the scheme, host and port of the endpoint URI, or to `authHost` (on any port) when it is set: the same scope as when the server asks for the credentials. A request that the `CamelHttpUri` or `CamelRestHttpUri` header sends to another scheme, host or port is sent without credentials, and a server that requires them answers `401 Unauthorized`. To call a host that is computed per message with the credentials, put the URL in the endpoint with `toD`, such as `toD("https://${header.host}/orders?authUsername={{user}}&authPassword=RAW({{password}})&authenticationPreemptive=true")`, or set `authHost` to the host that should receive them.
+With `authenticationPreemptive=true`, the Basic credentials or the Bearer token of the endpoint were also sent with the first request to a host that the `CamelHttpUri` header names, as in `setHeader("CamelHttpUri", constant("http://newhost"))` before `to("http://oldhost?authUsername=...&authPassword=...&authenticationPreemptive=true")`. They now go only to the scheme, host and port of the endpoint URI, or to `authHost` (on any port) when it is set: the same scope as when the server asks for the credentials. A request that the `CamelHttpUri` or `CamelRestHttpUri` header sends to another scheme, host or port is sent without credentials, and a server that requires them answers `401 Unauthorized`. To call a host that is computed per message with the credentials, put the URL in the endpoint with `toD`, such as `toD("https://${header.host}/orders?authUsername={{user}}&authPassword=RAW({{password}})&authenticationPreemptive=true")`, or set `authHost` to the host that should receive them.
 
 ### camel-http - authMethod=Bearer and authMethod=NTLM are applied
 
@@ -246,7 +246,7 @@ Breaking
 
 With `outputClass`, the `jdbc` and `spring-jdbc` producers now set the value of each column on the bean as the JDBC driver returns it, converted to the type of the property, with every `outputType`. Before, the row was bound onto the bean like endpoint options. A text value with `{{` `}}` or a value that starts with `#` was resolved as a property placeholder or a bean reference: for example, `#bean:name` or `#name` was replaced by the bean of that name in the registry, and a value with a placeholder of a property that does not exist failed the exchange. A route that needs such a value resolved does it after the `jdbc` endpoint, for example in a processor.
 
-A column whose name contains a dot, such as `address.street`, is no longer set on a nested bean (`getAddress().setStreet(…​)`) of the `outputClass`: the column name must match a property of the bean itself, and a dotted name now fails the exchange with `Cannot map all properties`. Use a column alias without a dot, or map the row onto the nested bean after the `jdbc` endpoint, for example in a processor. With the default `beanRowMapper`, which lower-cases every letter that does not follow a `_` or `-`, the alias `address_street` sets the property `addressStreet` (`SELECT street AS address_street …​`).
+A column whose name contains a dot, such as `address.street`, is no longer set on a nested bean (`getAddress().setStreet(...)`) of the `outputClass`: the column name must match a property of the bean itself, and a dotted name now fails the exchange with `Cannot map all properties`. Use a column alias without a dot, or map the row onto the nested bean after the `jdbc` endpoint, for example in a processor. With the default `beanRowMapper`, which lower-cases every letter that does not follow a `_` or `-`, the alias `address_street` sets the property `addressStreet` (`SELECT street AS address_street ...`).
 
 An `outputClass` that is a `Map` type, such as `java.util.LinkedHashMap`, no longer gets the columns as entries, and the exchange fails with `Cannot map all properties`. Leave `outputClass` out to get each row as a `Map` of the column names (with `outputType=SelectOne`, a row with a single column gives the value of that column).
 
@@ -450,7 +450,7 @@ A consumer, or a WebSocket producer, with an `https` or `wss` URI now fails to s
 
 A handler bean of the `handlers` option can now be shared by several endpoints, for example with `restConfiguration().endpointProperty("handlers", "#myHandler")`: each request continues with the handlers, options and route of the endpoint it was sent to. Before, the endpoint that started last set the next handler of the bean, so the requests to the other endpoints that use the bean continued with the handlers, options and route of that endpoint. A handler bean now always gets an internal handler as its next handler, which continues with the chain of the endpoint of the request; a bean that keeps the next handler should call it as before.
 
-The rest-dsl consumers now apply the `headerFilterStrategy` and `transferException` options of the endpoint, for example set with `restConfiguration().endpointProperty(…​)`. Before, only `muteException` was applied, and the default header filter strategy and `transferException=false` were used.
+The rest-dsl consumers now apply the `headerFilterStrategy` and `transferException` options of the endpoint, for example set with `restConfiguration().endpointProperty(...)`. Before, only `muteException` was applied, and the default header filter strategy and `transferException=false` were used.
 
 ### camel-vertx-http - basic and bearer credentials are only sent to the scheme, host and port of the endpoint
 
@@ -548,7 +548,7 @@ What still works as before:
     
 -   Property placeholders (`{{...}}`) in the uri computed per message are still resolved by `recipientList`, `routingSlip` and `dynamicRouter`. For `toD`, `enrich`, `wireTap` and `pollEnrich`, see _camel-core - RAW() option values of a dynamic endpoint computed from the message are literal text_ and _camel-core - property placeholders in a toD, enrich, wireTap or pollEnrich uri computed from the message_.
     
--   An endpoint in a static `to(…​)`, or configured on the component, binds `#class:`, `#property:` and placeholders as before.
+-   An endpoint in a static `to(...)`, or configured on the component, binds `#class:`, `#property:` and placeholders as before.
     
 
 ### camel-core - pollEnrich: the body is null after a timeout also for a message that creates its body on demand
@@ -580,7 +580,7 @@ To have a placeholder resolved, keep it in the uri written in the route rather t
 
 Breaking
 
-A `RAW(…​)` option value of an endpoint whose uri is computed from the current message at runtime (`toD`, `enrich`, `wireTap`, `pollEnrich`, `recipientList`, `routingSlip` and `dynamicRouter`) is still unwrapped, but its content is now taken as literal text: a `$simple{...}` in it is no longer evaluated. Endpoints written in the route, such as `to("ftp:joe@myftpserver.com?password=RAW($simple{env:MY_FTP_PASSWORD})")`, are unchanged. As the whole uri of `toD` is computed per message, this also applies to a `RAW($simple{env:MY_PASSWORD})` written in the `toD` uri itself; use a property placeholder instead, such as `toD("ftp:joe@${header.host}?password=RAW({{env:MY_PASSWORD}})")`, which is resolved once when the route is created.
+A `RAW(...)` option value of an endpoint whose uri is computed from the current message at runtime (`toD`, `enrich`, `wireTap`, `pollEnrich`, `recipientList`, `routingSlip` and `dynamicRouter`) is still unwrapped, but its content is now taken as literal text: a `$simple{...}` in it is no longer evaluated. Endpoints written in the route, such as `to("ftp:joe@myftpserver.com?password=RAW($simple{env:MY_FTP_PASSWORD})")`, are unchanged. As the whole uri of `toD` is computed per message, this also applies to a `RAW($simple{env:MY_PASSWORD})` written in the `toD` uri itself; use a property placeholder instead, such as `toD("ftp:joe@${header.host}?password=RAW({{env:MY_PASSWORD}})")`, which is resolved once when the route is created.
 
 ### camel-core - XmlConverter SAX parser factory
 
@@ -607,7 +607,7 @@ The options `camel.server.jwtKeystorePassword`, `camel.management.jwtKeystorePas
 
 Behavior change
 
-When the call of an API component fails, such as one of fhir, box, google-drive or twilio, the error message now names the arguments of the call, as in `Error invoking resourceById with [password, resourceClass, serverUrl, stringId, username]: …​`, and no longer shows their values. The arguments hold the options of the endpoint, such as a password or a token, and the message data. The debug log of the call masks the values of the sensitive options.
+When the call of an API component fails, such as one of fhir, box, google-drive or twilio, the error message now names the arguments of the call, as in `Error invoking resourceById with [password, resourceClass, serverUrl, stringId, username]: ...`, and no longer shows their values. The arguments hold the options of the endpoint, such as a password or a token, and the message data. The debug log of the call masks the values of the sensitive options.
 
 ### camel-as2 - server/listen: signature and MIC over the message as received
 
@@ -1067,7 +1067,7 @@ The four remaining Exchange header constants of `SwiftConstants` have been renam
 
 The previous values were kept in 4.18.3 on the understanding that they were part of the Swift HTTP contract. They are not: the container producer passes the values to the openstack4j `CreateUpdateContainerOptions`, which builds the `X-Container-Meta-`, `X-Versions-Location`, `X-Container-Read` and `X-Container-Write` names of the Swift request itself. The request Camel sends to Swift is therefore unchanged by this rename.
 
-Routes that reference the constants symbolically (for example `setHeader(SwiftConstants.CONTAINER_READ, …​)`) continue to work without changes. Routes that set one of these headers by its literal string value (for example `setHeader("X-Container-Read", …​)` in an XML or YAML route) must be updated to the new value (`setHeader("CamelOpenstackSwiftContainerRead", …​)`); the previous names are no longer read.
+Routes that reference the constants symbolically (for example `setHeader(SwiftConstants.CONTAINER_READ, ...)`) continue to work without changes. Routes that set one of these headers by its literal string value (for example `setHeader("X-Container-Read", ...)` in an XML or YAML route) must be updated to the new value (`setHeader("CamelOpenstackSwiftContainerRead", ...)`); the previous names are no longer read.
 
 The generated Endpoint DSL header accessors on the Swift `HeaderNameBuilder` are renamed accordingly (`xContainerMeta()` → `openstackSwiftContainerMetadata()`, `xVersionsLocation()` → `openstackSwiftVersionsLocation()`, `xContainerRead()` → `openstackSwiftContainerRead()`, `xContainerWrite()` → `openstackSwiftContainerWrite()`).
 
@@ -1159,7 +1159,7 @@ The new `tlsTrustCertsFilePath` option sets a PEM file with the certificates of 
 
 Breaking
 
-After sending, the producer used to overwrite the message body with the `MessageId` returned by the broker, so every step after the `to("pulsar:…​")` saw a `MessageId` instead of the payload, and a route such as `.to("pulsar:a").to("pulsar:b")` published a Java-serialized `MessageId` to the second topic. That behaviour dates from the asynchronous send added in 3.20 (CAMEL-16030).
+After sending, the producer used to overwrite the message body with the `MessageId` returned by the broker, so every step after the `to("pulsar:...")` saw a `MessageId` instead of the payload, and a route such as `.to("pulsar:a").to("pulsar:b")` published a Java-serialized `MessageId` to the second topic. That behaviour dates from the asynchronous send added in 3.20 (CAMEL-16030).
 
 The body is now left untouched, and the assigned id is reported on the new `CamelPulsarProducerMessageId` header instead.
 
@@ -1189,11 +1189,11 @@ To upgrade without draining, set the new `codec` option to `new org.redisson.cod
 
 Breaking
 
-The `ShiroSecurityPolicy` constructors that load configuration from an INI file or object no longer set the resulting `SecurityManager` as Shiro’s global security manager via `SecurityUtils.setSecurityManager(…​)`. `ShiroSecurityProcessor` now creates and authenticates the caller identity (principal) using the route policy’s `SecurityManager` directly. Applications configuring multiple `ShiroSecurityPolicy` instances in the same JVM now have their realms evaluated independently per policy.
+The `ShiroSecurityPolicy` constructors that load configuration from an INI file or object no longer set the resulting `SecurityManager` as Shiro’s global security manager via `SecurityUtils.setSecurityManager(...)`. `ShiroSecurityProcessor` now creates and authenticates the caller identity (principal) using the route policy’s `SecurityManager` directly. Applications configuring multiple `ShiroSecurityPolicy` instances in the same JVM now have their realms evaluated independently per policy.
 
 Code that accesses the ambient security context or calls `SecurityUtils.getSecurityManager()` outside the policy and previously relied on the policy constructor setting the global security manager will now receive `UnavailableSecurityManagerException`. Such applications should explicitly configure `SecurityUtils.setSecurityManager(policy.getSecurityManager())` at startup.
 
-Additionally: - A `ShiroSecurityPolicy` created with the no-arg constructor must be configured with `setSecurityManager(…​)`. - When `alwaysReauthenticate=true` (the default), no caller identity stays bound to the processing thread after the policy check completes.
+Additionally: - A `ShiroSecurityPolicy` created with the no-arg constructor must be configured with `setSecurityManager(...)`. - When `alwaysReauthenticate=true` (the default), no caller identity stays bound to the processing thread after the policy check completes.
 
 ### camel-smooks - allowExternalEntities applies to Smooks Source bodies and to a reader declared without a class
 
@@ -1203,7 +1203,7 @@ The Smooks component and `SmooksProcessor` now parse a message body that is alre
 
 A Smooks configuration whose `<reader>` declares no `class` only sets handlers, features or parameters of the default XML reader. The Smooks component, `SmooksProcessor` and the Smooks data format now apply `allowExternalEntities` to such a configuration as they do to a configuration without a `<reader>`, so the handlers and features of that reader no longer take part in parsing the XML unless `allowExternalEntities` is `true`. Configurations that declare a reader class, such as EDI, CSV, JSON, DFDL or a custom reader, are unchanged.
 
-A document with a document type declaration (`<!DOCTYPE …​>`) is now processed with these settings for every body type, `String`, `byte[]` and `InputStream` bodies included, which failed before: the entities of its internal subset are expanded, and the declaration itself is not passed on to Smooks.
+A document with a document type declaration (`<!DOCTYPE ...>`) is now processed with these settings for every body type, `String`, `byte[]` and `InputStream` bodies included, which failed before: the entities of its internal subset are expanded, and the declaration itself is not passed on to Smooks.
 
 Set `allowExternalEntities=true` on the endpoint or on the data format for documents that rely on external entities or an external DTD.
 
@@ -1327,7 +1327,7 @@ A WebSocket client that connected without satisfying the configured security pro
 
 Behavior change
 
-When configuring TLS through `SSLContextParameters` with a standalone `TrustManager` instance (via `TrustManagersParameters.setTrustManager(…​)`), Vert.x components now wrap and apply the configured `TrustManager`. Previously, only `TrustAllTrustManager.INSTANCE` and KeyStore-backed configurations were applied, and other standalone `TrustManager` instances were not set on the underlying Vert.x options.
+When configuring TLS through `SSLContextParameters` with a standalone `TrustManager` instance (via `TrustManagersParameters.setTrustManager(...)`), Vert.x components now wrap and apply the configured `TrustManager`. Previously, only `TrustAllTrustManager.INSTANCE` and KeyStore-backed configurations were applied, and other standalone `TrustManager` instances were not set on the underlying Vert.x options.
 
 When both a `TrustManager` and a keystore are configured on `TrustManagersParameters`, the `TrustManager` is now used, as with the other components that use `SSLContextParameters`; before, the keystore-based trust options were used.
 
@@ -1349,7 +1349,7 @@ All `vertx-websocket` consumers on the same host and port are served by one HTTP
 
 Breaking
 
-In webhook mode (`webhook:whatsapp:…​`), the `X-Hub-Signature-256` signature of every event that WhatsApp posts is now verified with the `webhookSecret` option (added in 4.18.3), the app secret from the Meta app dashboard. Before, the signature was only verified when `webhookSecret` was set. A webhook route without `webhookSecret` now fails to start. Set `webhookSecret` to the app secret, or set the new `webhookVerification` option to `false` to accept the events without verifying their signature, for example in development. An event without a valid signature is answered with HTTP 403 and does not reach the route. A client that posts events to the webhook endpoint directly, for example in a test, must sign them too.
+In webhook mode (`webhook:whatsapp:...`), the `X-Hub-Signature-256` signature of every event that WhatsApp posts is now verified with the `webhookSecret` option (added in 4.18.3), the app secret from the Meta app dashboard. Before, the signature was only verified when `webhookSecret` was set. A webhook route without `webhookSecret` now fails to start. Set `webhookSecret` to the app secret, or set the new `webhookVerification` option to `false` to accept the events without verifying their signature, for example in development. An event without a valid signature is answered with HTTP 403 and does not reach the route. A client that posts events to the webhook endpoint directly, for example in a test, must sign them too.
 
 An event that reaches the route is now answered with HTTP 200 and an empty body. Before, the reply carried the event back to the caller. The reply to the verification request (`GET`) is still the `hub.challenge`.
 
@@ -1373,7 +1373,7 @@ Breaking
 
 In addition, both the strategy and the `xslt-saxon` endpoint now parse a message body that is already a `javax.xml.transform.Source` still to be parsed, for example a `StreamSource` or the body after a `convertBodyTo(Source.class)`, with a reader that does not resolve references to external resources declared in the document. A `DOMSource`, a `StAXSource`, or a `Source` that already carries its own reader is left unchanged, and a declaration internal to the document is still applied. The other body types (`String`, `byte[]`, `InputStream`) are unaffected, as they already reach the transformer through Camel’s StAX/SAX conversion.
 
-On the `xslt-saxon` endpoint, `secureProcessing` now controls both: setting `secureProcessing=false` (for example so a Saxon PE/EE stylesheet can call Java extension functions) also restores the previous, unrestricted parsing of a `Source` body. `XsltSaxonAggregationStrategy` has no switch for the `Source` parsing: `setTransformerFactory(…​)` replaces the factory, but the strategy’s `XsltSaxonBuilder` keeps `secureProcessing=true`, so the body is still parsed with the restricted reader.
+On the `xslt-saxon` endpoint, `secureProcessing` now controls both: setting `secureProcessing=false` (for example so a Saxon PE/EE stylesheet can call Java extension functions) also restores the previous, unrestricted parsing of a `Source` body. `XsltSaxonAggregationStrategy` has no switch for the `Source` parsing: `setTransformerFactory(...)` replaces the factory, but the strategy’s `XsltSaxonBuilder` keeps `secureProcessing=true`, so the body is still parsed with the restricted reader.
 
 On 4.18.x the `xslt-saxon` endpoint factory configuration changes as well, as it did in 4.22.0: `secureProcessing` (default `true`) is now applied to the Saxon `TransformerFactory` also when no `saxonExtensionFunctions` are configured, including a factory set with the `transformerFactory` option, and a factory the endpoint creates itself now has `ACCESS_EXTERNAL_DTD` and `ACCESS_EXTERNAL_STYLESHEET` set to an empty string. A Saxon PE/EE stylesheet that calls Java extension functions now needs `secureProcessing=false`.
 
@@ -1385,7 +1385,7 @@ Behavior change
 
 Spring Boot and Quarkus catalogs now report the resolved Camel core version and read EIP/model schemas from that version’s catalog. Previously, they could combine the selected runtime’s component schemas with the running CLI or MCP server’s newer model schemas. A model absent from the selected catalog now remains absent. Runtime dependency coordinates still use the selected Spring Boot or Camel Quarkus version.
 
-Versioned Main catalogs also report the selected version: `DefaultCamelCatalog.getCatalogVersion()` now honors the installed version manager instead of always reporting the built-in version. When using `MavenVersionManager` from `camel-catalog-maven`, `getCatalogVersion()` returns `null` until `loadVersion(…​)` succeeds.
+Versioned Main catalogs also report the selected version: `DefaultCamelCatalog.getCatalogVersion()` now honors the installed version manager instead of always reporting the built-in version. When using `MavenVersionManager` from `camel-catalog-maven`, `getCatalogVersion()` returns `null` until `loadVersion(...)` succeeds.
 
 A Quarkus BOM must identify both `org.apache.camel:camel-catalog` and `org.apache.camel.quarkus:camel-quarkus-catalog`. If either version or the selected catalog cannot be resolved, catalog loading fails instead of returning the running server’s catalog.
 
@@ -1403,11 +1403,11 @@ Behavior change
 
 -   option names are matched ignoring dashes, so `access-key` is masked like `accessKey`
     
--   a `RAW(…​)` or `RAW{…​}` value is masked up to the bracket that ends it, also when the value contains that bracket
+-   a `RAW(...)` or `RAW{...}` value is masked up to the bracket that ends it, also when the value contains that bracket
     
 -   the userinfo password of every URI in a text is masked, not only the last one
     
--   the `Unknown parameters=[…​]` message of an endpoint that cannot be created masks the values of sensitive parameters
+-   the `Unknown parameters=[...]` message of an endpoint that cannot be created masks the values of sensitive parameters
     
 
 The keywords added with `camel.main.additionalSensitiveKeywords` (or `URISupport.addSanitizeKeywords()`) now apply to every matching parameter, not only the first one, and they are added to the keywords configured earlier instead of replacing them. The keywords apply to the whole JVM and cannot be removed.
@@ -1445,7 +1445,7 @@ from("direct:start")
     .to("aws2-s3://mybucket");
 ```
 
-A header that carries a literal `${…​}` string is now used as the object key verbatim instead of being evaluated.
+A header that carries a literal `${...}` string is now used as the object key verbatim instead of being evaluated.
 
 A configured `keyName` or `bucketName` whose Simple expression resolves to `null` now fails with an `IllegalArgumentException` at the producer, instead of passing a `null` key/bucket on to the AWS SDK.
 
@@ -1536,7 +1536,7 @@ Behavior change
 
 The `google-mail-stream` consumer always asked the Gmail API for the `FULL` message format, but the `raw` field is only populated for the `RAW` format, so `raw=true` produced a `null` body. The consumer now requests the format that matches the option.
 
-Because the Gmail API does not return the parsed `payload` for the `RAW` format, a route running with `raw=true` no longer receives the `CamelGoogleMailStreamSubject`, `…​From`, `…​To`, `…​Cc`, `…​Bcc` and `…​MessageId` headers — those values are part of the RFC 2822 content that is now in the body. `CamelGoogleMailStreamId`, `…​ThreadId` and `…​LabelIds` are still set. Routes that need the parsed headers should keep the default `raw=false`.
+Because the Gmail API does not return the parsed `payload` for the `RAW` format, a route running with `raw=true` no longer receives the `CamelGoogleMailStreamSubject`, `...From`, `...To`, `...Cc`, `...Bcc` and `...MessageId` headers — those values are part of the RFC 2822 content that is now in the body. `CamelGoogleMailStreamId`, `...ThreadId` and `...LabelIds` are still set. Routes that need the parsed headers should keep the default `raw=false`.
 
 ### camel-google-storage - symbolic links are resolved before the downloadFileName check
 
@@ -1618,7 +1618,7 @@ The Exchange header constants in `MustacheConstants` and `ChunkConstants` have b
 
 Both components read these headers only when `allowTemplateFromHeader=true`. Because the old names sat outside the `Camel` namespace, `DefaultHeaderFilterStrategy` did not strip them, so such a header arriving from an untrusted sender reached the producer; with the `Camel` prefix the headers are now filtered at the component boundary, so the template or resource can only come from the route. For that reason the old names should not simply be restored.
 
-Routes that reference the constants (for example `setHeader(MustacheConstants.MUSTACHE_TEMPLATE, …​)`) are unaffected. Routes that set the header by its literal string name, or that use `allowTemplateFromHeader=true` with the old header names, must switch to the new `Camel`\-prefixed names.
+Routes that reference the constants (for example `setHeader(MustacheConstants.MUSTACHE_TEMPLATE, ...)`) are unaffected. Routes that set the header by its literal string name, or that use `allowTemplateFromHeader=true` with the old header names, must switch to the new `Camel`\-prefixed names.
 
 ### camel-oauth - the post login url is confined to the configured redirect uri origin
 
@@ -1638,7 +1638,7 @@ Exchanges created inside a saga, including copies made by EIPs such as Wire Tap,
 
 Behavior change
 
-`fileNameExtWhitelist` accepts file name extensions, but ``camel-servlet’s `AttachmentHttpBinding`` checked it against `Part.getName()`, which is the multipart **field** name rather than the submitted file name. A field named `file` carries no extension, so the check found nothing to compare and every upload was accepted. The option is now checked against `Part.getSubmittedFileName()`, which is what `camel-platform-http-vertx` already does.
+`fileNameExtWhitelist` accepts file name extensions, but ``camel-servlet's `AttachmentHttpBinding`` checked it against `Part.getName()`, which is the multipart **field** name rather than the submitted file name. A field named `file` carries no extension, so the check found nothing to compare and every upload was accepted. The option is now checked against `Part.getSubmittedFileName()`, which is what `camel-platform-http-vertx` already does.
 
 A `camel-servlet` consumer that sets `fileNameExtWhitelist` together with `attachmentMultipartBinding=true` therefore starts rejecting uploads whose file extension is not listed, which is what the option always advertised. Uploads with no file name, such as plain form fields, are unaffected, and a route that does not set the option is unaffected. Review the configured extension list before upgrading.
 
@@ -1650,7 +1650,7 @@ The `camel-jetty` binding also stored the attachment under the multipart field n
 
 Breaking
 
-The Smooks data format and the Smooks component now parse XML input with a reader that does not resolve external general or parameter entities, aligning camel-smooks with the XML parser configuration already applied by the other Camel XML components. When a Smooks configuration parses XML with the default reader, an untrusted body can no longer pull in external entities (for example `<!ENTITY x SYSTEM "file:///…​">` or an `http://` reference).
+The Smooks data format and the Smooks component now parse XML input with a reader that does not resolve external general or parameter entities, aligning camel-smooks with the XML parser configuration already applied by the other Camel XML components. When a Smooks configuration parses XML with the default reader, an untrusted body can no longer pull in external entities (for example `<!ENTITY x SYSTEM "file:///...">` or an `http://` reference).
 
 This only affects configurations that use the default XML reader. Configurations that declare their own reader — EDI, CSV, JSON, DFDL, or a custom reader — are unchanged, and marshalling is unchanged. Documents carrying an internal DTD subset still parse.
 
@@ -1730,7 +1730,7 @@ The Exchange header constants in `WebsocketConstants` have been renamed to follo
 | `WebsocketConstants.EVENT_TYPE` | `websocket.eventType` | `CamelAtmosphereWebsocketEventType` |
 | `WebsocketConstants.ERROR_TYPE` | `websocket.errorType` | `CamelAtmosphereWebsocketErrorType` |
 
-Routes that reference the constant symbolically (for example `setHeader(WebsocketConstants.CONNECTION_KEY, …​)`) continue to work without changes. Routes that set the header by its literal string value must be updated to use the new value.
+Routes that reference the constant symbolically (for example `setHeader(WebsocketConstants.CONNECTION_KEY, ...)`) continue to work without changes. Routes that set the header by its literal string value must be updated to use the new value.
 
 ### camel-azure-eventhubs - producer now filters Camel-internal headers
 
@@ -1883,7 +1883,7 @@ Two Exchange header constants in `ArangoDbConstants` that were not in the `Camel
 
 The remaining constants (`MULTI_UPDATE`, `MULTI_INSERT`, `MULTI_DELETE`, `AQL_QUERY`, `AQL_QUERY_BIND_PARAMETERS`, `AQL_QUERY_OPTIONS`) were already `Camel`\-prefixed and are unchanged.
 
-Routes that reference the constants symbolically (for example `setHeader(ArangoDbConstants.ARANGO_KEY, …​)`) continue to work without changes. Routes that set the header by its literal string value (for example `setHeader("key", …​)`) must be updated to use the new value (`setHeader("CamelArangoDbKey", …​)`).
+Routes that reference the constants symbolically (for example `setHeader(ArangoDbConstants.ARANGO_KEY, ...)`) continue to work without changes. Routes that set the header by its literal string value (for example `setHeader("key", ...)`) must be updated to use the new value (`setHeader("CamelArangoDbKey", ...)`).
 
 As a consequence, the generated Endpoint DSL header accessors on `ArangoDbHeaderNameBuilder` have been renamed: `key()` → `arangoDbKey()` and `resultClassType()` → `arangoDbResultClassType()`.
 
@@ -1972,7 +1972,7 @@ The Exchange header constants in `CxfConstants` (module `camel-cxf-common`, shar
 | `CxfConstants.OPERATION_NAME` | `operationName` | `CamelCxfOperationName` |
 | `CxfConstants.OPERATION_NAMESPACE` | `operationNamespace` | `CamelCxfOperationNamespace` |
 
-Routes that reference the constant symbolically (for example `setHeader(CxfConstants.OPERATION_NAME, …​)`) continue to work without changes. Routes that set the header by its literal string value (for example `setHeader("operationName", …​)`) must be updated to use the new value (`setHeader("CamelCxfOperationName", …​)`).
+Routes that reference the constant symbolically (for example `setHeader(CxfConstants.OPERATION_NAME, ...)`) continue to work without changes. Routes that set the header by its literal string value (for example `setHeader("operationName", ...)`) must be updated to use the new value (`setHeader("CamelCxfOperationName", ...)`).
 
 In particular, the documented `cxfrs` `SimpleConsumer` dispatch idiom that routes on the operation name by its literal header name must be updated:
 
@@ -2053,7 +2053,7 @@ The Exchange header constants in `DnsConstants` have been renamed to follow the 
 | `DnsConstants.DNS_TYPE` | `dns.type` | `CamelDnsType` |
 | `DnsConstants.TERM` | `term` | `CamelDnsTerm` |
 
-Routes that reference the constant symbolically (for example `setHeader(DnsConstants.DNS_SERVER, …​)`) continue to work without changes. Routes that set the header by its literal string value (for example `setHeader("dns.server", …​)` or `setHeader("term", …​)`) must be updated to use the new value:
+Routes that reference the constant symbolically (for example `setHeader(DnsConstants.DNS_SERVER, ...)`) continue to work without changes. Routes that set the header by its literal string value (for example `setHeader("dns.server", ...)` or `setHeader("term", ...)`) must be updated to use the new value:
 
 _Java-only: updating DNS header literal string values_
 
@@ -2116,7 +2116,7 @@ The Exchange header constants in `ElasticsearchConstants` and `OpensearchConstan
 
 `ElasticsearchConstants.PROPERTY_SCROLL_ES_QUERY_COUNT` and `OpensearchConstants.PROPERTY_SCROLL_OPENSEARCH_QUERY_COUNT` were already `Camel`\-prefixed (`CamelElasticsearchScrollQueryCount` / `CamelOpenSearchScrollQueryCount`) and are unchanged.
 
-Routes that reference the constants symbolically (for example `setHeader(ElasticsearchConstants.PARAM_INDEX_NAME, …​)`) continue to work without changes. Routes that set the header by its literal string value (for example `setHeader("indexName", …​)`) must be updated to use the new value (`setHeader("CamelElasticsearchIndexName", …​)`).
+Routes that reference the constants symbolically (for example `setHeader(ElasticsearchConstants.PARAM_INDEX_NAME, ...)`) continue to work without changes. Routes that set the header by its literal string value (for example `setHeader("indexName", ...)`) must be updated to use the new value (`setHeader("CamelElasticsearchIndexName", ...)`).
 
 The generated Endpoint DSL header accessors on `ElasticsearchHeaderNameBuilder` and `OpensearchHeaderNameBuilder` have been renamed accordingly (`operation()` → `elasticsearchOperation()` / `opensearchOperation()`, `indexId()` → `elasticsearchIndexId()` / `opensearchIndexId()`, etc.).
 
@@ -2135,7 +2135,7 @@ The Exchange header constants in `ElasticSearchRestClientConstant` have been ren
 | `ElasticSearchRestClientConstant.INDEX_NAME` | `INDEX_NAME` | `CamelElasticsearchIndexName` |
 | `ElasticSearchRestClientConstant.OPERATION` | `OPERATION` | `CamelElasticsearchOperation` |
 
-Routes that reference the constant symbolically (for example `setHeader(ElasticSearchRestClientConstant.SEARCH_QUERY, …​)`) continue to work without changes. Routes that set the header by its literal string value (for example `setHeader("SEARCH_QUERY", …​)`) must be updated to use the new value (`setHeader("CamelElasticsearchSearchQuery", …​)`).
+Routes that reference the constant symbolically (for example `setHeader(ElasticSearchRestClientConstant.SEARCH_QUERY, ...)`) continue to work without changes. Routes that set the header by its literal string value (for example `setHeader("SEARCH_QUERY", ...)`) must be updated to use the new value (`setHeader("CamelElasticsearchSearchQuery", ...)`).
 
 ### camel-ftp, camel-mina-sftp, camel-azure-files, camel-smb - the local work file stays within localWorkDirectory
 
@@ -2159,7 +2159,7 @@ The producer-side Exchange header constants in `GitHub2Constants` have been rena
 
 The consumer-side constants (`GITHUB_COMMIT_AUTHOR`, `GITHUB_COMMIT_COMMITTER`, `GITHUB_COMMIT_SHA`, `GITHUB_COMMIT_URL`, `GITHUB_EVENT_PAYLOAD`) were already `Camel`\-prefixed (`CamelGitHubCommitAuthor`, etc.) and are unchanged, as is the `GITHUB_CLIENT` registry-lookup key (`github2Client`).
 
-Routes that reference the constants symbolically (for example `setHeader(GitHub2Constants.GITHUB_PULLREQUEST, …​)`) continue to work without changes. Routes that set the header by its literal string value (for example `setHeader("GitHubPullRequest", …​)`) must be updated to use the new value (`setHeader("CamelGitHubPullRequest", …​)`).
+Routes that reference the constants symbolically (for example `setHeader(GitHub2Constants.GITHUB_PULLREQUEST, ...)`) continue to work without changes. Routes that set the header by its literal string value (for example `setHeader("GitHubPullRequest", ...)`) must be updated to use the new value (`setHeader("CamelGitHubPullRequest", ...)`).
 
 As a consequence, the generated Endpoint DSL header accessor `gitHubPullRequestHeadCommitSHA()` on `GitHub2HeaderNameBuilder` has been renamed to `gitHubPullRequestHeadCommitSha()`. The remaining accessors (`gitHubPullRequest()`, `gitHubInResponseTo()`, `gitHubIssueTitle()`) keep their names but now return the new `Camel`\-prefixed values.
 
@@ -2184,7 +2184,7 @@ The Exchange header constants in `GoogleCloudFunctionsConstants` and `GoogleSecr
 
 The `GoogleSecretManagerConstants.SECRET_ID`, `VERSION_ID` and `REPLICATION` constants were already `Camel`\-prefixed and are unchanged.
 
-Routes that reference the constants symbolically (for example `setHeader(GoogleCloudFunctionsConstants.OPERATION, …​)`) continue to work without changes. Routes that set the header by its literal string value (for example `setHeader("GoogleCloudFunctionsOperation", …​)`) must be updated to use the new value (`setHeader("CamelGoogleCloudFunctionsOperation", …​)`).
+Routes that reference the constants symbolically (for example `setHeader(GoogleCloudFunctionsConstants.OPERATION, ...)`) continue to work without changes. Routes that set the header by its literal string value (for example `setHeader("GoogleCloudFunctionsOperation", ...)`) must be updated to use the new value (`setHeader("CamelGoogleCloudFunctionsOperation", ...)`).
 
 The generated Endpoint DSL header accessor names are unchanged (for example `googleCloudFunctionsOperation()`), since the `Camel` prefix is stripped when deriving the accessor name; the accessors now return the new `Camel`\-prefixed values.
 
@@ -2236,7 +2236,7 @@ The Exchange header constants in `IrcConstants` have been renamed to follow the 
 | `IrcConstants.IRC_NUM` | `irc.num` | `CamelIrcNum` |
 | `IrcConstants.IRC_VALUE` | `irc.value` | `CamelIrcValue` |
 
-Routes that reference the constant symbolically (for example `header(IrcConstants.IRC_SEND_TO)` or `setHeader(IrcConstants.IRC_TARGET, …​)`) continue to work without changes. Routes that set or read the header by its literal string value (for example `setHeader("irc.sendTo", …​)`) must be updated to use the new value:
+Routes that reference the constant symbolically (for example `header(IrcConstants.IRC_SEND_TO)` or `setHeader(IrcConstants.IRC_TARGET, ...)`) continue to work without changes. Routes that set or read the header by its literal string value (for example `setHeader("irc.sendTo", ...)`) must be updated to use the new value:
 
 _Java-only: updating IRC header literal string values_
 
@@ -2288,7 +2288,7 @@ The Exchange header constants in `JGroupsConstants` have been renamed to follow 
 | `JGroupsConstants.HEADER_JGROUPS_SRC` | `JGROUPS_SRC` | `CamelJGroupsSrc` |
 | `JGroupsConstants.HEADER_JGROUPS_ORIGINAL_MESSAGE` | `JGROUPS_ORIGINAL_MESSAGE` | `CamelJGroupsOriginalMessage` |
 
-This is a breaking change for routes that read or write these headers by their literal string value. Routes that reference the constant symbolically (for example `setHeader(JGroupsConstants.HEADER_JGROUPS_DEST, …​)`) continue to work without changes. Routes that set the header by its literal string value (for example `setHeader("JGROUPS_DEST", …​)`) must be updated to use the new value (`setHeader("CamelJGroupsDest", …​)`).
+This is a breaking change for routes that read or write these headers by their literal string value. Routes that reference the constant symbolically (for example `setHeader(JGroupsConstants.HEADER_JGROUPS_DEST, ...)`) continue to work without changes. Routes that set the header by its literal string value (for example `setHeader("JGROUPS_DEST", ...)`) must be updated to use the new value (`setHeader("CamelJGroupsDest", ...)`).
 
 ### camel-jgroups-raft - header names renamed
 
@@ -2312,7 +2312,7 @@ The Exchange header constants in `JGroupsRaftConstants` have been renamed to fol
 | `JGroupsRaftConstants.HEADER_JGROUPSRAFT_SET_TIMEOUT` | `JGROUPSRAFT_SET_TIMEOUT` | `CamelJGroupsRaftSetTimeout` |
 | `JGroupsRaftConstants.HEADER_JGROUPSRAFT_SET_TIMEUNIT` | `JGROUPSRAFT_SET_TIMEUNIT` | `CamelJGroupsRaftSetTimeUnit` |
 
-Routes that reference the constant symbolically (for example `setHeader(JGroupsRaftConstants.HEADER_JGROUPSRAFT_SET_TIMEOUT, …​)`) continue to work without changes. Routes that set the header by its literal string value (for example `setHeader("JGROUPSRAFT_SET_TIMEOUT", …​)`) must be updated to use the new value (`setHeader("CamelJGroupsRaftSetTimeout", …​)`).
+Routes that reference the constant symbolically (for example `setHeader(JGroupsRaftConstants.HEADER_JGROUPSRAFT_SET_TIMEOUT, ...)`) continue to work without changes. Routes that set the header by its literal string value (for example `setHeader("JGROUPSRAFT_SET_TIMEOUT", ...)`) must be updated to use the new value (`setHeader("CamelJGroupsRaftSetTimeout", ...)`).
 
 ### camel-jira - header names renamed
 
@@ -2344,7 +2344,7 @@ The Exchange header constants in `JiraConstants` have been renamed to follow the
 | `JiraConstants.LINK_TYPE` | `linkType` | `CamelJiraLinkType` |
 | `JiraConstants.MINUTES_SPENT` | `minutesSpent` | `CamelJiraMinutesSpent` |
 
-Routes that reference the constants symbolically (for example `setHeader(JiraConstants.ISSUE_KEY, …​)`) continue to work without changes. Routes that set the header by its literal string value (for example `setHeader("IssueKey", …​)`) must be updated to use the new value (`setHeader("CamelJiraIssueKey", …​)`).
+Routes that reference the constants symbolically (for example `setHeader(JiraConstants.ISSUE_KEY, ...)`) continue to work without changes. Routes that set the header by its literal string value (for example `setHeader("IssueKey", ...)`) must be updated to use the new value (`setHeader("CamelJiraIssueKey", ...)`).
 
 As a consequence, the generated Endpoint DSL header accessors on `JiraHeaderNameBuilder` have been renamed accordingly:
 
@@ -2430,7 +2430,7 @@ The two Exchange header constants in `Jt400Constants` that were not in the `Came
 
 `Jt400Constants.KEY` is the data-queue key used for keyed-data-queue read and write operations. The remaining constants (`MESSAGE`, `MESSAGE_ID`, `MESSAGE_FILE`, `MESSAGE_TYPE`, `MESSAGE_SEVERITY`, `MESSAGE_DFT_RPY`, `MESSAGE_REPLYTO_KEY`) were already `Camel`\-prefixed and are unchanged.
 
-Routes that reference the constants symbolically (for example `setHeader(Jt400Constants.KEY, …​)`) continue to work without changes. Routes that set the header by its literal string value (for example `setHeader("KEY", …​)`) must be updated to use the new value (`setHeader("CamelJt400Key", …​)`).
+Routes that reference the constants symbolically (for example `setHeader(Jt400Constants.KEY, ...)`) continue to work without changes. Routes that set the header by its literal string value (for example `setHeader("KEY", ...)`) must be updated to use the new value (`setHeader("CamelJt400Key", ...)`).
 
 As a consequence, the generated Endpoint DSL header accessors on `Jt400HeaderNameBuilder` have been renamed: `kEY()` → `jt400Key()` and `senderInformation()` → `jt400SenderInformation()`.
 
@@ -2458,7 +2458,7 @@ The Exchange header constants in `KafkaConstants` used header values in the lowe
 
 `KafkaConstants.MANUAL_COMMIT` was already `Camel`\-prefixed (`CamelKafkaManualCommit`) and is unchanged.
 
-Routes that reference the constants symbolically (for example `setHeader(KafkaConstants.OVERRIDE_TOPIC, …​)`) continue to work without changes. Routes that set or read the headers by their literal string values (for example `setHeader("kafka.OVERRIDE_TOPIC", …​)` or Simple expressions such as `${headers[kafka.TOPIC]}`) must be updated to use the new values:
+Routes that reference the constants symbolically (for example `setHeader(KafkaConstants.OVERRIDE_TOPIC, ...)`) continue to work without changes. Routes that set or read the headers by their literal string values (for example `setHeader("kafka.OVERRIDE_TOPIC", ...)` or Simple expressions such as `${headers[kafka.TOPIC]}`) must be updated to use the new values:
 
 _Java-only: updating Kafka header literal string values_
 
@@ -2561,7 +2561,7 @@ The standard RFC 5322 message header constants (`MAIL_SUBJECT` = `Subject`, `MAI
 
 The equally-named `copyTo` and `moveTo` **endpoint URI options** on the mail consumer are also unchanged; only the Exchange header values are affected.
 
-Routes that reference the constants symbolically (for example `setHeader(MailConstants.MAIL_DELETE, …​)`) continue to work without changes. Routes that set the header by its literal string value (for example `setHeader("delete", true)`) must be updated to use the new value (`setHeader("CamelMailDelete", true)`).
+Routes that reference the constants symbolically (for example `setHeader(MailConstants.MAIL_DELETE, ...)`) continue to work without changes. Routes that set the header by its literal string value (for example `setHeader("delete", true)`) must be updated to use the new value (`setHeader("CamelMailDelete", true)`).
 
 As a consequence, the generated Endpoint DSL header accessors on `MailHeaderNameBuilder` have been renamed: `copyTo()` → `mailCopyTo()`, `moveTo()` → `mailMoveTo()`, and `delete()` → `mailDelete()`.
 
@@ -2578,7 +2578,7 @@ The `MiloConstants.HEADER_AWAIT` constant, which controls whether milo-client wr
 
 `MiloConstants.HEADER_NODE_IDS` was already `Camel`\-prefixed (`CamelMiloNodeIds`) and is unchanged.
 
-Routes that reference the constant symbolically (for example `setHeader(MiloConstants.HEADER_AWAIT, …​)`) continue to work without changes. Routes that set the header by its literal string value (for example `setHeader("await", …​)`) must be updated to use the new value (`setHeader("CamelMiloAwait", …​)`).
+Routes that reference the constant symbolically (for example `setHeader(MiloConstants.HEADER_AWAIT, ...)`) continue to work without changes. Routes that set the header by its literal string value (for example `setHeader("await", ...)`) must be updated to use the new value (`setHeader("CamelMiloAwait", ...)`).
 
 As a consequence, the generated Endpoint DSL header accessor `await()` on `MiloClientHeaderNameBuilder` has been renamed to `miloAwait()`.
 
@@ -2773,7 +2773,7 @@ Swift (`SwiftConstants`):
 > **Note**
 > These four constants have since been renamed to follow the Camel naming convention, in 4.18.6, 4.22.3 and 4.24.0 (CAMEL-25895). They are Exchange header keys only: openstack4j builds the `X-Container-*` wire headers itself from `CreateUpdateContainerOptions`, so the Camel header name never reaches Swift.
 
-Routes that reference the constants symbolically (for example `setHeader(OpenstackConstants.OPERATION, …​)`) continue to work without changes. Routes that set the header by its literal string value (for example `setHeader("operation", …​)`) must be updated to use the new value (`setHeader("CamelOpenstackOperation", …​)`).
+Routes that reference the constants symbolically (for example `setHeader(OpenstackConstants.OPERATION, ...)`) continue to work without changes. Routes that set the header by its literal string value (for example `setHeader("operation", ...)`) must be updated to use the new value (`setHeader("CamelOpenstackOperation", ...)`).
 
 The generated Endpoint DSL header accessors on each component’s `HeaderNameBuilder` are renamed accordingly (`operation()` → `openstackOperation()`, `password()` → `openstackKeystonePassword()`, `adminPassword()` → `openstackNovaAdminPassword()`, etc.).
 
@@ -2791,7 +2791,7 @@ The Exchange header constants in `PdfHeaderConstants` have been renamed to follo
 | `PdfHeaderConstants.DECRYPTION_MATERIAL_HEADER_NAME` | `decryption-material` | `CamelPdfDecryptionMaterial` |
 | `PdfHeaderConstants.FILES_TO_MERGE_HEADER_NAME` | `files-to-merge` | `CamelPdfFilesToMerge` |
 
-Routes that reference the constants symbolically (for example `setHeader(PdfHeaderConstants.PDF_DOCUMENT_HEADER_NAME, …​)`) continue to work without changes. Routes that set the header by its literal string value (for example `setHeader("pdf-document", …​)`) must be updated to use the new value (`setHeader("CamelPdfDocument", …​)`).
+Routes that reference the constants symbolically (for example `setHeader(PdfHeaderConstants.PDF_DOCUMENT_HEADER_NAME, ...)`) continue to work without changes. Routes that set the header by its literal string value (for example `setHeader("pdf-document", ...)`) must be updated to use the new value (`setHeader("CamelPdfDocument", ...)`).
 
 As a consequence, the generated Endpoint DSL header accessors on `PdfHeaderNameBuilder` have been renamed accordingly:
 
@@ -2818,7 +2818,7 @@ Breaking
 
 The Exchange header constants in `SalesforceEndpointConfig` have been renamed to follow the Camel naming convention used across the rest of the component catalog, so that they are governed by the default `HeaderFilterStrategy` (which only filters `Camel`/`camel`\-prefixed headers). The Java field names are unchanged; only the header string values have changed.
 
-These parameters are dual-use: they can be supplied either as endpoint options (for example `salesforce:query?sObjectQuery=…​`) or as message headers. **The endpoint option spelling is unchanged** — only the **header** name has changed.
+These parameters are dual-use: they can be supplied either as endpoint options (for example `salesforce:query?sObjectQuery=...`) or as message headers. **The endpoint option spelling is unchanged** — only the **header** name has changed.
 
   
 | Constant | Previous value | New value |
@@ -2863,7 +2863,7 @@ These parameters are dual-use: they can be supplied either as endpoint options (
 | `SalesforceEndpointConfig.RAW_QUERY_PARAMETERS` | `rawQueryParameters` | `CamelSalesforceRawQueryParameters` |
 | `SalesforceEndpointConfig.RAW_HTTP_HEADERS` | `rawHttpHeaders` | `CamelSalesforceRawHttpHeaders` |
 
-Routes that reference the constants symbolically (for example `setHeader(SalesforceEndpointConfig.SOBJECT_QUERY, …​)`) continue to work without changes. Routes that set the value as a **header** by its literal string (for example `setHeader("sObjectQuery", …​)`) must be updated to the new value (`setHeader("CamelSalesforceSObjectQuery", …​)`), or preferably switch to the symbolic constant. The `apexQueryParam.` header prefix is likewise renamed to `CamelSalesforceApexQueryParam.`, so a header such as `apexQueryParam.foo` must now be set as `CamelSalesforceApexQueryParam.foo`.
+Routes that reference the constants symbolically (for example `setHeader(SalesforceEndpointConfig.SOBJECT_QUERY, ...)`) continue to work without changes. Routes that set the value as a **header** by its literal string (for example `setHeader("sObjectQuery", ...)`) must be updated to the new value (`setHeader("CamelSalesforceSObjectQuery", ...)`), or preferably switch to the symbolic constant. The `apexQueryParam.` header prefix is likewise renamed to `CamelSalesforceApexQueryParam.`, so a header such as `apexQueryParam.foo` must now be set as `CamelSalesforceApexQueryParam.foo`.
 
 The configuration-only options that are never read from a message header — `apiVersion`, `format`, `rawPayload`, `defaultReplayId`, `fallBackReplayId`, `initialReplayIdMap`, `replayPreset`, `pubSubDeserializeType`, `pubSubPojoClass`, `notFoundBehaviour` and `fallbackToLatestReplayId` — are unchanged, as is the Approval API `approval` / `approval.<property>` mechanism (whose endpoint-option and header spellings are intentionally identical and bound to the `approval` endpoint parameter name).
 
@@ -2896,7 +2896,7 @@ The three Exchange header constants in `ShiroSecurityConstants` that drive Shiro
 
 These headers carry credentials and a serialized authentication token, so filtering them at transport boundaries by default is particularly important.
 
-Routes that reference the constants symbolically (for example `setHeader(ShiroSecurityConstants.SHIRO_SECURITY_USERNAME, …​)`) continue to work without changes. Routes that set the header by its literal string value (for example `setHeader("SHIRO_SECURITY_USERNAME", …​)`) must be updated to use the new value (`setHeader("CamelShiroSecurityUsername", …​)`).
+Routes that reference the constants symbolically (for example `setHeader(ShiroSecurityConstants.SHIRO_SECURITY_USERNAME, ...)`) continue to work without changes. Routes that set the header by its literal string value (for example `setHeader("SHIRO_SECURITY_USERNAME", ...)`) must be updated to use the new value (`setHeader("CamelShiroSecurityUsername", ...)`).
 
 Because the three header values are now in the `Camel*` namespace, transports that filter Camel-internal headers by default (JMS, CXF, HTTP, etc.) will strip the serialized Shiro authentication token before publishing. This is the intended behavior for untrusted producers. Trusted Shiro-over-transport routes that previously relied on the token surviving the boundary must opt those three headers back in via a custom `HeaderFilterStrategy`, for example:
 
@@ -2971,7 +2971,7 @@ The two Exchange header prefix constants in `SolrConstants` have been renamed to
 | `SolrConstants.HEADER_FIELD_PREFIX` | `SolrField.` | `CamelSolrField.` |
 | `SolrConstants.HEADER_PARAM_PREFIX` | `SolrParam.` | `CamelSolrParam.` |
 
-Routes that reference the constants symbolically (for example `setHeader(SolrConstants.HEADER_FIELD_PREFIX + "id", …​)`) continue to work without changes. Routes that set the headers by their literal string value (for example `setHeader("SolrField.id", …​)` or `setHeader("SolrParam.commit", …​)`) must be updated to use the new prefix (`CamelSolrField.id`, `CamelSolrParam.commit`).
+Routes that reference the constants symbolically (for example `setHeader(SolrConstants.HEADER_FIELD_PREFIX + "id", ...)`) continue to work without changes. Routes that set the headers by their literal string value (for example `setHeader("SolrField.id", ...)` or `setHeader("SolrParam.commit", ...)`) must be updated to use the new prefix (`CamelSolrField.id`, `CamelSolrParam.commit`).
 
 Because the renamed prefixes now begin with `Camel`, they are stripped by the standard transport `HeaderFilterStrategy` (`HttpHeaderFilterStrategy`, etc.) when crossing a transport boundary, by design — `Camel*` headers are framework-internal and are not propagated over the wire. Routes that bridge an external transport (HTTP, JMS, …​) into a `solr:` producer and want to drive Solr document fields or query parameters from a header supplied by the sender must therefore carry the value in a non-`Camel`\-prefixed application header and map it to the appropriate `CamelSolrField.*` / `CamelSolrParam.*` header in the route between the transport `from` and the `solr:` `to`.
 
@@ -2999,7 +2999,7 @@ The behaviour change applies at undertow’s transport boundary:
 -   Inbound (wire → exchange): if an undertow consumer receives a request whose wire-level headers include a name starting with `websocket.`, that header will no longer be mapped into the resulting Camel exchange.
     
 
-Note that the `HeaderFilterStrategy` only governs the transport boundary; it does not prevent cross-component header injection (for example, an `http → undertow` route where the HTTP consumer maps an attacker-supplied `websocket.connectionKey` header into the exchange and the undertow producer then reads it via `in.getHeader(…​)` to dispatch to a specific peer). For defence in depth at the trust boundary, route authors should explicitly strip these headers from untrusted inbound traffic, for example:
+Note that the `HeaderFilterStrategy` only governs the transport boundary; it does not prevent cross-component header injection (for example, an `http -> undertow` route where the HTTP consumer maps an attacker-supplied `websocket.connectionKey` header into the exchange and the undertow producer then reads it via `in.getHeader(...)` to dispatch to a specific peer). For defence in depth at the trust boundary, route authors should explicitly strip these headers from untrusted inbound traffic, for example:
 
 _Java-only: stripping websocket headers from untrusted inbound traffic_
 
@@ -3066,7 +3066,7 @@ The Exchange header constants in `Web3jConstants` have been renamed to follow th
 | `Web3jConstants.HEADER_OPERATION` | `operation` | `CamelWeb3jHeaderOperation` |
 | `Web3jConstants.ETH_HASHRATE` | `ETH_HASHRATE` | `CamelWeb3jEthHashrate` |
 
-Routes that reference the constants symbolically (for example `setHeader(Web3jConstants.FROM_ADDRESS, …​)`) continue to work without changes. Routes that set the header by its literal string value (for example `setHeader("FROM_ADDRESS", …​)`) must be updated to use the new value (`setHeader("CamelWeb3jFromAddress", …​)`).
+Routes that reference the constants symbolically (for example `setHeader(Web3jConstants.FROM_ADDRESS, ...)`) continue to work without changes. Routes that set the header by its literal string value (for example `setHeader("FROM_ADDRESS", ...)`) must be updated to use the new value (`setHeader("CamelWeb3jFromAddress", ...)`).
 
 The `Web3jConstants.ETH_HASHRATE` constant is dual-purpose: it is both the `CamelWeb3jOperation` value that dispatches the `ethHashrate` RPC and the header name read by the `ETH_SUBMIT_HASHRATE` operation. Routes that referenced the literal string `"ETH_HASHRATE"` (in either role) must be updated to `"CamelWeb3jEthHashrate"`. Routes using the symbolic constant reference are unaffected. The other producer-dispatch operation identifiers (`WEB3_CLIENT_VERSION`, `ETH_GAS_PRICE`, `ETH_SEND_TRANSACTION`, …​) keep their previous string values because they are operation enum values rather than Exchange header names.
 

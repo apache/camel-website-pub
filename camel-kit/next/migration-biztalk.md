@@ -67,8 +67,8 @@ MSMQ has no Camel equivalent. When it is found, the agent asks you to choose Act
 | ForEach | `split` EIP |
 | Parallel Actions | `multicast` with `parallelProcessing` |
 | Listen | `choice` with a timeout |
-| Call Orchestration | `to("direct:…​")` |
-| Start Orchestration | `wireTap` or `to("seda:…​")` |
+| Call Orchestration | `to("direct:...")` |
+| Start Orchestration | `wireTap` or `to("seda:...")` |
 | Scope, Catch, Throw, Terminate | `doTry`, `doCatch`, `throwException`, `stop` |
 | AtomicTransaction | `transacted` |
 | LongRunningTransaction, CompensationScope, Compensate | Saga EIP and its compensation |

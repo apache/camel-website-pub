@@ -459,7 +459,7 @@ Use it with `file:inbox?idempotent=true&idempotentRepository=#jpaStore`.
 
 ## A File in the Middle of a Route
 
-`to("file:…​")` only writes. To read a file while the route runs, use [Poll Enrich](../eips/pollEnrich-eip.md). The content of the file is then the body:
+`to("file:...")` only writes. To read a file while the route runs, use [Poll Enrich](../eips/pollEnrich-eip.md). The content of the file is then the body:
 
 **Java**
 

@@ -76,7 +76,7 @@ To write these bytes to the topic unchanged, configure the connector with:
 value.converter=org.apache.kafka.connect.converters.ByteArrayConverter
 ```
 
-The `StringConverter` used in the generated example configurations writes a `byte[]` value as a Java object reference (`[B@…​`). If you need the value as a string, for example for JSON produced by a Kamelet, convert it first with the `CamelTypeConverterTransform` SMT:
+The `StringConverter` used in the generated example configurations writes a `byte[]` value as a Java object reference (`[B@...`). If you need the value as a string, for example for JSON produced by a Kamelet, convert it first with the `CamelTypeConverterTransform` SMT:
 
 ```properties
 transforms=toString
@@ -137,7 +137,7 @@ References can be used in:
 
 -   the `camel.source.endpoint.*` and `camel.sink.endpoint.*` options of the component-based connectors, such as `camel-file-kafka-connector`, `camel-https-kafka-connector` or `camel-jdbc-kafka-connector`, and in the query parameters of `camel.source.url` and `camel.sink.url`;
     
--   the component options `camel.component.<scheme>.<option>`, for example `camel.component.jdbc.dataSource=#class:org.postgresql.ds.PGSimpleDataSource`, where `camel.component.jdbc.dataSource.url=…​` then sets a property of the new data source;
+-   the component options `camel.component.<scheme>.<option>`, for example `camel.component.jdbc.dataSource=#class:org.postgresql.ds.PGSimpleDataSource`, where `camel.component.jdbc.dataSource.url=...` then sets a property of the new data source;
     
 -   the bean definitions: `camel.beans.<name>` creates an object and registers it under `<name>`, and `camel.beans.<name>.<property>` sets one of its properties, with a plain value or with a reference. This is how `camel.beans.aggregate` sets the aggregation strategy.
     

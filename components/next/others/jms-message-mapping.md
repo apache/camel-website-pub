@@ -68,11 +68,11 @@ Headers become properties of the JMS message, with some rules:
 | A date, `BigDecimal` or `BigInteger` | It is sent as text |
 | Another value, such as a list or an object | It is **not** sent. You see it only with `DEBUG` logging |
 | A name with a dot or a hyphen, such as `order-id` | It is sent as `order_HYPHEN_id`, and a dot as `_DOT_`. A Camel receiver gets the right name back. Others do not |
-| `Camel…​` | It is not sent |
+| `Camel...` | It is not sent |
 | `JMSCorrelationID`, `JMSType` and `JMSReplyTo` | They are set on the message |
 | `JMSPriority`, `JMSExpiration` and `JMSDeliveryMode` | They are used only with `preserveMessageQos=true`, see [Priority, Expiry and Persistence](jms-sending.md#_quality_of_service) |
 | `JMSXGroupID` | It is sent, and keeps the [order](jms-consumer.md#_message_order_with_concurrent_consumers) of a group |
-| `JMS_IBM_…​` and others of a broker | They are sent, see [below](#_vendor_specific_properties) |
+| `JMS_IBM_...` and others of a broker | They are sent, see [below](#_vendor_specific_properties) |
 
 To change the names in another way, use `jmsKeyFormatStrategy`.
 

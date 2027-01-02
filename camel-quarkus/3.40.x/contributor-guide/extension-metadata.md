@@ -30,7 +30,7 @@ mvn -N cq:update-quarkus-metadata
 
 The data comes from the following sources:
 
--   `name`: comes from ``pom.xml’s `<name>``
+-   `name`: comes from ``pom.xml's `<name>``
     
 -   `description`: taken from [Camel Catalog](../../../manual/camel-catalog.md). If the given extension contains more than one component, language or data format, their descriptions are concatenated and a warning is issued in the log. The description is synced to the `<description>` of the runtime module’s `pom.xml`. To use a custom description instead, set `<cq.descriptionSync>false</cq.descriptionSync>` together with an explicit `<description>` in the runtime module’s `pom.xml`. See [Extension documentation](extension-documentation.md).
     

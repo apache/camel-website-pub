@@ -117,7 +117,7 @@ For a JSON text body, the producer also generates the `id` as a random UUID. The
 
 ### Event Validation and Caching
 
-The component supports a 3-level hierarchical validation model: `EventBus (N) → EventSources (N specific to that EventBus) → EventTypes (N specific to that EventSource)`
+The component supports a 3-level hierarchical validation model: `EventBus (N) -> EventSources (N specific to that EventBus) -> EventTypes (N specific to that EventSource)`
 
 **Cloud Validation with Cache (`validateEventSource` and `validateEventType`):**
 
@@ -195,13 +195,13 @@ Configures allowed sources and types for the default event bus (or wildcard `*`)
 source1 -> type1, type2; source2 -> type3
 ```
 
--   Uses `→` or `=` as the mapping operator between source and comma-separated event types.
+-   Uses `->` or `=` as the mapping operator between source and comma-separated event types.
     
 -   Multiple sources are separated with semicolons (`;`).
     
--   If event types are omitted (e.g. `source1; source2 → type3`), any event type is allowed for `source1`.
+-   If event types are omitted (e.g. `source1; source2 -> type3`), any event type is allowed for `source1`.
     
--   Sources containing scheme colons or port numbers (e.g. `[http://example.com:8080/events](http://example.com:8080/events)` or `urn:custom:source`) are supported without conflict because type mapping is performed exclusively via `→` and `=`.
+-   Sources containing scheme colons or port numbers (e.g. `[http://example.com:8080/events](http://example.com:8080/events)` or `urn:custom:source`) are supported without conflict because type mapping is performed exclusively via `->` and `=`.
     
 
 
@@ -217,7 +217,7 @@ Scopes allowed event sources and event types per specific event bus:
 bus1[source1 -> type1, type2; source2 -> type3] | bus2[source3 -> type4]
 ```
 
--   Each bus block is designated by `busName[…​]`.
+-   Each bus block is designated by `busName[...]`.
     
 -   Multiple bus blocks are separated by pipe (`|`).
     
@@ -231,7 +231,7 @@ bus1[source1 -> type1, type2; source2 -> type3] | bus2[source3 -> type4]
 
 
  |
-| **JSON String Configuration** | Defines hierarchical multi-bus or single-bus whitelists via JSON: \* **Multi-bus JSON structure**: Top-level keys are event bus names, mapping to child objects of `source → [types]`. \* **Single-bus JSON structure**: Flat object of `source → [types]` applied to the default bus. \* Types can be specified as a JSON array (`["type1", "type2"]`) or a comma-separated string (`"type1, type2"`). |
+| **JSON String Configuration** | Defines hierarchical multi-bus or single-bus whitelists via JSON: \* **Multi-bus JSON structure**: Top-level keys are event bus names, mapping to child objects of `source -> [types]`. \* **Single-bus JSON structure**: Flat object of `source -> [types]` applied to the default bus. \* Types can be specified as a JSON array (`["type1", "type2"]`) or a comma-separated string (`"type1, type2"`). |
 | **Java Objects** | 
 
 The `allowedEventSources` option takes text. Java objects work only in the `CamelAlibabaEventBridgeAllowedEventSources` header and exchange property:
@@ -259,7 +259,7 @@ When your route publishes to a single event bus (specified via `eventBusName` or
 acs:oss:cn-hangzhou:12345:my-bucket -> oss:ObjectCreated:PutObject, oss:ObjectCreated:PostObject; app.orders -> order:created:v1
 ```
 
-In the endpoint URI (using `RAW(…​)` to preserve special characters):
+In the endpoint URI (using `RAW(...)` to preserve special characters):
 
 ```text
 alibaba-eventbridge:putEvents?eventBusName=my-bus&allowedEventSources=RAW(acs:oss:cn-hangzhou:12345:my-bucket -> oss:ObjectCreated:PutObject, oss:ObjectCreated:PostObject; app.orders -> order:created:v1)&region=cn-hangzhou&endpoint=12345.eventbridge.cn-hangzhou.aliyuncs.com&accessKey=RAW(ak)&secretKey=RAW(sk)
@@ -277,15 +277,15 @@ orders-bus[acs:oss:cn-hangzhou:12345:orders -> oss:ObjectCreated:PutObject; app.
 
 **Multi-Bus DSL Grammar and Components:**
 
--   **Bus Scopes**: Each bus definition is enclosed in square brackets: `busName[…​]`.
+-   **Bus Scopes**: Each bus definition is enclosed in square brackets: `busName[...]`.
     
 -   **Bus Separator**: Pipe (`|`) separates multiple bus scope definitions.
     
 -   **Source Separator**: Semicolon (`;`) separates multiple sources within a bus scope.
     
--   **Event Type Mapping**: Arrow (`→`) or equals (`=`) maps a source to its allowed comma-separated event types. Sources containing colons (such as URI ports or URNs) are supported without conflict.
+-   **Event Type Mapping**: Arrow (`->`) or equals (`=`) maps a source to its allowed comma-separated event types. Sources containing colons (such as URI ports or URNs) are supported without conflict.
     
--   **Wildcard Fallback**: Use `*[…​]` to match any event bus not explicitly named.
+-   **Wildcard Fallback**: Use `*[...]` to match any event bus not explicitly named.
     
 -   **Omitted Types**: If event types are omitted for a source (e.g. `orders-bus[app.orders]`), any event type is permitted for that source.
     

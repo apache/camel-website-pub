@@ -98,7 +98,7 @@ camel.idempotency.kafka.client.ssl.truststore.location=/opt/kafka/secrets/trusts
 camel.idempotency.kafka.client.ssl.truststore.password=${file:/opt/kafka/secrets/idempotency.properties:truststore.password}
 ```
 
-Rather than writing passwords and JAAS configurations in clear in the connector configuration, keep them in a secret store and reference them, as the `${file:…​}` placeholders above do. Kafka Connect resolves these placeholders with a config provider, declared in the worker configuration, for example the file one:
+Rather than writing passwords and JAAS configurations in clear in the connector configuration, keep them in a secret store and reference them, as the `${file:...}` placeholders above do. Kafka Connect resolves these placeholders with a config provider, declared in the worker configuration, for example the file one:
 
 ```properties
 config.providers=file

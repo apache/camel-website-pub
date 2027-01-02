@@ -69,7 +69,7 @@ Removed the `Exchange.BEAN_METHOD_NAME` constant as it has been deprecated and a
 
 The default `HeaderFilterStrategy` has changed to be case-insensitive by default. This ensures that headers sent over transports will be filtered also if they use different cases such as `camelKey` and `CAMELKEY`, `camelkey` would all be considered the same key and filtered.
 
-The default `HeaderFilterStrategy` has also removed filtering of keys starting with the legacy Camel v1 syntax `org.apache.camel.`. Camel v2 onwards are using the `Camel…​` key standard.
+The default `HeaderFilterStrategy` has also removed filtering of keys starting with the legacy Camel v1 syntax `org.apache.camel.`. Camel v2 onwards are using the `Camel...` key standard.
 
 #### Propagating variables in EIPs in seda/kamelet components
 

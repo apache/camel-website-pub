@@ -88,7 +88,7 @@ The transformer factory that Camel creates denies access to external resources f
 
 ### Message bodies with a DOCTYPE
 
-A message body that Camel has to parse, such as a `String`, an `InputStream` or a file, is refused when it has a `<!DOCTYPE …​>` declaration. The transformation fails with an error that names the `disallow-doctype-decl` feature.
+A message body that Camel has to parse, such as a `String`, an `InputStream` or a file, is refused when it has a `<!DOCTYPE ...>` declaration. The transformation fails with an error that names the `disallow-doctype-decl` feature.
 
 If your application only gets trusted documents, set this system property when you start it. It applies to the SAX parser that Camel uses to convert message bodies, and external entities are still not read:
 
@@ -102,7 +102,7 @@ To accept a `DOCTYPE` in a single route only, set the message body to a `javax.x
 
 The transformer factory that Camel creates turns on `FEATURE_SECURE_PROCESSING`. It also sets `ACCESS_EXTERNAL_DTD` and `ACCESS_EXTERNAL_STYLESHEET` to the empty value, which denies all external access.
 
-With the JDK processor, secure processing turns off extension functions. A stylesheet that calls Java, such as `math:abs(-3)` with `xmlns:math="http://xml.apache.org/xalan/java/java.lang.Math"`, then fails with `Use of the extension function …​ is not allowed when the secure processing feature is set to true`. JDK 25 turns extension functions off by default as well, with `jdk.xml.enableExtensionFunctions=false` in its `conf/jaxp.properties`. With Saxon as the processor, see the secure processing section of the [XSLT Saxon](xslt-saxon-component.md) component.
+With the JDK processor, secure processing turns off extension functions. A stylesheet that calls Java, such as `math:abs(-3)` with `xmlns:math="http://xml.apache.org/xalan/java/java.lang.Math"`, then fails with `Use of the extension function ... is not allowed when the secure processing feature is set to true`. JDK 25 turns extension functions off by default as well, with `jdk.xml.enableExtensionFunctions=false` in its `conf/jaxp.properties`. With Saxon as the processor, see the secure processing section of the [XSLT Saxon](xslt-saxon-component.md) component.
 
 To allow extension functions on the factory that Camel creates, turn off secure processing with a `transformerFactoryConfigurationStrategy`. The strategy runs after Camel has configured the factory, so external access stays denied:
 

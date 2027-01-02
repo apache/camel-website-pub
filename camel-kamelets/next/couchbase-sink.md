@@ -12,7 +12,7 @@ Use it to save events, orders or other records as JSON documents in Couchbase, f
 
 Input: the body is the document. JSON text is stored as a JSON document; other text is stored as a JSON string. With `autoStartId` true, the default, the documents get the IDs `1`, `2`, `3` and so on, counted from `startingId`, and the `CamelCouchbaseId` header is ignored. With `autoStartId` false, the `CamelCouchbaseId` header is the ID; a message without it uses `key`, and fails when `key` is not set either. With `operation` `CCB_DEL`, the body is not used.
 
-Output: the body afterwards is `true`. After a delete, it is the result of Couchbase as text, such as `MutationResult{cas=0x18e92f09b4bf0000, …​}`.
+Output: the body afterwards is `true`. After a delete, it is the result of Couchbase as text, such as `MutationResult{cas=0x18e92f09b4bf0000, ...}`.
 
 Good to know: a document that already has the ID is replaced. The count starts again at `startingId` each time the integration starts, so with `autoStartId` true a restart overwrites the documents stored before. Set `autoStartId` to false and give each message its own ID to avoid that. The documents go to the default collection of the bucket unless `collection` is set, in `scope`; a collection that does not exist makes each message wait and fail with `AmbiguousTimeoutException` (10 seconds by default, see `retryAttempts`). The connection is not encrypted, also with `protocol` set to `https`. Headers that start with `CamelCouchbase`, except `CamelCouchbaseId`, are removed from the message first, so they cannot change what the Kamelet does.
 

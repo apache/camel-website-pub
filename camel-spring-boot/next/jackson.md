@@ -134,7 +134,7 @@ Spring Boot customizations of the Jackson mapper change as well:
     # camel.dataformat.jackson.enable-features=SerializationFeature.WRITE_DATES_AS_TIMESTAMPS
     ```
     
-    Feature names that were removed in Jackson 3 also fail at startup, with `IllegalArgumentException: Enable feature: …​ cannot be converted to an accepted enum`.
+    Feature names that were removed in Jackson 3 also fail at startup, with `IllegalArgumentException: Enable feature: ... cannot be converted to an accepted enum`.
     
 -   **Reusing the Spring Boot mapper.** Set `camel.dataformat.jackson.auto-discover-object-mapper=true` so routes use the `JsonMapper` that Spring Boot creates: routes and Spring MVC controllers then produce the same JSON, and `spring.jackson.*` applies to both. Without it, Camel uses its own mapper and `spring.jackson.*` has no effect on routes. Two things to know:
     

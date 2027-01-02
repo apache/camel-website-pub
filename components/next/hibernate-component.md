@@ -2,15 +2,13 @@
 
 > For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
 
-The Hibernate component provides integration with relational databases using **Hibernate ORM 8**.
+Read and write Java objects in a database with [Hibernate](https://hibernate.org/orm/) 8. Each object is a row of a table.
 
-The component uses Hibernate’s native `SessionFactory`, `Session`, `StatelessSession`, `SelectionQuery`, and `MutationQuery` APIs.
+> **Tip**
+> Is this the right one? See [Which one should I use](../../manual/choosing.md#_relational_databases) for relational databases.
 
-It supports HQL selection and mutation queries, natural-id lookups, Hibernate filters, read-only queries, streaming query results, stateless insert and upsert operations, multi-tenancy, and competing consumers using `SKIP_LOCKED`.
-
-The component can either reuse an existing Hibernate `SessionFactory` or bootstrap one using a configured `DataSource` and explicit entity classes.
-
-The component does not use Jakarta Persistence (JPA), `camel-jpa`, or Spring `PlatformTransactionManager`.
+> **Note**
+> Most applications should use [JPA](jpa-component.md), which also works with Hibernate. Use this component for what only Hibernate itself has: `StatelessSession`, upsert, natural ids, filters and tenants. With Spring Boot, it needs [other versions of Hibernate](#hibernate-spring-boot).
 
 -   **Category**: Database
 -   **Use it as**: Consumer (`from`) and producer (`to`)
@@ -44,363 +42,41 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-Jump to: [Endpoint Options](#_generated_endpoint) (33) | [Component Options](#_generated_component) (8) | [Message Headers](#_generated_headers) (1) | [Message Body](#_generated_body)
+## Example
 
-> **Warning**
-> When using Spring Boot, the component does not work with the Hibernate ORM and Jakarta Persistence versions managed by Spring Boot. See [Using with Spring Boot](#hibernate-spring-boot).
-
-## URI format
-
-### hibernate:entityClassName
-
-Where `entityClassName` is the fully qualified name of the target entity class.
-
-## Usage
-
-### SessionFactory configuration
-
-The component can use an existing Hibernate `SessionFactory` or create one during startup.
-
-#### Using an existing SessionFactory
-
-An existing `SessionFactory` can be configured directly on the component:
-
-```java
-HibernateComponent component = new HibernateComponent();
-component.setSessionFactory(sessionFactory);
-
-context.addComponent("hibernate", component);
-```
-
-The component does not own an externally supplied `SessionFactory` and therefore does not close it when the component stops.
-
-If no `SessionFactory` is explicitly configured, the component attempts to reuse a `SessionFactory` available in the Camel registry.
-
-#### Bootstrapping a SessionFactory
-
-The component can bootstrap a `SessionFactory` using a `DataSource` and explicit entity classes:
-
-```java
-HibernateComponent component = new HibernateComponent();
-component.setDataSource(dataSource);
-component.setEntityClasses(new Class[] {
-    MyEntity.class
-});
-component.setSchemaAction("update");
-
-context.addComponent("hibernate", component);
-```
-
-The `DataSource` can be supplied directly or as a Camel registry name.
-
-Supported values for `schemaAction` are:
-
--   `none`
-    
--   `validate`
-    
--   `update`
-    
--   `create`
-    
--   `create-drop`
-    
--   `create-only`
-    
--   `drop`
-    
-
-When the component creates the `SessionFactory`, it owns the resulting `SessionFactory` and closes it when the component stops.
-
-Hibernate determines the database dialect automatically; the component does not require an explicit dialect configuration.
-
-> **Note**
-> Entity package scanning is not currently provided. Use `entityClasses` to explicitly register the entity classes used by the `SessionFactory`. `entityClasses` is currently a Java/Spring component configuration property, not a URI option; YAML routes should use a `SessionFactory` that has already been configured with its entity classes unless the component is configured separately.
-
-#### Hibernate properties
-
-Additional Hibernate configuration properties can be supplied through `hibernateProperties`.
-
-```java
-component.setHibernateProperties(Map.of(
-    "hibernate.show_sql", true,
-    "hibernate.format_sql", true
-));
-```
-
-The supplied properties are passed directly to Hibernate during `SessionFactory` bootstrap.
-
-### Producer operations
-
-When acting as a producer, the endpoint performs exactly one configured operation.
-
-The supported operations are:
-
--   `selectionQuery`
-    
--   `mutationQuery`
-    
--   `naturalIdParameters`
-    
--   `statelessOperation`
-    
-
-The endpoint validates this configuration during startup.
-
-#### Selection query
-
-Use `selectionQuery` to execute an HQL selection query using Hibernate’s `SelectionQuery` API.
-
-```java
-from("direct:findEntities")
-    .to("hibernate:com.example.MyEntity?selectionQuery=from MyEntity where status = :status");
-```
-
-Query parameters are supplied through the `CamelHibernateParameters` message header:
-
-```java
-exchange.getMessage().setHeader(
-    HibernateConstants.HIBERNATE_PARAMETERS,
-    Map.of("status", "ACTIVE"));
-```
-
-The query result is placed in the message body.
-
-#### Mutation query
-
-Use `mutationQuery` to execute an HQL mutation query using Hibernate’s `MutationQuery` API.
-
-```java
-from("direct:updateEntities")
-    .to("hibernate:com.example.MyEntity?mutationQuery=update MyEntity set status = :status where status = :oldStatus");
-```
-
-Parameters are supplied through the `CamelHibernateParameters` header:
-
-```java
-exchange.getMessage().setHeader(
-    HibernateConstants.HIBERNATE_PARAMETERS,
-    Map.of(
-        "status", "INACTIVE",
-        "oldStatus", "EXPIRED"));
-```
-
-The mutation update count is placed in the message body.
-
-#### Natural-id lookup
-
-Hibernate entities that define a natural identifier can be looked up using `naturalId.` URI parameters (`naturalIdParameters` in Java).
-
-String values are evaluated with Simple, so the natural-id can come from the message. Values can also be passed or overridden with the `CamelHibernateParameters` header.
-
-> **Note**
-> Values configured through the `naturalId.` URI prefix are Strings. For non-String natural-id types, such as `Long`, configure the `naturalIdParameters` map using Java or a Camel registry bean so the appropriate Java type is preserved. Individual values in the `naturalId.` URI prefix do not resolve `#bean` references.
-
-```java
-from("direct:findByEmail")
-    .to("hibernate:com.example.User?naturalId.email=${header.email}");
-```
-
-The lookup uses Hibernate’s native natural-id functionality rather than constructing an HQL query.
-
-#### Read-only queries
-
-Set `readOnly=true` for a selection query when the returned entities are not intended to be modified.
-
-```java
-from("direct:readEntities")
-    .to("hibernate:com.example.MyEntity?selectionQuery=from MyEntity&readOnly=true");
-```
-
-The component configures both the Hibernate `Session` and the `SelectionQuery` as read-only.
-
-#### Hibernate filters
-
-Hibernate filters can be configured through the `filters` endpoint option.
-
-The configuration contains the filter name and its parameter values. The component enables the configured filters on the Hibernate `Session` before executing the operation.
-
-URI parameters use the `filter.` prefix:
-
-```text
-hibernate:com.example.MyEntity?selectionQuery=from MyEntity&filter.tenantFilter.tenantId=tenant-a
-```
-
-Java and `#bean` configuration is also supported:
-
-```java
-Map<String, Map<String, Object>> filters = Map.of(
-    "tenantFilter", Map.of("tenantId", "tenant-a"));
-
-endpoint.setFilters(filters);
-```
-
-> **Note**
-> Values configured through the `filter.` URI prefix are Strings. For non-String filter parameter types, such as `Long`, configure the values using Java or `#bean` configuration so the appropriate Java type is preserved.
-
-When a producer reuses a `Session` supplied by a Hibernate consumer, its filter configuration must match the filters associated with that `Session`. If the producer’s filters differ, the shared `Session` is not reused and the producer opens a separate `Session` so that its filters can be applied without changing the consumer’s session state.
-
-When the producer’s filters differ from the consumer’s session, the producer opens a separate `Session`. If the consumer holds a pessimistic lock, such as when `skipLocked=true`, the producer’s separate session may block waiting for a lock held by the consumer. Configure compatible filters when the producer needs to operate on rows locked by the consumer so that the consumer session can be reused.
-
-#### Multi-tenancy
-
-A tenant identifier can be supplied through `tenantIdentifier`.
-
-```java
-from("direct:tenantEntities")
-    .to("hibernate:com.example.MyEntity?selectionQuery=from MyEntity&tenantIdentifier=tenant-a");
-```
-
-The tenant identifier is used when creating the Hibernate `Session`.
-
-The tenant is configured by the route rather than being taken from an untrusted message header.
-
-#### Stateless insert
-
-Use `statelessOperation=insert` to insert the entity contained in the message body using Hibernate’s native `StatelessSession`.
-
-```java
-from("direct:insertEntity")
-    .to("hibernate:com.example.MyEntity?statelessOperation=insert");
-```
-
-#### Stateless upsert
-
-Use `statelessOperation=upsert` to perform a stateless upsert using Hibernate’s native `StatelessSession`.
-
-```java
-from("direct:upsertEntity")
-    .to("hibernate:com.example.MyEntity?statelessOperation=upsert");
-```
-
-The supported stateless operations are `insert` and `upsert`.
-
-### Consumer operations
-
-When acting as a consumer, the endpoint periodically executes its configured `selectionQuery`.
-
-Each selected entity is delivered to the route as the message body.
-
-By default, successfully processed entities are deleted from the database (`consumeDelete=true`). Set `consumeDelete=false` to leave consumed entities in the database.
-
-When a Hibernate consumer invokes a Hibernate producer in the same route processing thread, the producer reuses the consumer’s Hibernate `Session` and transaction when the producer’s session requirements are compatible with the consumer session. This allows the producer to operate on entities and locks held by the consumer without opening a second session.
-
-Session sharing has limits. A copied exchange does not carry the live Hibernate `Session`, so processing a copied exchange can open a separate session. Stateless operations always use their own `StatelessSession`.
-
-If an operation on the shared session marks the Hibernate transaction rollback-only, the consumer rolls back the whole poll even if the route handles the operation’s exception. The batch may be delivered again on a subsequent poll.
-
-If processing an entity fails, the consumer rolls back the active poll transaction and stops processing the current batch. This prevents changes made earlier in the same poll from being committed after a later entity fails. Entities processed before the failure may therefore be delivered again on a subsequent poll. A consistently failing entity can prevent later rows from being processed until the failure is resolved.
-
-For example:
-
-```java
-from("hibernate:com.example.MyEntity?selectionQuery=from MyEntity&maximumResults=100&initialDelay=1000&delay=5000")
-    .to("direct:processEntity");
-```
-
-#### Maximum results
-
-Use `maximumResults` to limit the number of entities retrieved during a poll.
-
-```java
-from("hibernate:com.example.MyEntity?selectionQuery=from MyEntity&maximumResults=100")
-    .to("direct:processEntity");
-```
-
-#### Competing consumers with SKIP LOCKED
-
-Set `skipLocked=true` to configure the selection query with a pessimistic write lock and Hibernate’s `SKIP_LOCKED` timeout.
-
-```java
-from("hibernate:com.example.MyEntity?selectionQuery=from MyEntity&skipLocked=true&maximumResults=100")
-    .to("direct:processEntity");
-```
-
-This allows multiple consumer instances to compete for database rows while skipping rows already locked by another consumer.
-
-The database and Hibernate dialect must support the required locking behavior.
-
-When processing uses a copied exchange that cannot reuse the consumer’s `Session`, the processing may use a separate session and therefore does not share the consumer’s live transaction or session-level locks.
-
-### Streaming query results
-
-Set `streaming=true` on a selection query to return the results as a Java `Stream`.
-
-```java
-from("direct:streamEntities")
-    .to("hibernate:com.example.MyEntity?selectionQuery=from MyEntity&streaming=true")
-    .process(exchange -> {
-        Stream<?> stream = exchange.getMessage().getBody(Stream.class);
-        try (stream) {
-            stream.forEach(entity -> {
-                // process entity
-            });
-        }
-    });
-```
-
-The returned stream is backed by a live Hibernate session. Consume and close it within the same route exchange, before the exchange completes; the component closes an owned session when the exchange completes.
-
-The Hibernate `Session` and transaction remain open while the stream is being consumed.
-
-The returned stream must be closed after consumption so that the Hibernate session and transaction can be closed.
-
-Streaming is not supported inside a transacted Camel exchange because the stream can outlive the route transaction while the Hibernate `Session` and transaction remain open.
-
-## Query parameters
-
-Query parameters are supplied through the `CamelHibernateParameters` message header.
-
-For example:
-
-```java
-Map<String, Object> parameters = Map.of(
-    "status", "ACTIVE",
-    "country", "US");
-
-exchange.getMessage().setHeader(
-    HibernateConstants.HIBERNATE_PARAMETERS,
-    parameters);
-```
-
-The parameters are bound to the configured Hibernate query.
-
-The component does not support replacing the configured query through a message header. Query text remains part of the route configuration.
-
-## Transactions
-
-The component uses native Hibernate transactions through `Session` and `StatelessSession`.
-
-Regular producer and consumer operations create a Hibernate `Session` and transaction. Each operation commits its own transaction unless the configured `SessionFactory` is backed by JTA.
-
-Stateless operations use a Hibernate `StatelessSession` and transaction. Stateless operations do not participate in consumer session reuse.
-
-Entities may become detached when the Hibernate `Session` is closed. Lazy associations should therefore be initialized while the session is active. This is particularly important when consumer results are sent to asynchronous endpoints such as `seda:` or `wireTap:`, where processing can outlive the consumer’s poll session.
-
-The component does not provide its own JTA or Spring transaction-manager integration. A transacted Camel exchange requires a JTA-backed `SessionFactory`; using a resource-local `SessionFactory` in a transacted exchange fails fast.
-
-Streaming is not supported inside a transacted Camel exchange because the returned stream can outlive the route transaction while the Hibernate `Session` and transaction remain open.
-
-The component does not use `camel-jpa`, Jakarta Persistence, Spring `PlatformTransactionManager`, or a JPA transaction strategy.
-
-## Examples
-
-### Selection query
+The first route gets an order as JSON and stores it. The second one takes each order from the table:
 
 **Java**
 
 ```java
-from("direct:findEntities")
-    .to("hibernate:com.example.MyEntity?selectionQuery=from MyEntity where status = :status");
+from("platform-http:/orders?httpMethodRestrict=POST")
+    .unmarshal().json(ShopOrder.class)
+    .to("hibernate:com.shop.ShopOrder?statelessOperation=insert")
+    .setBody(constant("stored"));
+
+from("hibernate:com.shop.ShopOrder?selectionQuery=from ShopOrder")
+    .log("Order ${body.id} of ${body.customer}");
 ```
 
 **XML**
 
 ```xml
-<route>
-    <from uri="direct:findEntities"/>
-    <to uri="hibernate:com.example.MyEntity?selectionQuery=from MyEntity where status = :status"/>
-</route>
+<routes>
+  <route>
+    <from uri="platform-http:/orders?httpMethodRestrict=POST"/>
+    <unmarshal>
+      <json unmarshalType="com.shop.ShopOrder"/>
+    </unmarshal>
+    <to uri="hibernate:com.shop.ShopOrder?statelessOperation=insert"/>
+    <setBody>
+      <constant>stored</constant>
+    </setBody>
+  </route>
+  <route>
+    <from uri="hibernate:com.shop.ShopOrder?selectionQuery=from ShopOrder"/>
+    <log message="Order ${body.id} of ${body.customer}"/>
+  </route>
+</routes>
 ```
 
 **YAML**
@@ -408,156 +84,158 @@ from("direct:findEntities")
 ```yaml
 - route:
     from:
-      uri: direct:findEntities
+      uri: platform-http:/orders
+      parameters:
+        httpMethodRestrict: POST
       steps:
+        - unmarshal:
+            json:
+              unmarshalType: com.shop.ShopOrder
         - to:
-            uri: hibernate:com.example.MyEntity
-            parameters:
-              selectionQuery: "from MyEntity where status = :status"
-```
-
-### Mutation query
-
-**Java**
-
-```java
-from("direct:updateEntities")
-    .to("hibernate:com.example.MyEntity?mutationQuery=update MyEntity set status = :status where id = :id");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="direct:updateEntities"/>
-    <to uri="hibernate:com.example.MyEntity?mutationQuery=update MyEntity set status = :status where id = :id"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:updateEntities
-      steps:
-        - to:
-            uri: hibernate:com.example.MyEntity
-            parameters:
-              mutationQuery: "update MyEntity set status = :status where id = :id"
-```
-
-### Stateless insert
-
-**Java**
-
-```java
-from("direct:insertEntity")
-    .to("hibernate:com.example.MyEntity?statelessOperation=insert");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="direct:insertEntity"/>
-    <to uri="hibernate:com.example.MyEntity?statelessOperation=insert"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:insertEntity
-      steps:
-        - to:
-            uri: hibernate:com.example.MyEntity
+            uri: hibernate:com.shop.ShopOrder
             parameters:
               statelessOperation: insert
-```
+        - setBody:
+            expression:
+              constant:
+                expression: stored
 
-### Stateless upsert
-
-**Java**
-
-```java
-from("direct:upsertEntity")
-    .to("hibernate:com.example.MyEntity?statelessOperation=upsert");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="direct:upsertEntity"/>
-    <to uri="hibernate:com.example.MyEntity?statelessOperation=upsert"/>
-</route>
-```
-
-**YAML**
-
-```yaml
 - route:
     from:
-      uri: direct:upsertEntity
-      steps:
-        - to:
-            uri: hibernate:com.example.MyEntity
-            parameters:
-              statelessOperation: upsert
-```
-
-### Polling consumer
-
-**Java**
-
-```java
-from("hibernate:com.example.MyEntity?selectionQuery=from MyEntity&maximumResults=100&initialDelay=1000&delay=5000")
-    .to("direct:processEntity");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="hibernate:com.example.MyEntity?selectionQuery=from MyEntity&amp;maximumResults=100&amp;initialDelay=1000&amp;delay=5000"/>
-    <to uri="direct:processEntity"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: hibernate:com.example.MyEntity
+      uri: hibernate:com.shop.ShopOrder
       parameters:
-        selectionQuery: "from MyEntity"
-        maximumResults: 100
-        initialDelay: 1000
-        delay: 5000
+        selectionQuery: from ShopOrder
       steps:
-        - to:
-            uri: direct:processEntity
+        - log:
+            message: "Order ${body.id} of ${body.customer}"
 ```
 
-### Competing consumers with SKIP LOCKED
+The class `ShopOrder` says how a row looks:
+
+_Java-only: the entity_
+
+```java
+package com.shop;
+
+import jakarta.persistence.*;
+
+@Entity
+@Table(name = "shop_order")
+public class ShopOrder {
+
+    @Id
+    @GeneratedValue
+    private Long id;
+    private String customer;
+    private String status = "NEW";
+
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
+    public String getCustomer() { return customer; }
+    public void setCustomer(String customer) { this.customer = customer; }
+    public String getStatus() { return status; }
+    public void setStatus(String status) { this.status = status; }
+}
+```
+
+```bash
+curl -H 'Content-Type: application/json' -d '{"customer":"anna"}' http://localhost:8080/orders
+```
+
+It writes `Order 1 of anna`.
+
+> **Caution**
+> The consumer deletes each row after the route. To keep them, see [Poll and Keep the Rows](#_poll_and_keep_the_rows).
+
+## Set It Up
+
+Hibernate must know your classes. This works for routes in Java, XML and YAML:
+
+_Java-only: the component with its classes_
+
+```java
+package com.shop;
+
+import org.apache.camel.BindToRegistry;
+import org.apache.camel.Configuration;
+import org.apache.camel.component.hibernate.HibernateComponent;
+
+@Configuration
+public class HibernateSetup {
+
+    @BindToRegistry
+    public HibernateComponent hibernate() {
+        HibernateComponent hibernate = new HibernateComponent();
+        hibernate.setDataSource("shopDb");
+        hibernate.setEntityClasses(new Class[] { ShopOrder.class });
+        hibernate.setSchemaAction("update");
+        return hibernate;
+    }
+}
+```
+
+`shopDb` is the name of a `DataSource`:
+
+```properties
+camel.beans.shopDb = #class:org.postgresql.ds.PGSimpleDataSource
+camel.beans.shopDb.url = jdbc:postgresql://localhost:5432/postgres
+camel.beans.shopDb.user = test
+camel.beans.shopDb.password = test
+```
+
+-   For a connection pool, see [Connections](others/sql-connections.md)
+    
+-   With the Camel CLI, add `--dep=camel:hibernate`, as the class uses Hibernate
+    
+-   `schemaAction=update` makes the tables and adds new columns. This is for development. In production, use `validate`, which looks if the tables fit, or `none`, which is the default. `create`, `create-drop` and `drop` delete the tables with all data
+    
+-   To set properties of Hibernate, such as `hibernate.show_sql`, call `setHibernateProperties` with a `Map`
+    
+
+### With Your Own SessionFactory
+
+When your application has a `SessionFactory` already, put it into the registry. Then you need no setup for Camel. Camel does not close it.
+
+## Operations
+
+An endpoint with `to` has one of these options:
+
+  
+| Option | What it does | The body after it |
+| --- | --- | --- |
+| `selectionQuery` | Finds objects with HQL, which is SQL with the names of classes and fields | A `List` of the objects |
+| `mutationQuery` | Changes or deletes rows with HQL, without loading them | The number of rows |
+| `naturalId.field` | Finds the one object with this value, such as an email address | The object, or empty |
+| `statelessOperation=insert` | Stores the object in the body as a new row | The object |
+| `statelessOperation=upsert` | Stores the object in the body as a new row, or changes the row with the same id | The object |
+
+## Values from the Message
+
+A name with a colon takes its value from the `Map` in the header `CamelHibernateParameters`. This route finds the orders of a customer:
 
 **Java**
 
 ```java
-from("hibernate:com.example.MyEntity?selectionQuery=from MyEntity&skipLocked=true&maximumResults=100")
-    .to("direct:processEntity");
+from("platform-http:/orders/{customer}?httpMethodRestrict=GET")
+    .setHeader("CamelHibernateParameters")
+        .groovy("[customer: headers.customer]")
+    .to("hibernate:com.shop.ShopOrder"
+        + "?selectionQuery=from ShopOrder where customer = :customer")
+    .marshal().json();
 ```
 
 **XML**
 
 ```xml
 <route>
-    <from uri="hibernate:com.example.MyEntity?selectionQuery=from MyEntity&amp;skipLocked=true&amp;maximumResults=100"/>
-    <to uri="direct:processEntity"/>
+  <from uri="platform-http:/orders/{customer}?httpMethodRestrict=GET"/>
+  <setHeader name="CamelHibernateParameters">
+    <groovy>[customer: headers.customer]</groovy>
+  </setHeader>
+  <to uri="hibernate:com.shop.ShopOrder?selectionQuery=from ShopOrder where customer = :customer"/>
+  <marshal>
+    <json/>
+  </marshal>
 </route>
 ```
 
@@ -566,39 +244,46 @@ from("hibernate:com.example.MyEntity?selectionQuery=from MyEntity&skipLocked=tru
 ```yaml
 - route:
     from:
-      uri: hibernate:com.example.MyEntity
+      uri: platform-http:/orders/{customer}
       parameters:
-        selectionQuery: "from MyEntity"
-        skipLocked: true
-        maximumResults: 100
+        httpMethodRestrict: GET
       steps:
+        - setHeader:
+            name: CamelHibernateParameters
+            expression:
+              groovy:
+                expression: "[customer: headers.customer]"
         - to:
-            uri: direct:processEntity
+            uri: hibernate:com.shop.ShopOrder
+            parameters:
+              selectionQuery: from ShopOrder where customer = :customer
+        - marshal:
+            json: {}
 ```
 
-### Streaming
+It works the same for `mutationQuery`:
 
 **Java**
 
 ```java
-from("direct:streamEntities")
-    .to("hibernate:com.example.MyEntity?selectionQuery=from MyEntity&streaming=true")
-    .process(exchange -> {
-        Stream<?> stream = exchange.getMessage().getBody(Stream.class);
-        try (stream) {
-            stream.forEach(entity -> {
-                // process entity
-            });
-        }
-    });
+from("direct:cancel")
+    .setHeader("CamelHibernateParameters")
+        .groovy("[id: headers.orderId as Long]")
+    .to("hibernate:com.shop.ShopOrder"
+        + "?mutationQuery=update ShopOrder set status = 'CANCELLED' where id = :id")
+    .log("${body} order cancelled");
 ```
 
 **XML**
 
 ```xml
 <route>
-    <from uri="direct:streamEntities"/>
-    <to uri="hibernate:com.example.MyEntity?selectionQuery=from MyEntity&amp;streaming=true"/>
+  <from uri="direct:cancel"/>
+  <setHeader name="CamelHibernateParameters">
+    <groovy>[id: headers.orderId as Long]</groovy>
+  </setHeader>
+  <to uri="hibernate:com.shop.ShopOrder?mutationQuery=update ShopOrder set status = 'CANCELLED' where id = :id"/>
+  <log message="${body} order cancelled"/>
 </route>
 ```
 
@@ -607,77 +292,185 @@ from("direct:streamEntities")
 ```yaml
 - route:
     from:
-      uri: direct:streamEntities
+      uri: direct:cancel
+      steps:
+        - setHeader:
+            name: CamelHibernateParameters
+            expression:
+              groovy:
+                expression: "[id: headers.orderId as Long]"
+        - to:
+            uri: hibernate:com.shop.ShopOrder
+            parameters:
+              mutationQuery: update ShopOrder set status = 'CANCELLED' where id = :id
+        - log:
+            message: "${body} order cancelled"
+```
+
+The value must have the type of the field. The query itself cannot come from a message, for your safety.
+
+## Find by a Natural Id
+
+A natural id is a field that is different for each object, and that means something, such as an email address. In your class, it has the annotation `@NaturalId`:
+
+**Java**
+
+```java
+from("direct:findCustomer")
+    .to("hibernate:com.shop.Customer?naturalId.email=${header.email}")
+    .log("Found ${body.name}");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="direct:findCustomer"/>
+  <to uri="hibernate:com.shop.Customer?naturalId.email=${header.email}"/>
+  <log message="Found ${body.name}"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:findCustomer
       steps:
         - to:
-            uri: hibernate:com.example.MyEntity
+            uri: hibernate:com.shop.Customer
             parameters:
-              selectionQuery: "from MyEntity"
+              naturalId.email: "${header.email}"
+        - log:
+            message: "Found ${body.name}"
+```
+
+The value is always a text. For a number, put it into the header `CamelHibernateParameters`, as in [Values from the Message](#_values_from_the_message).
+
+## Poll and Keep the Rows
+
+With `consumeDelete=false`, the rows stay. Then mark each one as done. Otherwise, you get it again with the next poll:
+
+**Java**
+
+```java
+from("hibernate:com.shop.ShopOrder"
+    + "?selectionQuery=from ShopOrder where status = 'NEW'"
+    + "&consumeDelete=false&maximumResults=100")
+    .log("Order ${body.id}")
+    .setHeader("CamelHibernateParameters")
+        .groovy("[id: body.id]")
+    .to("hibernate:com.shop.ShopOrder"
+        + "?mutationQuery=update ShopOrder set status = 'DONE' where id = :id");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="hibernate:com.shop.ShopOrder?selectionQuery=from ShopOrder where status = 'NEW'&amp;
+             consumeDelete=false&amp;maximumResults=100"/>
+  <log message="Order ${body.id}"/>
+  <setHeader name="CamelHibernateParameters">
+    <groovy>[id: body.id]</groovy>
+  </setHeader>
+  <to uri="hibernate:com.shop.ShopOrder?mutationQuery=update ShopOrder set status = 'DONE' where id = :id"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: hibernate:com.shop.ShopOrder
+      parameters:
+        selectionQuery: from ShopOrder where status = 'NEW'
+        consumeDelete: false
+        maximumResults: 100
+      steps:
+        - log:
+            message: "Order ${body.id}"
+        - setHeader:
+            name: CamelHibernateParameters
+            expression:
+              groovy:
+                expression: "[id: body.id]"
+        - to:
+            uri: hibernate:com.shop.ShopOrder
+            parameters:
+              mutationQuery: update ShopOrder set status = 'DONE' where id = :id
+```
+
+-   Both endpoints work in the same transaction. When the route fails, the order stays `NEW`
+    
+-   A poll takes all orders in one transaction. When one of them fails, the whole poll is undone, and the orders before it come again. An order that always fails blocks the others, so handle its error in the route
+    
+-   `maximumResults` is the largest number for one poll
+    
+
+## Several Copies of Your Application
+
+By default, each copy of your application gets the same rows. With `skipLocked=true`, a copy locks the rows that it works on, and the others take different ones. The database must support this, as PostgreSQL, MySQL 8 and Oracle do. Set `maximumResults` too, so that one copy does not take all rows.
+
+## Many Rows
+
+With `streaming=true`, the objects are read one after the other, and not all at once:
+
+**Java**
+
+```java
+from("direct:export")
+    .to("hibernate:com.shop.ShopOrder?selectionQuery=from ShopOrder"
+        + "&streaming=true&readOnly=true")
+    .split(simple("${body}")).streaming()
+        .log("Order ${body.id}")
+    .end();
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="direct:export"/>
+  <to uri="hibernate:com.shop.ShopOrder?selectionQuery=from ShopOrder&amp;
+           streaming=true&amp;readOnly=true"/>
+  <split streaming="true">
+    <simple>${body}</simple>
+    <log message="Order ${body.id}"/>
+  </split>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:export
+      steps:
+        - to:
+            uri: hibernate:com.shop.ShopOrder
+            parameters:
+              selectionQuery: from ShopOrder
               streaming: true
+              readOnly: true
+        - split:
+            streaming: true
+            expression:
+              simple:
+                expression: "${body}"
+            steps:
+              - log:
+                  message: "Order ${body.id}"
 ```
 
-### Native Hibernate SessionFactory configuration
+`readOnly=true` saves memory and time when you do not change the objects.
 
-**Java**
+## The exact rules
 
-```java
-HibernateComponent component = new HibernateComponent();
-component.setSessionFactory(sessionFactory);
-context.addComponent("hibernate", component);
-
-from("direct:findEntities")
-    .to("hibernate:com.example.MyEntity?selectionQuery=from MyEntity");
-```
-
-**XML**
-
-```xml
-<bean name="hibernate" type="org.apache.camel.component.hibernate.HibernateComponent">
-  <properties>
-    <property key="sessionFactory" value="#bean:sessionFactory"/>
-  </properties>
-</bean>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:findEntities
-      steps:
-        - to:
-            uri: hibernate:com.example.MyEntity
-            parameters:
-              selectionQuery: "from MyEntity"
-```
-
-### Bootstrapping a SessionFactory
-
-**Java**
-
-```java
-HibernateComponent component = new HibernateComponent();
-component.setDataSource(dataSource);
-component.setEntityClasses(new Class[] {
-    MyEntity.class
-});
-component.setSchemaAction("update");
-context.addComponent("hibernate", component);
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:findEntities
-      steps:
-        - to:
-            uri: hibernate:com.example.MyEntity
-            parameters:
-              selectionQuery: "from MyEntity"
-```
+The rest of the page is for looking up.
 
 ## Using with Spring Boot
 
@@ -706,22 +499,53 @@ When the application imports the `spring-boot-dependencies` BOM instead, declare
 
 Without the Spring Boot JPA and Hibernate auto-configuration, no `SessionFactory` is created by Spring Boot. Configure the component to bootstrap one from a `DataSource` and entity classes, or provide your own Hibernate ORM 8 `SessionFactory` bean, as described in the SessionFactory configuration section above.
 
-## Limitations and deferred features
+## Transactions and Sessions
 
-The following features are intentionally not part of the current implementation:
+-   Each operation has its own transaction, which ends with the operation
+    
+-   In a route that begins with `hibernate`, a `to` with `hibernate` uses the session and the transaction of the consumer. This is not so for `statelessOperation`, for a copy of the message (such as in `wireTap` or `split` with threads), and when the filters or the tenant are different
+    
+-   When such a step fails, the whole poll is undone, even if the route handles the error
+    
+-   With `skipLocked=true` and different filters, the `to` opens a second session, and can wait for a lock of the first one. Use the same filters
+    
+-   A field that Hibernate loads later (`LAZY`) can only be read while the session is open. Read it before you send the object to `seda` or `wireTap`
+    
+-   A route with `transacted` needs a `SessionFactory` with JTA. Otherwise, the operation fails. Transactions of Spring are not supported
+    
 
--   **Package entity scanning:** `packagesToScan` is not currently implemented. Entity classes are registered explicitly through `entityClasses`.
+## Filters
+
+A filter of Hibernate adds a condition to all queries. Your class defines it with `@FilterDef`, and the endpoint turns it on:
+
+```text
+hibernate:com.shop.ShopOrder?selectionQuery=from ShopOrder&filter.country.code=DK
+```
+
+`country` is the name of the filter, and `code` is its parameter. The value is a text. For another type, set the option `filters` in Java, or to a bean with a `Map`.
+
+## Several Tenants
+
+`tenantIdentifier=shop1` opens the session for this tenant. It cannot come from a header, so that nobody can read the data of others.
+
+## What Is Not Possible
+
+-   Camel does not search for your classes. Name each one in `setEntityClasses`
     
--   **Dynamic-map entities:** Legacy Hibernate `EntityMode.MAP` / dynamic-map support is not used because the legacy public API is not suitable for Hibernate ORM 8. The component uses typed entity classes.
+-   Objects must be of a class. A `Map` in place of a class (`EntityMode.MAP`) does not work
     
--   **Message query replacement:** The component does not allow a message header to replace the query configured on the endpoint. Query text remains route configuration and message data is supplied through bound parameters.
+-   `streaming=true` does not work in a route with `transacted`
     
--   **Transaction-manager integration:** The component uses native Hibernate transactions and does not use `camel-jpa`, Spring `PlatformTransactionManager`, or Jakarta Persistence.
+-   With `streaming=true`, read the result before the route ends. Camel then closes the session. When you use the `Stream` in Java, close it yourself
     
--   **JTA transaction integration:** The component does not configure or provide JTA transaction coordination itself. When a Camel exchange is already transacted, the configured SessionFactory must provide JTA-backed transaction coordination. Resource-local SessionFactory operations are rejected in that case.
-    
--   **Streaming in transacted exchanges:** `streaming=true` cannot be used inside a transacted Camel exchange because the Hibernate stream and session may outlive the route transaction.
-    
+
+## URI format
+
+```
+hibernate:entityClassName[?options]
+```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (33) | [Component Options](#_generated_component) (8) | [Message Headers](#_generated_headers) (1) | [Message Body](#_generated_body)
 
 ## Configuring Options
 

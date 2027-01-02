@@ -150,7 +150,7 @@ gcloud pubsub topics add-iam-policy-binding secret-changes --project $PROJECT \
   --member "serviceAccount:<the service account from above>" --role roles/pubsub.publisher
 ```
 
-Then create your secrets with this topic. For one that is there already, use `gcloud secrets update db --add-topics=…​`:
+Then create your secrets with this topic. For one that is there already, use `gcloud secrets update db --add-topics=...`:
 
 ```bash
 gcloud secrets create db --topics projects/$PROJECT/topics/secret-changes --project $PROJECT

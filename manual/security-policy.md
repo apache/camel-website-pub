@@ -99,17 +99,17 @@ camel.main.profile = prod
 
 The `secret` category flags only values that look like plain-text literals. The following values are not flagged:
 
--   `{{…​}}`: any property placeholder, which can point to a secure source. This includes the vault references, such as `{{aws:db#password}}` or `{{hashicorp:secret:db}}`, and environment variables, such as `{{env:DB_PASSWORD}}`.
+-   `{{...}}`: any property placeholder, which can point to a secure source. This includes the vault references, such as `{{aws:db#password}}` or `{{hashicorp:secret:db}}`, and environment variables, such as `{{env:DB_PASSWORD}}`.
     
--   `${env:…​}` or `${ENV:…​}`: environment variables.
+-   `${env:...}` or `${ENV:...}`: environment variables.
     
--   `${sys:…​}` or `${SYS:…​}`: JVM system properties.
+-   `${sys:...}` or `${SYS:...}`: JVM system properties.
     
--   `ENC(…​)`: a value encrypted with [Jasypt](../components/next/others/jasypt.md), when Camel Main decrypts the options with camel-jasypt.
+-   `ENC(...)`: a value encrypted with [Jasypt](../components/next/others/jasypt.md), when Camel Main decrypts the options with camel-jasypt.
     
 
 > **Note**
-> `RAW(…​)` is not a protection: it only tells Camel not to encode the value in a URI, so `RAW(secret)` is still a plain-text secret.
+> `RAW(...)` is not a protection: it only tells Camel not to encode the value in a URI, so `RAW(secret)` is still a plain-text secret.
 
 ## Examples
 

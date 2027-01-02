@@ -116,7 +116,7 @@ public class MyRouterConfiguration {
 
 The routes are the `RouteBuilder` beans of the Spring context, so a `RouteBuilder` is only found when Spring creates it as a bean. Spring Boot scans for `@Component` classes only in the package of the `@SpringBootApplication` class and below. For a `RouteBuilder` in another package, or in a library JAR, do one of the following:
 
--   add its package with `@SpringBootApplication(scanBasePackages = …​)` or `@ComponentScan`
+-   add its package with `@SpringBootApplication(scanBasePackages = ...)` or `@ComponentScan`
     
 -   import the class with `@Import(MyRouter.class)`
     
@@ -153,7 +153,7 @@ public class MyRouter extends RouteBuilder {
 }
 ```
 
-Camel looks up these placeholders in the Spring environment, and Spring resolves `${…​}` in the value it returns. A value with a Simple expression such as `Hello ${header.name}` then fails with `Could not resolve placeholder 'header.name'`. Use the `$simple{…​}` syntax of the Simple language in such a value, as Spring leaves it alone:
+Camel looks up these placeholders in the Spring environment, and Spring resolves `${...}` in the value it returns. A value with a Simple expression such as `Hello ${header.name}` then fails with `Could not resolve placeholder 'header.name'`. Use the `$simple{...}` syntax of the Simple language in such a value, as Spring leaves it alone:
 
 ```properties
 greeting = Hello $simple{header.name}

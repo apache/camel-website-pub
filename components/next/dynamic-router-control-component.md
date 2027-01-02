@@ -346,10 +346,10 @@ producerTemplate.sendBody("dynamic-router-control:subscribe", message);
  
 | What you see | What to do |
 | --- | --- |
-| `A subscription with ID …​ already exists` | Use `update`, or another ID |
-| `No subscription with ID …​ exists on channel` | Check the ID and the channel with `list` |
+| `A subscription with ID ... already exists` | Use `update`, or another ID |
+| `No subscription with ID ... exists on channel` | Check the ID and the channel with `list` |
 | `The subscribe channel is required` | Set `subscribeChannel`, or its header |
-| `…​ cannot be taken from a control message` | See [Who Chooses the Condition](#_who_chooses_the_condition) |
+| `... cannot be taken from a control message` | See [Who Chooses the Condition](#_who_chooses_the_condition) |
 | No error, but the receiver gets nothing | Another receiver with a lower `priority` number takes the message. Use `recipientMode=allMatch`, or change the numbers |
 
 ## The exact rules

@@ -133,7 +133,7 @@ A `to` endpoint sends one request per exchange and sets the answer as the body. 
 | `probe` | `/<device>/probe` | the agent’s `MTConnectDevices` document as received, as a `String` |
 | `current` | `/<device>/current?at&path` | `List<Map<String, Object>>`, one map per observation |
 | `sample` | `/<device>/sample?from&to&count&path`, answered with one document | `List<Map<String, Object>>` |
-| `assets` | `/assets?device&type&count&removed`, or `/asset/<id>[;<id>…​]` with `CamelMTConnectAssetId` | the agent’s `MTConnectAssets` document as received, as a `String` |
+| `assets` | `/assets?device&type&count&removed`, or `/asset/<id>[;<id>...]` with `CamelMTConnectAssetId` | the agent’s `MTConnectAssets` document as received, as a `String` |
 
 An observation map holds the consumer’s headers without the `CamelMTConnect` prefix (`DataItemId`, `Category`, `Units`, `Sequence`, `Quality`, `Document`, …​) and the value under `value`; one mapping fills both. The maps carry the probe’s metadata, so the producer reads the probe on first use and again when a reply carries another instance id. `count` is lowered to the agent’s buffer size, because agents reject a larger one. The reply headers are `CamelMTConnectInstanceId` and, for `current` and `sample`, `CamelMTConnectFirstSequence`, `CamelMTConnectLastSequence` and `CamelMTConnectNextSequence`; a route pages through a range by sending the next `sample` from `CamelMTConnectNextSequence`. Start a range at a sequence the route has received, such as that header: on a busy agent the `firstSequence` of one reply can already have left the buffer by the next request, which the agent answers with `OUT_OF_RANGE`.
 

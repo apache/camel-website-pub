@@ -24,7 +24,7 @@ You can specify the secret ID either as a URI parameter or via a message header 
 
 You can append query options to the URI in the following format:
 
-`?options=value&option2=value&…​`
+`?options=value&option2=value&...`
 
 ## Configuring Options
 

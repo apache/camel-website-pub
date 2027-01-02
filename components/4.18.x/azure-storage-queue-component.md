@@ -33,7 +33,7 @@ In the case of consumer, `accountName` and `queueName` are required.
 
 In the case of producer, it depends on the operation that being requested, for example, if operation is on a service level, e.b: `listQueues`, only `accountName` is required, but in the case of operation being requested on the queue level, e.g.: ``createQueue, `sendMessage``, etc., both `accountName` and `queueName` are required.
 
-The queue will be created if it does not already exist. You can append query options to the URI in the following format: `?options=value&option2=value&…​`
+The queue will be created if it does not already exist. You can append query options to the URI in the following format: `?options=value&option2=value&...`
 
 ## Configuring Options
 

@@ -24,7 +24,7 @@ The stream needs to be created prior to it being used.
 
 You can append query options to the URI in the following format:
 
-`?options=value&option2=value&…​`
+`?options=value&option2=value&...`
 
 ## Configuring Options
 

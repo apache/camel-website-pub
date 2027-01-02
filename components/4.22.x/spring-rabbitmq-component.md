@@ -461,11 +461,11 @@ The example below will do request/reply, where the message is sent via the chees
 
 So if we send `World` as message body to _direct:start_ then, we will se the message being logged
 
--   `log:request → World`
+-   `log:request -> World`
     
--   `log:input → World`
+-   `log:input -> World`
     
--   `log:response → Hello World`
+-   `log:response -> Hello World`
     
 
 _Java-only: Java DSL with ExchangePattern.InOut and body().prepend()_

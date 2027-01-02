@@ -209,7 +209,7 @@ orders.camel.yaml
               directory: target/orders
 ```
 
-Each file written then holds only the fields that are allowed, such as `{"id":"…​","country":"DK"}`.
+Each file written then holds only the fields that are allowed, such as `{"id":"...","country":"DK"}`.
 
 ## Where Camel finds a Kamelet
 

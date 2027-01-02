@@ -1088,7 +1088,7 @@ Some points to take into account:
 
 -   The implicit XML namespace (`xmlns:xml="http://www.w3.org/XML/1998/namespace"`) is suppressed from the output because it adds no value
     
--   Default namespaces are listed under the `DEFAULT` keyword in the output. `DEFAULT` is a namespace declared without a prefix (`xmlns="…​"`): to match its elements, see [Default namespaces](#_default_namespaces).
+-   Default namespaces are listed under the `DEFAULT` keyword in the output. `DEFAULT` is a namespace declared without a prefix (`xmlns="..."`): to match its elements, see [Default namespaces](#_default_namespaces).
     
 -   Keep in mind that namespaces can be remapped under different scopes. Think of a top-level `a` prefix which in inner elements can be assigned a different namespace, or the default namespace changing in inner scopes. For each discovered prefix, all associated URIs are listed.
     

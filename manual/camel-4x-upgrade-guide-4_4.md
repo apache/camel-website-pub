@@ -219,7 +219,7 @@ Check the component documentation for details about how to use each mode.
 
 #### MDC logging
 
-When using custom MDC keys (need to configure `MDCLoggingKeysPattern`) then these custom keys are cleared at the end of routing. Also, custom keys is allowed to be changed during routing, using the `MDC.set(myKey, …​)` Java API.
+When using custom MDC keys (need to configure `MDCLoggingKeysPattern`) then these custom keys are cleared at the end of routing. Also, custom keys is allowed to be changed during routing, using the `MDC.set(myKey, ...)` Java API.
 
 ### camel-main - route controller options moved to camel.routecontroller
 

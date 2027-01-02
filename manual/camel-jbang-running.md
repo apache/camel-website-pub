@@ -26,7 +26,7 @@ For running from GitHub or the clipboard, stub components and inline code, see [
 | `--trace`, `--observe`, `--console` | Traces messages, turns on health, metrics and spans, or the developer console. | [Managing Integrations](camel-jbang-managing.md) |
 | `--jvm-debug`, `--open-telemetry-agent` | Opens a Java debug port, or adds the OpenTelemetry Java agent. | [Debugging](camel-jbang-debugging.md), [OpenTelemetry Java agent](#_opentelemetry_java_agent) |
 | `--jfr`, `--jfr-profile=profile` | Records with Java Flight Recorder. | [Diagnostics](camel-jbang-diagnostics.md) |
-| `--stub=remote`, `--stub-answers=recordings/orders`, `--code=…​`, `--prompt` | Stubs components, which can give recorded answers, runs inline Java DSL, asks for missing property values. | [Tips and Recipes](camel-jbang-tips.md) |
+| `--stub=remote`, `--stub-answers=recordings/orders`, `--code=...`, `--prompt` | Stubs components, which can give recorded answers, runs inline Java DSL, asks for missing property values. | [Tips and Recipes](camel-jbang-tips.md) |
 | `--example=timer-log` | Runs a built-in example. | [Getting Started](camel-jbang-getting-started.md#_try_a_built_in_example) |
 > **Tip**
 > Most of these options can be set in `application.properties` too (see [Properties](#_using_properties)), or as a default of your own with `camel config set` (see [Configuration](camel-jbang-configuration.md)).
@@ -556,7 +556,7 @@ The lookup walks up from the class name:
     
 2.  Each enclosing package in turn, `org.postgresql.ds`, then `org.postgresql`, until a key matches or no package is left. The deepest key wins, so `org.apache.activemq.artemis` is found before `org.apache.activemq`.
     
-3.  The value is a Maven coordinate. A `camel:xxx` short form uses its Camel catalog coordinates when available, or the running Camel version otherwise. A `${…​}` placeholder in the hand-written file is resolved from the `camel-dependencies` POM of that version; the generated third-party file carries the versions already resolved. The Quarkus dependencies of the hand-written file use `--quarkus-version` (or `camel.jbang.quarkusVersion`) when it is given, and the version of the Quarkus Platform with the Quarkus runtime.
+3.  The value is a Maven coordinate. A `camel:xxx` short form uses its Camel catalog coordinates when available, or the running Camel version otherwise. A `${...}` placeholder in the hand-written file is resolved from the `camel-dependencies` POM of that version; the generated third-party file carries the versions already resolved. The Quarkus dependencies of the hand-written file use `--quarkus-version` (or `camel.jbang.quarkusVersion`) when it is given, and the version of the Quarkus Platform with the Quarkus runtime.
     
 4.  The dependency and its transitive dependencies are downloaded and added to the classpath, and the class is loaded again.
     

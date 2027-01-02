@@ -2,9 +2,7 @@
 
 > For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
 
-This component integrates with [DuckDB](https://duckdb.org/) using the official JDBC driver (`org.duckdb:duckdb_jdbc`). It focuses on embedded databases (`:memory:` or file paths), SQL `execute`/`query`, structured batch `insert`, file `copy` (CSV, Parquet, JSON), and `ping`.
-
-While DuckDB can be used through [JDBC](jdbc-component.md) and [SQL](sql-component.md), this component exposes DuckDB-oriented URI options and headers without hand-wiring JDBC URLs in every route.
+Analyze data with SQL in a database that runs inside your application: [DuckDB](https://duckdb.org/). It reads CSV, Parquet and JSON files very fast, and needs no server.
 
 -   **Category**: Database, Big Data
 -   **Use it as**: Producer only (`to`)
@@ -37,103 +35,50 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## URI format
-
-```
-duckdb:databasePath?[options]
-```
-
-Jump to: [Endpoint Options](#_generated_endpoint) (14) | [Component Options](#_generated_component) (5) | [Message Headers](#_generated_headers) (7) | [Message Body](#_generated_body)
-
-Configure `databasePath` as `:memory:` or a file path, either relative (`analytics.db`) or absolute (`/data/analytics.db`). The default table for `insert` and `copy` is set with the `table` option. Alternatively set `jdbcUrl=jdbc:duckdb:…​` to override the built URL, or autowire a shared `javax.sql.DataSource`.
-
-## Operations
-
-The producer supports:
-
--   `execute` (default) — run DDL/DML that returns no rows
-    
--   `query` — run a SELECT and return rows as `List<Map>` (default) or JSON (`resultFormat=JSON`)
-    
--   `insert` — insert a `List` of `Map` rows into `table`. Every element must be a `Map`, and every row must have the same keys as the first row, otherwise the insert fails with a `DuckDbException`
-    
--   `copy` — bulk load one local file, from a `File`, a `Path` or a path as `String` (or bytes), using DuckDB `read_csv` / `read_parquet` / `read_json`
-    
--   `ping` — `SELECT 1` connectivity check; sets `CamelDuckDbPingOk`
-    
-
-The keys of the `Map` rows are the column names of the `insert`. Camel puts each table and column name in double quotes, and doubles a double quote inside the name, so a reserved word or any other text is used as one name. A name that is already in double quotes, such as `"MixedCase"` or `main."Events"`, is used as it is. It must be one complete quoted identifier (with every inner double quote doubled), otherwise the operation fails with a `DuckDbException` and no statement is run. A dot inside a quoted segment of a table name, as in `"my.schema"."events"`, is part of the name.
-
-The `CamelDuckDbOperation` header takes the operation name (case-insensitive); an unknown value fails with an error that lists the valid operations.
-
-The SQL for `execute` and `query` is taken from the `CamelDuckDbQuery` header, else from the `query` option, else from the message body. So when the `query` option is set, the message body is not used as SQL.
-
-A statement that returns rows fails with `execute`, and a statement that returns no rows (such as DDL) fails with `query`; the error says which operation to use instead. DuckDB has run the statement when the error is raised.
-
-The endpoint reuses one JDBC connection for its configured `databasePath` / `jdbcUrl` and serializes access for thread safety. Prefer a shared `DataSource` when you need concurrent producers.
-
-## Copy sources
-
-With `format=auto` (the default), the format of a `copy` is inferred from the file name: `.csv` and `.csv.gz` are read as CSV, `.parquet` as Parquet, and `.json`, `.json.gz`, `.jsonl`, `.jsonl.gz`, `.ndjson` and `.ndjson.gz` as JSON. Set `format` for any other name.
-
-The `copy` operation gives the path from the message body to the DuckDB `read_csv`, `read_parquet` or `read_json` function. DuckDB reads a value that starts with a URL scheme (such as `https://` or `s3://`) as a remote file, and expands a value with glob pattern characters (`*`, `?`, `[` or `{`) to all the matching files. So by default `copy` loads a single local file, and fails with an `IllegalArgumentException` that names the option to set otherwise:
-
--   `allowUrlCopySource=true` passes a source with a URL scheme to DuckDB as it is.
-    
--   `allowGlobCopySource=true` loads all the files that a glob pattern matches. This also applies to a `File` or `Path` body whose name has one of these characters.
-    
--   `copyBaseDirectory` sets the directory that a local source must be inside, after resolving symbolic links. A relative source is resolved against this directory, and for a glob pattern the directory before the first glob character must be inside it.
-    
-
-**Java**
-
-```java
-from("direct:load")
-    .to("duckdb:warehouse.db?operation=copy&table=staging&allowGlobCopySource=true&copyBaseDirectory=/data/incoming");
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:load
-      steps:
-        - to:
-            uri: duckdb:warehouse.db
-            parameters:
-              operation: copy
-              table: staging
-              allowGlobCopySource: true
-              copyBaseDirectory: /data/incoming
-```
-
-These options apply to `copy` only. The SQL of `execute` and `query` can call the read functions itself; to have DuckDB restrict file and network access for every statement, configure the DuckDB settings `enable_external_access`, `allowed_directories` and `autoinstall_known_extensions` (see the DuckDB documentation).
-
-## Headers that override the endpoint
-
-These headers take the place of an endpoint option for one message:
-
--   `CamelDuckDbOperation` replaces the `operation` option.
-    
--   `CamelDuckDbQuery` replaces the `query` option and the message body as the SQL of `execute` and `query`.
-    
--   `CamelDuckDbTable` replaces the `table` option of `insert` and `copy`.
-    
-
-So a message that carries them chooses the operation, the SQL that runs and the table that is written to.
-
-The `CamelDuckDbDatabasePath` header is ignored unless the endpoint sets `allowDatabasePathFromHeader=true`. With that option, the header opens a short-lived connection to the DuckDB file at that path for one message, instead of the `databasePath`, `jdbcUrl` or `DataSource` of the endpoint, and DuckDB creates the file when it does not exist.
-
-When the messages come from an untrusted producer through a consumer that does not filter out `Camel*` headers, remove these headers with `removeHeaders("CamelDuckDb*")` before the `duckdb` endpoint.
-
 ## Example
 
+The first route loads each CSV file of the folder `incoming` into a table. The second one sums up the sales every minute:
+
 **Java**
 
 ```java
-from("direct:metrics")
-    .to("duckdb:local.db?operation=insert&table=metrics&batchSize=500");
+from("timer:init?repeatCount=1")
+    .to("duckdb:shop.db"
+        + "?query=CREATE TABLE IF NOT EXISTS sales (day DATE, region VARCHAR, amount INTEGER)");
+
+from("file:incoming?includeExt=csv&initialDelay=3000")
+    .to("duckdb:shop.db?operation=copy&table=sales");
+
+from("timer:report?period=60000&delay=5000")
+    .to("duckdb:shop.db?operation=query"
+        + "&query=SELECT region, sum(amount) AS total FROM sales GROUP BY region")
+    .split(simple("${body}"))
+        .log("${body[region]}: ${body[total]}")
+    .end();
+```
+
+**XML**
+
+```xml
+<routes>
+  <route>
+    <from uri="timer:init?repeatCount=1"/>
+    <to uri="duckdb:shop.db?query=CREATE TABLE IF NOT EXISTS sales (day DATE, region VARCHAR, amount INTEGER)"/>
+  </route>
+  <route>
+    <from uri="file:incoming?includeExt=csv&amp;initialDelay=3000"/>
+    <to uri="duckdb:shop.db?operation=copy&amp;table=sales"/>
+  </route>
+  <route>
+    <from uri="timer:report?period=60000&amp;delay=5000"/>
+    <to uri="duckdb:shop.db?operation=query&amp;
+             query=SELECT region, sum(amount) AS total FROM sales GROUP BY region"/>
+    <split>
+      <simple>${body}</simple>
+      <log message="${body[region]}: ${body[total]}"/>
+    </split>
+  </route>
+</routes>
 ```
 
 **YAML**
@@ -141,58 +86,226 @@ from("direct:metrics")
 ```yaml
 - route:
     from:
-      uri: direct:metrics
+      uri: timer:init
+      parameters:
+        repeatCount: 1
       steps:
         - to:
-            uri: duckdb:local.db
+            uri: duckdb:shop.db
             parameters:
-              operation: insert
-              table: metrics
-              batchSize: 500
-```
+              query: CREATE TABLE IF NOT EXISTS sales (day DATE, region VARCHAR, amount INTEGER)
 
-**Java**
-
-```java
-from("file:incoming?include=.*\\.csv")
-    .to("duckdb:warehouse.db?operation=copy&table=staging&format=csv");
-```
-
-**YAML**
-
-```yaml
 - route:
     from:
       uri: file:incoming
       parameters:
-        include: ".*\\.csv"
+        includeExt: csv
+        initialDelay: 3000
       steps:
         - to:
-            uri: duckdb:warehouse.db
+            uri: duckdb:shop.db
             parameters:
               operation: copy
-              table: staging
-              format: csv
-```
+              table: sales
 
-A query returns the rows as a `List` of `Map`, or as a JSON array with `resultFormat=JSON`. In the JSON array, dates, times, timestamps (ISO text) and UUIDs are strings, `BLOB` values are Base64 strings, lists are arrays, and structs are objects. A DuckDB `JSON` column is a string that holds the JSON text, not a nested value:
-
-```yaml
 - route:
     from:
       uri: timer:report
       parameters:
         period: 60000
+        delay: 5000
       steps:
         - to:
-            uri: duckdb:warehouse.db
+            uri: duckdb:shop.db
             parameters:
               operation: query
-              query: "SELECT region, sum(amount) AS total FROM staging GROUP BY region"
-              resultFormat: JSON
-        - log:
-            message: "${body}"
+              query: SELECT region, sum(amount) AS total FROM sales GROUP BY region
+        - split:
+            expression:
+              simple:
+                expression: "${body}"
+            steps:
+              - log:
+                  message: "${body[region]}: ${body[total]}"
 ```
+
+To try it, save this as `incoming/january.csv`:
+
+```text
+day,region,amount
+2027-01-01,north,10
+2027-01-01,south,5
+2027-01-02,north,7
+```
+
+It writes `north: 17` and `south: 5`.
+
+-   `shop.db` is a file that DuckDB makes. With `duckdb::memory:`, the data is in memory only
+    
+-   The names of the columns in the file are not important, but their order is
+    
+
+## Operations
+
+  
+| operation | What it does | The body after it |
+| --- | --- | --- |
+| `execute` (default) | Runs SQL without a result, such as `CREATE TABLE` or `UPDATE` | The number of changed rows |
+| `query` | Runs a `SELECT` | A `List` with a `Map` for each row |
+| `insert` | Writes the rows in the body into the `table`. The body is a `List` of `Map` | The number of rows |
+| `copy` | Loads a file into the `table`. The body is the file or its path | The number of rows |
+| `ping` | Looks if the database works | The header `CamelDuckDbPingOk` is `true` |
+
+The SQL is in the option `query`. Without this option, it is the body of the message.
+
+## Query a File Without a Table
+
+DuckDB can read a file directly in the SQL. This gives the result as JSON:
+
+**Java**
+
+```java
+from("platform-http:/sales")
+    .to("duckdb::memory:?operation=query&resultFormat=JSON"
+        + "&query=SELECT * FROM read_csv('incoming/january.csv')");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="platform-http:/sales"/>
+  <to uri="duckdb::memory:?operation=query&amp;resultFormat=JSON&amp;
+           query=SELECT * FROM read_csv('incoming/january.csv')"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: platform-http:/sales
+      steps:
+        - to:
+            uri: "duckdb::memory:"
+            parameters:
+              operation: query
+              resultFormat: JSON
+              query: SELECT * FROM read_csv('incoming/january.csv')
+```
+
+There are also `read_parquet('...')` and `read_json('...')`.
+
+## Insert Rows
+
+The names in the `Map` are the names of the columns. All rows must have the same ones:
+
+**Java**
+
+```java
+from("direct:sale")
+    .setBody().groovy("""
+        [[day: '2027-01-03', region: 'east', amount: 3],
+         [day: '2027-01-03', region: 'west', amount: 4]]""")
+    .to("duckdb:shop.db?operation=insert&table=sales");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="direct:sale"/>
+  <setBody>
+    <groovy>
+      [[day: '2027-01-03', region: 'east', amount: 3],
+       [day: '2027-01-03', region: 'west', amount: 4]]
+    </groovy>
+  </setBody>
+  <to uri="duckdb:shop.db?operation=insert&amp;table=sales"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:sale
+      steps:
+        - setBody:
+            expression:
+              groovy:
+                expression: |-
+                  [[day: '2027-01-03', region: 'east', amount: 3],
+                   [day: '2027-01-03', region: 'west', amount: 4]]
+        - to:
+            uri: duckdb:shop.db
+            parameters:
+              operation: insert
+              table: sales
+```
+
+For many rows, `batchSize=500` sends 500 at a time.
+
+## Many Files, and Files from the Web
+
+`copy` loads one file from your disk, and nothing else. This is for your safety, as the path comes from the message. Allow more when you need it:
+
+ 
+| Option | What it allows |
+| --- | --- |
+| `allowGlobCopySource` | Many files with one path, such as `sales/*.parquet` |
+| `allowUrlCopySource` | Files from the web or a cloud, such as `https://...` or `s3://...` |
+| `copyBaseDirectory` | The reverse: only files in this folder |
+
+The format comes from the end of the file name: `.csv`, `.parquet`, `.json`, `.jsonl` or `.ndjson`. All but Parquet can also end with `.gz`. For another name, set `format`.
+
+## The exact rules
+
+The rest of the page is for looking up.
+
+## Headers That Replace an Option
+
+ 
+| Header | What it replaces |
+| --- | --- |
+| `CamelDuckDbOperation` | `operation`. Small and large letters are the same |
+| `CamelDuckDbQuery` | `query`, and the body as the SQL |
+| `CamelDuckDbTable` | `table` |
+| `CamelDuckDbDatabasePath` | The database, for one message. It works only with `allowDatabasePathFromHeader=true`. DuckDB makes the file when it does not exist |
+> **Caution**
+> Whoever can set these headers can run any SQL. When messages come from others, and the component that receives them does not remove headers that begin with `Camel`, do it yourself with `removeHeaders("CamelDuckDb*")`.
+
+## SQL, Names and Connections
+
+-   `execute` fails when the SQL gives rows, and `query` fails when it gives none. The SQL has run by then
+    
+-   Camel puts the names of tables and columns in double quotes, so a reserved word works. A name that you have quoted yourself, such as `"MixedCase"` or `main."Events"`, stays as it is, and must be complete
+    
+-   Each endpoint has one connection, and its messages wait for each other. For more at the same time, give it a `DataSource`
+    
+-   `jdbcUrl` takes a complete address, such as `jdbc:duckdb:shop.db`, in place of the path
+    
+-   In JSON, a date and a time are ISO texts, a `BLOB` is Base64, a list is an array, and a struct is an object. A column of the type `JSON` is a text
+    
+
+## Access to Files
+
+-   A `File` or `Path` whose name has one of the signs `*`, `?`, `[` or `{` needs `allowGlobCopySource` too
+    
+-   `copyBaseDirectory` follows symbolic links before it looks at the folder. A relative path begins in this folder
+    
+-   These options are only for `copy`. The SQL of `execute` and `query` can read every file. To stop this, use the settings `enable_external_access`, `allowed_directories` and `autoinstall_known_extensions` of DuckDB
+    
+
+## URI format
+
+```
+duckdb:databasePath[?options]
+```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (14) | [Component Options](#_generated_component) (5) | [Message Headers](#_generated_headers) (7) | [Message Body](#_generated_body)
 
 ## Configuring Options
 

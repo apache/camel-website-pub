@@ -173,7 +173,7 @@ All other settings of RabbitMQ that begin with `x-` work too. For the dead lette
 
 ## A Queue Without a Name
 
-Without the option `queues`, Camel makes a queue for this instance only, such as `spring.gen-PHYK3Z…​`. Each instance gets all messages, such as to clear a cache everywhere. RabbitMQ deletes the queue when your application stops, or when the connection is closed. After a broken connection, Camel makes it again, and the messages in between are lost.
+Without the option `queues`, Camel makes a queue for this instance only, such as `spring.gen-PHYK3Z...`. Each instance gets all messages, such as to clear a cache everywhere. RabbitMQ deletes the queue when your application stops, or when the connection is closed. After a broken connection, Camel makes it again, and the messages in between are lost.
 
 The queue is `exclusive`, `autoDelete` and not `durable`. In two cases, it is not exclusive, and it is durable:
 

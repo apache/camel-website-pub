@@ -345,6 +345,6 @@ Output message
     </order></orders>
 ```
 
-In mode `i`, the same route produces `<group><order xmlns="urn:shop">…​</order><order xmlns="urn:shop">…​</order></group>`.
+In mode `i`, the same route produces `<group><order xmlns="urn:shop">...</order><order xmlns="urn:shop">...</order></group>`.
 
 See the [Split EIP](../eips/split-eip.md) for more examples.

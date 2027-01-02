@@ -51,7 +51,7 @@ Within a section, the entries are in this order, so you can look up the modules 
     
 2.  The core modules: `camel-api`, `camel-core`, `camel-main`, `camel-support`, `camel-management` and the DSLs.
     
-3.  The other modules, A-Z by the name the entry starts with, such as `camel-kafka - …​`.
+3.  The other modules, A-Z by the name the entry starts with, such as `camel-kafka - ...`.
     
 4.  The Camel CLI and the tooling: `camel-jbang`, `camel-jbang-mcp`, the Maven plugins, `camel-test` and `camel-test-infra`.
     

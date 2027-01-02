@@ -39,7 +39,7 @@ The `autoCreate` option is supported. When consumer starts, before polling is sc
 If no **username** is provided, then `anonymous` login is attempted using no password.  
 If no **port** number is provided, Camel will provide default values according to the protocol (ftp = 21, sftp = 22, ftps = 2222).
 
-You can append query options to the URI in the following format, `?option=value&option=value&…​`
+You can append query options to the URI in the following format, `?option=value&option=value&...`
 
 This component uses two different libraries for the actual FTP work. FTP and FTPS use [Apache Commons Net](http://commons.apache.org/net/) while SFTP uses [JCraft JSCH](http://www.jcraft.com/jsch/).
 

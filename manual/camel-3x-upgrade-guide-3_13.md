@@ -71,9 +71,9 @@ The `camel-hazelcast-starter` for Spring Boot no longer has _customer_ auto conf
 
 eg the following configuration keys have been removed
 
--   `…​customizer.hazelcast-instance.enabled`
+-   `...customizer.hazelcast-instance.enabled`
     
--   `…​customizer.hazelcast-instance.override`
+-   `...customizer.hazelcast-instance.override`
     
 
 Any Camel component can be customized by using the `org.apache.camel.spi.ComponentCustomizer` SPI.

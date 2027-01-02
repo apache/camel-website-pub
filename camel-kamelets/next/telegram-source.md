@@ -21,7 +21,7 @@ The following table summarizes the configuration options available for the `tele
      
 | Property | Name | Description | Type | Default | Example |
 | --- | --- | --- | --- | --- | --- |
-| **authorizationToken** | Token | **Required** The token of your Telegram bot, such as `123456789:AAH…​`. Telegram gives it when you create the bot by talking to @BotFather in Telegram, with the command `/newbot`. | string |  |  |
+| **authorizationToken** | Token | **Required** The token of your Telegram bot, such as `123456789:AAH...`. Telegram gives it when you create the bot by talking to @BotFather in Telegram, with the command `/newbot`. | string |  |  |
 
 ## Dependencies
 

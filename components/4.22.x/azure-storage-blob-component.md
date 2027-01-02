@@ -33,7 +33,7 @@ In the case of a consumer, `accountName`, `containerName` are required.
 
 In the case of a producer, it depends on the operation that is being requested, for example, if operation is on a container level, e.b: createContainer, accountName and containerName are only required, but in case of operation being requested in blob level, e.g: getBlob, accountName, containerName and blobName are required.
 
-The blob will be created if it does not already exist. You can append query options to the URI in the following format, `?options=value&option2=value&…​`
+The blob will be created if it does not already exist. You can append query options to the URI in the following format, `?options=value&option2=value&...`
 
 ## Configuring Options
 

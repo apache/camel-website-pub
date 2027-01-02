@@ -276,7 +276,7 @@ from("direct:order")
 
 ## Poll a Table
 
-With `from("sql:…​")`, Camel runs the query again and again, by default 500 milliseconds after the last time (`delay`). Each row is a message, with the row as a `Map` in the body.
+With `from("sql:...")`, Camel runs the query again and again, by default 500 milliseconds after the last time (`delay`). Each row is a message, with the row as a `Map` in the body.
 
 > **Warning**
 > Camel does not remember which rows it has read. So change or delete each row after it, or the next poll reads it again.

@@ -38,7 +38,7 @@ The `camel-spring-boot-bom` is a basic BOM that only holds the list of Camel Spr
 > **Note**
 > It is recommended to import Camel Spring Boot BOM before Spring Boot BOM to ensure Camel dependencies are using supported JARs from the release. However, you can flip the order, and let Spring Boot BOM be first. However, you may encounter some dependency misalignments in some rare situations.
 
-With Gradle, import the BOMs with `platform(…​)`. A BOM declared as a plain dependency does not manage any version.
+With Gradle, import the BOMs with `platform(...)`. A BOM declared as a plain dependency does not manage any version.
 
 ```groovy
 dependencies {

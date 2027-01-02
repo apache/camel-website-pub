@@ -19,7 +19,7 @@ minio://bucketName[?options]
 ```
 
 The bucket will be created if it doesn’t already exist.  
-You can append query options to the URI in the following format: `?options=value&option2=value&…​`
+You can append query options to the URI in the following format: `?options=value&option2=value&...`
 
 For example, to read file `hello.txt` from the bucket `helloBucket`, use the following snippet:
 

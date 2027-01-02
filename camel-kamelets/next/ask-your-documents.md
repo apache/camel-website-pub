@@ -19,7 +19,7 @@ It works with OpenAI, and with any server that offers the same API, such as [Oll
 
 ## What a vector is
 
-An embedding model turns a text into a list of numbers, a vector, such as `[0.0123, -0.0456, …​]`. Texts that mean the same have vectors that are close to each other, even when they share no words: "my invoice is wrong" is close to "billing error on my account". So to find the documents about a question, the flow turns the question into a vector too, and asks Elasticsearch for the documents whose vector is closest.
+An embedding model turns a text into a list of numbers, a vector, such as `[0.0123, -0.0456, ...]`. Texts that mean the same have vectors that are close to each other, even when they share no words: "my invoice is wrong" is close to "billing error on my account". So to find the documents about a question, the flow turns the question into a vector too, and asks Elasticsearch for the documents whose vector is closest.
 
 The documents and the questions must be turned into vectors by the same model, and the index must know how many numbers the vectors of that model have.
 
@@ -170,7 +170,7 @@ The `Content-Type: text/plain` matters: without it, `curl -d` sends the question
 
 -   **The vector of a text.** The `embeddings` operation of the `openai` component sends the body to the embedding model, and gives back its vector as a `List` of numbers. Written in a Simple expression, such as `${body}`, the list is a JSON array.
     
--   **Storing.** The route builds the document as JSON, with the text, its title and its vector, and `elasticsearch-index-sink` stores it. `escape(json,…​)` makes any text, with quotes or line breaks, safe inside the JSON.
+-   **Storing.** The route builds the document as JSON, with the text, its title and its vector, and `elasticsearch-index-sink` stores it. `escape(json,...)` makes any text, with quotes or line breaks, safe inside the JSON.
     
 -   **Searching.** The body of `elasticsearch-search-action` is a search in the Query DSL of Elasticsearch, here a `knn` search with the vector of the question. `"_source": ["title", "text"]` leaves the vectors out of the documents found, so that they do not fill the prompt. The action gives back the documents found as a JSON array, best match first, each with its id in `_id`.
     

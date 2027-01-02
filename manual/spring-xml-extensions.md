@@ -79,8 +79,8 @@ shop.camel.xml
 | Spring XML | XML DSL |
 | --- | --- |
 | `<beans>` with `<camelContext>` | `<camel>`, without namespaces |
-| `<bean id="…​" class="…​">` | `<bean name="…​" type="…​">` |
-| `<property name="…​" value="…​"/>` in a bean | `<property key="…​" value="…​"/>`, inside `<properties>` |
+| `<bean id="..." class="...">` | `<bean name="..." type="...">` |
+| `<property name="..." value="..."/>` in a bean | `<property key="..." value="..."/>`, inside `<properties>` |
 | Settings on `<camelContext>`, such as `streamCache` | [Properties](../components/4.22.x/others/main.md) in `application.properties`, such as `camel.main.streamCachingEnabled` |
 | `<onException>` and `<errorHandler>` in `<camelContext>` | [`<routeConfiguration>`](route-configuration.md) |
 | `${key}` of Spring | `{{key}}`, see [Property Placeholders](using-propertyplaceholder.md) |

@@ -60,7 +60,7 @@ Jump to: [Endpoint Options](#_generated_endpoint) (49) | [Component Options](#_g
 
 ### Usage as a Producer endpoint
 
-When the SSH Component is used as a Producer (`.to("ssh://…​")`), it will send the message body as the command to execute on the remote SSH server.
+When the SSH Component is used as a Producer (`.to("ssh://...")`), it will send the message body as the command to execute on the remote SSH server.
 
 After the call, the message body is the standard output of the command as a stream, with the exit value in the `CamelSshExitValue` header and the standard error, as a stream as well, in the `CamelSshStderr` header. An exit value that is not 0 does not fail the exchange. The polling consumer gives the output of its `pollCommand` the same way.
 
@@ -249,7 +249,7 @@ The entries are matched as OpenSSH matches them:
 -   A `known_hosts` resource that cannot be read, or that has a line that cannot be read (for example an unknown `@` marker, a missing key, or a key that is not valid base64), makes every connection fail.
     
 
-The following route verifies the host key of a server listening on port 2222 against a `known_hosts` file that contains the line `[db.example.com]:2222 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5…​`.
+The following route verifies the host key of a server listening on port 2222 against a `known_hosts` file that contains the line `[db.example.com]:2222 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5...`.
 
 **Java**
 

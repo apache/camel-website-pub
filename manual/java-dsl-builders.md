@@ -35,7 +35,7 @@ ComponentsBuilderFactory.kafka()
 
 1.  `ComponentsBuilderFactory.kafka()` gives the builder of the Kafka component.
     
-2.  `.brokers(…​)` sets an option. The method takes a `String`, so it can also be a property placeholder, such as `{{kafka.brokers}}`.
+2.  `.brokers(...)` sets an option. The method takes a `String`, so it can also be a property placeholder, such as `{{kafka.brokers}}`.
     
 3.  `.register(camelContext, "kafka")` adds the component to the Camel context with the name `kafka`. With another name, you can have several Kafka components with different settings.
     

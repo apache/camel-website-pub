@@ -59,7 +59,7 @@ connect to the topic, `Stocks.Prices`, use:
 jms:topic:Stocks.Prices
 ```
 
-You append query options to the URI by using the following format, `?option=value&option=value&…​`
+You append query options to the URI by using the following format, `?option=value&option=value&...`
 
 ## Notes
 
@@ -130,14 +130,14 @@ Camel comes with two implementations of `HeaderFilterStrategy`:
 
 A classic strategy for mapping header names is used in Camel 4.8 or older.
 
-This strategy also includes Camel internal headers such as `CamelFileName` and `CamelBeanMethodName` which means that you can send Camel messages over JMS to another Camel instance and preserve this information. However, this also means that JMS messages contains properties with `Camel…​` keys. This is not desirable always, and therefore we changed default from Camel 4.9 onwards.
+This strategy also includes Camel internal headers such as `CamelFileName` and `CamelBeanMethodName` which means that you can send Camel messages over JMS to another Camel instance and preserve this information. However, this also means that JMS messages contains properties with `Camel...` keys. This is not desirable always, and therefore we changed default from Camel 4.9 onwards.
 
 > **Note**
-> You can always configure a custom `HeaderFilterStrategy` to remove all `Camel…​` headers in Camel 4.8 or older.
+> You can always configure a custom `HeaderFilterStrategy` to remove all `Camel...` headers in Camel 4.8 or older.
 
 #### JmsHeaderFilterStrategy
 
-The new default strategy from Camel 4.9 onwards behaves similar to other components, where `Camel…​` headers are removed, and only allowing explicit end user headers.
+The new default strategy from Camel 4.9 onwards behaves similar to other components, where `Camel...` headers are removed, and only allowing explicit end user headers.
 
 > **Warning**
 > **Mapping to Spring JMS**

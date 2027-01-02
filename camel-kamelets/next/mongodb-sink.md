@@ -10,7 +10,7 @@ Writes each message to a collection of a MongoDB database: inserts it as a new d
 
 Use it to store events, orders or other records as documents in MongoDB, for example each message that arrives on a Kafka topic, to keep a copy of records by their ID (`save`), or to change fields of a document, such as the stock of a product (`update`). To read documents, use `mongodb-source` or `mongodb-changes-stream-source`.
 
-Input: with `insert` (the default) and `save`, the body is one document, as a JSON object in text, such as `{"item":"book","qty":2}`. When it has no `_id` field, MongoDB gives the document a new ObjectId. With `update`, the body is a JSON array in text of two objects: the filter that selects the document and the changes, such as `[{"sku":"A1"},{"$set":{"qty":3}}]`. An ObjectId is written as `{"$oid":"…​"}`. Text that is not JSON fails.
+Input: with `insert` (the default) and `save`, the body is one document, as a JSON object in text, such as `{"item":"book","qty":2}`. When it has no `_id` field, MongoDB gives the document a new ObjectId. With `update`, the body is a JSON array in text of two objects: the filter that selects the document and the changes, such as `[{"sku":"A1"},{"$set":{"qty":3}}]`. An ObjectId is written as `{"$oid":"..."}`. Text that is not JSON fails.
 
 Output: with `insert`, the body afterwards is the document that was stored, as a Map with its `_id`. With `save` and `update`, it is the result that MongoDB returns. With `insert` and `save`, the `CamelMongoOid` header holds the `_id` of the document. With `update`, the `CamelMongoDbRecordsMatched` and `CamelMongoDbRecordsAffected` headers say how many documents matched the filter and how many were changed.
 

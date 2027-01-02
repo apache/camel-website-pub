@@ -145,7 +145,7 @@ docling:operation[?options]
 | `EXTRACT_METADATA` | A `DocumentMetadata` object. See [Number of Pages and File Type](#_metadata) |
 | `CHUNK_HYBRID`, `CHUNK_HIERARCHICAL` | The document in pieces. See [Cut a Document into Pieces](#_chunking) |
 | `SUBMIT_ASYNC_CONVERSION`, `CHECK_CONVERSION_STATUS` | See [Large Documents](others/docling-async-processing.md) |
-| `BATCH_…​` | See [Many Documents at Once](others/docling-batch-processing.md) |
+| `BATCH_...` | See [Many Documents at Once](others/docling-batch-processing.md) |
 
 The header `CamelDoclingOperation` changes the operation for one message.
 
@@ -589,7 +589,7 @@ from("file:documents")
 | `request timed out` | It took longer than `processTimeout`, which is 30 seconds. Set for example `120000` |
 | `Conversion is taking too long` | The server waits two minutes at most. See [Large Documents](others/docling-async-processing.md) |
 | `Unauthorized` | See [Log In](others/docling-serve.md#_log_in) |
-| `File size (…​) exceeds maximum allowed size` | The limit is `maxFileSize`, which is 50 MB |
+| `File size (...) exceeds maximum allowed size` | The limit is `maxFileSize`, which is 50 MB |
 | `File format not allowed` | See [What You Can Send](#_usage) |
 | `An error occurred while making POST request` | The server does not accept a value, such as an unknown preset. Its log says which one |
 

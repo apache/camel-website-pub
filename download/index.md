@@ -2,15 +2,17 @@
 
 > For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
 
-We do frequent releases, a release almost every month, and even though we strive to maintain backward compatibility, we may on occasion introduce a breaking change in the interest of the long-term evolution of the project. We document backward compatibility breaking changes in the [Migration and Upgrade](https://camel.apache.org/manual/migration-and-upgrade.html) section of the user manual.
+Apache Camel is an open source integration framework for Java. A route reads from one system, transforms the message, and sends it to another, with 350+ connectors, error handling and retries. You write routes in Java, YAML or XML, and run them on Spring Boot, Quarkus or standalone.
 
-Unless you need the latest features, you might consider using a Long Term Support (LTS) version that will receive bug and security fixes for a longer time - up to one year.
+**New to Camel?** You do not need the source archives on this page. Install the [Camel CLI](https://camel.apache.org/download/camel-cli-launcher/index.md) and follow [Getting Started](https://camel.apache.org/manual/getting-started.html) to run your first route. In a Maven or Gradle project, the build downloads Camel from Maven Central. [Why Camel](https://camel.apache.org/why-camel/index.md) says when Camel fits, and when another tool is the better choice.
 
-A good strategy to prepare for future LTS releases might be to test the latest releases. You can do this on less impactful projects or by running tests of your codebase against newer releases. Please do [report any issues](https://camel.apache.org/community/contributing/index.md) with functionality or backward compatibility so they can be addressed in time for the LTS version.
+**Which version?** Unless you need the latest features, consider a Long Term Support (LTS) version. It gets bug and security fixes for a longer time, up to one year.
 
-To see what a release brings, read its *What's New* post on the [blog](https://camel.apache.org/blog/).
+There is a new release almost every month. We work to keep releases backward compatible, but a release can have breaking changes. [Migration and Upgrade](https://camel.apache.org/manual/migration-and-upgrade.html) in the user manual lists them, and the *What's New* posts on the [blog](https://camel.apache.org/blog/) show what is new.
 
-Here you will only find the supported releases, older unsupported releases can be found in the [Releases archive](https://camel.apache.org/releases/).
+To prepare for the next LTS version, test the latest release with a less critical project, or run your tests with it. Please [report any issues](https://camel.apache.org/community/contributing/index.md), so we can fix them in time for the LTS version.
+
+This page has only the supported releases. Older releases are in the [Releases archive](https://camel.apache.org/releases/).
 
 **Note:** Apache Camel Spring Boot is released together with Apache Camel (core) and uses the same version number.
 

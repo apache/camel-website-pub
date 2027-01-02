@@ -331,7 +331,7 @@ camel.component.azure-eventhubs.connection-string = {{env:EVENTHUBS_CONNECTION}}
 It must end with the name of the event hub, such as `EntityPath=clicks`. Add this when you have copied the connection string of the namespace.
 
 > **Caution**
-> Camel then always uses this event hub, and not the one in your endpoint. When you need more than one, set `connectionString=RAW(…​)` on each endpoint, or use `AZURE_IDENTITY`.
+> Camel then always uses this event hub, and not the one in your endpoint. When you need more than one, set `connectionString=RAW(...)` on each endpoint, or use `AZURE_IDENTITY`.
 
 See [Login](azure-summary.md#_login) on the Azure page for the details.
 

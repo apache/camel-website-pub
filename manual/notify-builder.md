@@ -66,7 +66,7 @@ public class OrderRouteTest extends CamelTestSupport {
 _Received_ (`whenReceived`) comes earlier: a route has received the exchange, and may still be routing it.
 
 > **Tip**
-> The `when…​(number)` methods match _at least_ that number, so more messages still match. Use the `whenExactly…​` methods when the number must be exact.
+> The `when...(number)` methods match _at least_ that number, so more messages still match. Use the `whenExactly...` methods when the number must be exact.
 
 ## Conditions You Can Copy
 
@@ -140,10 +140,10 @@ The patterns are matched as in [Intercept](../components/4.22.x/eips/intercept.m
 | `whenAnyDoneMatches(predicate)` | Any done exchange matches the predicate. |
 | `whenAllReceivedMatches(predicate)` | All received exchanges match the predicate. |
 | `whenAllDoneMatches(predicate)` | All done exchanges match the predicate. |
-| `whenBodiesReceived(bodies…​)` | These bodies have been received, in this order. Additional messages are ignored. |
-| `whenBodiesDone(bodies…​)` | These bodies are done, in this order. Additional messages are ignored. |
-| `whenExactBodiesReceived(bodies…​)` | Exactly these bodies have been received, in this order, and no others. |
-| `whenExactBodiesDone(bodies…​)` | Exactly these bodies are done, in this order, and no others. |
+| `whenBodiesReceived(bodies...)` | These bodies have been received, in this order. Additional messages are ignored. |
+| `whenBodiesDone(bodies...)` | These bodies are done, in this order. Additional messages are ignored. |
+| `whenExactBodiesReceived(bodies...)` | Exactly these bodies have been received, in this order, and no others. |
+| `whenExactBodiesDone(bodies...)` | Exactly these bodies are done, in this order, and no others. |
 | `whenReceivedSatisfied(mock)` | The mock endpoint is satisfied by the received exchanges (see the example below). |
 | `whenDoneSatisfied(mock)` | The mock endpoint is satisfied by the done exchanges. |
 | `whenReceivedNotSatisfied(mock)` | The mock endpoint is not satisfied by the received exchanges. |

@@ -148,7 +148,7 @@ public interface Assistant {
 }
 ```
 
-AI services are request scoped and ask the supplier for an augmentor every time one is created. Build the retrievers once, in `@PostConstruct` of an `@ApplicationScoped` supplier as above, or inject the declared beans: a retriever created in `get()` leaks itself and its thread pool on every request. Configure every retriever before registering it with `camelContext.addService(…​)`: registration starts its producer template and thread pool, and its settings cannot change once started. A retriever that is never registered fails every retrieval.
+AI services are request scoped and ask the supplier for an augmentor every time one is created. Build the retrievers once, in `@PostConstruct` of an `@ApplicationScoped` supplier as above, or inject the declared beans: a retriever created in `get()` leaks itself and its thread pool on every request. Configure every retriever before registering it with `camelContext.addService(...)`: registration starts its producer template and thread pool, and its settings cannot change once started. A retriever that is never registered fails every retrieval.
 
 ## LangChain4j usage
 

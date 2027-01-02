@@ -316,7 +316,7 @@ camel.component.hivemq.port = 8883
 camel.component.hivemq.ssl = true
 ```
 
-The client uses the certificates that Java knows. When the certificate of the broker comes from a private authority, start Java with a trust store that has it: `-Djavax.net.ssl.trustStore=/etc/shop/ca.p12 -Djavax.net.ssl.trustStorePassword=…​`. The Camel option `sslContextParameters` is not supported yet.
+The client uses the certificates that Java knows. When the certificate of the broker comes from a private authority, start Java with a trust store that has it: `-Djavax.net.ssl.trustStore=/etc/shop/ca.p12 -Djavax.net.ssl.trustStorePassword=...`. The Camel option `sslContextParameters` is not supported yet.
 
 ## The exact rules
 

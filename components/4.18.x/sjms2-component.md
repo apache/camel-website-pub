@@ -43,7 +43,7 @@ To connect to a topic, you _must_ include the `topic:` prefix. For example, to c
 sjms2:topic:Stocks.Prices
 ```
 
-You append query options to the URI using the following format, `?option=value&option=value&…​`
+You append query options to the URI using the following format, `?option=value&option=value&...`
 
 ## Configuring Options
 

@@ -236,7 +236,7 @@ Write a marker in the CQL for each value. Camel gives the values to Cassandra ap
 | Any other value | `?` | This is the one value |
 | Nothing, or an empty list | None | The CQL runs without values |
 
--   **The type must fit the column**. The text `1` for an `int` column fails with `Codec not found for requested operation: [INT <→ java.lang.String]`. Convert it first, such as with `resultType` in the example below.
+-   **The type must fit the column**. The text `1` for an `int` column fails with `Codec not found for requested operation: [INT <-> java.lang.String]`. Convert it first, such as with `resultType` in the example below.
     
 -   **A query without markers needs an empty body**. Otherwise it fails with `Too many variables (expected 0, got 1)`. Set the body to `${null}` before it.
     

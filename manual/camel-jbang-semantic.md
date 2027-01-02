@@ -89,7 +89,7 @@ Producers supply meaning, units, bounded dimensions, observation times, counts, 
 
 ## Semantic command output and exit codes
 
-With `--json`, stdout contains exactly one JSON document. Inspection returns the runtime metadata object, including empty `evaluations` and `experts` arrays when nothing is published. Successful evaluations retain the runtime result fields. Errors use `{"status":"error","code":N,"message":"…​"}` and retain any runtime result fields, such as `error` and `elapsedMillis`. Diagnostics go to stderr.
+With `--json`, stdout contains exactly one JSON document. Inspection returns the runtime metadata object, including empty `evaluations` and `experts` arrays when nothing is published. Successful evaluations retain the runtime result fields. Errors use `{"status":"error","code":N,"message":"..."}` and retain any runtime result fields, such as `error` and `elapsedMillis`. Diagnostics go to stderr.
 
  
 | Exit code | Meaning |

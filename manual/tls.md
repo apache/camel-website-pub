@@ -217,7 +217,7 @@ For mutual TLS, add `keyManagers` in the same way.
 | --- | --- | --- |
 | `PKIX path building failed`, `unable to find valid certification path` | The client does not know the CA of the server. | Set the trust store. If you did: is `useGlobalSslContextParameters` on for this component? |
 | `certificate_required` | The server wants a certificate of the client. | Set the key store on the client. |
-| `doesn’t match any of the subject alternative names` | The certificate is for another host name. | Call the server by a name in its certificate. Do not turn off the check. |
+| `doesn't match any of the subject alternative names` | The certificate is for another host name. | Call the server by a name in its certificate. Do not turn off the check. |
 | `keystore password was incorrect` | The password, or the file, is the wrong one. | Try it: `keytool -list -keystore trust.p12` |
 | `toDerInputStream rejects tag type` | The file is not a key store. Often it is a text file (PEM). | Make a key store of it, or give its text with `pem:`. |
 | `Could not open file:` | The path is wrong, or the file is not in the container. | Without `file:`, Camel looks in the classpath first. |

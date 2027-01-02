@@ -25,7 +25,7 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 bean-validator:label[?options]
 ```
 
-Where **label** is an arbitrary text value describing the endpoint. You can append query options to the URI in the following format: `?option=value&option=value&…​`
+Where **label** is an arbitrary text value describing the endpoint. You can append query options to the URI in the following format: `?option=value&option=value&...`
 
 ## Configuring Options
 

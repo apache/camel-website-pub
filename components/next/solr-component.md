@@ -55,7 +55,7 @@ solr:host[:port][/basePath][?options]
 
 Jump to: [Endpoint Options](#_generated_endpoint) (20) | [Component Options](#_generated_component) (13) | [Message Headers](#_generated_headers) (11) | [Message Body](#_generated_body)
 
-The `host` is the host name of the Solr server, or `default` to use the `host` option of the component. Without a port, the `port` option of the component is used (8983 by default). The URI can also be written as `solr://host:port/…​`, as in the examples below.
+The `host` is the host name of the Solr server, or `default` to use the `host` option of the component. Without a port, the `port` option of the component is used (8983 by default). The URI can also be written as `solr://host:port/...`, as in the examples below.
 
 The path after the port is read in one of these forms:
 

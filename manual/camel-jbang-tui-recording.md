@@ -65,7 +65,7 @@ camel tui orders --record=demo.tape
 
 The `.cast` file is written next to the tape, with the `.tape` suffix replaced by `.cast`. Recording is headless: the TUI is driven entirely by the tape rather than by your terminal, so no keyboard input is read and nothing is drawn on screen. The integrations are the ones running on your machine, as with a plain `camel tui`, so start them before recording, and name the integration to select it from the start (`orders` above).
 
-The tape is played by the TUI itself: the keys go to the TUI as if typed, and on top of the VHS commands there are commands for the TUI, such as showing a caption, highlighting text on the screen, or switching tab by name. When the tape ends, the TUI quits and the recording is saved. Problems in the tape, such as an unknown command or a `Wait` that timed out, are printed as `Tape: …​` warnings, and the rest of the tape still plays.
+The tape is played by the TUI itself: the keys go to the TUI as if typed, and on top of the VHS commands there are commands for the TUI, such as showing a caption, highlighting text on the screen, or switching tab by name. When the tape ends, the TUI quits and the recording is saved. Problems in the tape, such as an unknown command or a `Wait` that timed out, are printed as `Tape: ...` warnings, and the rest of the tape still plays.
 
 The recorded terminal is 200x50 by default, which is wider than a documentation page can display. Use `--record-size` to record at a size that fits, and `--record-fps` or `--record-duration` to control the capture rate and the cut-off:
 

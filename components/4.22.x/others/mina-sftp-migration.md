@@ -48,9 +48,9 @@ If you require these features, continue using the JSch-based `sftp` component. C
 
 The mina-sftp component follows **strict OpenSSH semantics**: `hostname` matches port 22 only, while `[hostname]:port` matches non-standard ports.
 
-If your known\_hosts contains `myserver.example.com ssh-rsa AAAA…​`: \* **sftp**: matches on **any port** \* **mina-sftp**: matches on **port 22 only**
+If your known\_hosts contains `myserver.example.com ssh-rsa AAAA...`: \* **sftp**: matches on **any port** \* **mina-sftp**: matches on **port 22 only**
 
-For non-standard ports, use: `[myserver.example.com]:2222 ssh-rsa AAAA…​`
+For non-standard ports, use: `[myserver.example.com]:2222 ssh-rsa AAAA...`
 
 ## Migration Checklist
 

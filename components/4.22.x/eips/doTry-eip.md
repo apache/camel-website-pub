@@ -16,9 +16,9 @@ In Camel, we prefix the keywords with `do` to avoid having same keyword as Java.
     
 
 > **Important**
-> When using `doTry …​ doCatch …​ doFinally`, the regular Camel [Error Handler](../../../manual/error-handler.md) is not in use; meaning any `onException` or the likes does not trigger.
+> When using `doTry ... doCatch ... doFinally`, the regular Camel [Error Handler](../../../manual/error-handler.md) is not in use; meaning any `onException` or the likes does not trigger.
 >
-> The reason is that `doTry …​ doCatch …​ doFinally` is in fact its own error handler and mimics how try/catch/finally works in Java.
+> The reason is that `doTry ... doCatch ... doFinally` is in fact its own error handler and mimics how try/catch/finally works in Java.
 
 ## EIP options
 
@@ -191,7 +191,7 @@ When using Java DSL you must use `end()` to indicate where the try …​ catch 
 
 ### Nested doTry …​ doCatch
 
-When nesting `doTry …​ doCatch` from an outer `doTry …​ doCatch` EIP, pay extra attention when using Java DSL as the Java programming language is not _indent aware_ so you may write code that is indented in a way where you think a catch block is associated with the other doTry, but it is not.
+When nesting `doTry ... doCatch` from an outer `doTry ... doCatch` EIP, pay extra attention when using Java DSL as the Java programming language is not _indent aware_ so you may write code that is indented in a way where you think a catch block is associated with the other doTry, but it is not.
 
 Given the following Java DSL:
 

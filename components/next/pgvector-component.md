@@ -547,7 +547,7 @@ from("direct:replaceDocument")
               action: UPSERT
 ```
 
--   Write the condition on one line, inside `RAW(…​)`, so that Camel does not change it
+-   Write the condition on one line, inside `RAW(...)`, so that Camel does not change it
     
 -   The condition is an option and not a header, so that no message can change what is deleted. `DELETE_BY_FILTER` fails without it, and when the header `CamelPgVectorFilter` is there from a search before
     

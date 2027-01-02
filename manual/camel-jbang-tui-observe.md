@@ -203,7 +203,7 @@ The Endpoints tab (key `7`) lists every endpoint with its component, route, dire
     
 -   **Detail** — the options of the selected endpoint, looked up in the Camel catalog of the integration’s Camel version: the value, description, type, default and allowed values of each.
     
--   **WSDL** — for a `cxf` endpoint (a SOAP service or client) with a `wsdlURL`, `w` shows the WSDL: the services and ports with the SOAP version and address of each port, and the operations with their request, response and fault elements. A `file:` or `classpath:` WSDL is looked up in the folder of the integration and its `src/main/resources`; an `http(s)` URL is read from its server with the rules of `camel generate wsdl` (imports only from its host). The panel ends with the `camel generate wsdl …​ --samples` command that writes sample messages for the operations. `w` again goes back.
+-   **WSDL** — for a `cxf` endpoint (a SOAP service or client) with a `wsdlURL`, `w` shows the WSDL: the services and ports with the SOAP version and address of each port, and the operations with their request, response and fault elements. A `file:` or `classpath:` WSDL is looked up in the folder of the integration and its `src/main/resources`; an `http(s)` URL is read from its server with the rules of `camel generate wsdl` (imports only from its host). The panel ends with the `camel generate wsdl ... --samples` command that writes sample messages for the operations. `w` again goes back.
     
 
 `!` on an endpoint opens the known chaos rules for it, when chaos is on (see [Chaos](camel-jbang-tui-testing.md#_chaos)).

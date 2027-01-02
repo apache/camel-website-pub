@@ -73,7 +73,7 @@ A producer can leave out the address when it has a `wsdlURL`: it then sends the 
 cxf://?wsdlURL=classpath:wsdl/orders.wsdl&serviceName={http://example.com/orders}OrderService&portName={http://example.com/orders}OrderPort&dataFormat=PAYLOAD
 ```
 
-The producer reads the WSDL of `wsdlURL` when the route starts, as it creates the CXF client then. So a remote WSDL that cannot be read stops the route, and the CamelContext, from starting. Keep a copy of the WSDL on the classpath (`wsdlURL=classpath:…​`), or set `lazyStartProducer=true` to create the client, and read the WSDL, with the first message. That message then fails when the WSDL cannot be read, and the next message tries again.
+The producer reads the WSDL of `wsdlURL` when the route starts, as it creates the CXF client then. So a remote WSDL that cannot be read stops the route, and the CamelContext, from starting. Keep a copy of the WSDL on the classpath (`wsdlURL=classpath:...`), or set `lazyStartProducer=true` to create the client, and read the WSDL, with the first message. That message then fails when the WSDL cannot be read, and the next message tries again.
 
 For either style above, you can append options to the URI as follows:
 
@@ -131,7 +131,7 @@ The message body that a producer sends, and the reply of a consumer, is a `SOAPM
 
 ### Streaming Support in PAYLOAD mode
 
-The Camel CXF component now supports streaming of incoming messages when using PAYLOAD mode. Previously, the incoming messages would have been completely DOM parsed. For large messages, this is time-consuming and uses a significant amount of memory. The incoming messages can remain as a `javax.xml.transform.Source` while being routed and, if nothing modifies the payload, can then be directly streamed out to the target destination. For common "simple proxy" use cases (example: `from("cxf:…​").to("cxf:…​")`), this can provide very significant performance increases as well as significantly lowered memory requirements.
+The Camel CXF component now supports streaming of incoming messages when using PAYLOAD mode. Previously, the incoming messages would have been completely DOM parsed. For large messages, this is time-consuming and uses a significant amount of memory. The incoming messages can remain as a `javax.xml.transform.Source` while being routed and, if nothing modifies the payload, can then be directly streamed out to the target destination. For common "simple proxy" use cases (example: `from("cxf:...").to("cxf:...")`), this can provide very significant performance increases as well as significantly lowered memory requirements.
 
 However, there are cases where streaming may not be appropriate or desired. Due to the streaming nature, invalid incoming XML may not be caught until later in the processing chain. Also, certain actions may require the message to be DOM parsed anyway (like WS-Security or message tracing and such) in which case, the advantages of the streaming are limited. At this point, there are two ways to control the streaming:
 

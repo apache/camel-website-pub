@@ -23,7 +23,7 @@ mvn -N cq:update-quarkus-metadata
 
 The data comes from the following sources:
 
--   `name`: comes from ``pom.xml’s `<name>``
+-   `name`: comes from ``pom.xml's `<name>``
     
 -   `description`: taken from [Camel Catalog](../../../manual/camel-catalog.md). If the given extension contains more than one component, language or data format, their descriptions are concatenated and a warning is issued in the log. The value from Camel Catalog can be overridden by setting a `<description>` in the `pom.xml` of the given extension’s runtime module.
     

@@ -208,7 +208,7 @@ What happens depends on who handles the failure. _Open_ means that the route has
 | The failure | Transaction | What happens to the record |
 | --- | --- | --- |
 | Nothing handles it | Open or not | The output is aborted, and the offset is not committed. The record is read again. |
-| A `deadLetterChannel` or `onException(…​).handled(true)` handles it, and its steps work | Open | The output is aborted. Then Camel commits only the offset, in a new transaction. **The record is skipped.** |
+| A `deadLetterChannel` or `onException(...).handled(true)` handles it, and its steps work | Open | The output is aborted. Then Camel commits only the offset, in a new transaction. **The record is skipped.** |
 | The same | Not open | Camel commits only the offset. **The record is skipped.** |
 | A `doCatch` or `continued(true)` handles a failed send to Kafka | Open | The output is aborted, and the record is skipped, as above. |
 | A `doCatch` or `continued(true)` handles another failure, such as one of a bean | Open or not | The route goes on as usual. At the end, the output and the offset are committed. |
@@ -223,7 +223,7 @@ Camel does not repeat a failed send in the same transaction, and also not in a n
     
 3.  The whole output transaction is aborted.
     
-4.  When a `deadLetterChannel` or an `onException(…​).handled(true)` handles the failure, it is called once, and the record is skipped. Otherwise the record is read again, and the route starts from the beginning with a new transaction.
+4.  When a `deadLetterChannel` or an `onException(...).handled(true)` handles the failure, it is called once, and the record is skipped. Otherwise the record is read again, and the route starts from the beginning with a new transaction.
     
 
 Every later send with this producer in the same transaction is rejected too, for example a second send in a `loop` or in another `doTry` block.

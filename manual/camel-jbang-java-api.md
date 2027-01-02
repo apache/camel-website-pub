@@ -166,13 +166,13 @@ A `RunContext` has what an `ExportContext` has (the printer, confirmation, plugi
  
 | Method | What it is for |
 | --- | --- |
-| `withProcessStarter(builder → …​)` | How a process of a run with Maven is started (the build, the application). The default is `ProcessBuilder::start`. A tool can redirect the output of Maven and of the application here, for example to a log view, instead of the console. |
+| `withProcessStarter(builder -> ...)` | How a process of a run with Maven is started (the build, the application). The default is `ProcessBuilder::start`. A tool can redirect the output of Maven and of the application here, for example to a log view, instead of the console. |
 | `withJavaHome(path)` | The Java of the application of a Camel Main run. The default is the one of the current JVM. |
-| `withPreparedListener((request, properties, mcpStdio) → …​)` | Called with the application properties once a run with the jbang runtime is prepared, before anything is printed or logged. `camel run` configures the logging here, as the API configures no logging itself. |
-| `withStartFailureListener((failure, files) → …​)` | A failure to start the integration, with the files of the run. |
-| `withReloadFailureListener((failure, files) → …​)` | A route file that fails to reload in dev mode (`RunRequest.dev`). |
-| `withFailureExitCode(failure → …​)` | The exit code of a run whose start failed (the default is 1). `camel run` uses its own exit codes here. |
-| `withInitialProperties(main → …​)` | Adds initial properties to the `KameletMain` of a run with the jbang runtime (`main.addInitialProperty(…​)`), after the ones of the run. |
+| `withPreparedListener((request, properties, mcpStdio) -> ...)` | Called with the application properties once a run with the jbang runtime is prepared, before anything is printed or logged. `camel run` configures the logging here, as the API configures no logging itself. |
+| `withStartFailureListener((failure, files) -> ...)` | A failure to start the integration, with the files of the run. |
+| `withReloadFailureListener((failure, files) -> ...)` | A route file that fails to reload in dev mode (`RunRequest.dev`). |
+| `withFailureExitCode(failure -> ...)` | The exit code of a run whose start failed (the default is 1). `camel run` uses its own exit codes here. |
+| `withInitialProperties(main -> ...)` | Adds initial properties to the `KameletMain` of a run with the jbang runtime (`main.addInitialProperty(...)`), after the ones of the run. |
 
 ```java
 RunContext context = new RunContext()

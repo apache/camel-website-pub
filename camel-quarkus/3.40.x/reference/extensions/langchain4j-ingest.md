@@ -65,7 +65,7 @@ camel.beans.productsRegister.cacheSize=100000
 camel.beans.productsRegister.maxFileStoreSize=33554432
 ```
 
-`#class:` beans are created reflectively. For native mode the extension registers the camel-core repositories shown here and every `IdempotentRepository` implementation found in the Jandex index — application classes always, component-provided ones through their jar’s index. A class from a jar without an index needs `@RegisterForReflection(targets = …​)` or a `quarkus.index-dependency.*` entry.
+`#class:` beans are created reflectively. For native mode the extension registers the camel-core repositories shown here and every `IdempotentRepository` implementation found in the Jandex index — application classes always, component-provided ones through their jar’s index. A class from a jar without an index needs `@RegisterForReflection(targets = ...)` or a `quarkus.index-dependency.*` entry.
 
 **Defined as a CDI producer** — needed when construction takes other beans. A JDBC register also deduplicates across instances: reliably for consumer-fed pipelines keyed on the document id, for directory pipelines only when all instances see identical paths and modification times:
 

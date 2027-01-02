@@ -89,7 +89,7 @@ With camel-main, a WARN also tells you when `camel.chaos.*` options are set but 
 -   Without a profile, they are allowed with a WARN, such as with `camel run --runtime=spring-boot --chaos=<file>`.
     
 
-Rules set from Java (`chaosConfig().withRules(…​)`) are not checked, as for every `insecure:dev` option. Chaos stays off with profile `prod` in any case, also where this check does not run.
+Rules set from Java (`chaosConfig().withRules(...)`) are not checked, as for every `insecure:dev` option. Chaos stays off with profile `prod` in any case, also where this check does not run.
 
 ## Options
 
@@ -439,7 +439,7 @@ Loaded chaos scenario outage.chaos: 3 rules (the rules there were are removed, a
 
 -   Loading a scenario first removes the rules that are there, and starts a new report.
     
--   The rules of the scenario are added all together, or none. When a line is not valid, the error has its line number (`Chaos scenario outage.chaos, line 4: Invalid chaos rule […​]`), and the old rules stay.
+-   The rules of the scenario are added all together, or none. When a line is not valid, the error has its line number (`Chaos scenario outage.chaos, line 4: Invalid chaos rule [...]`), and the old rules stay.
     
 -   The ids go on from the last one: `r4` above, after three rules.
     
@@ -599,7 +599,7 @@ class OrdersChaosTest extends CamelTestSupport {
 
 -   An expectation of at least a number of exchanges is decided as soon as they completed. One of at most a number (`expect=orders:handled<=0`) is decided only when its `within` time is over. Keep that time short in a test.
     
--   The rules can also come from a scenario (`camel.chaos.scenario=classpath:chaos/outage.chaos`), or from `ChaosManager.get(context).addRule(…​)` in the test.
+-   The rules can also come from a scenario (`camel.chaos.scenario=classpath:chaos/outage.chaos`), or from `ChaosManager.get(context).addRule(...)` in the test.
     
 -   With `camel-test-main-junit6`, set the same properties in the test configuration.
     

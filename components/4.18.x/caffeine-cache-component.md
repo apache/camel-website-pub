@@ -23,7 +23,7 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 caffeine-cache://cacheName[?options]
 ```
 
-You can append query options to the URI in the following format: `?option=value&option=#beanRef&…​`.
+You can append query options to the URI in the following format: `?option=value&option=#beanRef&...`.
 
 ## Configuring Options
 

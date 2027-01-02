@@ -85,7 +85,7 @@ Required fields are marked, and must be filled before Run. Optional fields that 
     
 -   For collection items whose type is itself a map, list or arbitrary object, the value still uses JSON, because the contract does not describe its nested fields.
     
--   Text is passed literally, including any `${…​}` or `{{…​}}` fragments. For example, enter `0.5` directly into a published `threshold` field.
+-   Text is passed literally, including any `${...}` or `{{...}}` fragments. For example, enter `0.5` directly into a published `threshold` field.
     
 
 The form validates required values, numeric bounds, sizes and duplicate map keys before it calls the expert. The selected operation’s contract and provider validate the parameters, the input and the typed result.

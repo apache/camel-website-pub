@@ -20,7 +20,7 @@ aws2-ec2://label[?options]
 
 You can append query options to the URI in the following format:
 
-`?options=value&option2=value&…​`
+`?options=value&option2=value&...`
 
 ## Configuring Options
 

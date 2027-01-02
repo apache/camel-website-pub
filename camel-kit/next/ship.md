@@ -22,7 +22,7 @@ Use it when you want one resumable run from requirements to validated, published
 -   Outbound access to Maven Central for the catalog and validation payloads.
     
 
-Ship targets Camel Main at the configured `camel.main.version`: a `-p camel.main.version=…​` override, then the `-c` file or `~/.camel-kit/config.properties`, then the bundled default.
+Ship targets Camel Main at the configured `camel.main.version`: a `-p camel.main.version=...` override, then the `-c` file or `~/.camel-kit/config.properties`, then the bundled default.
 
 After guarded publication, the invoking parent reconciles current project docs and ADRs through [the documentation-only workflow](documentation.md). Ship’s `COMPLETED` state and Stamp cover the controller’s checks, not that separate review. Direct CLI use prints the follow-up (on stderr with `--json`, preserving its schema). Status and abort authorize no documentation writes. Pending/interrupted reconciliation remains explicit.
 
@@ -72,7 +72,7 @@ Text and document occurrences keep their original order, including mixed repeate
 | `smart` | After plan (before any implementation) and after execute, and on material ambiguity; a fully passing validation proceeds to guarded publication |
 | `never` | Never for ambiguity: the worker records each unanswered question with the default it applied. The run still stops for missing tools, failed mandatory checks or authority you did not grant |
 
-Unanswered questions and applied defaults are kept per stage and listed in the final summary and in `--status`; later stages receive them as worker-reported context, not as human-confirmed answers. Under `always` and `smart`, answer a paused question with `--resume <run-id> --text "…​"`.
+Unanswered questions and applied defaults are kept per stage and listed in the final summary and in `--status`; later stages receive them as worker-reported context, not as human-confirmed answers. Under `always` and `smart`, answer a paused question with `--resume <run-id> --text "..."`.
 
 ## Stages
 

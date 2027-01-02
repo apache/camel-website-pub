@@ -150,9 +150,9 @@ The PostgresSQL Event component supports 1 message header(s), which is/are liste
 
 #### Unable to connect to PostgreSQL database using DataSource
 
-Using the driver provided by PostgreSQL itself (`jdbc:postgresql:/…​`) when using a DataSource to connect to a PostgreSQL database does not work.
+Using the driver provided by PostgreSQL itself (`jdbc:postgresql:/...`) when using a DataSource to connect to a PostgreSQL database does not work.
 
-Please use the pgjdbc-ng driver (`jdbc:pgsql:/…​`) instead.
+Please use the pgjdbc-ng driver (`jdbc:pgsql:/...`) instead.
 
 ## Spring Boot Auto-Configuration
 

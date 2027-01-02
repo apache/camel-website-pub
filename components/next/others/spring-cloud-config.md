@@ -117,9 +117,9 @@ Set `camel.vault.spring-config.refresh-enabled=true` to enable it, and `camel.va
 
 The configuration is read once and kept until the next check, so a placeholder that is resolved for each message uses a changed value only after the check that finds it, and does not make a request itself.
 
-On Spring Boot, the `spring-config:` placeholders are resolved from the Spring `Environment`, which keeps the values that were loaded at startup. When refresh is enabled, Camel asks the Config Server first, also for the `${…​}` placeholders in a value, and uses the `Environment` only for a property that the Config Server does not have. When a request to the Config Server fails, Camel logs a warning and uses the last values it read from the server, or else the `Environment`. With `spring.cloud.config.enabled=false`, Camel only uses the `Environment`, and does not refresh.
+On Spring Boot, the `spring-config:` placeholders are resolved from the Spring `Environment`, which keeps the values that were loaded at startup. When refresh is enabled, Camel asks the Config Server first, also for the `${...}` placeholders in a value, and uses the `Environment` only for a property that the Config Server does not have. When a request to the Config Server fails, Camel logs a warning and uses the last values it read from the server, or else the `Environment`. With `spring.cloud.config.enabled=false`, Camel only uses the `Environment`, and does not refresh.
 
-A reload that fails is tried again at the next checks, up to 10 times. A change of a property that is only used by a `${…​}` placeholder in the value of another property does not trigger a reload.
+A reload that fails is tried again at the next checks, up to 10 times. A change of a property that is only used by a `${...}` placeholder in the value of another property does not trigger a reload.
 
 Removing a property from the Config Server does not trigger a reload either. On Spring Boot, the property then goes back to its value from startup and not to the last value read from the server, as the `Environment` still has the copy that was loaded at startup. The routes use it when they are reloaded or restarted for another reason.
 

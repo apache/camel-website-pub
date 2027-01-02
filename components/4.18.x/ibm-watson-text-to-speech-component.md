@@ -20,7 +20,7 @@ ibm-watson-text-to-speech:label[?options]
 
 You can append query options to the URI in the following format:
 
-`?option=value&option2=value&…​`
+`?option=value&option2=value&...`
 
 ## Configuring Options
 

@@ -302,7 +302,7 @@ Configuring this from Spring XML is done with the `onExceptionOccurredRef` to re
 
 Delay pattern is used as a single option to set a range pattern for delays. If used, then the following options do not apply: (delay, `backOffMultiplier`, `useExponentialBackOff`, `useCollisionAvoidance`, `maximumRedeliveryDelay`).
 
-The idea is to set groups of ranges using the following syntax: `limit:delay;limit 2:delay 2;limit 3:delay 3;…​;limit N:delay N`
+The idea is to set groups of ranges using the following syntax: `limit:delay;limit 2:delay 2;limit 3:delay 3;...;limit N:delay N`
 
 Each group has two values separated with colon
 

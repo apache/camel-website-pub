@@ -158,7 +158,7 @@ public class MySecureRoute extends RouteBuilder {
 ```
 
 > **Note**
-> If you call `setLocation(…​)` on the `PropertiesComponent` to specify a custom configuration file location using the `classpath:` prefix, you must add the file to `quarkus.native.resources.includes` so that it can be loaded in native mode.
+> If you call `setLocation(...)` on the `PropertiesComponent` to specify a custom configuration file location using the `classpath:` prefix, you must add the file to `quarkus.native.resources.includes` so that it can be loaded in native mode.
 
 ## Additional Camel Quarkus configuration
 

@@ -116,7 +116,7 @@ A null or unmatched result uses `otherwise`. Without `otherwise`, the exchange c
 
 ### Use the Endpoint DSL
 
-With an [EndpointRouteBuilder](../../../manual/Endpoint-dsl.md), cases and the fallback also accept endpoint builders. Both case forms support endpoint options, including object-valued options, just like `to(…​)`:
+With an [EndpointRouteBuilder](../../../manual/Endpoint-dsl.md), cases and the fallback also accept endpoint builders. Both case forms support endpoint options, including object-valued options, just like `to(...)`:
 
 ```java
 from(direct("tickets"))
@@ -224,7 +224,7 @@ otherwise:
     name: review
 ```
 
-The `route-structure` developer console shows the destination of each case, such as `case[billing → direct:billing]`, and identifies the fallback as `otherwise[direct:review]`. Sensitive URI parameters are masked in these labels.
+The `route-structure` developer console shows the destination of each case, such as `case[billing -> direct:billing]`, and identifies the fallback as `otherwise[direct:review]`. Sensitive URI parameters are masked in these labels.
 
 Each case has an identity for tracing, debugging and management. The Switch MBean’s `extendedInformation` table reports case IDs, literal values, destination URIs and selection counts. URIs are masked when management masking is enabled (the default). These counts indicate case selection, not successful delivery. `UnmatchedCount` also records unmatched results when no fallback is configured.
 

@@ -178,7 +178,7 @@ The LLM gets the facts above and excerpts of the routes (values of sensitive opt
 
 The summary file is plain Markdown, meant to be read by people, committed with the routes, and read back by tools. It keeps the two kinds of content apart: the sections derived from the sources, and the sections an AI wrote, which are headed with `✦ AI-assisted`, and an AI-written route description or note is prefixed with `✦ AI:`. The file records which model wrote the AI sections, when, and a fingerprint of the route sources it saw, so a tool can tell when the routes changed afterwards; the file then says the AI sections may be out of date. Run `camel overview --ai` again to refresh them, or `camel overview --save` to refresh only the facts.
 
-Once the AI descriptions are reviewed, `--apply-descriptions` puts them into the route sources, so they become part of the routes (`description` and `note` in YAML and XML, `.routeDescription(…​)` and `.routeNote(…​)` in Java), shown by every tool, and no longer marked as AI-assisted. What a route already has is never changed: a route with a description only gets a note, and the other way around. Review the change with `git diff` before committing it.
+Once the AI descriptions are reviewed, `--apply-descriptions` puts them into the route sources, so they become part of the routes (`description` and `note` in YAML and XML, `.routeDescription(...)` and `.routeNote(...)` in Java), shown by every tool, and no longer marked as AI-assisted. What a route already has is never changed: a route with a description only gets a note, and the other way around. Review the change with `git diff` before committing it.
 
 ```bash
 camel overview --apply-descriptions

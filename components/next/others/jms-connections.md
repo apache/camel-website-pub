@@ -14,7 +14,7 @@ The component has no options for TLS, as the client library of the broker makes 
 camel.beans.artemisCF.brokerURL = tcp://broker:61617?sslEnabled=true&trustStorePath=trust.p12&trustStorePassword=secret
 ```
 
-For IBM MQ, set `setSSLCipherSuite(…​)` on the `MQConnectionFactory`, and for a trust store of your own also `setSSLSocketFactory(…​)`.
+For IBM MQ, set `setSSLCipherSuite(...)` on the `MQConnectionFactory`, and for a trust store of your own also `setSSLSocketFactory(...)`.
 
 ## Several Brokers
 

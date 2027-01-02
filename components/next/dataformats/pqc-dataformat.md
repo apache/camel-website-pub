@@ -573,7 +573,7 @@ The DataFormat approach is significantly simpler and handles all KEM operations 
 
 **1\. KeyGenerator instances**
 
-A KEM `KeyGenerator` keeps the spec passed to `init()` until `generateKey()` reads it, and is not thread-safe. Unless one is configured, the data format creates a new `KeyGenerator` for every marshal and unmarshal, so concurrent exchanges never share one. A `KeyGenerator` set with `setKeyGenerator(…​)` is shared by every operation of the data format instance, and the operations then run one at a time on it, so only configure one when you need a specific instance.
+A KEM `KeyGenerator` keeps the spec passed to `init()` until `generateKey()` reads it, and is not thread-safe. Unless one is configured, the data format creates a new `KeyGenerator` for every marshal and unmarshal, so concurrent exchanges never share one. A `KeyGenerator` set with `setKeyGenerator(...)` is shared by every operation of the data format instance, and the operations then run one at a time on it, so only configure one when you need a specific instance.
 
 **2\. Large Payloads**
 

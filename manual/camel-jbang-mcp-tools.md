@@ -66,7 +66,7 @@ These fields say where an option goes:
 | `scope` | `endpoint,component` for an option that both the endpoint and the component have. It is listed once. |
 | `prefixOptions` | The options that take any parameter with a prefix, such as `mail.*` of `smtp`. |
 | `nestedOptions` | For an EIP with `optionsFilter`: the options of its elements, each with the YAML key that it goes under. For example, `logStackTrace` of `onException` is an option of its `redeliveryPolicy`. |
-| `oneOf` | The kinds of an element that is written as one of several. `yaml` shows how: the kind is the key, as in `errorHandler: {deadLetterChannel: …​}`, not `errorHandlerType:`. An option that several kinds have lists the others in `alsoUnder`. |
+| `oneOf` | The kinds of an element that is written as one of several. `yaml` shows how: the kind is the key, as in `errorHandler: {deadLetterChannel: ...}`, not `errorHandlerType:`. An option that several kinds have lists the others in `alsoUnder`. |
 
 #### The text of the page, headers and body types
 
@@ -157,7 +157,7 @@ These are errors, with their line. `camel_write_file` and `camel_edit_file` refu
     
 -   an endpoint URI whose type Citrus does not have, such as `httpClient:`;
     
--   a `${CITRUS_TESTCONTAINERS_…​}` variable that the started container does not set;
+-   a `${CITRUS_TESTCONTAINERS_...}` variable that the started container does not set;
     
 -   a value in `variables:` that names a variable set later in the test, as Citrus resolves `variables:` when the test starts;
     
@@ -350,10 +350,10 @@ When an expression fails or finds nothing, a note says why and what to write.
 | An `xpath` finds nothing in an XML body | The child elements and attributes where the path stopped, and where else an element of that name is. |
 | The elements of the XML are in a namespace | The XPath with prefixes and the `options` for them: `/o:order/o:id` with `{"namespace": {"o": "urn:acme:order"}}`. In a route this is `namespace: [{key: o, value: urn:acme:order}]`. The note also has the form without namespaces: `/*[local-name()='order']/*[local-name()='id']`. |
 | The language cannot do it | `simple` and `jsonpath` cannot calculate over a list. The note gives the Groovy expression that can, such as `body.lines.sum { it.qty * it.price }`. |
-| The syntax is from another language | `${…​}` is `simple`, and `groovy` and `jsonpath` do not have it. `groovy` is not a function of `simple`, and the `jsonpath` function of `simple` takes the path alone. |
+| The syntax is from another language | `${...}` is `simple`, and `groovy` and `jsonpath` do not have it. `groovy` is not a function of `simple`, and the `jsonpath` function of `simple` takes the path alone. |
 | The `resultType` is not one that `xquery` takes | The result types that it takes. |
 | The body has a format that the language does not read, such as CSV text, or XML for `jsonpath` | The language that reads it, or how a route unmarshals it. A List printed by Groovy or Java (`[[id:1, amount:100]]`) is not JSON, and no data format reads it: pass it as JSON text. |
-| `?:` in `simple` inside `${…​}`, without a space on both sides | The expression written correctly. `${header.limit ?:10}` reads a header named `limit ?:10`. |
+| `?:` in `simple` inside `${...}`, without a space on both sides | The expression written correctly. `${header.limit ?:10}` reads a header named `limit ?:10`. |
 | The result is empty, and nothing else explains it | What the body has: the keys of a JSON object, the root element of XML and its namespace, or the lines and columns of CSV. |
 
 #### Integrations on an older Camel version
@@ -361,7 +361,7 @@ When an expression fails or finds nothing, a note says why and what to write.
  
 | The integration runs | What is different |
 | --- | --- |
-| Camel before 4.24 | `resultType` is ignored, and a note says so. An elvis operator (`?:`) inside `${…​}` gets a note with the expression written for that version. |
+| Camel before 4.24 | `resultType` is ignored, and a note says so. An elvis operator (`?:`) inside `${...}` gets a note with the expression written for that version. |
 | Camel before 4.25 | With `options`, the expression is evaluated locally, and a note says so. The answer has no `resultClass` and `resultShape`, and a Map or List is shown as text, not as JSON. |
 
 ### `camel_eval_dataformat`
@@ -564,7 +564,7 @@ The source is one or more files, or a folder.
 
 The answer has errors, warnings and information about:
 
--   operations without `operationId`, with the `direct:GENOPID_…​` id that Camel routes them to;
+-   operations without `operationId`, with the `direct:GENOPID_...` id that Camel routes them to;
     
 -   security schemes, as Camel does not enforce any of them;
     

@@ -43,7 +43,7 @@ export GOOGLE_APPLICATION_CREDENTIALS="/home/user/Downloads/my-key.json"
 google-text-to-speech://operation[?options]
 ```
 
-You can append query options to the URI in the following format, `?options=value&option2=value&…​`
+You can append query options to the URI in the following format, `?options=value&option2=value&...`
 
 For example, in order to synthesize speech from text, use the following snippet:
 

@@ -465,7 +465,7 @@ from("direct:json")
             message: "${body}"
 ```
 
-It writes the `_id` as `{"$oid": "6b37…​"}`, and a date as `{"$date": "2027-01-01T08:00:00Z"}`. It also sets the header `Content-Type`. Numbers, such as from `count`, stay as they are.
+It writes the `_id` as `{"$oid": "6b37..."}`, and a date as `{"$date": "2027-01-01T08:00:00Z"}`. It also sets the header `Content-Type`. Numbers, such as from `count`, stay as they are.
 
 > **Note**
 > `marshal` with Jackson does not know the types of MongoDB. It writes an `ObjectId` as a date and a number, and you cannot make the id from it again.

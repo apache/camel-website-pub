@@ -351,14 +351,14 @@ Notice that the while loop is turned on using the `doWhile` attribute.
             uri: mock:result
 ```
 
-Despite the name, it is a `while` loop as in Java, and not `do …​ while`: when the predicate is `false` at the start, the steps do not run.
+Despite the name, it is a `while` loop as in Java, and not `do ... while`: when the predicate is `false` at the start, the steps do not run.
 
 > **Warning**
 > A loop with a predicate that is always `true` never ends. Make sure that a step in the loop changes the result.
 
 ### Running the body once before the predicate is checked
 
-To run a step at least once, like a `do …​ while` loop, call it once before the loop, and again at the end of the loop body.
+To run a step at least once, like a `do ... while` loop, call it once before the loop, and again at the end of the loop body.
 
 In the example below, `direct:fetchPage` fetches a page of data and sets the `morePages` header. The first page is always fetched, and the next pages are fetched while the header is `true`.
 

@@ -127,7 +127,7 @@ The Camel CLI finds the dependency by itself: `camel run orders.camel.yaml appli
 | What Camel or a component logs outside the steps of a route, such as _Error processing exchange_ of a consumer | No |
 | The start and the stop of the application | No |
 
-Camel takes the values from the exchange, and puts them in the MDC again for each step. So they are also right after a change of the thread, such as with `seda`, a Wire Tap, or a component that answers on another thread. A value that you set with `org.slf4j.MDC.put(…​)` in your own code belongs to the thread, and is not there on the next one.
+Camel takes the values from the exchange, and puts them in the MDC again for each step. So they are also right after a change of the thread, such as with `seda`, a Wire Tap, or a component that answers on another thread. A value that you set with `org.slf4j.MDC.put(...)` in your own code belongs to the thread, and is not there on the next one.
 
 ## The Values That Camel Sets
 

@@ -92,7 +92,7 @@ Spring XML
 
 The `tls.properties` file sets `keyStore.file` (a file path), `keyStore.password` and `key.password`. CXF parses the values as XML, so write an `&` in a password as `&amp;`.
 
-The route then consumes from `cxf:bean:orderService`. When the address starts with `https` and there is no TLS configuration for the port, the route fails to start. When no engine is configured for the port, the error of Undertow is `Protocol mismatch for port 8443: engine’s protocol is http, the url protocol is https`.
+The route then consumes from `cxf:bean:orderService`. When the address starts with `https` and there is no TLS configuration for the port, the route fails to start. When no engine is configured for the port, the error of Undertow is `Protocol mismatch for port 8443: engine's protocol is http, the url protocol is https`.
 
 ### Configuring the HTTP client of the producer
 

@@ -20,7 +20,7 @@ This document is for helping you upgrade your Apache Camel application from Came
 
 Breaking
 
-Some components evaluate an endpoint option as an expression for each message, for example the meter name and the `tags.` options of `camel-micrometer` and `camel-opentelemetry-metrics`, the `keyName` of `camel-aws2-s3`, the `parameters.` of `camel-jpa`, or the `fileName`, `move` and `filterFile` options of the file components. With a dynamic uri (`toD`, `enrich` and `pollEnrich` with an expression, and `wireTap` with a dynamic uri), these options now keep the text that is written in the uri, and the component evaluates that text once for each message, as with a static `to`. Before, the text that the dynamic uri computed from the message became the option value, and the component then evaluated that text as an expression of its own. A header value with `${…​}` in it is now used as it is. Routes that put an expression into a header for such an option need to write the expression in the uri instead.
+Some components evaluate an endpoint option as an expression for each message, for example the meter name and the `tags.` options of `camel-micrometer` and `camel-opentelemetry-metrics`, the `keyName` of `camel-aws2-s3`, the `parameters.` of `camel-jpa`, or the `fileName`, `move` and `filterFile` options of the file components. With a dynamic uri (`toD`, `enrich` and `pollEnrich` with an expression, and `wireTap` with a dynamic uri), these options now keep the text that is written in the uri, and the component evaluates that text once for each message, as with a static `to`. Before, the text that the dynamic uri computed from the message became the option value, and the component then evaluated that text as an expression of its own. A header value with `${...}` in it is now used as it is. Routes that put an expression into a header for such an option need to write the expression in the uri instead.
 
 -   Such an option that is not written in the uri, and only comes up in the computed uri (for example because a header value contains `&`), now fails with a `ResolveEndpointFailedException`.
     
@@ -104,7 +104,7 @@ The `setAttachment` function of the Simple language now always stores the value 
 
 Loading the content from a file or the classpath by writing `resource:` in the function works as before, with a fixed location such as `${setAttachment(mydata.xml,resource:file:/inbox/mydata.xml)}` or with one built from a variable such as `${setAttachment(mydata.xml,resource:file:${variable.fileName})}`. A route that wrote a location without the `resource:` prefix, such as `${setAttachment(mydata.xml,file:/inbox/mydata.xml)}`, now stores that text.
 
-Note that the content of a `resource:` location is read as text and evaluated as a Simple expression, whereas the removed behavior read the location as raw bytes. Adding the `resource:` prefix therefore suits text content without `${…​}` in it: a binary file (such as a PDF, an image or a zip file) can be corrupted, and a `${…​}` in the file is evaluated. For binary content, or content to keep as it is, set a `java.io.File`, a `byte[]` or a stream as the value instead, for example `${setAttachment(mydata.pdf,${variable.myFile})}`.
+Note that the content of a `resource:` location is read as text and evaluated as a Simple expression, whereas the removed behavior read the location as raw bytes. Adding the `resource:` prefix therefore suits text content without `${...}` in it: a binary file (such as a PDF, an image or a zip file) can be corrupted, and a `${...}` in the file is evaluated. For binary content, or content to keep as it is, set a `java.io.File`, a `byte[]` or a stream as the value instead, for example `${setAttachment(mydata.pdf,${variable.myFile})}`.
 
 The `setAttachment` function of the csimple language now also stores a `String` value, such as the message body or a variable, as its text. A location written in the function itself is loaded as before, also without the `resource:` prefix (unlike in the Simple language), and csimple stores its content as it is.
 
@@ -134,7 +134,7 @@ The `createFunction` and `updateFunction` operations now use the local file name
 
 Behavior change
 
-With `credentialType` `AZURE_IDENTITY`, which these components also choose when the `tokenCredential` option is a `DefaultAzureCredential`, the clients now authenticate with the configured `tokenCredential` instance. Before, they built a new `DefaultAzureCredential` with the default settings, so a credential built with `managedIdentityClientId(…​)`, `tenantId(…​)` or other settings was not used. Without `tokenCredential`, `AZURE_IDENTITY` still builds a new `DefaultAzureCredential`. In camel-azure-eventgrid, an explicit `credentialType` `TOKEN_CREDENTIAL` or `AZURE_IDENTITY` is no longer replaced when `tokenCredential` is set.
+With `credentialType` `AZURE_IDENTITY`, which these components also choose when the `tokenCredential` option is a `DefaultAzureCredential`, the clients now authenticate with the configured `tokenCredential` instance. Before, they built a new `DefaultAzureCredential` with the default settings, so a credential built with `managedIdentityClientId(...)`, `tenantId(...)` or other settings was not used. Without `tokenCredential`, `AZURE_IDENTITY` still builds a new `DefaultAzureCredential`. In camel-azure-eventgrid, an explicit `credentialType` `TOKEN_CREDENTIAL` or `AZURE_IDENTITY` is no longer replaced when `tokenCredential` is set.
 
 ### camel-braintree - each endpoint uses the environment, keys and HTTP options configured on it
 
@@ -239,7 +239,7 @@ The producers no longer set the standard Google API parameters `oauthToken`, `ke
 
 Breaking
 
-With `authenticationPreemptive=true`, the Basic credentials or the Bearer token of the endpoint were also sent with the first request to a host that the `CamelHttpUri` header names, as in `setHeader("CamelHttpUri", constant("http://newhost"))` before `to("http://oldhost?authUsername=…​&authPassword=…​&authenticationPreemptive=true")`. They now go only to the scheme, host and port of the endpoint URI, or to `authHost` (on any port) when it is set: the same scope as when the server asks for the credentials. A request that the `CamelHttpUri` or `CamelRestHttpUri` header sends to another scheme, host or port is sent without credentials, and a server that requires them answers `401 Unauthorized`. To call a host that is computed per message with the credentials, put the URL in the endpoint with `toD`, such as `toD("https://${header.host}/orders?authUsername={{user}}&authPassword=RAW({{password}})&authenticationPreemptive=true")`, or set `authHost` to the host that should receive them.
+With `authenticationPreemptive=true`, the Basic credentials or the Bearer token of the endpoint were also sent with the first request to a host that the `CamelHttpUri` header names, as in `setHeader("CamelHttpUri", constant("http://newhost"))` before `to("http://oldhost?authUsername=...&authPassword=...&authenticationPreemptive=true")`. They now go only to the scheme, host and port of the endpoint URI, or to `authHost` (on any port) when it is set: the same scope as when the server asks for the credentials. A request that the `CamelHttpUri` or `CamelRestHttpUri` header sends to another scheme, host or port is sent without credentials, and a server that requires them answers `401 Unauthorized`. To call a host that is computed per message with the credentials, put the URL in the endpoint with `toD`, such as `toD("https://${header.host}/orders?authUsername={{user}}&authPassword=RAW({{password}})&authenticationPreemptive=true")`, or set `authHost` to the host that should receive them.
 
 ### camel-http - authMethod=Bearer and authMethod=NTLM are applied
 
@@ -296,7 +296,7 @@ Breaking
 
 With `outputClass`, the `jdbc` and `spring-jdbc` producers now set the value of each column on the bean as the JDBC driver returns it, converted to the type of the property, with every `outputType`. Before, the row was bound onto the bean like endpoint options. A text value with `{{` `}}` or a value that starts with `#` was resolved as a property placeholder or a bean reference: for example, `#bean:name` or `#name` was replaced by the bean of that name in the registry, and a value with a placeholder of a property that does not exist failed the exchange. A route that needs such a value resolved does it after the `jdbc` endpoint, for example in a processor.
 
-A column whose name contains a dot, such as `address.street`, is no longer set on a nested bean (`getAddress().setStreet(…​)`) of the `outputClass`: the column name must match a property of the bean itself, and a dotted name now fails the exchange with `Cannot map all properties`. Use a column alias without a dot, or map the row onto the nested bean after the `jdbc` endpoint, for example in a processor. With the default `beanRowMapper`, which lower-cases every letter that does not follow a `_` or `-`, the alias `address_street` sets the property `addressStreet` (`SELECT street AS address_street …​`).
+A column whose name contains a dot, such as `address.street`, is no longer set on a nested bean (`getAddress().setStreet(...)`) of the `outputClass`: the column name must match a property of the bean itself, and a dotted name now fails the exchange with `Cannot map all properties`. Use a column alias without a dot, or map the row onto the nested bean after the `jdbc` endpoint, for example in a processor. With the default `beanRowMapper`, which lower-cases every letter that does not follow a `_` or `-`, the alias `address_street` sets the property `addressStreet` (`SELECT street AS address_street ...`).
 
 An `outputClass` that is a `Map` type, such as `java.util.LinkedHashMap`, no longer gets the columns as entries, and the exchange fails with `Cannot map all properties`. Leave `outputClass` out to get each row as a `Map` of the column names (with `outputType=SelectOne`, a row with a single column gives the value of that column).
 
@@ -507,7 +507,7 @@ Camel uses Spring AI 2.0.4, which changes the models that its OpenAI provider us
 | `OpenAiChatModel` | `gpt-5-mini` | `gpt-5.4-mini` |
 | `OpenAiImageModel` | `gpt-image-1-mini` | `gpt-image-2.6-flare` |
 
-OpenAI has shut down the previous models, so an application that relied on them already fails when it calls OpenAI. To use another model than the new default, set it in the options of the model, for example with `OpenAiChatOptions.builder().model(…​)`. This also applies to an OpenAI-compatible server that still serves the previous models.
+OpenAI has shut down the previous models, so an application that relied on them already fails when it calls OpenAI. To use another model than the new default, set it in the options of the model, for example with `OpenAiChatOptions.builder().model(...)`. This also applies to an OpenAI-compatible server that still serves the previous models.
 
 ### camel-spring-ai-vector-store - no commas in the IN and NIN values of a filter for Azure AI Search
 
@@ -583,7 +583,7 @@ A consumer, or a WebSocket producer, with an `https` or `wss` URI now fails to s
 
 A handler bean of the `handlers` option can now be shared by several endpoints, for example with `restConfiguration().endpointProperty("handlers", "#myHandler")`: each request continues with the handlers, options and route of the endpoint it was sent to. Before, the endpoint that started last set the next handler of the bean, so the requests to the other endpoints that use the bean continued with the handlers, options and route of that endpoint. A handler bean now always gets an internal handler as its next handler, which continues with the chain of the endpoint of the request; a bean that keeps the next handler should call it as before.
 
-The rest-dsl consumers now apply the `headerFilterStrategy` and `transferException` options of the endpoint, for example set with `restConfiguration().endpointProperty(…​)`. Before, only `muteException` was applied, and the default header filter strategy and `transferException=false` were used.
+The rest-dsl consumers now apply the `headerFilterStrategy` and `transferException` options of the endpoint, for example set with `restConfiguration().endpointProperty(...)`. Before, only `muteException` was applied, and the default header filter strategy and `transferException=false` were used.
 
 ### camel-vertx-http - basic and bearer credentials are only sent to the scheme, host and port of the endpoint
 
@@ -756,11 +756,11 @@ With `manualAcksEnabled=true`, a message whose exchange failed was left unacknow
 
 Breaking
 
-The `ShiroSecurityPolicy` constructors that load configuration from an INI file or object no longer set the resulting `SecurityManager` as Shiro’s global security manager via `SecurityUtils.setSecurityManager(…​)`. `ShiroSecurityProcessor` now creates and authenticates the caller identity (principal) using the route policy’s `SecurityManager` directly. Applications configuring multiple `ShiroSecurityPolicy` instances in the same JVM now have their realms evaluated independently per policy.
+The `ShiroSecurityPolicy` constructors that load configuration from an INI file or object no longer set the resulting `SecurityManager` as Shiro’s global security manager via `SecurityUtils.setSecurityManager(...)`. `ShiroSecurityProcessor` now creates and authenticates the caller identity (principal) using the route policy’s `SecurityManager` directly. Applications configuring multiple `ShiroSecurityPolicy` instances in the same JVM now have their realms evaluated independently per policy.
 
 Code that accesses the ambient security context or calls `SecurityUtils.getSecurityManager()` outside the policy and previously relied on the policy constructor setting the global security manager will now receive `UnavailableSecurityManagerException`. Such applications should explicitly configure `SecurityUtils.setSecurityManager(policy.getSecurityManager())` at startup.
 
-Additionally: - A `ShiroSecurityPolicy` created with the no-arg constructor must be configured with `setSecurityManager(…​)`. - When `alwaysReauthenticate=true` (the default), no caller identity stays bound to the processing thread after the policy check completes.
+Additionally: - A `ShiroSecurityPolicy` created with the no-arg constructor must be configured with `setSecurityManager(...)`. - When `alwaysReauthenticate=true` (the default), no caller identity stays bound to the processing thread after the policy check completes.
 
 ### camel-undertow - the servlet implementation comes from Undertow EE
 
@@ -800,7 +800,7 @@ What still works as before:
     
 -   Property placeholders written in the text of a `toD` are resolved once when the route is built, so `toD("mock:foo?delay={{myDelay}}")` is unchanged. `recipientList`, `routingSlip` and `dynamicRouter` still resolve property placeholders in the computed uri string.
     
--   An endpoint in a static `to(…​)`, or configured on the component, binds `#class:`, `#property:` and placeholders as before.
+-   An endpoint in a static `to(...)`, or configured on the component, binds `#class:`, `#property:` and placeholders as before.
     
 
 On 4.22.3, `pollEnrich` also no longer resolves a property placeholder that comes from the message in its uri computed per message. A placeholder written in the `pollEnrich` expression of the route is resolved when the route is built.
@@ -817,7 +817,7 @@ The body, or the variable, is now `null` after a timeout for these consumers too
 
 Breaking
 
-A `RAW(…​)` option value of an endpoint whose uri is computed from the current message at runtime (`toD`, `enrich`, `wireTap`, `pollEnrich`, `recipientList`, `routingSlip` and `dynamicRouter`) is still unwrapped, but its content is now taken as literal text: a `$simple{...}` in it is no longer evaluated. Endpoints written in the route, such as `to("ftp:joe@myftpserver.com?password=RAW($simple{env:MY_FTP_PASSWORD})")`, are unchanged. As the whole uri of `toD` is computed per message, this also applies to a `RAW($simple{env:MY_PASSWORD})` written in the `toD` uri itself; use a property placeholder instead, such as `toD("ftp:joe@${header.host}?password=RAW({{env:MY_PASSWORD}})")`, which is resolved once when the route is created.
+A `RAW(...)` option value of an endpoint whose uri is computed from the current message at runtime (`toD`, `enrich`, `wireTap`, `pollEnrich`, `recipientList`, `routingSlip` and `dynamicRouter`) is still unwrapped, but its content is now taken as literal text: a `$simple{...}` in it is no longer evaluated. Endpoints written in the route, such as `to("ftp:joe@myftpserver.com?password=RAW($simple{env:MY_FTP_PASSWORD})")`, are unchanged. As the whole uri of `toD` is computed per message, this also applies to a `RAW($simple{env:MY_PASSWORD})` written in the `toD` uri itself; use a property placeholder instead, such as `toD("ftp:joe@${header.host}?password=RAW({{env:MY_PASSWORD}})")`, which is resolved once when the route is created.
 
 ### camel-core - ThrottlingExceptionRoutePolicy opens the circuit at once with keepOpen
 
@@ -862,7 +862,7 @@ The `camel.security.secretPolicy` check now also reports these options when they
 
 Behavior change
 
-When the call of an API component fails, such as one of fhir, box, google-drive or twilio, the error message now names the arguments of the call, as in `Error invoking resourceById with [password, resourceClass, serverUrl, stringId, username]: …​`, and no longer shows their values. The arguments hold the options of the endpoint, such as a password or a token, and the message data. The debug log of the call masks the values of the sensitive options.
+When the call of an API component fails, such as one of fhir, box, google-drive or twilio, the error message now names the arguments of the call, as in `Error invoking resourceById with [password, resourceClass, serverUrl, stringId, username]: ...`, and no longer shows their values. The arguments hold the options of the endpoint, such as a password or a token, and the message data. The debug log of the call masks the values of the sensitive options.
 
 ### camel-a2a - caller profile and task owner
 
@@ -917,7 +917,7 @@ The query string of a request is also read more leniently: a parameter without a
 
 Breaking
 
-The camel-aws components now set the HTTP client of the AWS SDK clients they create for their endpoints: the Apache 5 client (`software.amazon.awssdk:apache5-client`) for synchronous clients, and the Netty client (`software.amazon.awssdk:netty-nio-client`) for asynchronous clients. These are the clients the AWS SDK selects itself with the Camel dependencies. Before, unless a proxy or `trustAllCertificates` was configured, the AWS SDK looked the HTTP client up on the classpath. That lookup fails with `java.util.ServiceConfigurationError` (`…​ not a subtype`) when the classpath registers an HTTP client from another copy of the AWS SDK, as on a Kafka Connect worker.
+The camel-aws components now set the HTTP client of the AWS SDK clients they create for their endpoints: the Apache 5 client (`software.amazon.awssdk:apache5-client`) for synchronous clients, and the Netty client (`software.amazon.awssdk:netty-nio-client`) for asynchronous clients. These are the clients the AWS SDK selects itself with the Camel dependencies. Before, unless a proxy or `trustAllCertificates` was configured, the AWS SDK looked the HTTP client up on the classpath. That lookup fails with `java.util.ServiceConfigurationError` (`... not a subtype`) when the classpath registers an HTTP client from another copy of the AWS SDK, as on a Kafka Connect worker.
 
 If you replaced these dependencies to use another HTTP client implementation, name it with the AWS SDK system property `software.amazon.awssdk.http.service.impl` (synchronous clients) or `software.amazon.awssdk.http.async.service.impl` (asynchronous clients): Camel then leaves the choice of the HTTP client to the AWS SDK.
 
@@ -1272,7 +1272,7 @@ The four remaining Exchange header constants of `SwiftConstants` have been renam
 
 The previous values were kept in 4.21 on the understanding that they were part of the Swift HTTP contract. They are not: the container producer passes the values to the openstack4j `CreateUpdateContainerOptions`, which builds the `X-Container-Meta-`, `X-Versions-Location`, `X-Container-Read` and `X-Container-Write` names of the Swift request itself. The request Camel sends to Swift is therefore unchanged by this rename.
 
-Routes that reference the constants symbolically (for example `setHeader(SwiftConstants.CONTAINER_READ, …​)`) continue to work without changes. Routes that set one of these headers by its literal string value (for example `setHeader("X-Container-Read", …​)` in an XML or YAML route) must be updated to the new value (`setHeader("CamelOpenstackSwiftContainerRead", …​)`); the previous names are no longer read.
+Routes that reference the constants symbolically (for example `setHeader(SwiftConstants.CONTAINER_READ, ...)`) continue to work without changes. Routes that set one of these headers by its literal string value (for example `setHeader("X-Container-Read", ...)` in an XML or YAML route) must be updated to the new value (`setHeader("CamelOpenstackSwiftContainerRead", ...)`); the previous names are no longer read.
 
 The generated Endpoint DSL header accessors on the Swift `HeaderNameBuilder` are renamed accordingly (`xContainerMeta()` → `openstackSwiftContainerMetadata()`, `xVersionsLocation()` → `openstackSwiftVersionsLocation()`, `xContainerRead()` → `openstackSwiftContainerRead()`, `xContainerWrite()` → `openstackSwiftContainerWrite()`).
 
@@ -1352,7 +1352,7 @@ The new `tlsTrustCertsFilePath` option sets a PEM file with the certificates of 
 
 Breaking
 
-After sending, the producer used to overwrite the message body with the `MessageId` returned by the broker, so every step after the `to("pulsar:…​")` saw a `MessageId` instead of the payload, and a route such as `.to("pulsar:a").to("pulsar:b")` published a Java-serialized `MessageId` to the second topic. That behaviour dates from the asynchronous send added in 3.20 (CAMEL-16030).
+After sending, the producer used to overwrite the message body with the `MessageId` returned by the broker, so every step after the `to("pulsar:...")` saw a `MessageId` instead of the payload, and a route such as `.to("pulsar:a").to("pulsar:b")` published a Java-serialized `MessageId` to the second topic. That behaviour dates from the asynchronous send added in 3.20 (CAMEL-16030).
 
 The body is now left untouched, and the assigned id is reported on the new `CamelPulsarProducerMessageId` header instead.
 
@@ -1386,7 +1386,7 @@ The Smooks component and `SmooksProcessor` now parse a message body that is alre
 
 A Smooks configuration whose `<reader>` declares no `class` only sets handlers, features or parameters of the default XML reader. The Smooks component, `SmooksProcessor` and the Smooks data format now apply `allowExternalEntities` to such a configuration as they do to a configuration without a `<reader>`, so the handlers and features of that reader no longer take part in parsing the XML unless `allowExternalEntities` is `true`. Configurations that declare a reader class, such as EDI, CSV, JSON, DFDL or a custom reader, are unchanged.
 
-A document with a document type declaration (`<!DOCTYPE …​>`) is now processed with these settings for every body type, `String`, `byte[]` and `InputStream` bodies included, which failed before: the entities of its internal subset are expanded, and the declaration itself is not passed on to Smooks.
+A document with a document type declaration (`<!DOCTYPE ...>`) is now processed with these settings for every body type, `String`, `byte[]` and `InputStream` bodies included, which failed before: the entities of its internal subset are expanded, and the declaration itself is not passed on to Smooks.
 
 Set `allowExternalEntities=true` on the endpoint or on the data format for documents that rely on external entities or an external DTD.
 
@@ -1469,7 +1469,7 @@ The undertow producer writes the path, query and header values of the outgoing r
 
 Behavior change
 
-When configuring TLS through `SSLContextParameters` with a standalone `TrustManager` instance (via `TrustManagersParameters.setTrustManager(…​)`), Vert.x components now wrap and apply the configured `TrustManager`. Previously, only `TrustAllTrustManager.INSTANCE` and KeyStore-backed configurations were applied, and other standalone `TrustManager` instances were not set on the underlying Vert.x options.
+When configuring TLS through `SSLContextParameters` with a standalone `TrustManager` instance (via `TrustManagersParameters.setTrustManager(...)`), Vert.x components now wrap and apply the configured `TrustManager`. Previously, only `TrustAllTrustManager.INSTANCE` and KeyStore-backed configurations were applied, and other standalone `TrustManager` instances were not set on the underlying Vert.x options.
 
 When both a `TrustManager` and a keystore are configured on `TrustManagersParameters`, the `TrustManager` is now used, as with the other components that use `SSLContextParameters`; before, the keystore-based trust options were used.
 
@@ -1491,7 +1491,7 @@ All `vertx-websocket` consumers on the same host and port are served by one HTTP
 
 Breaking
 
-In webhook mode (`webhook:whatsapp:…​`), the `X-Hub-Signature-256` signature of every event that WhatsApp posts is now verified with the `webhookSecret` option, the app secret from the Meta app dashboard. Before, the signature was only verified when `webhookSecret` was set. A webhook route without `webhookSecret` now fails to start. Set `webhookSecret` to the app secret, or set the new `webhookVerification` option to `false` to accept the events without verifying their signature, for example in development. An event without a valid signature is answered with HTTP 403 and does not reach the route. A client that posts events to the webhook endpoint directly, for example in a test, must sign them too.
+In webhook mode (`webhook:whatsapp:...`), the `X-Hub-Signature-256` signature of every event that WhatsApp posts is now verified with the `webhookSecret` option, the app secret from the Meta app dashboard. Before, the signature was only verified when `webhookSecret` was set. A webhook route without `webhookSecret` now fails to start. Set `webhookSecret` to the app secret, or set the new `webhookVerification` option to `false` to accept the events without verifying their signature, for example in development. An event without a valid signature is answered with HTTP 403 and does not reach the route. A client that posts events to the webhook endpoint directly, for example in a test, must sign them too.
 
 An event that reaches the route is now answered with HTTP 200 and an empty body. Before, the reply carried the event back to the caller. The reply to the verification request (`GET`) is still the `hub.challenge`.
 
@@ -1523,7 +1523,7 @@ Breaking
 
 In addition, both the strategy and the `xslt-saxon` endpoint now parse a message body that is already a `javax.xml.transform.Source` still to be parsed, for example a `StreamSource` or the body after a `convertBodyTo(Source.class)`, with a reader that does not resolve references to external resources declared in the document. A `DOMSource`, a `StAXSource`, or a `Source` that already carries its own reader is left unchanged, and a declaration internal to the document is still applied. The other body types (`String`, `byte[]`, `InputStream`) are unaffected, as they already reach the transformer through Camel’s StAX/SAX conversion.
 
-On the `xslt-saxon` endpoint, `secureProcessing` now controls both: setting `secureProcessing=false` (for example so a Saxon PE/EE stylesheet can call Java extension functions) also restores the previous, unrestricted parsing of a `Source` body. The option is marked as a security knob (`security=insecure:dev`, `insecureValue=false`), so `camel.main.profile=prod` reports it when it is turned off. `XsltSaxonAggregationStrategy` has no switch for the `Source` parsing: `setTransformerFactory(…​)` replaces the factory, but the strategy’s `XsltSaxonBuilder` keeps `secureProcessing=true`, so the body is still parsed with the restricted reader.
+On the `xslt-saxon` endpoint, `secureProcessing` now controls both: setting `secureProcessing=false` (for example so a Saxon PE/EE stylesheet can call Java extension functions) also restores the previous, unrestricted parsing of a `Source` body. The option is marked as a security knob (`security=insecure:dev`, `insecureValue=false`), so `camel.main.profile=prod` reports it when it is turned off. `XsltSaxonAggregationStrategy` has no switch for the `Source` parsing: `setTransformerFactory(...)` replaces the factory, but the strategy’s `XsltSaxonBuilder` keeps `secureProcessing=true`, so the body is still parsed with the restricted reader.
 
 ### Camel CLI - camel plugin add selects the plugin release built for the CLI
 
@@ -1568,7 +1568,7 @@ from("direct:start")
     .to("aws2-s3://mybucket");
 ```
 
-A header that carries a literal `${…​}` string is now used as the object key verbatim instead of being evaluated.
+A header that carries a literal `${...}` string is now used as the object key verbatim instead of being evaluated.
 
 A configured `keyName` or `bucketName` whose Simple expression resolves to `null` now fails with an `IllegalArgumentException` at the producer, instead of passing a `null` key/bucket on to the AWS SDK.
 
@@ -1594,11 +1594,11 @@ Behavior change
 
 -   option names are matched ignoring dashes, so `access-key` is masked like `accessKey`
     
--   a `RAW(…​)` or `RAW{…​}` value is masked up to the bracket that ends it, also when the value contains that bracket
+-   a `RAW(...)` or `RAW{...}` value is masked up to the bracket that ends it, also when the value contains that bracket
     
 -   the userinfo password of every URI in a text is masked, not only the last one
     
--   the `Unknown parameters=[…​]` message of an endpoint that cannot be created masks the values of sensitive parameters
+-   the `Unknown parameters=[...]` message of an endpoint that cannot be created masks the values of sensitive parameters
     
 
 The keywords added with `camel.main.additionalSensitiveKeywords` (or `URISupport.addSanitizeKeywords()`) now apply to every matching parameter, not only the first one, and they are added to the keywords configured earlier instead of replacing them. The keywords apply to the whole JVM and cannot be removed.
@@ -1769,7 +1769,7 @@ The Exchange header constants in `MustacheConstants` and `ChunkConstants` have b
 
 Both components read these headers only when `allowTemplateFromHeader=true`. Because the old names sat outside the `Camel` namespace, `DefaultHeaderFilterStrategy` did not strip them, so such a header arriving from an untrusted sender reached the producer; with the `Camel` prefix the headers are now filtered at the component boundary, so the template or resource can only come from the route. For that reason the old names should not simply be restored.
 
-Routes that reference the constants (for example `setHeader(MustacheConstants.MUSTACHE_TEMPLATE, …​)`) are unaffected. Routes that set the header by its literal string name, or that use `allowTemplateFromHeader=true` with the old header names, must switch to the new `Camel`\-prefixed names.
+Routes that reference the constants (for example `setHeader(MustacheConstants.MUSTACHE_TEMPLATE, ...)`) are unaffected. Routes that set the header by its literal string name, or that use `allowTemplateFromHeader=true` with the old header names, must switch to the new `Camel`\-prefixed names.
 
 ### camel-netty-http - the roles of a security constraint are matched by role name
 
@@ -2048,7 +2048,7 @@ A route that reads the full embeddings or audio response from `CamelOpenAIRespon
 
 Behavior change
 
-`fileNameExtWhitelist` accepts file name extensions, but ``camel-servlet’s `AttachmentHttpBinding`` checked it against `Part.getName()`, which is the multipart **field** name rather than the submitted file name. A field named `file` carries no extension, so the check found nothing to compare and every upload was accepted. The option is now checked against `Part.getSubmittedFileName()`, which is what `camel-platform-http-vertx` already does.
+`fileNameExtWhitelist` accepts file name extensions, but ``camel-servlet's `AttachmentHttpBinding`` checked it against `Part.getName()`, which is the multipart **field** name rather than the submitted file name. A field named `file` carries no extension, so the check found nothing to compare and every upload was accepted. The option is now checked against `Part.getSubmittedFileName()`, which is what `camel-platform-http-vertx` already does.
 
 A `camel-servlet` consumer that sets `fileNameExtWhitelist` together with `attachmentMultipartBinding=true` therefore starts rejecting uploads whose file extension is not listed, which is what the option always advertised. Uploads with no file name, such as plain form fields, are unaffected, and a route that does not set the option is unaffected. Review the configured extension list before upgrading.
 
@@ -2060,7 +2060,7 @@ The `camel-jetty` binding also stored the attachment under the multipart field n
 
 Breaking
 
-The Smooks data format and the Smooks component now parse XML input with a reader that does not resolve external general or parameter entities, aligning camel-smooks with the XML parser configuration already applied by the other Camel XML components. When a Smooks configuration parses XML with the default reader, an untrusted body can no longer pull in external entities (for example `<!ENTITY x SYSTEM "file:///…​">` or an `http://` reference).
+The Smooks data format and the Smooks component now parse XML input with a reader that does not resolve external general or parameter entities, aligning camel-smooks with the XML parser configuration already applied by the other Camel XML components. When a Smooks configuration parses XML with the default reader, an untrusted body can no longer pull in external entities (for example `<!ENTITY x SYSTEM "file:///...">` or an `http://` reference).
 
 This only affects configurations that use the default XML reader. Configurations that declare their own reader — EDI, CSV, JSON, DFDL, or a custom reader — are unchanged, and marshalling is unchanged. Documents carrying an internal DTD subset still parse.
 
@@ -2115,18 +2115,18 @@ Routes that relied on one of those headers reaching the wire must set it through
 
 Breaking
 
-`toD` and `enrich` no longer resolve Camel property placeholders (`{{…​}}`) on the _per-message evaluated_ recipient. Property placeholders are resolved once, at build time, on the endpoint URI written in the route (the static template); a `{{…​}}` token that only appears at runtime in the value produced by the `toD` / `enrich` expression (for example coming from a message header or body) is now treated as a literal part of the endpoint URI instead of being expanded.
+`toD` and `enrich` no longer resolve Camel property placeholders (`{{...}}`) on the _per-message evaluated_ recipient. Property placeholders are resolved once, at build time, on the endpoint URI written in the route (the static template); a `{{...}}` token that only appears at runtime in the value produced by the `toD` / `enrich` expression (for example coming from a message header or body) is now treated as a literal part of the endpoint URI instead of being expanded.
 
-This only affects routes that produced a `{{…​}}` token from message content and relied on it being expanded, such as a `toD` whose recipient came from a header that contained a `{{…​}}` placeholder. Placeholders written directly in the route continue to work unchanged, for example:
+This only affects routes that produced a `{{...}}` token from message content and relied on it being expanded, such as a `toD` whose recipient came from a header that contained a `{{...}}` placeholder. Placeholders written directly in the route continue to work unchanged, for example:
 
 ```java
 .toD("{{myEndpoint}}/${header.id}")
 .toD("mock:{{name}}")
 ```
 
-`recipientList`, `routingSlip` and `dynamicRouter` are unchanged: their recipients are computed entirely from a runtime expression (there is no static template resolved at build time), so they continue to resolve `{{…​}}` placeholders in the computed recipient.
+`recipientList`, `routingSlip` and `dynamicRouter` are unchanged: their recipients are computed entirely from a runtime expression (there is no static template resolved at build time), so they continue to resolve `{{...}}` placeholders in the computed recipient.
 
-`pollEnrich` is also left unchanged in this release. It does resolve the static endpoint URI at build time (like `toD` / `enrich`), but its per-message recipient goes through the same shared resolution path as `recipientList` / `routingSlip`, so it still resolves `{{…​}}` in the computed recipient; aligning it with `toD` / `enrich` is deferred to a follow-up.
+`pollEnrich` is also left unchanged in this release. It does resolve the static endpoint URI at build time (like `toD` / `enrich`), but its per-message recipient goes through the same shared resolution path as `recipientList` / `routingSlip`, so it still resolves `{{...}}` in the computed recipient; aligning it with `toD` / `enrich` is deferred to a follow-up.
 
 If you need a placeholder resolved by `toD` / `enrich`, keep it in the route’s endpoint URI rather than in the message.
 
@@ -2134,7 +2134,7 @@ If you need a placeholder resolved by `toD` / `enrich`, keep it in the route’s
 
 Behavior change
 
-The URI sanitization used for logs, JMX attributes, exception messages and the developer console (`URISupport.sanitizeUri`) now also redacts endpoint parameters whose name contains `api-key` (hyphenated) or `authorization`. Previously a credential supplied through a hyphenated or `Authorization`\-style parameter/header name — for example `additionalHeader.api-key=…​` (the Azure OpenAI auth header) or `additionalHeader.Authorization=…​` in `camel-openai` — was written in clear text in sanitized URIs, even though the camelCase `apiKey` option was already redacted.
+The URI sanitization used for logs, JMX attributes, exception messages and the developer console (`URISupport.sanitizeUri`) now also redacts endpoint parameters whose name contains `api-key` (hyphenated) or `authorization`. Previously a credential supplied through a hyphenated or `Authorization`\-style parameter/header name — for example `additionalHeader.api-key=...` (the Azure OpenAI auth header) or `additionalHeader.Authorization=...` in `camel-openai` — was written in clear text in sanitized URIs, even though the camelCase `apiKey` option was already redacted.
 
 Because matching is a case-insensitive substring match, parameter names that merely contain `authorization` without being secrets — `adjustAuthorization`, `jwtAuthorizationType`, `proxyAuthorizationPolicy` — now also have their values shown as `xxxxxx` in sanitized URIs. This is a cosmetic change to sanitized output only and does not affect the actual endpoint configuration.
 
@@ -2234,7 +2234,7 @@ The Exchange header constants in `WebsocketConstants` have been renamed to follo
 | `WebsocketConstants.EVENT_TYPE` | `websocket.eventType` | `CamelAtmosphereWebsocketEventType` |
 | `WebsocketConstants.ERROR_TYPE` | `websocket.errorType` | `CamelAtmosphereWebsocketErrorType` |
 
-Routes that reference the constant symbolically (for example `setHeader(WebsocketConstants.CONNECTION_KEY, …​)`) continue to work without changes. Routes that set the header by its literal string value must be updated to use the new value:
+Routes that reference the constant symbolically (for example `setHeader(WebsocketConstants.CONNECTION_KEY, ...)`) continue to work without changes. Routes that set the header by its literal string value must be updated to use the new value:
 
 _Java-only: updated atmosphere-websocket header names in route_
 
@@ -2472,7 +2472,7 @@ Behavior change
 
 The `google-mail-stream` consumer always asked the Gmail API for the `FULL` message format, but the `raw` field is only populated for the `RAW` format, so `raw=true` produced a `null` body. The consumer now requests the format that matches the option.
 
-Because the Gmail API does not return the parsed `payload` for the `RAW` format, a route running with `raw=true` no longer receives the `CamelGoogleMailStreamSubject`, `…​From`, `…​To`, `…​Cc`, `…​Bcc` and `…​MessageId` headers — those values are part of the RFC 2822 content that is now in the body. `CamelGoogleMailStreamId`, `…​ThreadId` and `…​LabelIds` are still set. Routes that need the parsed headers should keep the default `raw=false`.
+Because the Gmail API does not return the parsed `payload` for the `RAW` format, a route running with `raw=true` no longer receives the `CamelGoogleMailStreamSubject`, `...From`, `...To`, `...Cc`, `...Bcc` and `...MessageId` headers — those values are part of the RFC 2822 content that is now in the body. `CamelGoogleMailStreamId`, `...ThreadId` and `...LabelIds` are still set. Routes that need the parsed headers should keep the default `raw=false`.
 
 ### camel-google-storage - downloads are confined to the configured directory
 
@@ -2579,7 +2579,7 @@ Behavior change
 
 With `useIterator=true`, the Kafka producer splits an `Iterable` body into one record per element. A Jackson `JsonNode` implements `Iterable`, so a scalar value node (e.g. an `IntNode` produced by `transform().jq(".my-value")`) was seen as an empty iterable and produced no record, silently discarding the message with no exception or log.
 
-Scalar value nodes are now sent as a single record. Only container nodes (`ArrayNode`, `ObjectNode`) are still split, which is unchanged. Any `convertBodyTo(…​)` previously used as a workaround is no longer required.
+Scalar value nodes are now sent as a single record. Only container nodes (`ArrayNode`, `ObjectNode`) are still split, which is unchanged. Any `convertBodyTo(...)` previously used as a workaround is no longer required.
 
 ### camel-kafka - queueBufferingMaxMessages option deprecated
 
@@ -2752,7 +2752,7 @@ When the LLM requests a tool name that does not exist among the registered tools
 
 When a tool route throws an exception, the error is now sent back to the LLM as a `ToolExecutionResultMessage`, allowing the LLM to handle it gracefully (e.g., retry with different parameters or answer directly). Previously the exception was set on the tool exchange and `ExchangeHelper.copyResults` propagated it onto the main exchange, but the loop continued anyway, leaving the exchange in an inconsistent state.
 
-This is a behavior change: routes that used `onException(…​)` to catch tool execution failures will no longer see those exceptions, since the error is now handled within the producer and sent back to the LLM. The previous behavior was unreliable — a later successful tool call would overwrite the exception via `copyResults` — but if you relied on it, be aware that tool errors are now consumed by the producer.
+This is a behavior change: routes that used `onException(...)` to catch tool execution failures will no longer see those exceptions, since the error is now handled within the producer and sent back to the LLM. The previous behavior was unreliable — a later successful tool call would overwrite the exception via `copyResults` — but if you relied on it, be aware that tool errors are now consumed by the producer.
 
 ### camel-langchain4j-web-search - the safeSearch option is applied
 
@@ -2894,7 +2894,7 @@ Breaking
 
 The per-call token usage headers `CamelOpenAIPromptTokens`, `CamelOpenAICompletionTokens`, and `CamelOpenAITotalTokens` now declare `javaType = Long` in component metadata (previously `Integer`). The OpenAI SDK returns `long` values, so routes that read these headers with `Integer.class` should switch to `Long.class`.
 
-Component metadata for exchange property `CamelOpenAIResponse` (`storeFullResponse=true` on `chat-completion`) now declares `javaType = com.openai.models.chat.completions.ChatCompletion` (previously `com.openai.models.ChatCompletion`). The runtime type was already the nested SDK class; update imports and `exchange.getProperty(…​, ChatCompletion.class)` references if your code still uses the old package name.
+Component metadata for exchange property `CamelOpenAIResponse` (`storeFullResponse=true` on `chat-completion`) now declares `javaType = com.openai.models.chat.completions.ChatCompletion` (previously `com.openai.models.ChatCompletion`). The runtime type was already the nested SDK class; update imports and `exchange.getProperty(..., ChatCompletion.class)` references if your code still uses the old package name.
 
 #### Configurable tool error strategies in the agentic loop
 
@@ -3065,7 +3065,7 @@ The `io.vavr:vavr` and `io.vavr:vavr-match` runtime dependencies have been remov
 
 Behavior change
 
-When `typeFilters` (or `unmarshalType`) is configured, the allow-list is now also enforced by the SnakeYAML 2.x `TagInspector` layer, not only by the `getClassForName` constructor override. A YAML document that references a disallowed global tag is therefore rejected earlier, during composing, and surfaces as an `org.yaml.snakeyaml.composer.ComposerException` (`"Global tag is not allowed: …​"`) instead of the previous `ConstructorException` caused by an `IllegalArgumentException`. The set of accepted types is unchanged; only the exception raised for a rejected type differs. Routes that do not configure `typeFilters` are unaffected.
+When `typeFilters` (or `unmarshalType`) is configured, the allow-list is now also enforced by the SnakeYAML 2.x `TagInspector` layer, not only by the `getClassForName` constructor override. A YAML document that references a disallowed global tag is therefore rejected earlier, during composing, and surfaces as an `org.yaml.snakeyaml.composer.ComposerException` (`"Global tag is not allowed: ..."`) instead of the previous `ConstructorException` caused by an `IllegalArgumentException`. The set of accepted types is unchanged; only the exception raised for a rejected type differs. Routes that do not configure `typeFilters` are unaffected.
 
 ### camel-spring-ai - upgraded to Spring AI 2.0
 
@@ -3086,11 +3086,11 @@ Applications that configure Spring AI themselves must migrate along with it. The
 
 #### camel-spring-ai-chat - toolNames resolution
 
-Spring AI 2.0 removed `ChatClient.ChatClientRequestSpec.toolNames(String…​)` together with the Spring bean based `SpringBeanToolCallbackResolver`, so the `toolNames` endpoint option and the `CamelSpringAiChatToolNames` header are now resolved by the component itself. Each name is looked up, in order, against a `ToolCallbackResolver` bound in the registry, then against the tools discovered via `tags` and configured via `toolCallbacks`, and finally against a `ToolCallback` bound in the registry under that name. A name that resolves nowhere now fails the exchange with an `IllegalArgumentException` listing the available tools, rather than being silently ignored.
+Spring AI 2.0 removed `ChatClient.ChatClientRequestSpec.toolNames(String...)` together with the Spring bean based `SpringBeanToolCallbackResolver`, so the `toolNames` endpoint option and the `CamelSpringAiChatToolNames` header are now resolved by the component itself. Each name is looked up, in order, against a `ToolCallbackResolver` bound in the registry, then against the tools discovered via `tags` and configured via `toolCallbacks`, and finally against a `ToolCallback` bound in the registry under that name. A name that resolves nowhere now fails the exchange with an `IllegalArgumentException` listing the available tools, rather than being silently ignored.
 
 Because Spring AI 2.0 rejects a `ToolCallingChatOptions` that carries two tools with the same name, tools reachable through more than one source (tags, `toolCallbacks`, `toolNames`) are now registered only once.
 
-In a Spring Boot application, Spring AI’s auto-configured `ToolCallbackResolver` is built from the `ToolCallback` and `ToolCallbackProvider` beans in the context. A bare `@Bean Function<…​>` is no longer resolvable by bean name; expose such tools as `ToolCallback` or `ToolCallbackProvider` beans.
+In a Spring Boot application, Spring AI’s auto-configured `ToolCallbackResolver` is built from the `ToolCallback` and `ToolCallbackProvider` beans in the context. A bare `@Bean Function<...>` is no longer resolvable by bean name; expose such tools as `ToolCallback` or `ToolCallbackProvider` beans.
 
 ### camel-spring-ai-chat
 
@@ -3185,7 +3185,7 @@ The `TemplateParser` now catches `TokenMgrError` (a JavaCC lexer error) and wrap
 
 Good to know
 
-`PostgresAggregationRepository` and `ClusteredPostgresAggregationRepository` were broken since Camel 3.4: every insert failed with a parameter-index error because the `version` column was bound but not included in the generated `INSERT …​ ON CONFLICT DO NOTHING` statement. Both repositories now include the `version` column in the insert, and the clustered variant also writes the `instance_id` column to the completed table when `recoveryByInstance` is enabled (previously instance-scoped recovery could never match any row).
+`PostgresAggregationRepository` and `ClusteredPostgresAggregationRepository` were broken since Camel 3.4: every insert failed with a parameter-index error because the `version` column was bound but not included in the generated `INSERT ... ON CONFLICT DO NOTHING` statement. Both repositories now include the `version` column in the insert, and the clustered variant also writes the `instance_id` column to the completed table when `recoveryByInstance` is enabled (previously instance-scoped recovery could never match any row).
 
 The aggregation tables used with these repositories must have the `version BIGINT` column, as already required by `JdbcAggregationRepository` for reading and updating aggregates. When `recoveryByInstance` is enabled, the completed table must have the `instance_id VARCHAR(255)` column as documented.
 
@@ -3261,7 +3261,7 @@ The `WeaviateObject` class has also moved from `io.weaviate.client.v1.data.model
 
 #### Client type changed
 
-The autowired client type has changed from `io.weaviate.client.WeaviateClient` to `io.weaviate.client6.v1.api.WeaviateClient`. Routes that inject a custom `WeaviateClient` instance must update the import and construction to use the v6 API (e.g., `WeaviateClient.connectToCustom(…​)` instead of `new WeaviateClient(config)`).
+The autowired client type has changed from `io.weaviate.client.WeaviateClient` to `io.weaviate.client6.v1.api.WeaviateClient`. Routes that inject a custom `WeaviateClient` instance must update the import and construction to use the v6 API (e.g., `WeaviateClient.connectToCustom(...)` instead of `new WeaviateClient(config)`).
 
 #### Readiness check removed
 
@@ -3356,7 +3356,7 @@ The self-contained Camel CLI launcher scripts (`bin/camel.sh` and `bin/camel.bat
 
 Candidates older than Java 17, missing, non-executable, or with unparseable version output are skipped. If none qualify, the launcher now exits nonzero with a diagnostic listing the checked sources instead of attempting to run an unsuitable Java.
 
-The obsolete macOS `JAVA_HOME=/System/Library/Frameworks/JavaVM.framework/…​` default was removed from `camel.sh`; set `JAVA_HOME` or `JAVACMD`, or ensure a Java 17+ `java` is on `PATH`. The Gentoo `java-config` auto-detection and the IBM AIX `$JAVA_HOME/jre/sh/java` probe were also removed; set `JAVA_HOME` or `JAVACMD` explicitly on those platforms. `JAVA_OPTS` handling is unchanged: when unset, the default `-Xmx512m` heap is applied.
+The obsolete macOS `JAVA_HOME=/System/Library/Frameworks/JavaVM.framework/...` default was removed from `camel.sh`; set `JAVA_HOME` or `JAVACMD`, or ensure a Java 17+ `java` is on `PATH`. The Gentoo `java-config` auto-detection and the IBM AIX `$JAVA_HOME/jre/sh/java` probe were also removed; set `JAVA_HOME` or `JAVACMD` explicitly on those platforms. `JAVA_OPTS` handling is unchanged: when unset, the default `-Xmx512m` heap is applied.
 
 #### Native `camel.exe` in the WinGet package
 

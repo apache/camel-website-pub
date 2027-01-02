@@ -410,7 +410,7 @@ A component that you contribute to the Camel repository needs more than its clas
 | --- | --- | --- |
 | The module | `components/camel-foo/`, with `src/main/java`, `src/test/java` and `pom.xml` | You |
 | The module list | `<module>` in the `pom.xml` of its parent folder, such as `components/pom.xml` | You |
-| Components in a parent folder | A component inside `camel-aws`, `camel-azure`, `camel-ai`, …​ is added to the `case` of its parent folder in `getComponentPath()` of `tooling/maven/camel-package-maven-plugin/…​/MojoHelper.java`. Without it, the build does not pick up the component for the catalog and the docs. | You |
+| Components in a parent folder | A component inside `camel-aws`, `camel-azure`, `camel-ai`, …​ is added to the `case` of its parent folder in `getComponentPath()` of `tooling/maven/camel-package-maven-plugin/.../MojoHelper.java`. Without it, the build does not pick up the component for the catalog and the docs. | You |
 | Dependency management | `parent/pom.xml`, and `catalog/camel-allcomponents/pom.xml` | You |
 | The doc page | `src/main/docs/foo-component.adoc`, with `:since:` and `:supportlevel: Preview`. The build fills in the header attributes and the tables of options and headers. | You, then the build |
 | Generated metadata | `src/generated/`: the JSON descriptor, the configurers, the URI factory and the `META-INF/services` files | The build |

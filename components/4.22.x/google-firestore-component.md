@@ -47,7 +47,7 @@ export GOOGLE_APPLICATION_CREDENTIALS="/home/user/Downloads/my-key.json"
 google-firestore://collectionName?[options]
 ```
 
-You can append query options to the URI in the following format: `?options=value&option2=value&…​`
+You can append query options to the URI in the following format: `?options=value&option2=value&...`
 
 For example, to get a document from the `users` collection:
 
@@ -953,7 +953,7 @@ Supported query operators:
     
 -   `<` or `lt` - Less than
     
--   `⇐` or `lte` - Less than or equal to
+-   `<=` or `lte` - Less than or equal to
     
 -   `>` or `gt` - Greater than
     

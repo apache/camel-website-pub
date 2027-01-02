@@ -298,7 +298,7 @@ The `JCachePolicy` can be configured with an `Expression` that can per `Exchange
 
 ### Use JCachePolicy in an XML route
 
-In Camel XML DSL, we need a named reference to the JCachePolicy instance (registered in CamelContext or simply in Spring). We have to wrap the route between `<policy>…​</policy>` tags after `<from>`.
+In Camel XML DSL, we need a named reference to the JCachePolicy instance (registered in CamelContext or simply in Spring). We have to wrap the route between `<policy>...</policy>` tags after `<from>`.
 
 ```xml
 <camelContext xmlns="http://camel.apache.org/schema/spring">

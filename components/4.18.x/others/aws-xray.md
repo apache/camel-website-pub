@@ -22,7 +22,7 @@ The configuration properties for the AWS XRay tracer are:
 | Option | Default | Description |
 | --- | --- | --- |
 | addExcludePatterns |   | Sets exclude pattern(s) that will disable tracing for Camel messages that matches the pattern. The content is a Set<String> where the key is a pattern matching routeId’s. The pattern uses the rules from Intercept. |
-| setTracingStrategy | NoopTracingStrategy | Allows a custom Camel `InterceptStrategy` to be provided to track invoked processor definitions like `BeanDefinition` or `ProcessDefinition`. `TraceAnnotatedTracingStrategy` will track any classes invoked via `.bean(…​)` or `.process(…​)` that contain a `@XRayTrace` annotation at class level. |
+| setTracingStrategy | NoopTracingStrategy | Allows a custom Camel `InterceptStrategy` to be provided to track invoked processor definitions like `BeanDefinition` or `ProcessDefinition`. `TraceAnnotatedTracingStrategy` will track any classes invoked via `.bean(...)` or `.process(...)` that contain a `@XRayTrace` annotation at class level. |
 
 There is currently only one way an AWS XRay tracer can be configured to provide distributed tracing for a Camel application:
 

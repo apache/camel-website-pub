@@ -927,11 +927,11 @@ The component provides clear error messages for common failure scenarios:
 
 -   **Invalid chmod**: `Invalid chmod value: '999'. Must be a valid octal number (e.g., 644, 755)`
     
--   **Invalid cipher**: `Unknown or unsupported cipher: xxx. Available ciphers: [aes128-ctr, aes256-ctr, …​]`
+-   **Invalid cipher**: `Unknown or unsupported cipher: xxx. Available ciphers: [aes128-ctr, aes256-ctr, ...]`
     
--   **Invalid key exchange**: `Unknown or unsupported key exchange protocol: xxx. Available protocols: [curve25519-sha256, …​]`
+-   **Invalid key exchange**: `Unknown or unsupported key exchange protocol: xxx. Available protocols: [curve25519-sha256, ...]`
     
--   **Invalid host key algorithm**: `Unknown or unsupported server host key algorithm: xxx. Available algorithms: [ssh-ed25519, …​]`
+-   **Invalid host key algorithm**: `Unknown or unsupported server host key algorithm: xxx. Available algorithms: [ssh-ed25519, ...]`
     
 
 #### Host Key Verification Errors
@@ -1257,9 +1257,9 @@ By default (`serverAliveInterval=0`), no keep-alive messages are sent. This matc
 
 This difference stems from the underlying libraries:
 
--   **Apache MINA SSHD**: When `HEARTBEAT_NO_REPLY_MAX ⇐ 0`, heartbeats are sent with `wantReply=false` (fire-and-forget mode)
+-   **Apache MINA SSHD**: When `HEARTBEAT_NO_REPLY_MAX <= 0`, heartbeats are sent with `wantReply=false` (fire-and-forget mode)
     
--   **JSch**: When `serverAliveCountMax ⇐ 0`, keep-alive functionality is effectively disabled
+-   **JSch**: When `serverAliveCountMax <= 0`, keep-alive functionality is effectively disabled
     
 
 #### Recommendation
@@ -1630,7 +1630,7 @@ Permissions are specified as octal strings, just like the Unix `chmod` command:
 | `755` | `rwxr-xr-x` | Owner full, group/others read+execute |
 | `750` | `rwxr-x---` | Owner full, group read+execute, others none |
 | `700` | `rwx------` | Owner only |
-| `644` | `rw-r—​r--` | Owner read+write, group/others read-only |
+| `644` | `rw-r--r--` | Owner read+write, group/others read-only |
 | `640` | `rw-r-----` | Owner read+write, group read-only, others none |
 | `600` | `rw-------` | Owner read+write only |
 

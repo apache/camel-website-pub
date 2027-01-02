@@ -1136,7 +1136,7 @@ from("direct:chat")
 ```
 
 > **Note**
-> Spring AI 2.0 removed `SpringBeanToolCallbackResolver`, so a bare `@Bean Function<…​>` is no longer resolvable by bean name. Expose tools as `ToolCallback` or `ToolCallbackProvider` beans instead.
+> Spring AI 2.0 removed `SpringBeanToolCallbackResolver`, so a bare `@Bean Function<...>` is no longer resolvable by bean name. Expose tools as `ToolCallback` or `ToolCallbackProvider` beans instead.
 
 #### Without Spring Boot
 
@@ -1386,7 +1386,7 @@ from("direct:chat")
               mcpServer.weather.url: "http://mcp-server:3001/sse"
 ```
 
-The `url` is the URL of the SSE endpoint of the server, path included, for example `[http://mcp-server:3001/sse](http://mcp-server:3001/sse)` or `[https://example.com/api/sse](https://example.com/api/sse)`. When the URL has no path, such as `[http://mcp-server:3001](http://mcp-server:3001)`, the component uses `/sse`. The messages go to the endpoint that the server sends on the stream, resolved against the scheme, host and port of the URL. An absolute path, as the MCP SDK servers and quarkus-mcp-server send, works; a path-relative one such as `message?sessionId=…​` from a server on `/custom/sse` goes to `/message`, while some other clients resolve it against the SSE URL (`/custom/message`).
+The `url` is the URL of the SSE endpoint of the server, path included, for example `[http://mcp-server:3001/sse](http://mcp-server:3001/sse)` or `[https://example.com/api/sse](https://example.com/api/sse)`. When the URL has no path, such as `[http://mcp-server:3001](http://mcp-server:3001)`, the component uses `/sse`. The messages go to the endpoint that the server sends on the stream, resolved against the scheme, host and port of the URL. An absolute path, as the MCP SDK servers and quarkus-mcp-server send, works; a path-relative one such as `message?sessionId=...` from a server on `/custom/sse` goes to `/message`, while some other clients resolve it against the SSE URL (`/custom/message`).
 
 #### Multiple MCP Servers
 

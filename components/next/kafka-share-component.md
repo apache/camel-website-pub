@@ -106,7 +106,7 @@ Each record is acknowledged after its exchange is processed, from the outcome of
 | Exchange outcome | Acknowledgement |
 | --- | --- |
 | The route set the `CamelKafkaShareAcknowledge` header (`ACCEPT`, `RELEASE` or `REJECT`) | The value of the header |
-| Completed, or failed with an exception handled by the route (for example `onException(…​).handled(true)`) | `ACCEPT` |
+| Completed, or failed with an exception handled by the route (for example `onException(...).handled(true)`) | `ACCEPT` |
 | Failed, or rolled back | The `onFailure` option, `RELEASE` by default |
 | Not processed because the consumer is stopping | `RELEASE` |
 

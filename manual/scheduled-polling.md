@@ -217,7 +217,7 @@ After the pause the consumer counts from zero: if there is still nothing, it pol
 
 There are two kinds of errors:
 
--   The _poll_ fails, for example because the FTP server is down. There is no message yet, so the error handler of the route does not see it. Camel logs a warning, `Failed polling endpoint: …​ Will try again at next poll`, and polls again after the `delay`.
+-   The _poll_ fails, for example because the FTP server is down. There is no message yet, so the error handler of the route does not see it. Camel logs a warning, `Failed polling endpoint: ... Will try again at next poll`, and polls again after the `delay`.
     
 -   The _route_ fails for a message that was polled. The [error handler](error-handler.md) of the route handles that, as for any other route.
     

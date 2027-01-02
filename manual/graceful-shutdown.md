@@ -194,4 +194,4 @@ A consumer that has messages in memory, such as [SEDA](../components/4.22.x/seda
 
 A [batch consumer](batch-consumer.md) needs it for `shutdownRunningTask`. See `GenericFileConsumer` for an example.
 
-To replace all of this, implement `org.apache.camel.spi.ShutdownStrategy`, and give it to `context.setShutdownStrategy(…​)`.
+To replace all of this, implement `org.apache.camel.spi.ShutdownStrategy`, and give it to `context.setShutdownStrategy(...)`.

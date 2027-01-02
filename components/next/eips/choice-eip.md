@@ -145,7 +145,7 @@ You need it after:
 
 -   EIPs with steps of their own, such as [Split](split-eip.md), [Multicast](multicast-eip.md), [Load Balance](loadBalance-eip.md), [Filter](filter-eip.md) and [Do Try](doTry-eip.md). When there are more steps in the branch after it, use `.end()` first, and `.endChoice()` at the end of the branch.
     
--   Steps that you write in two calls, such as `.marshal().json()` and `.setHeader("region").simple(…​)`
+-   Steps that you write in two calls, such as `.marshal().json()` and `.setHeader("region").simple(...)`
     
 
 A route of its own for the branch, called with [Direct](../direct-component.md), always works, and is often easier to read.

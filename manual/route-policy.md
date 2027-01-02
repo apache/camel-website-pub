@@ -101,7 +101,7 @@ The `ThrottlingExceptionRoutePolicy` is a circuit breaker for the start of the r
 | `stateLoggingLevel` | `DEBUG` | Set it to `INFO` to see in the log when the circuit opens and closes |
 | `keepOpen` | `false` | The circuit never closes. For tests only. |
 > **Warning**
-> A message whose error is handled does not count. With a [Dead Letter Channel](../components/4.22.x/eips/dead-letter-channel.md) or with `onException(…​).handled(true)`, the circuit never opens. Use `onException(…​).handled(false).to("jms:queue:failed")` to send the message to a queue for errors and still count it.
+> A message whose error is handled does not count. With a [Dead Letter Channel](../components/4.22.x/eips/dead-letter-channel.md) or with `onException(...).handled(true)`, the circuit never opens. Use `onException(...).handled(false).to("jms:queue:failed")` to send the message to a queue for errors and still count it.
 
 ## Stop While There Are Too Many Messages
 

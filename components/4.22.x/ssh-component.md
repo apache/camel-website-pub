@@ -256,7 +256,7 @@ The SSH component supports the following message header(s), which is/are listed 
 
 ### Usage as a Producer endpoint
 
-When the SSH Component is used as a Producer (`.to("ssh://…​")`), it will send the message body as the command to execute on the remote SSH server.
+When the SSH Component is used as a Producer (`.to("ssh://...")`), it will send the message body as the command to execute on the remote SSH server.
 
 Here is an example of this. Note that the command has a newline (`&#10;`).
 
@@ -364,7 +364,7 @@ The entries are matched as OpenSSH matches them:
 -   A `known_hosts` resource that cannot be read, or that has a line that cannot be read (for example an unknown `@` marker, a missing key, or a key that is not valid base64), makes every connection fail.
     
 
-The following route verifies the host key of a server listening on port 2222 against a `known_hosts` file that contains the line `[db.example.com]:2222 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5…​`.
+The following route verifies the host key of a server listening on port 2222 against a `known_hosts` file that contains the line `[db.example.com]:2222 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5...`.
 
 **Java**
 

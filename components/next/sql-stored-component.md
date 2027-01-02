@@ -2,9 +2,7 @@
 
 > For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
 
-The SQL Stored component allows you to work with databases using JDBC Stored Procedure queries. This component is an extension to the [SQL Component](sql-component.md) but specialized for calling stored procedures.
-
-This component uses `spring-jdbc` behind the scenes for the actual SQL handling.
+Call a procedure or a function that is stored in your database.
 
 > **Tip**
 > Is this the right one? See [Which one should I use](../../manual/choosing.md#_relational_databases) for relational databases.
@@ -50,229 +48,194 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## URI format
+## Example
 
-The SQL component uses the following endpoint URI notation:
+This procedure in PostgreSQL takes some pieces of an article from the stock. It gives back the price, and how many are left:
+
+```sql
+CREATE TABLE article (id VARCHAR(10) PRIMARY KEY, price NUMERIC(8,2), stock INTEGER);
+INSERT INTO article VALUES ('MUG', 12.50, 10);
+
+CREATE PROCEDURE order_article(article_id VARCHAR, amount INTEGER,
+                               OUT total NUMERIC, OUT left_over INTEGER)
+LANGUAGE plpgsql AS $$
+BEGIN
+  UPDATE article a SET stock = a.stock - amount WHERE a.id = article_id
+    RETURNING a.price * amount, a.stock INTO total, left_over;
+END $$;
+```
+
+The address has the name of the procedure and all its parameters:
+
+**Java**
+
+```java
+from("platform-http:/order/{article}")
+    .to("sql-stored:order_article(VARCHAR :#article, INTEGER :#amount,"
+        + " OUT NUMERIC total, OUT INTEGER left)")
+    .setBody(simple("Costs ${body[total]}, and ${body[left]} are left"));
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="platform-http:/order/{article}"/>
+  <to uri="sql-stored:order_article(VARCHAR :#article, INTEGER :#amount, OUT NUMERIC total, OUT INTEGER left)"/>
+  <setBody>
+    <simple>Costs ${body[total]}, and ${body[left]} are left</simple>
+  </setBody>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: platform-http:/order/{article}
+      steps:
+        - to:
+            uri: sql-stored:order_article(VARCHAR :#article, INTEGER :#amount, OUT NUMERIC total, OUT INTEGER left)
+        - setBody:
+            expression:
+              simple:
+                expression: "Costs ${body[total]}, and ${body[left]} are left"
+```
+
+```properties
+camel.beans.shopDb = #class:org.postgresql.ds.PGSimpleDataSource
+camel.beans.shopDb.url = jdbc:postgresql://localhost:5432/postgres?escapeSyntaxCallMode=callIfNoReturn
+camel.beans.shopDb.user = test
+camel.beans.shopDb.password = test
+```
+
+```bash
+curl 'http://localhost:8080/order/MUG?amount=2'
+```
+
+The answer is `Costs 25.00, and 8 are left`.
+
+-   `:#article` takes the value of the header `article`. When the body is a `Map`, it is looked up there first. A value that is missing becomes `NULL`, and the call does not fail
+    
+-   The body is then a `Map` with the results. `total` and `left` are names that you choose. To keep the body, put the `Map` into a header with `outputHeader`
+    
+-   Camel finds the `DataSource` by itself when there is only one. Otherwise, name it with `dataSource=#shopDb`. For Spring Boot, Quarkus and connection pools, see [The Database](sql-component.md#_datasource)
+    
+
+> **Important**
+> On PostgreSQL, a `PROCEDURE` needs `escapeSyntaxCallMode=callIfNoReturn` in the address of the database, as above. A `FUNCTION` needs the default, without this setting. Otherwise, you see `bad SQL grammar`. To call both, use two `DataSource` beans.
+
+## Parameters
+
+Write the parameters in the same order as in the database, with a comma between them:
+
+  
+| Kind | You write | Example |
+| --- | --- | --- |
+| IN | Type and value | `INTEGER :#amount` |
+| OUT | `OUT`, type and the name for the result | `OUT NUMERIC total` |
+| INOUT | `INOUT`, type, value and the name for the result | `INOUT INTEGER :#amount rest` |
+
+-   The type is a name from `java.sql.Types`, such as `VARCHAR`, `INTEGER`, `NUMERIC`, `DATE` or `BOOLEAN`
+    
+-   The value is `:#name`, or a [Simple](languages/simple-language.md) expression such as `${body}` or `${header.amount}`
+    
+-   For an expression with a comma in it, set a header first, and use the header here
+    
+
+## Parameters in a File
+
+A long list is easier to read in a file. This is `order.sql`:
+
+```text
+order_article(
+  VARCHAR :#article,
+  INTEGER :#amount,
+  OUT NUMERIC total,
+  OUT INTEGER left
+)
+```
+
+The address is then `sql-stored:classpath:order.sql`. With `file:` in place of `classpath:`, it is a file on the disk.
+
+## Many Calls at Once
+
+With `batch=true`, the body is a `List`. Each element is one call, and all calls go to the database together:
+
+**Java**
+
+```java
+from("direct:orders")
+    .to("sql-stored:add_stock(VARCHAR :#article, INTEGER :#amount)"
+        + "?batch=true");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="direct:orders"/>
+  <to uri="sql-stored:add_stock(VARCHAR :#article, INTEGER :#amount)?batch=true"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:orders
+      steps:
+        - to:
+            uri: sql-stored:add_stock(VARCHAR :#article, INTEGER :#amount)
+            parameters:
+              batch: true
+```
+
+-   An element is a `Map` such as `{article=MUG, amount=5}`, or another value, which is then `${body}`
+    
+-   The body stays as it is, and there are no results
+    
+-   The header `CamelSqlStoredUpdateCount` has the number of changed rows. Many databases do not say it for a procedure, and then it is too low
+    
+
+## Timeouts and Connections
+
+`template.queryTimeout=30` stops a call after 30 seconds. In a transaction with a timeout of its own, the rest of that time counts.
+
+For a database that does not answer, for connection pools, and for passwords that change, see [Connections](others/sql-connections.md). It is the same as for SQL, with `camel.component.sql-stored` in place of `camel.component.sql`.
+
+## The exact rules
+
+The rest of the page is for looking up.
+
+## All Parts of a Parameter
+
+ 
+| You write | What it means |
+| --- | --- |
+| `DECIMAL(10)` | The type with the scale 10 |
+| `org.example.Types.MONEY` | The number of the type is in the field `MONEY` of this class |
+| `100` | The number of the type itself, for types that `java.sql.Types` does not have |
+| `INTEGER 'mytype' ${header.x}` | With the name of a type that the database defines. It comes after the type, also for `OUT` |
+| `'param1' INTEGER ${header.x}` | With a name for an `IN` parameter. Without it, Camel makes one |
+| `INOUT INTEGER :#x rest` | `rest` is the name of the parameter and of the result |
+
+-   `:#name` is looked up in this order: as a Simple expression, in the body when it is a `Map`, in the headers, and in the variables
+    
+-   A Simple function can only have one argument, and no function inside. `${bodyAs(String)}` works, `${replace(a,b)}` does not
+    
+-   With `batch=true`, the body can also be an `Iterator` or a single `Map`. With `useMessageBodyForTemplate=true`, the elements come from the header `CamelSqlStoredParameters`
+    
+
+## URI format
 
 ```
 sql-stored:template[?options]
 ```
 
 Jump to: [Endpoint Options](#_generated_endpoint) (10) | [Component Options](#_generated_component) (5) | [Message Headers](#_generated_headers) (3) | [Message Body](#_generated_body)
-
-Where template is the stored procedure template, where you declare the name of the stored procedure and the IN, INOUT, and OUT arguments.
-
-You can also refer to the template in an external file on the file system or classpath such as:
-
-```
-sql-stored:classpath:sql/myprocedure.sql[?options]
-```
-
-Where `sql/myprocedure.sql` is a plain text file in the classpath with the template, as show:
-
-```sql
-SUBNUMBERS(
-  INTEGER :#num,
-  INTEGER :#num2,
-  INOUT INTEGER :#num3 out1,
-  OUT INTEGER out2
-)
-```
-
-## Usage
-
-### Declaring the stored procedure template
-
-The template is declared using a syntax that would be similar to a Java method signature. The name of the stored procedure, and then the arguments enclosed in parentheses. An example explains this well:
-
-_XML-only: stored procedure call with IN, INOUT and OUT parameters_
-
-```xml
-<to uri="sql-stored:STOREDSAMPLE(INTEGER ${headers.num1},INTEGER ${headers.num2},INOUT INTEGER ${headers.num3} result1,OUT INTEGER result2)"/>
-```
-
-The arguments are declared by a type and then a mapping to the Camel message using simple expression. So, in this example, the first two parameters are `IN` values of `INTEGER` type, mapped to the message headers. The third parameter is `INOUT`, meaning it accepts an `INTEGER` and then returns a different `INTEGER` result. The last parameter is the `OUT` value, also an `INTEGER` type.
-
-In SQL terms, the stored procedure could be declared as:
-
-```sql
-CREATE PROCEDURE STOREDSAMPLE(VALUE1 INTEGER, VALUE2 INTEGER, INOUT RESULT1 INTEGER, OUT RESULT2 INTEGER)
-```
-
-In a YAML route, the result is a `Map` in the message body, with the values of the INOUT and OUT parameters by their names. The YAML example reads the headers with the `:#` syntax, which has the same effect as `${headers.num1}` (see IN Parameters below):
-
-```yaml
-- route:
-    from:
-      uri: direct:calculate
-      steps:
-        - to:
-            uri: "sql-stored:STOREDSAMPLE(INTEGER :#num1,INTEGER :#num2,INOUT INTEGER :#num3 result1,OUT INTEGER result2)"
-        - log:
-            message: "result1: ${body[result1]}, result2: ${body[result2]}"
-```
-
-#### IN Parameters
-
-IN parameters take four parts separated by a space: parameter name, SQL type (with scale), type name, and value source.
-
-Parameter name is optional and will be auto generated if not provided. It must be given between quotes(').
-
-SQL type is required and can be an integer (positive or negative) or reference to integer field in some class. If SQL type contains a dot, then the component tries to resolve that class and read the given field. For example, SQL type `com.Foo.INTEGER` is read from the field `INTEGER` of class `com.Foo`. If the type doesn’t contain a dot then class to resolve the integer value will be `java.sql.Types`. Type can be postfixed by scale for example `DECIMAL(10)` would mean `java.sql.Types.DECIMAL` with scale 10.
-
-Type name is optional and must be given between quotes(').
-
-Value source is required. Value source populates the parameter value from the Exchange. It can be either a Simple expression or header location i.e. `:#<header name>`. For example, the Simple expression `${header.val}` would mean that parameter value will be read from the header `val`. Header location expression `:#val` would have identical effect.
-
-The Simple expression may use functions with a single argument, such as `${val(1)}` or `${bodyAs(String)}`. However, the template is not a full Simple expression: functions with multiple, comma-separated arguments (such as `${replace(a,b)}`) and nested functions are not supported, as the comma is used to separate the parameters of the stored procedure. If you need such expressions, then compute the value beforehand, for example into a header, and refer to it with `${header.name}`.
-
-When using named parameters, Camel will look up the names in the given precedence:
-
-1.  from a [Simple](languages/simple-language.md) expressions
-    
-2.  from message body if it is a `java.util.Map`
-    
-3.  from message headers
-    
-4.  from exchange variables
-    
-
-_XML-only: stored procedure call with named parameter, custom SQL type and scale_
-
-```xml
-<to uri="sql-stored:MYFUNC('param1' org.example.Types.INTEGER(10) ${header.srcValue})"/>
-```
-
-URI means that the stored procedure will be called with parameter name `param1`, it’s SQL type is read from field `INTEGER` of class `org.example.Types` and scale will be set to 10. The input value for the parameter is passed from the header `srcValue`.
-
-_XML-only: stored procedure call with explicit SQL type number and type name_
-
-```xml
-<to uri="sql-stored:MYFUNC('param1' 100 'mytypename' ${header.srcValue})"/>
-```
-
-URI is identical to previous on except SQL-type is 100 and type name is _mytypename_.
-
-Actual call will be done using org.springframework.jdbc.core.SqlParameter.
-
-#### OUT Parameters
-
-OUT parameters work similarly IN parameters and contain three parts: SQL type(with scale), type name, and output parameter name.
-
-SQL type works the same as IN parameters.
-
-Type name is optional and also works the same as IN parameters.
-
-The output parameter name is the name of the OUT parameter, and the key of its value in the result. The result is a `Map` in the message body, or in the header that the `outputHeader` option names.
-
-_XML-only: stored procedure call with OUT parameter_
-
-```xml
-<to uri="sql-stored:MYFUNC(OUT org.example.Types.DECIMAL(10) outheader1)"/>
-```
-
-URI means that the OUT parameter’s name is `outheader1`, and its value is in the result under the key `outheader1`.
-
-_XML-only: stored procedure call with OUT parameter and custom type name_
-
-```xml
-<to uri="sql-stored:MYFUNC(OUT org.example.Types.NUMERIC(10) 'mytype' outheader1)"/>
-```
-
-This is identical to previous one but type name will be `mytype`.
-
-Actual call will be done using `org.springframework.jdbc.core.SqlOutParameter`.
-
-#### INOUT Parameters
-
-INOUT parameters are a combination of all of the above. They receive a value from the exchange, and return a value in the result. The only caveat is that the IN parameter’s "name" is skipped. Instead, the OUT parameter’s _name_ defines both the SQL parameter name, and the key of the value in the result.
-
-_XML-only: stored procedure call with INOUT parameter_
-
-```xml
-<to uri="sql-stored:MYFUNC(INOUT DECIMAL(10) ${headers.inheader} outheader)"/>
-```
-
-Actual call will be done using org.springframework.jdbc.core.SqlInOutParameter.
-
-#### Query Timeout
-
-You can configure query timeout (via `template.queryTimeout`) on statements used for query processing as shown:
-
-_XML-only: stored procedure call with query timeout_
-
-```xml
-<to uri="sql-stored:MYFUNC(INOUT DECIMAL(10) ${headers.inheader} outheader)?template.queryTimeout=5000"/>
-```
-
-This will be overridden by the remaining transaction timeout when executing within a transaction that has a timeout specified at the transaction level.
-
-#### Batch
-
-With `batch=true` the stored procedure is called once for each batch item, and all calls are sent to the database as one JDBC batch. The batch items are taken from the message body (or from the `CamelSqlStoredParameters` header when `useMessageBodyForTemplate=true`):
-
--   a `List` or an `Iterator`, where each element is one batch item, typically a `Map` with the values of the IN parameters.
-    
--   a single `Map`, which is one batch item.
-    
-
-The parameters are evaluated for each batch item: `:#name` reads `name` from the item, and a simple expression such as `${body}` is evaluated with the batch item as the message body.
-
-_XML-only: stored procedure call in batch mode_
-
-```xml
-<to uri="sql-stored:BATCHFN(INTEGER :#num)?batch=true"/>
-```
-
-The message body is not changed, and the `CamelSqlStoredUpdateCount` header holds the sum of the update counts of the batch items. A JDBC driver may not know the update count of an item and return `Statement.SUCCESS_NO_INFO` instead (HSQLDB does this for stored procedure calls). Such an item is not counted, so the header can be lower than the number of rows updated, or `0`.
-
-### Camel SQL Starter
-
-A starter module is available to spring-boot users. When using the starter, the `DataSource` can be directly configured using spring-boot properties.
-
-```properties
-# Example for a mysql datasource
-spring.datasource.url=jdbc:mysql://localhost/test
-spring.datasource.username=dbuser
-spring.datasource.password=dbpass
-spring.datasource.driver-class-name=com.mysql.jdbc.Driver
-```
-
-To use this feature, add the following dependencies to your spring boot pom.xml file:
-
-```xml
-<dependency>
-    <groupId>org.apache.camel.springboot</groupId>
-    <artifactId>camel-sql-starter</artifactId>
-    <version>${camel.version}</version> <!-- use the same version as your Camel core version -->
-</dependency>
-
-<dependency>
-    <groupId>org.springframework.boot</groupId>
-    <artifactId>spring-boot-starter-jdbc</artifactId>
-    <version>${spring-boot-version}</version>
-</dependency>
-```
-
-You should also include the specific database driver, if needed.
-
-## Secret Rotation
-
-The SQL Stored component implements `SecretRotationAware`. When a secret rotation event is triggered (e.g. by a vault provider), the component evicts stale connections from its connection pools. This covers the component-level DataSource as well as any DataSources resolved by active endpoints (e.g. `sql-stored:…​?dataSource=#myDs`), with identity-based deduplication so each pool is evicted at most once.
-
-> **Note**
-> When a `camel.component.sql-stored.*` option uses a placeholder value, Camel Main replaces the component instance on reload. In that case the endpoint DataSources are matched against the old component instance and are skipped; only the component-level `dataSource` (if configured directly on the new component) is evicted.
-
-> **Note**
-> The eviction is triggered by any context reload (vault rotation, JMX `onReload` operation, `camel cmd reload`, load-on-demand), not only by vault secret rotation events. These pools are often shared with non-Camel code, so applications that trigger context reloads for other reasons should be aware that pool connections will be evicted.
-
-Currently HikariCP and Agroal (Quarkus default) pools are supported for active eviction. HikariCP pools are evicted via `softEvictConnections()` called through `getHikariPoolMXBean()` via reflection — JMX registration (`registerMbeans=true`) is **not** required. Agroal pools are evicted via `flush(GRACEFUL)` called on `AgroalDataSource` via reflection. Other pool implementations are not actively evicted — existing connections will be replaced as they expire or are validated by the pool.
-
-> **Note**
-> The pool eviction uses reflection to avoid compile-time dependencies on pool libraries. In GraalVM native mode (e.g. Quarkus native), the reflected classes and methods need to be registered for reflection: `HikariDataSource.getHikariPoolMXBean()`, `HikariPoolMXBean.softEvictConnections()` for HikariCP, and `AgroalDataSource.flush(FlushMode)` for Agroal.
-
-> **Important**
-> The eviction only closes existing connections — it does **not** update the pool’s credentials. For pools configured with a static password (e.g. Spring Boot `spring.datasource.password`), the pool will re-open connections using the _old_ credentials. This feature works out of the box only with pools that resolve credentials dynamically, such as `HikariCredentialsProvider` (HikariCP 7.0 or later), the AWS JDBC wrapper secrets plugin, or a custom `DataSource` that fetches credentials from a vault at connect time.
 
 ## Configuring Options
 

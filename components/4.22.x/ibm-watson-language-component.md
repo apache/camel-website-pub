@@ -22,7 +22,7 @@ Where `label` is a logical name for the endpoint.
 
 You can append query options to the URI in the following format:
 
-`?option1=value&option2=value&…​`
+`?option1=value&option2=value&...`
 
 ## Configuring Options
 

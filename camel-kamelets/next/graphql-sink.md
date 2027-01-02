@@ -25,7 +25,7 @@ The following table summarizes the configuration options available for the `grap
 | --- | --- | --- | --- | --- | --- |
 | **url** | GraphQL Server URL | **Required** The address of the GraphQL API, starting with `http://` or `https://`. | string |  | https://api.example.com/graphql |
 | **accessToken** | GraphQL Access Token | A token from the provider of the API, sent as `Authorization` `Bearer` with each request. Leave it out for an API that needs no login. | string |  |  |
-| **operationName** | Operation Name | The name of the operation to run, when the query defines more than one, such as `AddBook` for `mutation AddBook \{ …​ }`. | string |  | AddBook |
+| **operationName** | Operation Name | The name of the operation to run, when the query defines more than one, such as `AddBook` for `mutation AddBook \{ ... }`. | string |  | AddBook |
 | **proxyHost** | Proxy | The host name or IP address and the port of an HTTP proxy to send the requests through, as `host:port`, such as `proxy.example.com:3128`. A proxy that asks for a login is not supported. | string |  | proxy.example.com:3128 |
 | **queryFile** | Query File | Where to load the GraphQL query or mutation from, in place of the body. `classpath:` followed by a resource in the application, or `file:` followed by the path of a file. The variables then come from `variables`, or from the body when it is a Map. | string |  | file:/etc/graphql/add-book.graphql |
 | **variables** | Variables | The values of the variables of the query, as a JSON object, such as `\{"title":"Dune"}` for a query that declares `$title`. When it is set, the body is not used as the variables. | string |  | {"title":"Dune","year":1965} |

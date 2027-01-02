@@ -22,7 +22,7 @@ The bucket will be created if it doesn’t already exist.
 
 You can append query options to the URI in the following format:
 
-`?options=value&option2=value&…​`
+`?options=value&option2=value&...`
 
 ## Configuring Options
 
@@ -696,8 +696,8 @@ From the service credential JSON, extract the following values:
   
 | System Property | JSON Field | Example |
 | --- | --- | --- |
-| `camel.ibm.cos.apiKey` | `apikey` | `Hh1u4wjecZ_jUhJScOt0sN…​` |
-| `camel.ibm.cos.serviceInstanceId` | `resource_instance_id` | `crn:v1:bluemix:public:cloud-object-storage:global:a/…​` |
+| `camel.ibm.cos.apiKey` | `apikey` | `Hh1u4wjecZ_jUhJScOt0sN...` |
+| `camel.ibm.cos.serviceInstanceId` | `resource_instance_id` | `crn:v1:bluemix:public:cloud-object-storage:global:a/...` |
 | `camel.ibm.cos.endpointUrl` | Not in credentials - choose based on region | `[https://s3.us-south.cloud-object-storage.appdomain.cloud](https://s3.us-south.cloud-object-storage.appdomain.cloud)` |
 > **Note**
 > The `endpoints` field in the credentials JSON is a control API URL, not the actual COS endpoint. You must choose a regional endpoint from the [IBM COS Endpoints documentation](https://cloud.ibm.com/docs/cloud-object-storage?topic=cloud-object-storage-endpoints).

@@ -23,7 +23,7 @@ The following table summarizes the configuration options available for the `goog
      
 | Property | Name | Description | Type | Default | Example |
 | --- | --- | --- | --- | --- | --- |
-| **destinationName** | Topic Name | **Required** The name of the topic to publish to, without the `projects/…​/topics/` part. | string |  | orders |
+| **destinationName** | Topic Name | **Required** The name of the topic to publish to, without the `projects/.../topics/` part. | string |  | orders |
 | **projectId** | Project ID | **Required** The ID of the Google Cloud project that holds the topic, as shown in the Google Cloud console. It is the project ID, not the project name or number. | string |  | my-project-123 |
 | **messageOrderingEnabled** | Message Ordering Enabled | If true, the messages with the same `CamelGooglePubsubOrderingKey` header are published in the order they come in, so that a subscription with message ordering enabled delivers them in that order. When it is not set, it is false, and a message with that header fails. Set `pubsubEndpoint` too, as the order is only kept for messages published to the same region; without it, a warning is logged. | boolean |  |  |
 | **pubsubEndpoint** | Pub/Sub Endpoint | The Pub/Sub service to publish to, as host and port, such as the regional endpoint `europe-west1-pubsub.googleapis.com:443`. When it is not set, it is the global endpoint `pubsub.googleapis.com:443`, which may route the messages to different regions. | string |  | europe-west1-pubsub.googleapis.com:443 |

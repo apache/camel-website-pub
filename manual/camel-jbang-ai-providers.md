@@ -39,7 +39,7 @@ camel ask "check health" --api-type=ollama --model=qwen3.6:35b-a3b
 With `--url`, the CLI uses that endpoint and no other: when it does not answer, the command fails instead of going on to another provider, so the prompts never reach a provider you did not choose. The same holds for the URL set in the settings of the Camel TUI.
 
 > **Note**
-> `camel harden` only detects Ollama (from `camel infra` or at `localhost:11434`). For another provider, give it the endpoint: `--url=https://api.openai.com --api-type=openai --api-key=sk-…​` (any OpenAI-compatible API).
+> `camel harden` only detects Ollama (from `camel infra` or at `localhost:11434`). For another provider, give it the endpoint: `--url=https://api.openai.com --api-type=openai --api-key=sk-...` (any OpenAI-compatible API).
 
 In the Camel TUI, press **Ctrl+P** in the AI panel to switch provider or model, or pin them in **F2 → Settings** (`camel.tui.ai.provider`, `camel.tui.ai.model`, `camel.tui.ai.url`). See [Camel TUI AI Panel](camel-jbang-tui-ai.md).
 
@@ -47,7 +47,7 @@ In the Camel TUI, press **Ctrl+P** in the AI panel to switch provider or model, 
 
 ### Ollama
 
-Install Ollama natively for the best performance — the native binary uses GPU acceleration (Metal on macOS, CUDA/ROCm on Linux). Running Ollama through Docker (`camel infra run ollama`) bypasses the GPU and makes inference much slower. The model that container pulls is chosen with `camel infra run ollama --property ollama.model=…​`, as [Dev Services](camel-jbang-dev-services.md#_configuring_a_service) describes.
+Install Ollama natively for the best performance — the native binary uses GPU acceleration (Metal on macOS, CUDA/ROCm on Linux). Running Ollama through Docker (`camel infra run ollama`) bypasses the GPU and makes inference much slower. The model that container pulls is chosen with `camel infra run ollama --property ollama.model=...`, as [Dev Services](camel-jbang-dev-services.md#_configuring_a_service) describes.
 
 ```bash
 # macOS

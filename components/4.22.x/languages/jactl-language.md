@@ -153,7 +153,7 @@ For example, here are some of the things that are the same:
     
 -   Semicolons are optional unless there are multiple statements on the same line.
     
--   Closures: `{ x,y → x + y}`, the implicit `it` variable, and trailing closure-call syntax `list.map{ it * 2 }`.
+-   Closures: `{ x,y -> x + y}`, the implicit `it` variable, and trailing closure-call syntax `list.map{ it * 2 }`.
     
 -   `def` for dynamic types
     
@@ -175,11 +175,11 @@ For example, here are some of the things that are the same:
     
 -   Triple quoted strings for multi-line strings.
     
--   `/…​/` is another way to delimit interpolated strings - useful when used as regex patterns.
+-   `/.../` is another way to delimit interpolated strings - useful when used as regex patterns.
     
 -   `=~` operator for doing a regex find.
     
--   `?.` (safe navigation), `?:` (Elvis/default value), `<⇒` (spaceship/comparator), `==`/`!=`, and `===`/`!==` (identity comparison) are the same.
+-   `?.` (safe navigation), `?:` (Elvis/default value), `<=>` (spaceship/comparator), `==`/`!=`, and `===`/`!==` (identity comparison) are the same.
     
 -   `as` for coercion.
     

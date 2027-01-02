@@ -307,7 +307,7 @@ The method `useOverridePropertiesWithPropertiesComponent()` can be overridden to
 
 ### Annotation
 
-The attribute `properties` can be set to provide an array of `String` representing the key/value pairs of properties to override in the following format `"property-key-1=property-value-1", "property-key-2=property-value-1", …​`.
+The attribute `properties` can be set to provide an array of `String` representing the key/value pairs of properties to override in the following format `"property-key-1=property-value-1", "property-key-2=property-value-1", ...`.
 
 ### Examples
 
@@ -349,7 +349,7 @@ The method `replaceRouteFromWith()` can be called to provide the id of the route
 
 ### Annotation
 
-The attribute `replaceRouteFromWith` can be set to provide an array of `String` representing a list of route IDs to modify and the URI of the new `_from_` endpoint in the following format `"route-id-1=new-uri-1", "route-id-2=new-uri-2", …​`.
+The attribute `replaceRouteFromWith` can be set to provide an array of `String` representing a list of route IDs to modify and the URI of the new `_from_` endpoint in the following format `"route-id-1=new-uri-1", "route-id-2=new-uri-2", ...`.
 
 ### Examples
 

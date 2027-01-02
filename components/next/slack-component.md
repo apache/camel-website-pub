@@ -242,7 +242,7 @@ For User tokens, you’ll need the following permissions:
 -   mpim:read
     
 
-The `naturalOrder` option allows consuming messages from the oldest to the newest. Originally, you would get the newest first and consume backward (`message 3 → message 2 → message 1`)
+The `naturalOrder` option allows consuming messages from the oldest to the newest. Originally, you would get the newest first and consume backward (`message 3 -> message 2 -> message 1`)
 
 > **Important**
 > The channel / conversation doesn’t need to be public to read the history and messages. Use the `conversationType` option to specify the type of the conversation (`PUBLIC_CHANNEL`,`PRIVATE_CHANNEL`, `MPIM`, `IM`).

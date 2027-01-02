@@ -81,7 +81,7 @@ The service has another port for each run. You get it in two ways:
 | A property | The service sets system properties when it starts, such as `kafka.bootstrap.servers`. Camel finds them as [property placeholders](using-propertyplaceholder.md), as in the example. | Endpoint options in the route |
 | A method | The service has methods, such as `kafka.getBootstrapServers()`. | Java code, such as the setup of a component or a `DataSource` |
 
-The names of the properties are in the `…​Properties` class of the module, such as `KafkaProperties`.
+The names of the properties are in the `...Properties` class of the module, such as `KafkaProperties`.
 
 To keep the endpoints of your real routes as they are, set the option on the component instead:
 

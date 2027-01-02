@@ -116,7 +116,7 @@ The default output is Markdown. Use `--json` for structured recipe data. In the 
 | Ask about running integrations, explain routes, harden security | `camel ask`, `camel explain`, `camel harden` | [AI Tools](camel-jbang-ai.md), [AI Providers](camel-jbang-ai-providers.md) |
 | Export to Spring Boot, Quarkus or Camel Main; SBOM, plugins, versions, upgrades | `camel export`, `camel sbom`, `camel plugin`, `camel update` | [Export to Maven](camel-jbang-projects.md) |
 | Export and run from Java, for IDEs and other tools | Java API | [Java API for Export and Run](camel-jbang-java-api.md) |
-| Run from GitHub or the clipboard, stub components, inline code | `camel run github:…​`, `camel run --stub` | [Tips and Recipes](camel-jbang-tips.md) |
+| Run from GitHub or the clipboard, stub components, inline code | `camel run github:...`, `camel run --stub` | [Tips and Recipes](camel-jbang-tips.md) |
 | Set defaults for the options, troubleshoot | `camel config`, `camel dirty` | [Configuration](camel-jbang-configuration.md) |
 | Use the CLI from scripts, CI and AI agents | exit codes, `--json` | [Exit Codes and Output](camel-jbang-exit-codes.md) |
 | Look up every command and option | `camel <command> --help` | [Command Reference](jbang-commands/camel-jbang-commands.md) |

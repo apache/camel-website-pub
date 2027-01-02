@@ -298,7 +298,7 @@ The checksum and revision are on the `Route` (`getChecksum()` and `getRevision()
 The checksum needs `camel-xml-io` on the classpath, which comes with `camel-core`, `camel-management` and the Camel CLI connector. Without it the routes have no checksum, and no revision.
 
 > **Note**
-> The checksum covers the route, not the code it calls: changing a Java lambda in `.process(…​)`, or a bean the route calls, does not change it. Neither does a property value the route uses, which is configuration, not another route, nor an object given to an endpoint DSL option, such as a `DataSource`, which is a bean. A route without an id of its own gets an id such as `route3`, which can move to another route when routes are added to or removed from its file: match such routes by their checksum.
+> The checksum covers the route, not the code it calls: changing a Java lambda in `.process(...)`, or a bean the route calls, does not change it. Neither does a property value the route uses, which is configuration, not another route, nor an object given to an endpoint DSL option, such as a `DataSource`, which is a bean. A route without an id of its own gets an id such as `route3`, which can move to another route when routes are added to or removed from its file: match such routes by their checksum.
 
 ## See Also
 

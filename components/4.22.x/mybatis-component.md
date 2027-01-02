@@ -27,7 +27,7 @@ mybatis:statementName[?options]
 
 Where **statementName** is the statement name in the MyBatis XML mapping file which maps to the query, insert, update or delete operation you wish to evaluate.
 
-You can append query options to the URI in the following format, `?option=value&option=value&…​`
+You can append query options to the URI in the following format, `?option=value&option=value&...`
 
 This component will by default load the MyBatis SqlMapConfig file from the root of the classpath with the expected name of `SqlMapConfig.xml`.  
 If the file is located in another location, you will need to configure the `configurationUri` option on the `MyBatisComponent` component.

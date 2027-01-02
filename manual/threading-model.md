@@ -16,7 +16,7 @@ A route runs in the thread of its consumer, from the first step to the last. Onl
 | Wire Tap | A pool for the copy. The route goes on in its own thread. | `WireTap` |
 | Split and Multicast with `parallelProcessing` | A pool for the parts. The route goes on in _a thread of this pool_. | `Split` |
 | Threads | A pool for the rest of the route | `Threads` |
-| `to("http:…​")`, `to("sql:…​")` and most other endpoints | The same thread, which waits for the answer |  |
+| `to("http:...")`, `to("sql:...")` and most other endpoints | The same thread, which waits for the answer |  |
 
 The complete name is for example `Camel (my-app) thread #11 - timer://tick`. To see the names in your own application, write `${threadName}` in a log message, or run `camel cmd thread-dump`.
 

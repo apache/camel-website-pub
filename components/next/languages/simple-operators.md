@@ -49,7 +49,7 @@ The following comparison operators are supported:
 | `<` | less than |
 | `<=` | less than or equals |
 | `!=` | not equals |
-| `=~` | For testing if the regular expression on the right-hand side matches a part of the left-hand side, as `=~` does in Groovy, Perl, Ruby and Bash: `$\{header.country} =~ 'DK|SE'`. The right-hand side is a quoted literal, which is the regular expression as written (a `$\{…​}` in it is text, not a function), or a function such as `$\{header.pattern}`. A quoted literal is checked when the route starts. |
+| `=~` | For testing if the regular expression on the right-hand side matches a part of the left-hand side, as `=~` does in Groovy, Perl, Ruby and Bash: `$\{header.country} =~ 'DK|SE'`. The right-hand side is a quoted literal, which is the regular expression as written (a `$\{...}` in it is text, not a function), or a function such as `$\{header.pattern}`. A quoted literal is checked when the route starts. |
 | `!=~` | For testing if the regular expression on the right-hand side matches no part of the left-hand side. Also written as `!~`, as in Perl and Ruby. |
 | `==~` | For testing if the regular expression on the right-hand side matches the whole left-hand side, as in Groovy. The same as `regex`. |
 | `equalsIgnoreCase` | equals, ignoring case when comparing String values |
@@ -159,7 +159,7 @@ The whole ternary must be inside a single `${ }`. Outside `${ }` a Simple expres
 ${body.size()} == 0 ? ${null} : ${body[0]}
 ```
 
-is not a ternary: it returns the text `1 == 0 ? : …​`, because only the two functions are evaluated and the rest is copied as-is.
+is not a ternary: it returns the text `1 == 0 ? : ...`, because only the two functions are evaluated and the rest is copied as-is.
 
 For example the following ternary operator will return `positive` if header `foo` is greater than 0, otherwise `negative`:
 
@@ -197,7 +197,7 @@ simple("Hello ${header.nickname ?: ${header.username} ?: 'Guest'}");
 
 The same values fall back (null, an empty value, `false` and `0`), and the fallback is a quoted literal, a number, `true`, `false`, `null` or a function, as after the braces.
 
-The form after the braces stays the one to use in general, as it also works before Camel 4.24. The form inside the braces is the one to use where a single `${…​}` is read, such as a [SQL](../../4.22.x/sql-component.md) parameter `:#${…​}`, which reads up to the first `}`. In a query read from a file (`sql:classpath:query.sql`) that is:
+The form after the braces stays the one to use in general, as it also works before Camel 4.24. The form inside the braces is the one to use where a single `${...}` is read, such as a [SQL](../../4.22.x/sql-component.md) parameter `:#${...}`, which reads up to the first `}`. In a query read from a file (`sql:classpath:query.sql`) that is:
 
 ```sql
 select * from orders limit :#${header.limit ?: 10}
@@ -497,7 +497,7 @@ simple("${header.title} contains 'Camel' || ${header.type} == 'gold'")
 
 ### Writing operators in XML
 
-In XML, `<` and `&` are special characters, so a Simple predicate in an XML route must escape them. Write `<` as `&lt;`, `⇐` as `&lt;=` and `&&` as `&amp;&amp;`:
+In XML, `<` and `&` are special characters, so a Simple predicate in an XML route must escape them. Write `<` as `&lt;`, `<=` as `&lt;=` and `&&` as `&amp;&amp;`:
 
 ```xml
 <filter>
@@ -515,7 +515,7 @@ Or wrap the whole predicate in a CDATA section, which keeps it as you would writ
 </filter>
 ```
 
-The `and` and `or` words avoid `&amp;&amp;`, but `<` and `⇐` still need `&lt;` or CDATA:
+The `and` and `or` words avoid `&amp;&amp;`, but `<` and `<=` still need `&lt;` or CDATA:
 
 ```xml
 <filter>

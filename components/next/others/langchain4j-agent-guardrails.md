@@ -195,7 +195,7 @@ new AgentConfiguration()
             SensitiveDataOutputGuardrail.redacting()));
 ```
 
-The last one hides a password in the answer: `api_key=sk-abc…​` becomes `[REDACTED]`. Objects and classes can be used together, and then all of them check.
+The last one hides a password in the answer: `api_key=sk-abc...` becomes `[REDACTED]`. Objects and classes can be used together, and then all of them check.
 
 More examples of settings:
 

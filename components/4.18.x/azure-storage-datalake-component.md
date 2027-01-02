@@ -31,7 +31,7 @@ azure-storage-datalake:accountName[/fileSystemName][?options]
 
 In the case of the consumer, both `accountName` and `fileSystemName` are required. In the case of the producer, it depends on the operation being requested.
 
-You can append query options to the URI in the following format: `?option1=value&option2=value&…​`
+You can append query options to the URI in the following format: `?option1=value&option2=value&...`
 
 ## Configuring Options
 

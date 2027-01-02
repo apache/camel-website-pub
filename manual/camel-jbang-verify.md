@@ -132,7 +132,7 @@ See [What is not checked](camel-jbang-verify-reference.md#limits) for the comple
 | `file` | The file consumer: when a file is moved or deleted, and whether it is read again after a crash, from the options of the endpoint. |
 | `idempotentConsumer` | The idempotent consumer with its repository and its options, such as `eager` and `removeOnFailure`. |
 | `aggregate` | The aggregator with its repository, its completions and what it does on a stop (`completeAllOnStop`, `forceCompletionOnStop`). |
-| `seda` | The queue, its consumer threads, the size and the wait for the reply of a send, from the options of the endpoint and the defaults of the component (`camel.component.seda.queueSize`, `defaultBlockWhenFull` and so on), and the exchange pattern of the send (`exchangePattern` on the URI, which wins over `to(ExchangePattern.InOnly, …​)`). |
+| `seda` | The queue, its consumer threads, the size and the wait for the reply of a send, from the options of the endpoint and the defaults of the component (`camel.component.seda.queueSize`, `defaultBlockWhenFull` and so on), and the exchange pattern of the send (`exchangePattern` on the URI, which wins over `to(ExchangePattern.InOnly, ...)`). |
 | `split, filter, direct` | The split into records, a filter on a header or a predicate, and the call of a `direct` route. |
 | `log, setHeader, setBody, setProperty, removeHeader, convertBodyTo, transform, marshal, unmarshal, delay, bean, process` | Local steps, which only change the message. A bean is taken as local, without a side effect, and the report says so. |
 

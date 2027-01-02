@@ -347,7 +347,7 @@ There is no reply when the send failed, or when chaos failed or dropped it. The 
 
 ### dlq
 
-The send of `deadLetterChannel(…​)` to its endpoint, only with `at=dlq`. So a rule such as `endpoint=*` does not lose the messages that the dead letter channel keeps.
+The send of `deadLetterChannel(...)` to its endpoint, only with `at=dlq`. So a rule such as `endpoint=*` does not lose the messages that the dead letter channel keeps.
 
 -   When a rule fails or drops this send, the message does not reach the dead letter channel. By default (`deadLetterHandleNewException`) the exchange still counts as handled. So the message is gone, and the report counts it as lost.
     

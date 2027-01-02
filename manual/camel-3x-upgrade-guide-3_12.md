@@ -52,7 +52,7 @@ The `sequencenumberprovider` functionality is no longer supported.
 
 ### camel-catalog
 
-Remove the APIs to return the website documentation in ascii doc and html format, it is the methods with naming pattern `…​AsciiDoc` and `…​HtmlDoc`.
+Remove the APIs to return the website documentation in ascii doc and html format, it is the methods with naming pattern `...AsciiDoc` and `...HtmlDoc`.
 
 ### camel-cdi
 

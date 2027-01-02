@@ -380,9 +380,9 @@ In the Camel Quarkus main branch, create a new release heading in the `CHANGELOG
 
 You may also want to clean up the Markdown, for instance:
 
--   Remove any excess sections like the `What’s Changed` heading
+-   Remove any excess sections like the `What's Changed` heading
     
--   Fix up any abbreviated lines that end in `…​`
+-   Fix up any abbreviated lines that end in `...`
     
 
 ## Upgrade and tag Examples

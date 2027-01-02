@@ -66,7 +66,7 @@ When dynamically resolving a type from simple expressions like:
     
 -   `simple("${type:package.Enum.CONSTANT}")`
     
--   `from("…​").split(bodyAs(TYPE.class))`
+-   `from("...").split(bodyAs(TYPE.class))`
     
 -   `simple("${body} is TYPE")`
     

@@ -218,7 +218,7 @@ camel.component.weaviate.api-key = {{env:WEAVIATE_API_KEY}}
     
 -   With `scheme = http`, the key goes over the network in clear text
     
--   With a wrong key, or without one, the route does not start: `HTTP 401 …​ unauthorized: invalid api key`, or `anonymous access not enabled`
+-   With a wrong key, or without one, the route does not start: `HTTP 401 ... unauthorized: invalid api key`, or `anonymous access not enabled`
     
 -   The route also does not start when the server cannot be reached
     

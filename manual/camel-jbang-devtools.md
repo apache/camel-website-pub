@@ -154,7 +154,7 @@ $ camel infra run artemis
 $ camel cmd send --endpoint='jms:myQueue' --body='Hello' --infra=artemis
 ```
 
-The endpoint automatically includes `username` and `password=RAW(…​)` parameters.
+The endpoint automatically includes `username` and `password=RAW(...)` parameters.
 
 #### Multiple service instances
 

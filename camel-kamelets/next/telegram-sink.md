@@ -23,7 +23,7 @@ The following table summarizes the configuration options available for the `tele
      
 | Property | Name | Description | Type | Default | Example |
 | --- | --- | --- | --- | --- | --- |
-| **authorizationToken** | Token | **Required** The token of your Telegram bot, such as `123456789:AAH…​`. Telegram gives it when you create the bot by talking to @BotFather in Telegram, with the command `/newbot`. | string |  |  |
+| **authorizationToken** | Token | **Required** The token of your Telegram bot, such as `123456789:AAH...`. Telegram gives it when you create the bot by talking to @BotFather in Telegram, with the command `/newbot`. | string |  |  |
 | **chatId** | Chat ID | The chat to send to when the message has no `chat-id` or `ce-chatid` header. The ID of a person or group is a number (negative for a group); a public channel can also be given as `@` and its name. To learn the ID, send a message to the bot and read the `chat-id` header that `telegram-source` sets. | string |  | \-1001234567890 |
 
 ## Dependencies

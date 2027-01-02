@@ -213,7 +213,7 @@ sftp:[user@]host[:port]/folder[?options]
     
 -   **The port** is 22 when you leave it out.
     
--   **The password** goes into `RAW(…​)`, or a plus sign and an `&` in it get lost. Better, use a property such as `RAW({{sftp.password}})`.
+-   **The password** goes into `RAW(...)`, or a plus sign and an `&` in it get lost. Better, use a property such as `RAW({{sftp.password}})`.
     
 
 ## More About SFTP

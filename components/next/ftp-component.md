@@ -168,7 +168,7 @@ ftp:shop@ftp.example.com:21/orders/new?password=RAW(secret)
     
 -   **The port** is 21 for FTP and FTPS, and 22 for SFTP.
     
--   **The password** goes into `RAW(…​)`, or a plus sign and an `&` in it get lost. Better, use a property such as `RAW({{ftp.password}})`. Without a user, Camel logs in as `anonymous`.
+-   **The password** goes into `RAW(...)`, or a plus sign and an `&` in it get lost. Better, use a property such as `RAW({{ftp.password}})`. Without a user, Camel logs in as `anonymous`.
     
 
 The other examples use the property `ftp.password`.
@@ -292,7 +292,7 @@ from("direct:report")
             message: "Written to ${header.CamelFileNameProduced}"
 ```
 
-With `tempPrefix`, the file is called `.up-report-…​` while it is written, and gets its name when it is complete. So nobody reads half a file, also when the connection breaks.
+With `tempPrefix`, the file is called `.up-report-...` while it is written, and gets its name when it is complete. So nobody reads half a file, also when the connection breaks.
 
  
 | When there is a file with this name | Set |

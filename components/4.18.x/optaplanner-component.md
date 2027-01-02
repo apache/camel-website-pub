@@ -26,7 +26,7 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 optaplanner:problemName[?options]
 ```
 
-You can append query options to the URI in the following format, `?option=value&option=value&…​`
+You can append query options to the URI in the following format, `?option=value&option=value&...`
 
 ## Configuring Options
 

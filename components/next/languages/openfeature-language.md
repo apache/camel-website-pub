@@ -44,7 +44,7 @@ Jump to: [Options](#_language_options) (3) | [Language Configuration](#_language
 
 As a predicate, the language evaluates the given flag key as a boolean. As an expression, it gives the value of the flag: the text of a string flag or the `Boolean` of a boolean flag, or the `defaultValue` of the endpoint (`false` unless set) when the flag is missing or is another type, see below. It uses the `openfeature:flags` endpoint by default, inheriting component-level configuration such as `flagsResource` or `host`.
 
-The language does not modify the exchange — it reads targeting context from message headers but does not set any properties or headers itself. This means it is safe to use before a producer `to("openfeature:…​")` call without leaking settings.
+The language does not modify the exchange — it reads targeting context from message headers but does not set any properties or headers itself. This means it is safe to use before a producer `to("openfeature:...")` call without leaking settings.
 
 ### Filter
 

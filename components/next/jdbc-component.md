@@ -2,10 +2,7 @@
 
 > For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
 
-The JDBC component enables you to access databases through JDBC, where SQL queries (SELECT) and operations (INSERT, UPDATE, etc.) are sent in the message body. This component uses the standard JDBC API, unlike the [SQL Component](sql-component.md), which uses spring-jdbc.
-
-> **Note**
-> When you use Spring and need to support Spring Transactions, use the [Spring JDBC Component](spring-jdbc-component.md) instead of this one.
+Run the SQL that is in the body of the message. This is for SQL that your route builds or receives. When you know the SQL already, the [SQL](sql-component.md) component is shorter, and it can also poll a table.
 
 > **Tip**
 > Is this the right one? See [Which one should I use](../../manual/choosing.md#_relational_databases) for relational databases.
@@ -51,72 +48,31 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-This component can only be used to define producer endpoints, which means that you cannot use the JDBC component in a `from()` statement.
+## Example
 
-## URI format
-
-```
-jdbc:dataSourceName[?options]
-```
-
-Jump to: [Endpoint Options](#_generated_endpoint) (15) | [Component Options](#_generated_component) (4) | [Message Headers](#_generated_headers) (8) | [Message Body](#_generated_body)
-
-## Usage
-
-### Result
-
-By default, the result of a select is returned in the OUT body as an `ArrayList<LinkedHashMap<String, Object>>`. The `List` object contains the list of rows and the `Map` objects contain each row with the `String` key as the column name. You can use the option `outputType` to control the result: `SelectOne` gives the `Map` of the one row, the value of its column when it has one column, or `null` when there is no row, and `StreamList` gives an `Iterator` of the rows, which can be read once. A statement that is not a select leaves the body as it is, with the count in the `CamelJdbcUpdateCount` header.
-
-With `outputClass`, each row is a new instance of that class instead of a `Map`. The value of each column is set on the property that `beanRowMapper` maps the column name to, as the JDBC driver returns it, converted to the type of the property. A text with `{{` `}}` or a text that starts with `#` is set as it is: it is not resolved as a property placeholder or a bean reference.
-
-When reading a row of a `StreamList` fails (for example, the connection is lost), the iterator keeps failing instead of ending, so a split that is redelivered over it fails too, rather than succeeding with the rows read before the failure. The same applies when a row cannot be mapped to the `outputClass` (for example, a value that does not convert to the type of its property): the iterator keeps failing instead of going on with the next row, so a redelivered split does not skip that row.
-
-**Note:** This component fetches `ResultSetMetaData` to be able to return the column name as the key in the `Map`.
-
-With `outputType=SelectList` the header `CamelJdbcRowCount` holds the number of rows of the result.
-
-A `BLOB` or `CLOB` value of a row is a `java.sql.Blob` or `java.sql.Clob`, which can be read only while the connection is open, and the producer closes the connection before the route continues (except with `outputType=StreamList`, which closes it when the exchange is done). So read such a value inside the producer: set `useGetBytesForBlob=true` to get a `BLOB` as a `byte[]`, or convert a `CLOB` to text in the SQL query with a function of the database.
-
-The `SQL` of the message body is mandatory: a message without a body fails with an `InvalidPayloadException`.
-
-The `transacted` option is not used (and deprecated). To take part in a Spring transaction, use the [Spring JDBC Component](spring-jdbc-component.md).
-
-### Generated keys
-
-If you insert data using SQL INSERT, then the RDBMS may support auto generated keys. You can instruct the [JDBC](#) producer to return the generated keys in headers.  
-To do that set the header `CamelRetrieveGeneratedKeys=true`. Then the generated keys will be provided as headers, see [Message Headers](#_message_headers).
-
-The generated keys in the header `CamelGeneratedKeysRows` are a `List` of `Map` objects with the key columns, whatever the `outputClass` and `readSize` of the endpoint.
-
-### Using named parameters
-
-In the given route below, we want to get all the projects from the `projects` table. Notice the SQL query has two named parameters, `:?lic` and `:?min`. Camel will then look up these parameters from the message headers. Notice in the example above we set two headers with constant value for the named parameters:
+Get all orders of a customer as JSON:
 
 **Java**
 
 ```java
-from("direct:projects")
-    .setHeader("lic", constant("ASF"))
-    .setHeader("min", constant(123))
-    .setBody(constant("select * from projects where license = :?lic and id > :?min order by id"))
-    .to("jdbc:myDataSource?useHeadersAsParameters=true");
+from("platform-http:/orders/{customer}")
+    .setBody(constant("SELECT * FROM orders WHERE customer = :?customer"))
+    .to("jdbc:shopDb?useHeadersAsParameters=true")
+    .marshal().json();
 ```
 
 **XML**
 
 ```xml
 <route>
-    <from uri="direct:projects"/>
-    <setHeader name="lic">
-        <constant>ASF</constant>
-    </setHeader>
-    <setHeader name="min">
-        <constant>123</constant>
-    </setHeader>
-    <setBody>
-        <constant>select * from projects where license = :?lic and id &gt; :?min order by id</constant>
-    </setBody>
-    <to uri="jdbc:myDataSource?useHeadersAsParameters=true"/>
+  <from uri="platform-http:/orders/{customer}"/>
+  <setBody>
+    <constant>SELECT * FROM orders WHERE customer = :?customer</constant>
+  </setBody>
+  <to uri="jdbc:shopDb?useHeadersAsParameters=true"/>
+  <marshal>
+    <json/>
+  </marshal>
 </route>
 ```
 
@@ -125,93 +81,90 @@ from("direct:projects")
 ```yaml
 - route:
     from:
-      uri: direct:projects
+      uri: platform-http:/orders/{customer}
       steps:
-        - setHeader:
-            name: lic
-            expression:
-              constant:
-                expression: ASF
-        - setHeader:
-            name: min
-            expression:
-              constant:
-                expression: "123"
         - setBody:
             expression:
               constant:
-                expression: "select * from projects where license = :?lic and id > :?min order by id"
+                expression: "SELECT * FROM orders WHERE customer = :?customer"
         - to:
-            uri: jdbc:myDataSource
+            uri: jdbc:shopDb
             parameters:
               useHeadersAsParameters: true
+        - marshal:
+            json: {}
 ```
 
-You can also store the header values in a `java.util.Map` and store the map on the headers with the key `CamelJdbcParameters`. When `CamelJdbcParameters` is not a `Map` (such as the `List` of an earlier query with plain `?` placeholders in the same route), the named parameters take their values from the message headers.
+`shopDb` is the name of a `DataSource`, which is the connection to the database:
 
-Camel does not escape the values that a route writes into the SQL text, such as with `simple("insert into customer values('${body[NAME]}')")`. A value with a quote breaks the statement, or changes it. Bind the values as parameters instead.
-
-### Using plain ? placeholders
-
-A query with plain `?` placeholders (and no named parameters) takes the values of the placeholders, in order, only from the `CamelJdbcParameters` header, as a `java.util.List` (a `java.util.Map` works too, with its values taken in the order of its entries, so use a `LinkedHashMap`). An object array works like a `List`, and any other value is the value of a query with one `?` placeholder: a `String` is not split by comma, and a `byte[]` is one value. The other message headers are not used. When the header is not set, or has more or fewer values than the query has `?` placeholders, the exchange fails. With `allowNamedParameters=false`, the text `:?name` (for example in a string literal) is not a named parameter, so a query that contains it also takes its values only from the `CamelJdbcParameters` header.
-
-_Java-only: inline Processor that sets the List of the values_
-
-```java
-from("direct:projects")
-    .process(exchange -> exchange.getIn().setHeader(JdbcConstants.JDBC_PARAMETERS, List.of("ASF", 123)))
-    .setBody(constant("select * from projects where license = ? and id > ? order by id"))
-    .to("jdbc:myDataSource?useHeadersAsParameters=true");
+```properties
+camel.beans.shopDb = #class:org.postgresql.ds.PGSimpleDataSource
+camel.beans.shopDb.url = jdbc:postgresql://localhost:5432/postgres
+camel.beans.shopDb.user = test
+camel.beans.shopDb.password = test
 ```
 
-### Noticing a dead or silent database
-
-The JDBC component has no network timeout of its own: how long the producer waits for a database that stopped answering depends on the JDBC driver and the connection pool of the `DataSource`. The durations below describe how those libraries behave by default; they are approximate, not guarantees of Camel.
-
-The common JDBC drivers have no read timeout by default. A statement on a connection that went silent (the database host is gone, or a firewall or NAT dropped the connection without a reset) waits in a socket read, with no error and nothing logged, until the operating system gives up on the connection: on Linux about 15 minutes when the request was not acknowledged, and never when it was and TCP keep-alive is off. Set the driver’s socket timeout, longer than your slowest statement, so the producer fails and the error handler can redeliver:
-
-   
-| Driver | Property | Unit | Default |
-| --- | --- | --- | --- |
-| PostgreSQL (pgjdbc) | `socketTimeout` | seconds | 0 (no timeout) |
-| MySQL Connector/J | `socketTimeout` | milliseconds | 0 (no timeout) |
-| MariaDB Connector/J | `socketTimeout` | milliseconds | 0 (no timeout) |
-| Microsoft SQL Server (mssql-jdbc) | `socketTimeout` | milliseconds | 0 (no timeout) |
-| Oracle (thin driver) | `oracle.jdbc.ReadTimeout` | milliseconds | not set (no timeout) |
-
-For example `jdbc:postgresql://db:5432/orders?socketTimeout=30` in the JDBC URL, or the same property as a driver property of the pool.
-
-After a socket timeout or a reset the connection is broken, and the pool must not hand it out again. HikariCP and the Agroal pool that Quarkus configures drop it by default; Agroal used directly needs a connection validator and an exception sorter. See [Noticing a dead or silent database](others/sql-connections.md#_when_the_database_does_not_answer) in the SQL component for the pool settings, Spring Boot and Quarkus properties, and starting while the database is down.
-
-## Examples
-
-In the following example, we set up the DataSource that camel-jdbc requires. First we register our datasource in the Camel registry as `testdb`:
-
-_Java-only: programmatic DataSource registration using EmbeddedDatabaseBuilder_
-
-```java
-EmbeddedDatabase db = new EmbeddedDatabaseBuilder()
-      .setType(EmbeddedDatabaseType.H2).addScript("sql/init.sql").build();
-
-CamelContext context = ...
-context.getRegistry().bind("testdb", db);
+```bash
+camel infra run postgres --background
+docker exec camel-postgres psql -U test postgres -c \
+  "CREATE TABLE orders (id SERIAL PRIMARY KEY, customer VARCHAR(50), total INTEGER);
+   INSERT INTO orders (customer, total) VALUES ('anna', 25)"
+curl http://localhost:8080/orders/anna
 ```
 
-Then we configure a route that routes to the JDBC component, so the SQL will be executed. Note how we refer to the `testdb` datasource that was bound in the previous step:
+The answer is `[{"id":1,"customer":"anna","total":25}]`.
+
+-   `:?customer` takes the value of the header `customer`. This needs `useHeadersAsParameters=true`
+    
+-   When your application has only one `DataSource`, you can also write `jdbc:default`
+    
+-   For Spring Boot, Quarkus and connection pools, see [The Database](sql-component.md#_datasource). With Spring transactions, use [Spring JDBC](spring-jdbc-component.md)
+    
+
+## Values from the Message
+
+> **Caution**
+> Never write a value into the text of the SQL, as in `WHERE customer = '${header.customer}'`. Whoever sends the value can then change what the SQL does. This is called SQL injection. Use a parameter: it goes to the database apart from the SQL.
+
+  
+| In the SQL | Where | Camel takes |
+| --- | --- | --- |
+| `:?customer` | Header `customer` | The value of the header |
+| `:?customer` | Header `CamelJdbcParameters` with a `Map` | The value with this name in the map. The other headers are not used |
+| `?` | Header `CamelJdbcParameters` with a `List` | The values in their order |
+
+All of them need `useHeadersAsParameters=true`.
+
+## Write a Row
+
+After an `INSERT`, `UPDATE` or `DELETE`, the header `CamelJdbcUpdateCount` has the number of rows, and the body stays the SQL. With the header `CamelRetrieveGeneratedKeys`, you also get the key that the database has made:
 
 **Java**
 
 ```java
-from("direct:hello")
-    .to("jdbc:testdb");
+from("direct:order")
+    .setHeader("CamelRetrieveGeneratedKeys", constant("true"))
+    .setBody(constant("INSERT INTO orders (customer, total)"
+        + " VALUES (:?customer, CAST(:?total AS INTEGER))"))
+    .to("jdbc:shopDb?useHeadersAsParameters=true")
+    .removeHeaders("CamelRetrieveGeneratedKeys")
+    .log("New order ${header.CamelGeneratedKeysRows[0][id]}");
 ```
 
 **XML**
 
 ```xml
 <route>
-  <from uri="direct:hello"/>
-  <to uri="jdbc:testdb"/>
+  <from uri="direct:order"/>
+  <setHeader name="CamelRetrieveGeneratedKeys">
+    <constant>true</constant>
+  </setHeader>
+  <setBody>
+    <constant>INSERT INTO orders (customer, total) VALUES (:?customer, CAST(:?total AS INTEGER))</constant>
+  </setBody>
+  <to uri="jdbc:shopDb?useHeadersAsParameters=true"/>
+  <removeHeaders pattern="CamelRetrieveGeneratedKeys"/>
+  <log message="New order ${header.CamelGeneratedKeysRows[0][id]}"/>
 </route>
 ```
 
@@ -220,53 +173,82 @@ from("direct:hello")
 ```yaml
 - route:
     from:
-      uri: direct:hello
+      uri: direct:order
       steps:
+        - setHeader:
+            name: CamelRetrieveGeneratedKeys
+            expression:
+              constant:
+                expression: "true"
+        - setBody:
+            expression:
+              constant:
+                expression: "INSERT INTO orders (customer, total) VALUES (:?customer, CAST(:?total AS INTEGER))"
         - to:
-            uri: jdbc:testdb
+            uri: jdbc:shopDb
+            parameters:
+              useHeadersAsParameters: true
+        - removeHeaders:
+            pattern: "CamelRetrieveGeneratedKeys"
+        - log:
+            message: "New order ${header.CamelGeneratedKeysRows[0][id]}"
 ```
 
-We create an endpoint, add the SQL query to the body of the IN message, and then send the exchange. The result of the query is returned in the _OUT_ body:
+Remove the header after the `INSERT`. Otherwise a `SELECT` later in the route fails.
 
-_Java-only: using ProducerTemplate to send an exchange to the endpoint_
+A value that comes from HTTP or a file is a text. PostgreSQL does not put a text into a number column by itself, so `CAST` makes a number of it. Most other databases do this without `CAST`.
 
-```java
-Endpoint endpoint = context.getEndpoint("direct:hello");
-Exchange exchange = endpoint.createExchange();
-// then we set the SQL on the in body
-exchange.getMessage().setBody("select * from customer order by ID");
-// now we send the exchange to the endpoint, and receive the response from Camel
-Exchange out = template.send(endpoint, exchange);
-```
+## The Result
 
-### Reading large results
+The result of a `SELECT` is the new body. `outputType` says what you get:
 
-If you want to work on the rows one by one instead of the entire ResultSet at once, you need to use the Splitter EIP such as:
+ 
+| outputType | The body |
+| --- | --- |
+| `SelectList` (default) | A `List` with a `Map` for each row, such as `{id=1, customer=anna}`. The header `CamelJdbcRowCount` has the number of rows |
+| `SelectOne` | The `Map` of the only row. With one column, as in `SELECT count(*)`, the value itself. Without a row, the body is empty. With several rows, the route fails |
+| `StreamList` | The rows one after the other, for [Many Rows](#_reading_large_results) |
+
+So `${body[0][customer]}` is the customer of the first row. With `outputClass=com.shop.Order`, each row is an object of your class.
+
+## Many Rows
+
+A million rows do not fit into memory. This reads and handles them one after the other:
 
 **Java**
 
 ```java
-from("direct:hello")
-// here we split the data from the testdb into new messages one by one,
-// so the mock endpoint will receive a message per row in the table
-// the StreamList option allows streaming the result of the query without creating a List of rows
-// and notice we also enable streaming mode on the splitter
-.to("jdbc:testdb?outputType=StreamList")
-  .split(body()).streaming()
-  .to("mock:result");
+from("direct:export")
+    .setBody(constant("SELECT * FROM orders"))
+    .to("jdbc:shopDb?outputType=StreamList&statement.fetchSize=500")
+    .split(simple("${body}")).streaming()
+        .to("direct:exportOne")
+    .end();
+
+from("direct:exportOne")
+    .log("Order ${body[id]}");
 ```
 
 **XML**
 
 ```xml
-<route>
-  <from uri="direct:hello"/>
-  <to uri="jdbc:testdb?outputType=StreamList"/>
-  <split streaming="true">
-    <simple>${body}</simple>
-    <to uri="mock:result"/>
-  </split>
-</route>
+<routes>
+  <route>
+    <from uri="direct:export"/>
+    <setBody>
+      <constant>SELECT * FROM orders</constant>
+    </setBody>
+    <to uri="jdbc:shopDb?outputType=StreamList&amp;statement.fetchSize=500"/>
+    <split streaming="true">
+      <simple>${body}</simple>
+      <to uri="direct:exportOne"/>
+    </split>
+  </route>
+  <route>
+    <from uri="direct:exportOne"/>
+    <log message="Order ${body[id]}"/>
+  </route>
+</routes>
 ```
 
 **YAML**
@@ -274,117 +256,78 @@ from("direct:hello")
 ```yaml
 - route:
     from:
-      uri: direct:hello
+      uri: direct:export
       steps:
+        - setBody:
+            expression:
+              constant:
+                expression: "SELECT * FROM orders"
         - to:
-            uri: jdbc:testdb
+            uri: jdbc:shopDb
             parameters:
               outputType: StreamList
+              statement.fetchSize: 500
         - split:
+            streaming: true
             expression:
               simple:
                 expression: "${body}"
-            streaming: true
             steps:
               - to:
-                  uri: mock:result
-```
+                  uri: direct:exportOne
 
-The result set and the connection stay open until the exchange is done. With `resetAutoCommit=true` (the default), the transaction of the statement ends then too: it is committed when the exchange completes, or rolled back when it fails. A commit that fails at that time is logged at WARN and does not fail the exchange, which is already complete. For a statement with side effects that returns rows (such as an `INSERT` or `DELETE` with `RETURNING`), the route then reports success (and a consumer such as JMS acknowledges its message) although the change is not committed: use another output type, such as `SelectList`, when a failed commit must fail the exchange.
-
-Whether the rows are loaded as needed depends on the JDBC driver. The `statement.fetchSize` option tells the driver how many rows to fetch at a time, and `statement.maxRows` limits the number of rows that the database returns:
-
--   The PostgreSQL driver fetches `statement.fetchSize` rows at a time only when auto-commit is off (as `resetAutoCommit=true` sets it); otherwise, or with the default fetch size of 0, it loads all the rows when the statement is executed.
-    
--   The MySQL Connector/J driver loads all the rows by default. Set `statement.fetchSize=-2147483648` (`Integer.MIN_VALUE`) to read the rows one at a time, or add `useCursorFetch=true` to the JDBC URL and set `statement.fetchSize` above 0. When the rows are read one at a time, the connection runs no other query until all the rows are read or the result set is closed.
-    
--   The Oracle driver fetches 10 rows at a time by default: set a larger `statement.fetchSize` for a large result.
-    
-
-### Polling the database every minute
-
-If we want to poll a database using the JDBC component, we need to combine it with a polling scheduler such as the [Timer](timer-component.md) or [Quartz](quartz-component.md) etc. In the following example, we retrieve data from the database every 60 seconds:
-
-**Java**
-
-```java
-from("timer://foo?period=60000")
-    .setBody(constant("select * from customer"))
-    .to("jdbc:testdb")
-    .to("activemq:queue:customers");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="timer://foo?period=60000"/>
-    <setBody>
-        <constant>select * from customer</constant>
-    </setBody>
-    <to uri="jdbc:testdb"/>
-    <to uri="activemq:queue:customers"/>
-</route>
-```
-
-**YAML**
-
-```yaml
 - route:
     from:
-      uri: timer://foo
-      parameters:
-        period: "60000"
+      uri: direct:exportOne
       steps:
-        - setBody:
-            expression:
-              constant:
-                expression: "select * from customer"
-        - to:
-            uri: jdbc:testdb
-        - to:
-            uri: activemq:queue:customers
+        - log:
+            message: "Order ${body[id]}"
 ```
 
-### Move Data Between Data Sources
+Most drivers load all rows at once if you do not tell them otherwise:
 
-A common use case is to query for data, process it and move it to another data source (ETL operations). In the following example, we retrieve new customer records from the source table every hour, filter/transform them and move them to a destination table:
+ 
+| Database | What to set |
+| --- | --- |
+| PostgreSQL | `statement.fetchSize=500`. It works only with `resetAutoCommit=true`, which is the default |
+| MySQL | `statement.fetchSize=-2147483648`, which reads row by row. Or `useCursorFetch=true` in the address of the database, and a normal `statement.fetchSize` |
+| Oracle | It loads 10 rows at a time. A larger `statement.fetchSize` is faster |
 
-Each row is a `Map` with the column names as keys. The route sets the row as the `CamelJdbcParameters` header, so that the insert takes its values from the named parameters `:?ID` and `:?NAME`:
+## Copy Rows Every Minute
+
+JDBC has no `from`, so a timer starts the route. Each row is a `Map`, and so it can give its values to the `INSERT` directly:
 
 **Java**
 
 ```java
-from("timer://MoveNewCustomersEveryHour?period=3600000")
-    .setBody(constant("select * from customer where create_time > (sysdate-1/24)"))
-    .to("jdbc:testdb")
-    .split(body())
-        .process(new MyCustomerProcessor()) //filter/transform results as needed
-        .setHeader(JdbcConstants.JDBC_PARAMETERS, body())
-        .setBody(constant("insert into processed_customer values(:?ID, :?NAME)"))
-        .to("jdbc:testdb?useHeadersAsParameters=true");
+from("timer:copy?period=60000")
+    .setBody(constant("SELECT id, customer FROM orders WHERE total > 20"))
+    .to("jdbc:shopDb")
+    .split(simple("${body}"))
+        .setHeader("CamelJdbcParameters", simple("${body}"))
+        .setBody(constant("INSERT INTO big_orders VALUES (:?id, :?customer) ON CONFLICT DO NOTHING"))
+        .to("jdbc:shopDb?useHeadersAsParameters=true")
+    .end();
 ```
 
 **XML**
 
 ```xml
 <route>
-  <from uri="timer://MoveNewCustomersEveryHour?period=3600000"/>
+  <from uri="timer:copy?period=60000"/>
   <setBody>
-    <constant>select * from customer where create_time > (sysdate-1/24)</constant>
+    <constant>SELECT id, customer FROM orders WHERE total > 20</constant>
   </setBody>
-  <to uri="jdbc:testdb"/>
+  <to uri="jdbc:shopDb"/>
   <split>
     <simple>${body}</simple>
-    <!-- filter/transform results as needed -->
-    <process ref="myCustomerProcessor"/>
     <setHeader name="CamelJdbcParameters">
       <simple>${body}</simple>
     </setHeader>
     <setBody>
-      <constant>insert into processed_customer values(:?ID, :?NAME)</constant>
+      <constant>INSERT INTO big_orders VALUES (:?id, :?customer) ON CONFLICT DO NOTHING</constant>
     </setBody>
-    <to uri="jdbc:testdb?useHeadersAsParameters=true"/>
+    <to uri="jdbc:shopDb?useHeadersAsParameters=true"/>
   </split>
 </route>
 ```
@@ -394,24 +337,21 @@ from("timer://MoveNewCustomersEveryHour?period=3600000")
 ```yaml
 - route:
     from:
-      uri: timer://MoveNewCustomersEveryHour
+      uri: timer:copy
       parameters:
-        period: 3600000
+        period: 60000
       steps:
         - setBody:
             expression:
               constant:
-                expression: "select * from customer where create_time > (sysdate-1/24)"
+                expression: "SELECT id, customer FROM orders WHERE total > 20"
         - to:
-            uri: jdbc:testdb
+            uri: jdbc:shopDb
         - split:
             expression:
               simple:
                 expression: "${body}"
             steps:
-              # filter/transform results as needed
-              - process:
-                  ref: myCustomerProcessor
               - setHeader:
                   name: CamelJdbcParameters
                   expression:
@@ -420,30 +360,68 @@ from("timer://MoveNewCustomersEveryHour?period=3600000")
               - setBody:
                   expression:
                     constant:
-                      expression: "insert into processed_customer values(:?ID, :?NAME)"
+                      expression: "INSERT INTO big_orders VALUES (:?id, :?customer) ON CONFLICT DO NOTHING"
               - to:
-                  uri: jdbc:testdb
+                  uri: jdbc:shopDb
                   parameters:
                     useHeadersAsParameters: true
 ```
 
-## Secret Rotation
+-   The names after `:?` are the columns of the `SELECT`
+    
+-   `ON CONFLICT DO NOTHING` is from PostgreSQL. It ignores the rows that are there already
+    
+-   For another database, use the name of its `DataSource` in the second address
+    
 
-The JDBC component implements `SecretRotationAware`. When a secret rotation event is triggered (e.g. by a vault provider), the component evicts stale connections from its connection pools. This covers the component-level DataSource as well as any DataSources resolved by active endpoints (e.g. `jdbc:myDs`), with identity-based deduplication so each pool is evicted at most once.
-
-> **Note**
-> When a `camel.component.jdbc.*` option uses a placeholder value, Camel Main replaces the component instance on reload. In that case the endpoint DataSources are matched against the old component instance and are skipped; only the component-level `dataSource` (if configured directly on the new component) is evicted.
-
-> **Note**
-> The eviction is triggered by any context reload (vault rotation, JMX `onReload` operation, `camel cmd reload`, load-on-demand), not only by vault secret rotation events. These pools are often shared with non-Camel code, so applications that trigger context reloads for other reasons should be aware that pool connections will be evicted.
-
-Currently HikariCP and Agroal (Quarkus default) pools are supported for active eviction. HikariCP pools are evicted via `softEvictConnections()` called through `getHikariPoolMXBean()` via reflection — JMX registration (`registerMbeans=true`) is **not** required. Agroal pools are evicted via `flush(GRACEFUL)` called on `AgroalDataSource` via reflection. Other pool implementations are not actively evicted — existing connections will be replaced as they expire or are validated by the pool.
-
-> **Note**
-> The pool eviction uses reflection to avoid compile-time dependencies on pool libraries. In GraalVM native mode (e.g. Quarkus native), the reflected classes and methods need to be registered for reflection: `HikariDataSource.getHikariPoolMXBean()`, `HikariPoolMXBean.softEvictConnections()` for HikariCP, and `AgroalDataSource.flush(FlushMode)` for Agroal.
+## Connections
 
 > **Important**
-> The eviction only closes existing connections — it does **not** update the pool’s credentials. For pools configured with a static password (e.g. Spring Boot `spring.datasource.password`), the pool will re-open connections using the _old_ credentials. This feature works out of the box only with pools that resolve credentials dynamically, such as `HikariCredentialsProvider` (HikariCP 7.0 or later), the AWS JDBC wrapper secrets plugin, or a custom `DataSource` that fetches credentials from a vault at connect time.
+> Without a timeout, a database that no longer answers can stop your route for many minutes, or forever. Set `socketTimeout` of the JDBC driver, as in `jdbc:postgresql://localhost:5432/postgres?socketTimeout=30`.
+
+[Connections](others/sql-connections.md) has this setting for each database. It also shows how to use a connection pool, and what happens when the password changes. All of it is the same for JDBC, with `camel.component.jdbc` in place of `camel.component.sql`.
+
+## The exact rules
+
+The rest of the page is for looking up.
+
+## Parameters
+
+-   `:?name` uses the headers of the message when `CamelJdbcParameters` is missing or is not a `Map`
+    
+-   `?` uses only `CamelJdbcParameters`, and never another header. An array works like a `List`, and a `Map` gives its values in their order. Any other value is the value of a single `?`: a text is not split at commas, and a `byte[]` is one value
+    
+-   When a value is missing, or there are more or fewer values than `?`, the route fails
+    
+-   With `allowNamedParameters=false`, `:?name` has no meaning. Use this when your SQL has such a text
+    
+
+## Rows and Values
+
+-   With `outputClass`, `beanRowMapper` says which property a column goes to. The value is converted to the type of the property. A text with `{{ }}` or a `#` at the beginning is set as it is
+    
+-   A `BLOB` or `CLOB` can only be read while the connection is open, which is no longer the case after this step. Set `useGetBytesForBlob=true` to get a `BLOB` as a `byte[]`, and make a `CLOB` a text in the SQL. `StreamList` keeps the connection open
+    
+-   When reading a row of a `StreamList` fails, each further try fails too. So a split that runs again does not end well with only a part of the rows
+    
+-   A message without a body fails
+    
+-   The option `transacted` is deprecated and has no effect
+    
+
+## When StreamList Commits
+
+The connection stays open until the message is done. With `resetAutoCommit=true`, the transaction also ends then: with a commit, or with a rollback when the route has failed. When this commit fails, there is only a warning in the log, as the message is done already.
+
+This matters for an `INSERT` or `DELETE` with `RETURNING`. Use `SelectList` for these, so that the route fails when the change is not stored.
+
+## URI format
+
+```
+jdbc:dataSourceName[?options]
+```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (15) | [Component Options](#_generated_component) (4) | [Message Headers](#_generated_headers) (8) | [Message Body](#_generated_body)
 
 ## Configuring Options
 

@@ -91,7 +91,7 @@ Without Java, you read the same catalog with the Camel CLI: [`camel catalog comp
  
 | Methods | What they do |
 | --- | --- |
-| `findComponentNames`, `findDataFormatNames`, `findLanguageNames`, `findModelNames`, `findOtherNames`, `findTransformerNames`, `findDevConsoleNames`, `findBeansNames`, `findApiReferenceNames`, `findNames(Kind)` | List the names of each kind. The `find…​Names(filter)` variants filter by label, such as `database`. |
+| `findComponentNames`, `findDataFormatNames`, `findLanguageNames`, `findModelNames`, `findOtherNames`, `findTransformerNames`, `findDevConsoleNames`, `findBeansNames`, `findApiReferenceNames`, `findNames(Kind)` | List the names of each kind. The `find...Names(filter)` variants filter by label, such as `database`. |
 | `suggestComponentNames`, `suggestDataFormatNames`, `suggestLanguageNames`, `suggestEipNames` | Find names by a protocol or product name (see [below](#_finding_components_by_protocol_or_product_name)). |
 | `componentJSonSchema`, `dataFormatJSonSchema`, `languageJSonSchema`, `modelJSonSchema`, `otherJSonSchema`, `transformerJSonSchema` | The JSON of one artifact. |
 | `componentModel`, `dataFormatModel`, `languageModel`, `eipModel`, `otherModel`, `transformerModel`, `devConsoleModel`, `pojoBeanModel`, `apiReferenceModel`, `mainModel`, `jbangModel`, `model(Kind, name)` | The same information as Java models (from `camel-tooling-model`). |

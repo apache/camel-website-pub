@@ -151,7 +151,7 @@ The message body is the user prompt when no header overrides it:
             model: gpt-4o-mini
 ```
 
-Send `"Summarize this CV: …​"` as the exchange body.
+Send `"Summarize this CV: ..."` as the exchange body.
 
 ### Header override with Simple
 

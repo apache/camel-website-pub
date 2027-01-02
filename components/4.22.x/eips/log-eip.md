@@ -60,7 +60,7 @@ The Logger eip has no exchange properties.
 
 ## Difference between Log EIP and Log component
 
-This log EIP is much lighter and meant for logging human logs such as `Starting to do …​` etc. It can only log a message based on the [Simple](../languages/simple-language.md) language.
+This log EIP is much lighter and meant for logging human logs such as `Starting to do ...` etc. It can only log a message based on the [Simple](../languages/simple-language.md) language.
 
 The [log](../log-component.md) component is meant for logging the message content (body, headers, etc). There are many options on the log component to configure what content to log.
 

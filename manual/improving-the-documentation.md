@@ -49,7 +49,7 @@ Follow these rules so that the links work on the website and the build stays gre
  
 | Topic | Rule |
 | --- | --- |
-| Links | Use `xref:` for every link to another documentation page, never a `https://camel.apache.org/…​` URL. Links to the non-documentation pages of the website, such as `link:/community/mailing-list/[mailing list]`, may stay as `link:`. |
+| Links | Use `xref:` for every link to another documentation page, never a `https://camel.apache.org/...` URL. Links to the non-documentation pages of the website, such as `link:/community/mailing-list/[mailing list]`, may stay as `link:`. |
 | Links to component pages | An xref with the `components::` component name resolves to the **latest released** version on the website. The website publishes the component documentation of `main` and of the LTS branches only, so latest is the newest LTS release. For a page that exists only on `main`, such as a new component, add the version: `xref:next@components::foo-component.adoc[]`. Only link to a section anchor that exists in the version you link to. |
 | Anchors | Do not add an explicit before a heading. It replaces the generated id (such as `_my_heading`) that other xrefs expect, and breaks the link checker of the website. Only add one when an id must survive a heading rename. |
 | Renamed pages | Add `:page-aliases: old-name.adoc` to the header of the renamed page. Antora then writes a redirect from the old URL, and xrefs to the old name keep working. |
@@ -265,7 +265,7 @@ xref:manual::improving-the-documentation.adoc[]
 
 ### Links from the user manual to component pages
 
-The user manual is built from `main`, but `xref:components::…​` links to the latest released version of the component pages. A page that is new on `main` is not there yet, so link to it with `next@`:
+The user manual is built from `main`, but `xref:components::...` links to the latest released version of the component pages. A page that is new on `main` is not there yet, so link to it with `next@`:
 
 ```text
 xref{blank}:next@components:others:test-dst.adoc[]

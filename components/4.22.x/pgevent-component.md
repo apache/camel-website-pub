@@ -150,6 +150,6 @@ The PostgreSQL Event component supports the following message header(s), which i
 
 #### Unable to connect to PostgreSQL database using DataSource
 
-Using the driver provided by PostgreSQL itself (`jdbc:postgresql:/…​`) when using a DataSource to connect to a PostgreSQL database does not work.
+Using the driver provided by PostgreSQL itself (`jdbc:postgresql:/...`) when using a DataSource to connect to a PostgreSQL database does not work.
 
-Please use the pgjdbc-ng driver (`jdbc:pgsql:/…​`) instead.
+Please use the pgjdbc-ng driver (`jdbc:pgsql:/...`) instead.

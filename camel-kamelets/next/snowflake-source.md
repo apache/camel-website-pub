@@ -28,12 +28,12 @@ The following table summarizes the configuration options available for the `snow
 | **databaseName** | Database Name | The Snowflake database that holds the tables `query` names. | string |  | SHOP |
 | **delay** | Delay | How long to wait after one run of `query` before the next, in milliseconds. | integer | 500 |  |
 | **password** | Password | The password of the Snowflake user `username`. Leave it empty to log in with a key pair instead, set in `privateKey` or `privateKeyFile`; when a key is set, the password is not used. A Snowflake user of type SERVICE cannot log in with a password, and Snowflake is phasing out sign-in with a password alone for the other users too. With neither a password nor a key, every connection fails with `Missing password`. | string |  |  |
-| **privateKey** | Private Key | The private key to log in with instead of a password: the key file in PEM format, encoded in base64 on a single line, such as the output of `base64 -w0 rsa_key.p8`. The PEM text itself, which starts with `-----BEGIN`, is not accepted. The matching public key must be set on the user with `ALTER USER …​ SET RSA_PUBLIC_KEY`. Set this or `privateKeyFile`, not both: with both, every connection fails. | string |  |  |
-| **privateKeyFile** | Private Key File | The path of the private key file to log in with instead of a password, in PEM format, such as `rsa_key.p8` made as the Snowflake guide to key-pair authentication shows. In Kubernetes, mount the Secret that holds the key as a file. The matching public key must be set on the user with `ALTER USER …​ SET RSA_PUBLIC_KEY`. A path that does not exist makes every connection fail with `Invalid parameter value null`. | string |  | /etc/snowflake/rsa\_key.p8 |
+| **privateKey** | Private Key | The private key to log in with instead of a password: the key file in PEM format, encoded in base64 on a single line, such as the output of `base64 -w0 rsa_key.p8`. The PEM text itself, which starts with `-----BEGIN`, is not accepted. The matching public key must be set on the user with `ALTER USER ... SET RSA_PUBLIC_KEY`. Set this or `privateKeyFile`, not both: with both, every connection fails. | string |  |  |
+| **privateKeyFile** | Private Key File | The path of the private key file to log in with instead of a password, in PEM format, such as `rsa_key.p8` made as the Snowflake guide to key-pair authentication shows. In Kubernetes, mount the Secret that holds the key as a file. The matching public key must be set on the user with `ALTER USER ... SET RSA_PUBLIC_KEY`. A path that does not exist makes every connection fail with `Invalid parameter value null`. | string |  | /etc/snowflake/rsa\_key.p8 |
 | **privateKeyPassphrase** | Private Key Passphrase | The passphrase of the key in `privateKey` or `privateKeyFile`, when the key is encrypted: its PEM text then starts with `-----BEGIN ENCRYPTED PRIVATE KEY-----`. Without it, or with a wrong one, every connection fails. | string |  |  |
-| **role** | Role | The Snowflake role to run the queries as, which must be granted to the user `username`. When it is not set, the default role of the user is used, as set with `ALTER USER …​ SET DEFAULT_ROLE`. | string |  | READER |
+| **role** | Role | The Snowflake role to run the queries as, which must be granted to the user `username`. When it is not set, the default role of the user is used, as set with `ALTER USER ... SET DEFAULT_ROLE`. | string |  | READER |
 | **schema** | Schema | The schema of `databaseName` that holds the tables `query` names, such as `PUBLIC`. When it is not set, the default of the user applies. A table of another schema can still be named in full in `query`, as `SCHEMA.TABLE`. | string |  | SALES |
-| **warehouse** | Warehouse | The Snowflake virtual warehouse that runs the queries. When it is not set, the default warehouse of the user `username` is used, as set with `ALTER USER …​ SET DEFAULT_WAREHOUSE`. With neither, a query that needs a warehouse fails. | string |  | COMPUTE\_WH |
+| **warehouse** | Warehouse | The Snowflake virtual warehouse that runs the queries. When it is not set, the default warehouse of the user `username` is used, as set with `ALTER USER ... SET DEFAULT_WAREHOUSE`. With neither, a query that needs a warehouse fails. | string |  | COMPUTE\_WH |
 
 ## Dependencies
 
@@ -97,7 +97,7 @@ This Kamelet logs in to Snowflake as the Snowflake user `username`, either with 
 -   `privateKeyPassphrase` is the passphrase of the key, when it is encrypted.
     
 
-Snowflake’s guide to [key-pair authentication](https://docs.snowflake.com/en/user-guide/key-pair-auth) shows how to make the key pair, such as with `openssl genrsa 2048 | openssl pkcs8 -topk8 -inform PEM -out rsa_key.p8 -nocrypt`, and how to set the public key on the user with `ALTER USER …​ SET RSA_PUBLIC_KEY`.
+Snowflake’s guide to [key-pair authentication](https://docs.snowflake.com/en/user-guide/key-pair-auth) shows how to make the key pair, such as with `openssl genrsa 2048 | openssl pkcs8 -topk8 -inform PEM -out rsa_key.p8 -nocrypt`, and how to set the public key on the user with `ALTER USER ... SET RSA_PUBLIC_KEY`.
 
 ### Output format
 
@@ -151,7 +151,7 @@ The Kamelet sends these with each login, so the session starts with them:
 -   `role`: the role to run the queries as. It must be granted to the user.
     
 
-When one is not set, the default of the user applies, as set with `ALTER USER …​ SET DEFAULT_WAREHOUSE`, `DEFAULT_NAMESPACE` or `DEFAULT_ROLE`. A user with no default warehouse needs `warehouse` for a query that reads a table.
+When one is not set, the default of the user applies, as set with `ALTER USER ... SET DEFAULT_WAREHOUSE`, `DEFAULT_NAMESPACE` or `DEFAULT_ROLE`. A user with no default warehouse needs `warehouse` for a query that reads a table.
 
 ```yaml
 - route:

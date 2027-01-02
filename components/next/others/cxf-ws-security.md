@@ -10,7 +10,7 @@ The `wsSecurity` options set up a WS-Security UsernameToken without Java code. T
 
 The options need the `org.apache.cxf:cxf-rt-ws-security` dependency of the CXF version that Camel uses, which `camel-cxf-soap` does not bring by itself. The Camel CLI adds it: `camel run` downloads it when a cxf endpoint sets `wsSecurityUsername`, `wsSecurityPassword`, `wsSecurityCallbackHandler` or `wsSecurityCredentials`, and `camel export` adds it to the project (on Quarkus as `io.quarkiverse.cxf:quarkus-cxf-rt-ws-security`).
 
-A WSDL with a WS-SecurityPolicy (a `wsp:Policy` with `sp:` assertions) also needs `cxf-rt-ws-security`, even when no `wsSecurity` option is set: this dependency is what handles the `sp:` assertions. Without it, CXF logs `No assertion builder for type …​ registered`, and the call fails with `None of the policy alternatives can be satisfied`. A policy with a `TransportBinding` and an `HttpsToken` also needs an `https` address: over `http` the policy fails with `Not an HTTPs connection`.
+A WSDL with a WS-SecurityPolicy (a `wsp:Policy` with `sp:` assertions) also needs `cxf-rt-ws-security`, even when no `wsSecurity` option is set: this dependency is what handles the `sp:` assertions. Without it, CXF logs `No assertion builder for type ... registered`, and the call fails with `None of the policy alternatives can be satisfied`. A policy with a `TransportBinding` and an `HttpsToken` also needs an `https` address: over `http` the policy fails with `Not an HTTPs connection`.
 
 > **Note**
 > The `username` and `password` options are for HTTP Basic authentication, not for WS-Security.

@@ -209,7 +209,7 @@ from("jms:queue:orders").autoStartup("{{!orders.ftp}}")
 
 ## Passwords and Special Characters
 
-The value becomes a part of the endpoint URI. There, `&`, `+` and `%` have a meaning of their own, so a password such as `a&b+c%d` breaks the URI. Put it in `RAW(…​)`, and Camel takes it as it is:
+The value becomes a part of the endpoint URI. There, `&`, `+` and `%` have a meaning of their own, so a password such as `a&b+c%d` breaks the URI. Put it in `RAW(...)`, and Camel takes it as it is:
 
 **Java**
 
@@ -241,7 +241,7 @@ from("ftp:shop.acme.com/orders?username=scott&password=RAW({{ftp.password}})")
             uri: direct:order
 ```
 
-See [URIs](endpoint.md) for more. When you set the password on the component, such as `camel.component.ftp…​` in `application.properties`, it is not a part of a URI, and you do not need `RAW`.
+See [URIs](endpoint.md) for more. When you set the password on the component, such as `camel.component.ftp...` in `application.properties`, it is not a part of a URI, and you do not need `RAW`.
 
 ## Looking Up a Value for Each Message
 

@@ -179,7 +179,7 @@ These are your choices:
 | --- | --- | --- |
 | By default | Lost | Each has its own queue, and both get all events |
 | `deleteQueueOnShutdown=false` | Wait in the queue | Share one queue, and each event goes to one of them |
-| `queueUrl=https://sqs…​`, your own queue | Wait in the queue | Share the queue |
+| `queueUrl=https://sqs...`, your own queue | Wait in the queue | Share the queue |
 
 With `deleteQueueOnShutdown=false`, delete the queue and its target yourself when you do not need the route any more.
 

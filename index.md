@@ -21,31 +21,93 @@ camel init hello.yaml
 camel run hello.yaml
 ```
 
+It prints:
+
+```text
+INFO  hello.yaml:11 : Hello Camel from route1
+INFO  hello.yaml:11 : Hello Camel from route1
+```
+
+On Windows, install with PowerShell: `irm https://camel.apache.org/install.ps1 | iex`
+
 [Start with Camel CLI](https://camel.apache.org/manual/camel-jbang.md)
 
 ### Spring Boot
 
-Generate a Spring Boot project with Camel from Spring Initializr, then add the starters of the components you need.
+Add Camel to the Spring Boot application you have: one starter for each connector, and a route is a bean like your others.
 
-```sh
-curl https://start.spring.io/starter.tgz -d dependencies=camel \
-  -d type=maven-project -d baseDir=camel-app | tar -xzf -
-cd camel-app && ./mvnw spring-boot:run
+`pom.xml`:
+
+```xml
+<dependency>
+  <groupId>org.apache.camel.springboot</groupId>
+  <artifactId>camel-file-starter</artifactId>
+  <version>4.24.0</version>
+</dependency>
 ```
+
+`InboxRoute.java`:
+
+```java
+import org.apache.camel.builder.RouteBuilder;
+import org.springframework.stereotype.Component;
+
+@Component
+public class InboxRoute extends RouteBuilder {
+  public void configure() {
+    from("file:inbox")
+      .log("New file: ${file:name}")
+      .to("file:archive");
+  }
+}
+```
+
+If your application has no web server, keep it running with this setting: `camel.main.run-controller=true`
 
 [Start with Spring Boot](https://camel.apache.org/camel-spring-boot/latest/)
 
+[New project on start.spring.io](https://start.spring.io/)
+
 ### Quarkus
 
-Cloud-native Camel with fast startup and native compilation. Create a project with the Quarkus CLI, then add the extensions you need.
+Add Camel to the Quarkus application you have: one extension for each connector, with fast startup and native compilation.
 
-```sh
-quarkus create app com.acme:camel-app \
-  -x camel-quarkus-log,camel-quarkus-timer
-cd camel-app && quarkus dev
+`pom.xml`:
+
+```xml
+<!-- in dependencyManagement, next to quarkus-bom -->
+<dependency>
+  <groupId>io.quarkus.platform</groupId>
+  <artifactId>quarkus-camel-bom</artifactId>
+  <version>${quarkus.platform.version}</version>
+  <type>pom</type>
+  <scope>import</scope>
+</dependency>
+
+<!-- in dependencies -->
+<dependency>
+  <groupId>org.apache.camel.quarkus</groupId>
+  <artifactId>camel-quarkus-file</artifactId>
+</dependency>
+```
+
+`InboxRoute.java`:
+
+```java
+import org.apache.camel.builder.RouteBuilder;
+
+public class InboxRoute extends RouteBuilder {
+  public void configure() {
+    from("file:inbox")
+      .log("New file: ${file:name}")
+      .to("file:archive");
+  }
+}
 ```
 
 [Start with Quarkus](https://camel.apache.org/camel-quarkus/latest/)
+
+[New project on code.quarkus.io](https://code.quarkus.io/?e=org.apache.camel.quarkus:camel-quarkus-file)
 
 ### AI assistant
 
@@ -64,9 +126,9 @@ Prompt:
 - 1 day median bug fix time
 - 1,600+ contributors
 
-## Route messages from Kafka to a database
+## Save large orders from Kafka in a database
 
-The same route, in your choice of syntax. To run it you need a Kafka broker, a database, and a few lines of settings that say where they are.
+The filter is your logic, and Camel does the rest. To run it you need a Kafka broker, a database, and a few lines of settings that say where they are.
 
 ### Java
 
@@ -77,8 +139,9 @@ public class KafkaToDb extends RouteBuilder {
   public void configure() {
     from("kafka:orders")
       .unmarshal().json()
-      .to("sql:INSERT INTO orders (id, total) "
-        + "VALUES (:#id, :#total)");
+      .filter(simple("${body[total]} > 100"))
+        .to("sql:INSERT INTO orders (id, total) "
+          + "VALUES (:#id, :#total)");
   }
 }
 ```
@@ -88,17 +151,22 @@ Run it with `camel run KafkaToDb.java`.
 ### YAML
 
 ```yaml
-# Route messages from Kafka into a database
+# Save large orders from Kafka in a database
 - route:
     from:
       uri: kafka:orders
       steps:
         - unmarshal:
             json: {}
-        - to:
-            uri: >-
-              sql:INSERT INTO orders (id, total)
-              VALUES (:#id, :#total)
+        - filter:
+            expression:
+              simple:
+                expression: "${body[total]} > 100"
+            steps:
+              - to:
+                  uri: >-
+                    sql:INSERT INTO orders (id, total)
+                    VALUES (:#id, :#total)
 ```
 
 Run it with `camel run kafka-to-db.yaml`.
@@ -109,8 +177,11 @@ Run it with `camel run kafka-to-db.yaml`.
 <route>
   <from uri="kafka:orders"/>
   <unmarshal><json/></unmarshal>
-  <to uri="sql:INSERT INTO orders (id, total)
-           VALUES (:#id, :#total)"/>
+  <filter>
+    <simple>${body[total]} &gt; 100</simple>
+    <to uri="sql:INSERT INTO orders (id, total)
+             VALUES (:#id, :#total)"/>
+  </filter>
 </route>
 ```
 
@@ -126,9 +197,8 @@ Use the coding assistant and model you already have, even a local one. And give 
 
 Your agent writes a route, and the Camel CLI checks, runs and tests it in seconds. The agent sees what went wrong and fixes it, again and again.
 
-- [Any AI, any tool](https://camel.apache.org/blog/2026/12/camel-local-model-benchmark-round-5/index.md)
+- [Any AI, any tool](https://camel.apache.org/ai/index.md#any-ai)
 - [The Camel CLI is all it needs](https://camel.apache.org/ai/index.md#cli)
-- [A fast feedback loop](https://camel.apache.org/blog/2026/12/camel-cli-424/index.md)
 - [Tests in YAML](https://camel.apache.org/manual/camel-jbang-test.md)
 
 ### Connect AI agents to real systems (Runtime)
@@ -138,15 +208,14 @@ An agent that wires systems together on the spot has no retries, ordering, secur
 - [One AI layer for every runtime](https://camel.apache.org/ai/index.md#runtimes)
 - [Routes as AI tools over MCP](https://camel.apache.org/blog/2026/08/camel-ai-tools-mcp-422/index.md)
 - [Authorize each tool call](https://camel.apache.org/blog/2026/09/securing-ai-agent-tools/index.md)
-- [40+ AI components](https://camel.apache.org/components/latest/ai-summary.md)
 
 [Camel and AI](https://camel.apache.org/ai/index.md)
 
 ## Built for real integration work
 
-- **Connectors out of the box** (350+): Kafka, REST, JDBC, AWS, Azure, GCP, SAP, Salesforce. Connect to anything, all out of the box. [Read more](https://camel.apache.org/components/latest/index.md)
+- **Connectors out of the box** (350+): Kafka, REST, databases, AWS, Azure, Google Cloud, SAP, Salesforce and many more. They all work the same way in a route. [Read more](https://camel.apache.org/components/latest/index.md)
 - **Write it your way** (3 DSL): Java DSL, YAML, or XML. The same routes, your choice of syntax, mixed and matched across a project. [Read more](https://camel.apache.org/manual/dsl.md)
-- **Reliable by design** (QA): Reported bugs are fixed within a few days. And chaos testing breaks your routes on purpose while you develop them, before production does. [Read more](https://camel.apache.org/blog/2026/12/camel424-whatsnew/index.md)
+- **Reliable by design** (Retry): Say once how often Camel tries again when a system is down, and where it keeps a message that still fails. With chaos testing you see it work before you are in production. [Read more](https://camel.apache.org/manual/error-handler.md)
 - **Battle-tested routing** (EIP): Route, transform, filter, split, and aggregate with the Enterprise Integration Patterns catalog, in production since 2007. [Read more](https://camel.apache.org/components/latest/eips/enterprise-integration-patterns.md)
 - **Standard build, standard deploy** (K8s): A standard Java app on Spring Boot, Quarkus or Camel Main. Run it on Kubernetes the way you already run Spring Boot or Quarkus: no operator to install, nothing new to learn. [Read more](https://camel.apache.org/manual/camel-jbang-kubernetes.md)
 - **Secure by default** (SEC): Camel filters out control headers that come from outside, the prod profile refuses insecure settings, and one command checks your dependencies for known CVEs. [Read more](https://camel.apache.org/secure-by-default/index.md)
@@ -180,6 +249,6 @@ More Camel projects: [Camel K](https://camel.apache.org/camel-k/latest/), [Camel
 
 An Apache Software Foundation project under the Apache v2 license. A complete open community, always listening to proposals, comments, and contributions.
 
-- [Be involved](https://camel.apache.org/community/)
+- [Get involved](https://camel.apache.org/community/)
 - [How to contribute](https://camel.apache.org/community/contributing/index.md)
 

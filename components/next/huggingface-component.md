@@ -276,7 +276,7 @@ from("direct:review")
             message: "${body.best.className}: ${body.best.probability}"
 ```
 
-For `I love this movie!`, this writes `positive: 0.98…​`. The body is a `Classifications` object of DJL, and `topK` is how many labels it has.
+For `I love this movie!`, this writes `positive: 0.98...`. The body is a `Classifications` object of DJL, and `topK` is how many labels it has.
 
 ## Speech to Text
 
@@ -343,9 +343,9 @@ The file must have the number of samples per second that the model was trained w
 | `pip install requirements failed` | Set `PYTHON_EXECUTABLE` to an environment of your own, as above |
 | The first message fails after four minutes | The download and the loading of the model may take at most 240 seconds. Raise `modelLoadingTimeout`, in seconds |
 | A message fails after two minutes | Raise `predictTimeout`, in seconds. Or take a smaller model |
-| `…​ is a gated repo` or `401` | Accept the terms on the page of the model, and set `authToken` |
+| `... is a gated repo` or `401` | Accept the terms on the page of the model, and set `authToken` |
 | `Cannot use weights_only=True` | The file of the model has an old format. Take a model that has a `safetensors` file |
-| `Python inference failed: …​` | This is the message from Python. The exception is a `RuntimeCamelException`, so you can use `onException` |
+| `Python inference failed: ...` | This is the message from Python. The exception is a `RuntimeCamelException`, so you can use `onException` |
 
 ## The exact rules
 

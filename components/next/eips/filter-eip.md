@@ -6,7 +6,7 @@ Only some of the messages are interesting: the orders above 1,000, or the custom
 
 ![Widget and gadget quotes go through a message filter, and only the widget quotes come out](_images/eip/MessageFilter.gif)
 
-In Camel, the filter works like `if (predicate) { …​ }` in Java: the steps in the filter run for a message when the predicate is `true`. After the filter, the route goes on with every message.
+In Camel, the filter works like `if (predicate) { ... }` in Java: the steps in the filter run for a message when the predicate is `true`. After the filter, the route goes on with every message.
 
 -   For more than one condition, or an else part, use [Choice](choice-eip.md).
     

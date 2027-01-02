@@ -750,4 +750,4 @@ Camel converts these for you:
 | A `Map` | A `Document` |
 | A text with 24 hex digits, with `convertBodyTo` | An `ObjectId` |
 
-JSON can have the types of MongoDB, such as `{"$oid": "…​"}` and `{"$date": "…​"}`, see [Extended JSON](https://www.mongodb.com/docs/manual/reference/mongodb-extended-json/).
+JSON can have the types of MongoDB, such as `{"$oid": "..."}` and `{"$date": "..."}`, see [Extended JSON](https://www.mongodb.com/docs/manual/reference/mongodb-extended-json/).

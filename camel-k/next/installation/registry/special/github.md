@@ -4,7 +4,7 @@
 
 You can use a Github Packages registry to host your container images.
 
-Login to Github, then navigate to `Settings → Developer settings → Personal access tokens`. Create a new token with the following permissions:
+Login to Github, then navigate to `Settings -> Developer settings -> Personal access tokens`. Create a new token with the following permissions:
 
 -   `repo` (all)
     

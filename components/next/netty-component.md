@@ -196,7 +196,7 @@ TCP is a stream of bytes and does not keep the boundaries of the messages that t
 
 -   `textline=true`: each message ends with the `delimiter`, a line break (`LINE`, the default) or a null byte (`NULL`), and is at most `decoderMaxLineLength` bytes long (1024 by default).
     
--   A frame decoder in `decoders`, such as `ChannelHandlerFactories.newLengthFieldBasedFrameDecoder(…​)` or `ChannelHandlerFactories.newDelimiterBasedFrameDecoder(…​)`, followed by a decoder of the payload, as in [Using Multiple Codecs](#_using_multiple_codecs).
+-   A frame decoder in `decoders`, such as `ChannelHandlerFactories.newLengthFieldBasedFrameDecoder(...)` or `ChannelHandlerFactories.newDelimiterBasedFrameDecoder(...)`, followed by a decoder of the payload, as in [Using Multiple Codecs](#_using_multiple_codecs).
     
 
 #### Using Multiple Codecs
@@ -644,7 +644,7 @@ from("netty:tcp://0.0.0.0:5150?sync=false")
 
 A producer, and a consumer with `clientMode=true`, connects as a TLS client when `ssl=true`. By default it accepts any certificate the JVM trusts, whatever host that certificate was issued for. Set `hostnameVerification=true` to also check that the certificate matches the host the endpoint connects to, with the same rules as an HTTPS client: a connection to an IP address needs a certificate that lists that address as a subject alternative name of its own.
 
-A certificate that does not match makes the producer or consumer fail with an `SSLHandshakeException: No subject alternative names matching IP address …​ found` (or `No subject alternative DNS name matching …​ found` for a host name). Enabling the option also makes the JDK send the host as an SNI server name.
+A certificate that does not match makes the producer or consumer fail with an `SSLHandshakeException: No subject alternative names matching IP address ... found` (or `No subject alternative DNS name matching ... found` for a host name). Enabling the option also makes the JDK send the host as an SNI server name.
 
 Host name verification is also enabled, without `hostnameVerification`, when the client parameters of the `sslContextParameters` set an `endpointIdentificationAlgorithm`, such as `HTTPS` or `LDAPS` (see [the JSSE Configuration Utility](../../manual/camel-configuration-utilities.md)). This includes the global SSL configuration that the endpoint uses with `useGlobalSslContextParameters=true`. When `hostnameVerification=true` is set as well, it takes precedence and the algorithm is `HTTPS`.
 

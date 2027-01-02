@@ -121,7 +121,7 @@ The component auto determines what flow you’re trying to configure. In order t
 
 #### Where to set the credentials
 
-The login options (`loginUrl`, `clientId`, `clientSecret`, `userName`, `password`, `refreshToken`, `keystore`, `authenticationType` and `lazyLogin`) are options of the component, not of the endpoint. An endpoint URI such as `salesforce:query?clientId=…​` fails, as `clientId` is not an endpoint option. The component logs in once, when it starts, and all its endpoints share that session.
+The login options (`loginUrl`, `clientId`, `clientSecret`, `userName`, `password`, `refreshToken`, `keystore`, `authenticationType` and `lazyLogin`) are options of the component, not of the endpoint. An endpoint URI such as `salesforce:query?clientId=...` fails, as `clientId` is not an endpoint option. The component logs in once, when it starts, and all its endpoints share that session.
 
 Set them as component options, for example in `application.properties`:
 
@@ -188,7 +188,7 @@ _Java-only: endpoint URI snippet_
 The operation parameters described in the per-operation tables below (such as `sObjectQuery`, `sObjectName`, `sObjectId`, `sObjectSearch`, `apexUrl`, `apexMethod`, the `apexQueryParam.` prefix and the Bulk/Analytics/RAW parameters) can be supplied either as endpoint options or as message headers.
 
 > **Important**
-> Starting with Camel 4.21, when these parameters are supplied as **message headers**, the header names follow the standard `CamelSalesforce` naming convention so that they are governed by the default `HeaderFilterStrategy` (which only filters `Camel`/`camel`\-prefixed headers). For example, set the `CamelSalesforceSObjectQuery` header instead of `sObjectQuery`, `CamelSalesforceApexUrl` instead of `apexUrl`, and use the `CamelSalesforceApexQueryParam.` prefix instead of `apexQueryParam.`. The **endpoint option** spelling is unchanged (for example `salesforce:query?sObjectQuery=…​` still works).
+> Starting with Camel 4.21, when these parameters are supplied as **message headers**, the header names follow the standard `CamelSalesforce` naming convention so that they are governed by the default `HeaderFilterStrategy` (which only filters `Camel`/`camel`\-prefixed headers). For example, set the `CamelSalesforceSObjectQuery` header instead of `sObjectQuery`, `CamelSalesforceApexUrl` instead of `apexUrl`, and use the `CamelSalesforceApexQueryParam.` prefix instead of `apexQueryParam.`. The **endpoint option** spelling is unchanged (for example `salesforce:query?sObjectQuery=...` still works).
 >
 > Prefer referencing the constants in `SalesforceEndpointConfig` (for example `SalesforceEndpointConfig.SOBJECT_QUERY`) when setting these headers, so route code is unaffected by the value change. See the Camel 4.21 upgrade guide for the full list of renamed header names.
 
