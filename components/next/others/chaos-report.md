@@ -192,7 +192,8 @@ $ camel get chaos --report
 | `lost` | A send is dropped |
 | `corrupt`, `duplicate` | The faults with these names |
 | `consumer` | A fault of the polls, or at the entry of the route |
-| `lifecycle` | `stall` and `lifecycle` |
+| `lifecycle` | `stall` and `lifecycle` on a route |
+| `service` | `stall` and `lifecycle` on a service of `camel infra` |
 | `dead letter channel` | A fault with `at=dlq` |
 
 -   A kind is tried in a route when a rule of that kind fired there. Removed and replaced rules count, too.
@@ -200,6 +201,8 @@ $ camel get chaos --report
 -   A rule that expects no message lost between two routes (`expect=orders->shipping:lost<=0`) also counts as `lost` for the first route.
     
 -   A dead letter channel that routes share is tried when it was tried in one of them.
+    
+-   A fault on a service counts for each route that uses the service.
     
 -   The outcome says how the faulted exchanges were done, and if the expectations were met.
     

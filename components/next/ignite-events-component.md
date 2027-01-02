@@ -2,15 +2,12 @@
 
 > For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
 
-The Ignite Events endpoint is one of camel-ignite endpoints which allows you to [receive events](https://apacheignite.readme.io/docs/events) from the Ignite cluster by creating a local event listener.
-
-The Exchanges created by this consumer put the received Event object into the body of the _IN_ message.
+Hear what happens in an [Ignite](https://ignite.apache.org/docs/ignite2/latest/events/listening-to-events) node, such as a changed value in a cache, or a node that joins or leaves.
 
 -   **Category**: Messaging, Cache, Clustering
 -   **Use it as**: Consumer only (`from`)
 -   **Status**: Stable, since Camel 2.17
 -   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/ignite.md), [Quarkus](../../camel-quarkus/next/reference/extensions/ignite.md) (JVM only)
--   **Run it locally**: `camel infra run ignite` ([Dev Services](../../manual/camel-jbang-dev-services.md))
 
 Add the component to your project:
 
@@ -47,24 +44,66 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-Jump to: [Endpoint Options](#_generated_endpoint) (8) | [Component Options](#_generated_component) (5) | [Message Body](#_generated_body)
+## Example
 
-## Usage
+Write to the log when another copy of the application comes or goes:
 
-The component needs an Ignite node: [Ignite](ignite-summary.md) describes the ways to give it one.
+**Java**
 
-The consumer receives the events of the types in `events`, the names of the `EventType` constants, separated by commas without spaces. Ignite records only the event types that its configuration includes (`includeEventTypes` of the `IgniteConfiguration`):
+```java
+from("ignite-events:nodes"
+    + "?events=EVT_NODE_JOINED,EVT_NODE_LEFT,EVT_NODE_FAILED")
+    .log("${body.shortDisplay}");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="ignite-events:nodes?events=EVT_NODE_JOINED,EVT_NODE_LEFT,EVT_NODE_FAILED"/>
+  <log message="${body.shortDisplay}"/>
+</route>
+```
+
+**YAML**
 
 ```yaml
 - route:
     from:
-      uri: ignite-events:cacheEvents
+      uri: ignite-events:nodes
       parameters:
-        events: EVT_CACHE_OBJECT_PUT,EVT_CACHE_OBJECT_REMOVED
+        events: EVT_NODE_JOINED,EVT_NODE_LEFT,EVT_NODE_FAILED
       steps:
         - log:
-            message: "Event: ${body}"
+            message: "${body.shortDisplay}"
 ```
+
+The route needs an Ignite node that you start yourself. See [One Node for Several Components](ignite-summary.md#_one_node_for_several_components) for the code.
+
+The name after `ignite-events:` has no meaning. The body is the event, an object of Ignite. The names of all events are in its [EventType](https://ignite.apache.org/releases/latest/javadoc/org/apache/ignite/events/EventType.html) class. Write them with a comma and without a space.
+
+## Events of a Cache
+
+> **Important**
+> Most events are off in Ignite, as they cost time. Then your route gets nothing, and there is no error. Turn on the ones that you need, in the code that starts the node:
+
+_Java-only: turn on two events_
+
+```java
+config.setIncludeEventTypes(
+        EventType.EVT_CACHE_OBJECT_PUT,
+        EventType.EVT_CACHE_OBJECT_REMOVED);
+```
+
+See [One Node for Several Components](ignite-summary.md#_one_node_for_several_components) for the rest of this code. You only get the events of your own node. For the changes of a cache on all nodes, [listen to the cache](ignite-cache-component.md#_listen_for_changes) in place of this.
+
+## URI format
+
+```
+ignite-events:endpointId[?options]
+```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (8) | [Component Options](#_generated_component) (5) | [Message Body](#_generated_body)
 
 ## Configuring Options
 
@@ -95,7 +134,7 @@ With the following _path_ and _query_ parameters:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **clusterGroupExpression** (consumer) | A ClusterGroupExpression that returns the ClusterGroup of the IgniteEvents (Ignite.events(ClusterGroup)). It has no effect: the consumer listens with IgniteEvents.localListen, which receives the events of the local node only. |  | ClusterGroupExpression |
-| **events** (consumer) | The event types to listen to: the names of EventType constants, separated by commas without spaces, such as EVT\_CACHE\_OBJECT\_PUT,EVT\_CACHE\_OBJECT\_REMOVED. EVTS\_ALL is all event types; other EVTS\_ groups are not supported, and unknown names are ignored. Ignite records only the event types that its IgniteConfiguration includes (includeEventTypes). | EVTS\_ALL | String |
+| **events** (consumer) | The event types to listen to: the names of EventType constants, separated by commas, such as EVT\_CACHE\_OBJECT\_PUT,EVT\_CACHE\_OBJECT\_REMOVED. An EVTS\_ constant is a group of event types, such as EVTS\_CACHE, and EVTS\_ALL is all event types. The consumer does not start with an unknown name. Ignite always fires the discovery events, such as EVT\_NODE\_JOINED, and a few others. It fires most event types, such as the cache events, only when its IgniteConfiguration includes them (includeEventTypes). | EVTS\_ALL | String |
 | **propagateIncomingBodyIfNoReturnValue** (consumer) | Whether the producer keeps the incoming message body when the Ignite operation has no result, such as a cache PUT, REMOVE or CLEAR, a queue PUT or CLEAR, a set CLEAR, a compute RUN or AFFINITY\_RUN, or a messaging send. When false, the body is null after such an operation. Not used by ignite-idgen and ignite-events. | true | boolean |
 | **treatCollectionsAsCacheObjects** (consumer) | Whether a Collection in the body is one object, instead of several elements. By default a cache PUT of a Map without the CamelIgniteCacheKey header puts each of its entries, a cache GET or REMOVE of a Set works on each of its keys, a queue or set ADD, CONTAINS or REMOVE works on each element, and an UNORDERED messaging send sends each element as a message. When true, the Collection is stored, looked up or sent as one object. Not used by ignite-compute, ignite-idgen and ignite-events. | false | boolean |
 | **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
@@ -138,6 +177,6 @@ The message body at each side of the Ignite Events component: _Consumer_ is the 
   
 | Side | Body | Description |
 | --- | --- | --- |
-| **Consumer** | `pojo` (`org.apache.ignite.events.Event`) | The Ignite Event, such as a CacheEvent or a JobEvent, with its type in type(); no headers are set. Ignite fires only the event types its configuration includes (includeEventTypes). |
+| **Consumer** | `pojo` (`org.apache.ignite.events.Event`) | The Ignite Event, such as a CacheEvent or a JobEvent, with its type in type(); no headers are set. Ignite always fires the discovery events, and most others only when its configuration includes them (includeEventTypes). |
 
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).

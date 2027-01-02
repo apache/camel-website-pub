@@ -44,7 +44,7 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-Jump to: [Endpoint Options](#_generated_endpoint) (33) | [Component Options](#_generated_component) (7) | [Message Headers](#_generated_headers) (1) | [Message Body](#_generated_body)
+Jump to: [Endpoint Options](#_generated_endpoint) (33) | [Component Options](#_generated_component) (8) | [Message Headers](#_generated_headers) (1) | [Message Body](#_generated_body)
 
 > **Warning**
 > When using Spring Boot, the component does not work with the Hibernate ORM and Jakarta Persistence versions managed by Spring Boot. See [Using with Spring Boot](#hibernate-spring-boot).
@@ -865,12 +865,13 @@ Enum values:
 
 These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.hibernate.`
 
-All 7 component options
+All 8 component options
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **dataSource** (common) | The DataSource, or the name of a DataSource bean in the registry, that the component uses when it bootstraps the SessionFactory. If not set, the single DataSource in the registry is used. It is ignored if hibernateProperties set jakarta.persistence.jtaDataSource or jakarta.persistence.nonJtaDataSource. |  | Object |
+| **entityClasses** (common) | The entity classes that the component registers when it bootstraps the SessionFactory: the class names separated by commas, or an array of classes. |  | Object |
 | **hibernateProperties** (common) | Hibernate configuration properties, such as hibernate.show\_sql, that the component passes to Hibernate when it bootstraps the SessionFactory. |  | Map |
 | **schemaAction** (common) | 
 The schema management action (hibernate.hbm2ddl.auto) when the component bootstraps the SessionFactory. The default none leaves the schema as it is.

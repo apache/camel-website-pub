@@ -2,7 +2,7 @@
 
 > For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
 
-The Iggy component is used for communicating with [Iggy](https://iggy.incubator.apache.org/) message broker.
+Send and receive messages with [Apache Iggy](https://iggy.apache.org/), a broker that keeps the messages in streams.
 
 -   **Category**: Messaging
 -   **Use it as**: Consumer (`from`) and producer (`to`)
@@ -38,6 +38,182 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
+## Example
+
+One route sends orders, the other one works on them:
+
+**Java**
+
+```java
+from("timer:shop?period=1000")
+    .setBody(simple("Order ${exchangeId}"))
+    .to("iggy:orders?streamName=shop");
+
+from("iggy:orders?streamName=shop&consumerGroupName=stock")
+    .log("${header.CamelIggyMessageOffset}: ${body}");
+```
+
+**XML**
+
+```xml
+<routes>
+  <route>
+    <from uri="timer:shop?period=1000"/>
+    <setBody>
+      <simple>Order ${exchangeId}</simple>
+    </setBody>
+    <to uri="iggy:orders?streamName=shop"/>
+  </route>
+  <route>
+    <from uri="iggy:orders?streamName=shop&amp;consumerGroupName=stock"/>
+    <log message="${header.CamelIggyMessageOffset}: ${body}"/>
+  </route>
+</routes>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: timer:shop
+      parameters:
+        period: 1000
+      steps:
+        - setBody:
+            expression:
+              simple:
+                expression: "Order ${exchangeId}"
+        - to:
+            uri: iggy:orders
+            parameters:
+              streamName: shop
+
+- route:
+    from:
+      uri: iggy:orders
+      parameters:
+        streamName: shop
+        consumerGroupName: stock
+      steps:
+        - log:
+            message: "${header.CamelIggyMessageOffset}: ${body}"
+```
+
+```properties
+camel.component.iggy.username = iggy
+camel.component.iggy.password = Secret123!
+```
+
+```bash
+camel infra run iggy
+```
+
+-   A topic belongs to a stream. Camel creates both when they are not there
+    
+-   Iggy remembers by `consumerGroupName` how far you are. A stopped application gets the messages that it missed, and a new group begins with the oldest message
+    
+-   Each message goes to one consumer of a group. Another group gets all messages too
+    
+-   The message body is a `byte[]`. The producer does not send the headers of the message
+    
+
+## When a Message Fails
+
+Iggy counts a message as done when Camel has fetched it, before the route works on it. So a message whose route fails does **not** come again, and when the application breaks, up to `pollBatchSize` (10) messages are lost. Keep failed messages yourself, with an [error handler](../../manual/error-handler.md):
+
+**Java**
+
+```java
+from("iggy:orders?streamName=shop&consumerGroupName=stock")
+    .errorHandler(deadLetterChannel("iggy:orders-failed?streamName=shop")
+        .maximumRedeliveries(3).useOriginalMessage())
+    .to("bean:orderService");
+```
+
+**XML**
+
+```xml
+<route>
+  <errorHandler>
+    <deadLetterChannel deadLetterUri="iggy:orders-failed?streamName=shop"
+                       useOriginalMessage="true">
+      <redeliveryPolicy maximumRedeliveries="3"/>
+    </deadLetterChannel>
+  </errorHandler>
+  <from uri="iggy:orders?streamName=shop&amp;consumerGroupName=stock"/>
+  <to uri="bean:orderService"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    errorHandler:
+      deadLetterChannel:
+        deadLetterUri: iggy:orders-failed?streamName=shop
+        useOriginalMessage: "true"
+        redeliveryPolicy:
+          maximumRedeliveries: 3
+    from:
+      uri: iggy:orders
+      parameters:
+        streamName: shop
+        consumerGroupName: stock
+      steps:
+        - to:
+            uri: bean:orderService
+```
+
+After three more tries, the message goes to the topic `orders-failed`, where you can look at it later.
+
+## Where the Consumer Begins
+
+ 
+| Options | The consumer reads |
+| --- | --- |
+| none | From where the group stopped the last time |
+| `autoCommit=false` and `startingOffset=100` | From message 100 on, after each start again. Iggy does not remember how far you are |
+| `pollingStrategy=first` or `last` | The first or last messages of the topic, with each poll **again**. So do not use it for a route that runs for longer |
+
+## Connect and log in
+
+Set the server and the login once, in `application.properties`. All endpoints use them:
+
+```properties
+camel.component.iggy.host = iggy.example.com
+camel.component.iggy.port = 8090
+camel.component.iggy.username = orders
+camel.component.iggy.password = {{env:IGGY_PASSWORD}}
+```
+
+Iggy always needs a login. For TLS, set `tlsEnabled` to `true`. When the certificate comes from a private authority, give its certificate as a PEM file with `tlsCertificatePath`.
+
+A route with a wrong login does not start:
+
+ 
+| The error has | It means |
+| --- | --- |
+| `IggyMissingCredentialsException` | There is no user name or password. |
+| `INVALID_CREDENTIALS` | The user name or password is wrong. |
+
+## The exact rules
+
+The rest of the page is for looking up.
+
+## The Body of a Message
+
+The producer sends a `byte[]`, an `InputStream`, a `ByteBuffer` or a file body as its bytes, unchanged. Any other body is converted to text and sent as UTF-8, so marshal a `Map` or a POJO first, or it is sent as its `toString()`. A `List` of `String` or of Iggy `Message` is sent as one message per element, and an Iggy `Message` as it is. An empty `List` sends nothing. No body, or a `List` with a `null` element, fails the exchange.
+
+The consumer sets the payload of the Iggy message as a `byte[]` body. Convert it to a `String` (for example with `convertBodyTo(String.class)`) or unmarshal it.
+
+## Topic and Partition of a Message
+
+The headers `CamelIggyTopicOverride` and `CamelIggyStreamOverride` of a message send it to another topic or stream.
+
+A topic can have several partitions, and only messages of the same partition stay in order. The option `partitioning` chooses it: `balanced` spreads the messages, and `messagesKey:eu` sends all messages of the endpoint to the partition of this key.
+
 ## Netty Version Requirement
 
 The Iggy client library requires Netty 4.2.x or later. If your application uses an older version of Netty (e.g., 4.1.x), you will need to import the Netty 4.2.x BOM in your `dependencyManagement` section to ensure compatibility with the Iggy client:
@@ -63,122 +239,6 @@ iggy:topic[?options]
 ```
 
 Jump to: [Endpoint Options](#_generated_endpoint) (32) | [Component Options](#_generated_component) (31) | [Message Headers](#_generated_headers) (9) | [Message Body](#_generated_body)
-
-## Connect and log in
-
-Set the server and the login once, in `application.properties`. All endpoints use them:
-
-```properties
-camel.component.iggy.host = iggy.example.com
-camel.component.iggy.port = 8090
-camel.component.iggy.username = orders
-camel.component.iggy.password = {{env:IGGY_PASSWORD}}
-```
-
-Iggy always needs a login. For TLS, set `tlsEnabled` to `true`. When the certificate comes from a private authority, give its certificate as a PEM file with `tlsCertificatePath`.
-
-A route with a wrong login does not start:
-
- 
-| The error has | It means |
-| --- | --- |
-| `IggyMissingCredentialsException` | There is no user name or password. |
-| `INVALID_CREDENTIALS` | The user name or password is wrong. |
-
-## Message body
-
-The producer sends a `byte[]`, an `InputStream`, a `ByteBuffer` or a file body as its bytes, unchanged. Any other body is converted to text and sent as UTF-8, so marshal a `Map` or a POJO first, or it is sent as its `toString()`. A `List` of `String` or of Iggy `Message` is sent as one message per element, and an Iggy `Message` as it is. An empty `List` sends nothing. No body, or a `List` with a `null` element, fails the exchange.
-
-The consumer sets the payload of the Iggy message as a `byte[]` body. Convert it to a `String` (for example with `convertBodyTo(String.class)`) or unmarshal it.
-
-## Examples
-
-### Consuming messages from Iggy
-
-Here is a minimal route to read messages from an Iggy topic:
-
-**Java**
-
-```java
-from("iggy:my_topic?streamName=my_stream&consumerGroupName=my_consumer_group&host=localhost&port=8090")
-    .log("Message received from Iggy : ${body}")
-    .log("    with id ${headers[CamelIggyMessageId]}")
-    .log("    and offset ${headers[CamelIggyMessageOffset]}");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="iggy:my_topic?streamName=my_stream&amp;consumerGroupName=my_consumer_group&amp;host=localhost&amp;port=8090"/>
-  <log message="Message received from Iggy : ${body}"/>
-  <log message="    with id ${headers[CamelIggyMessageId]}"/>
-  <log message="    and offset ${headers[CamelIggyMessageOffset]}"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: iggy:my_topic
-      parameters:
-        streamName: my_stream
-        consumerGroupName: my_consumer_group
-        host: localhost
-        port: 8090
-      steps:
-        - log:
-            message: "Message received from Iggy : ${body}"
-        - log:
-            message: "    with id ${headers[CamelIggyMessageId]}"
-        - log:
-            message: "    and offset ${headers[CamelIggyMessageOffset]}"
-```
-
-### Producing messages to Iggy
-
-Here is a minimal route to produce messages to an Iggy topic:
-
-**Java**
-
-```java
-from("direct:start")
-    .setBody(constant("Message from Camel"))
-    .to("iggy:my_topic?streamName=my_stream&host=localhost&port=8090");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:start"/>
-  <setBody>
-    <constant>Message from Camel</constant>
-  </setBody>
-  <to uri="iggy:my_topic?streamName=my_stream&amp;host=localhost&amp;port=8090"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - setBody:
-            expression:
-              constant:
-                expression: "Message from Camel"
-        - to:
-            uri: iggy:my_topic
-            parameters:
-              streamName: my_stream
-              host: localhost
-              port: 8090
-```
 
 ## Configuring Options
 
@@ -256,7 +316,7 @@ Enum values:
 | **pollBatchSize** (consumer) | The maximum number of messages that the consumer polls in one request. | 10 | Long |
 | **pollingStrategy** (consumer) | 
 
-Where the consumer polls from when autoCommit is true: next polls the messages after the offset stored for the consumer group, first the first messages of the partition, and last the last messages of the partition.
+Where the consumer starts when autoCommit is true and the server has no offset stored for the consumer group: next and first start with the first message of each partition, and last with the last messages of each partition, at most pollBatchSize. With a stored offset, such as after a restart, the consumer always continues with the messages after it.
 
 Enum values:
 
@@ -360,7 +420,7 @@ Enum values:
 | **pollBatchSize** (consumer) | The maximum number of messages that the consumer polls in one request. | 10 | Long |
 | **pollingStrategy** (consumer) | 
 
-Where the consumer polls from when autoCommit is true: next polls the messages after the offset stored for the consumer group, first the first messages of the partition, and last the last messages of the partition.
+Where the consumer starts when autoCommit is true and the server has no offset stored for the consumer group: next and first start with the first message of each partition, and last with the last messages of each partition, at most pollBatchSize. With a stored offset, such as after a restart, the consumer always continues with the messages after it.
 
 Enum values:
 

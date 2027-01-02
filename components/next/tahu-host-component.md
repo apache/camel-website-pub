@@ -2,6 +2,8 @@
 
 > For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
 
+Receive the values of machines and sensors with [Sparkplug B](https://sparkplug.eclipse.org/), a standard for MQTT in industry. To send values, use [Tahu Edge](tahu-edge-component.md).
+
 -   **Category**: Messaging, IoT, Monitoring
 -   **Use it as**: Consumer only (`from`)
 -   **Status**: Stable, since Camel 4.8
@@ -36,37 +38,39 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## URI format
+## Example
 
-Host Application endpoints, where `hostId` is the Sparkplug Host Application ID
+This writes the temperature of each sensor to the log. Start it together with the example of [Tahu Edge](tahu-edge-component.md#_example):
 
+**Java**
+
+```java
+from("tahu-host:Office")
+    .filter(simple("${header.CamelTahuMessageType} == 'DDATA'"
+        + " && ${header[CamelTahuMetric.temperature]} != null"))
+        .log("${header.CamelTahuEdgeNodeDescriptor} has"
+            + " ${header[CamelTahuMetric.temperature].value} degrees")
+    .end();
 ```
-tahu-host://hostId?options
+
+**XML**
+
+```xml
+<route>
+  <from uri="tahu-host:Office"/>
+  <filter>
+    <simple>${header.CamelTahuMessageType} == 'DDATA' &amp;&amp; ${header[CamelTahuMetric.temperature]} != null</simple>
+    <log message="${header.CamelTahuEdgeNodeDescriptor} has ${header[CamelTahuMetric.temperature].value} degrees"/>
+  </filter>
+</route>
 ```
 
-Jump to: [Endpoint Options](#_generated_endpoint) (11) | [Component Options](#_generated_component) (12) | [Message Headers](#_generated_headers) (6) | [Message Body](#_generated_body)
-
-Example: Host Application Consumer for Host App 'BasicHostApp' using MQTT Client ID 'HostClient1'
-
-```
-tahu-host:BasicHostApp?clientId=HostClient1
-```
-
-## Usage
-
-A Host Application consumer receives the Sparkplug messages of the Edge Nodes and Devices, and gives one exchange for each message, with the `CamelTahuMessageType` header. Each metric of a message is a header named `CamelTahuMetric.` followed by the name of the metric, and its value is a Tahu `Metric`.
-
-In addition, the consumer gives an exchange for each metric: each metric of a birth or data message, and each metric that turns stale when its Edge Node or Device dies. Such an exchange has the `CamelTahuEdgeNodeDescriptor` header and the header of its metric, but no `CamelTahuMessageType` header.
-
-The following route logs the temperature of the device in the [Tahu Edge](tahu-edge-component.md) example, once for each data message:
+**YAML**
 
 ```yaml
 - route:
     from:
-      uri: tahu-host:BasicHostApp
-      parameters:
-        clientId: HostClient1
-        servers: "Mqtt:tcp://localhost:1883"
+      uri: tahu-host:Office
       steps:
         - filter:
             expression:
@@ -74,14 +78,64 @@ The following route logs the temperature of the device in the [Tahu Edge](tahu-e
                 expression: "${header.CamelTahuMessageType} == 'DDATA' && ${header[CamelTahuMetric.temperature]} != null"
             steps:
               - log:
-                  message: "Temperature: ${header[CamelTahuMetric.temperature].value}"
+                  message: "${header.CamelTahuEdgeNodeDescriptor} has ${header[CamelTahuMetric.temperature].value} degrees"
 ```
 
-### One Host Application consumer per JVM
+```properties
+camel.component.tahu-host.servers = Plant:tcp://localhost:1883
+```
+
+It writes `Hall1/Press1/D1 has 23.4 degrees`.
+
+-   `Office` is a name that you choose for this application
+    
+-   You get the values of all machines of the broker. `CamelTahuEdgeNodeDescriptor` says which one it is
+    
+-   A value is an object with the value, the type and the time. So take `.value`
+    
+
+## What You Receive
+
+Each message of Sparkplug comes as one message in your route. The header `CamelTahuMessageType` says what it is:
+
+  
+| Machine | Device | What it means |
+| --- | --- | --- |
+| `NBIRTH` | `DBIRTH` | It is there now, with a first value for all its metrics |
+| `NDATA` | `DDATA` | New values |
+| `NDEATH` | `DDEATH` | It is gone |
+> **Caution**
+> You get each value a second time, in a message of its own and without the header `CamelTahuMessageType`. So always look at this header, as in the example.
+
+When a machine is gone, its last values come once more in this way, and are marked as old.
+
+## Connect and Log In
+
+```properties
+camel.component.tahu-host.servers = Plant:ssl://mqtt.example.com:8883
+camel.component.tahu-host.username = office
+camel.component.tahu-host.password = {{env:MQTT_PASSWORD}}
+```
+
+See [Tahu Edge](tahu-edge-component.md#_connect_and_log_in) for the details.
+
+## The exact rules
+
+The rest of the page is for looking up.
+
+## One Host Application consumer per JVM
 
 Define only one `tahu-host` route in a JVM, also across CamelContexts, and including routes that are not started (`autoStartup=false`): their consumer is created when the route is set up. Eclipse Tahu hands the Sparkplug messages of every Host Application in the JVM to one shared `SequenceReorderManager`, which gives them to the Host Application created last. With two consumers, all the Sparkplug messages the two receive go to the consumer created last, and the other one gets none of them.
 
 A route that is restarted, reloaded, or removed and added again is fine: its new consumer is the one created last.
+
+## URI format
+
+```
+tahu-host:hostId[?options]
+```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (11) | [Component Options](#_generated_component) (12) | [Message Headers](#_generated_headers) (6) | [Message Body](#_generated_body)
 
 ## Configuring Options
 

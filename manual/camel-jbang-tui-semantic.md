@@ -267,6 +267,21 @@ Scrolling keeps the selected evaluation unchanged. Use `Tab` to return to the re
 
 Records are related by captured identifiers. A shared breadcrumb does not establish causality or prove that the case is complete. Missing records and unsupported case retrieval remain explicit.
 
+### Probabilities of an answer
+
+When the expert gave probabilities, the inspector also shows:
+
+-   the gap between the two most probable answers, or that they are equal
+    
+-   the most probable answer besides the selected one
+    
+-   the answer that means no match, when the expert declares it
+    
+-   for a score, the labels of the levels next to it, when the expert declares them
+    
+
+These values come from the recorded answer. They do not tell how correct or how certain the answer is.
+
 ### Captured input and images
 
 Input capture is disabled by default. Configure it in the semantic audit DSL. Only the selected state is captured, subject to its configured size limit and optional redactor.

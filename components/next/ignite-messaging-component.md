@@ -2,13 +2,12 @@
 
 > For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
 
-The Ignite Messaging endpoint is one of camel-ignite endpoints that allow you to send and consume messages from an [Ignite topic](https://apacheignite.readme.io/docs/messaging).
+Send messages to all copies of your application, and receive them, with a topic of [Ignite](https://ignite.apache.org/docs/ignite2/latest/messaging). No message broker is needed.
 
 -   **Category**: Messaging
 -   **Use it as**: Consumer (`from`) and producer (`to`)
 -   **Status**: Stable, since Camel 2.17
 -   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/ignite.md), [Quarkus](../../camel-quarkus/next/reference/extensions/ignite.md) (JVM only)
--   **Run it locally**: `camel infra run ignite` ([Dev Services](../../manual/camel-jbang-dev-services.md))
 
 Add the component to your project:
 
@@ -45,30 +44,83 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-Jump to: [Endpoint Options](#_generated_endpoint) (10) | [Component Options](#_generated_component) (6) | [Message Headers](#_generated_headers) (2) | [Message Body](#_generated_body)
+## Example
 
-## Usage
+When a price changes, each copy of the application removes its old prices:
 
-The component needs an Ignite node: [Ignite](ignite-summary.md) describes the ways to give it one.
+**Java**
 
-The producer sends the body to the `orders` topic, and the consumer receives the messages of that topic:
+```java
+from("direct:priceChanged")
+    .to("ignite-messaging:prices");
+
+from("ignite-messaging:prices")
+    .log("New price for ${body}")
+    .to("bean:priceCache?method=clear");
+```
+
+**XML**
+
+```xml
+<routes>
+  <route>
+    <from uri="direct:priceChanged"/>
+    <to uri="ignite-messaging:prices"/>
+  </route>
+  <route>
+    <from uri="ignite-messaging:prices"/>
+    <log message="New price for ${body}"/>
+    <to uri="bean:priceCache?method=clear"/>
+  </route>
+</routes>
+```
+
+**YAML**
 
 ```yaml
 - route:
     from:
-      uri: direct:publish
+      uri: direct:priceChanged
       steps:
         - to:
-            uri: ignite-messaging:orders
+            uri: ignite-messaging:prices
+
 - route:
     from:
-      uri: ignite-messaging:orders
+      uri: ignite-messaging:prices
       steps:
         - log:
-            message: "Received: ${body}"
+            message: "New price for ${body}"
+        - to:
+            uri: bean:priceCache
+            parameters:
+              method: clear
 ```
 
+The route needs an Ignite node that you start yourself. See [One Node for Several Components](ignite-summary.md#_one_node_for_several_components) for the code.
+
+-   Each node that listens gets each message, also the one that has sent it
+    
+-   A node that is not running does not get the message later. When no message may be lost, use a [message broker](../../manual/choosing.md)
+    
+-   Messages can come in another order. With `sendMode=ORDERED`, they come as they were sent
+    
+
+## The exact rules
+
+The rest of the page is for looking up.
+
+## Topic from a Header
+
 The consumer sets the `CamelIgniteMessagingTopic` header to the topic it received a message on. While the header still holds that topic, the producer sends to the topic of its endpoint, so a route from one topic to another sends each message to the second topic, not back to the first one. A topic header set by the route is used. To send a received message back to its topic through the header, remove the `CamelIgniteMessagingReceivedTopic` exchange property (which the consumer sets to the received topic) before the producer, such as with `.removeProperty(IgniteConstants.IGNITE_MESSAGING_RECEIVED_TOPIC)` in Java. The property name is `CamelIgniteMessagingReceivedTopic`, so in YAML it is a `removeProperty` step with `name: CamelIgniteMessagingReceivedTopic`, and in XML `<removeProperty name="CamelIgniteMessagingReceivedTopic"/>`.
+
+## URI format
+
+```
+ignite-messaging:topic[?options]
+```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (10) | [Component Options](#_generated_component) (6) | [Message Headers](#_generated_headers) (2) | [Message Body](#_generated_body)
 
 ## Configuring Options
 

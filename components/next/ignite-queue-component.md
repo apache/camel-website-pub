@@ -2,15 +2,12 @@
 
 > For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
 
-The Ignite Queue endpoint is one of camel-ignite endpoints that allow you to interact with [Ignite Queue data structures](https://apacheignite.readme.io/docs/queue-and-set).
-
-`ADD`, `OFFER`, `PUT`, `CONTAINS`, `REMOVE` and `RETAIN_ALL` use the body as the element, and fail without a body. The operation is the `operation` option, or the `CamelIgniteQueueOperation` header; without either, the producer fails.
+A queue that all copies of your application share, in the memory of [Ignite](https://ignite.apache.org/docs/ignite2/latest/data-structures/queue-and-set).
 
 -   **Category**: Cache, Clustering, Messaging
 -   **Use it as**: Producer only (`to`)
 -   **Status**: Stable, since Camel 2.17
 -   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/ignite.md), [Quarkus](../../camel-quarkus/next/reference/extensions/ignite.md) (JVM only)
--   **Run it locally**: `camel infra run ignite` ([Dev Services](../../manual/camel-jbang-dev-services.md))
 
 Add the component to your project:
 
@@ -47,17 +44,43 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-Jump to: [Endpoint Options](#_generated_endpoint) (8) | [Component Options](#_generated_component) (5) | [Message Headers](#_generated_headers) (4) | [Message Body](#_generated_body)
+## Example
 
-## Usage
+The first route adds a task. In the second one, each copy of the application takes a task every second. No two of them get the same one:
 
-The component needs an Ignite node: [Ignite](ignite-summary.md) describes the ways to give it one. A node of its own with the default configuration takes one line in `application.properties`. Ignite also needs the `--add-opens` JVM options that its documentation lists.
+**Java**
 
-```properties
-camel.component.ignite-queue.ignite-configuration = #class:org.apache.ignite.configuration.IgniteConfiguration
+```java
+from("direct:addTask")
+    .to("ignite-queue:tasks?operation=ADD");
+
+from("timer:work?period=1000")
+    .to("ignite-queue:tasks?operation=POLL")
+    .filter(simple("${body} != null"))
+        .log("Task: ${body}")
+    .end();
 ```
 
-The first route adds the body to the `tasks` queue. The second polls the queue every second, and `POLL` returns null when the queue is empty:
+**XML**
+
+```xml
+<routes>
+  <route>
+    <from uri="direct:addTask"/>
+    <to uri="ignite-queue:tasks?operation=ADD"/>
+  </route>
+  <route>
+    <from uri="timer:work?period=1000"/>
+    <to uri="ignite-queue:tasks?operation=POLL"/>
+    <filter>
+      <simple>${body} != null</simple>
+      <log message="Task: ${body}"/>
+    </filter>
+  </route>
+</routes>
+```
+
+**YAML**
 
 ```yaml
 - route:
@@ -68,9 +91,10 @@ The first route adds the body to the `tasks` queue. The second polls the queue e
             uri: ignite-queue:tasks
             parameters:
               operation: ADD
+
 - route:
     from:
-      uri: timer:pollTasks
+      uri: timer:work
       parameters:
         period: 1000
       steps:
@@ -86,6 +110,37 @@ The first route adds the body to the `tasks` queue. The second polls the queue e
               - log:
                   message: "Task: ${body}"
 ```
+
+```properties
+camel.component.ignite-queue.ignite-configuration = #class:org.apache.ignite.configuration.IgniteConfiguration
+```
+
+This starts an Ignite node inside your application. Java needs some options for it, see [Start Ignite](ignite-summary.md#_start_ignite). To use several Ignite components, [share one node](ignite-summary.md#_one_node_for_several_components).
+
+A task is gone as soon as it is taken, also when the route then fails. For work that must not get lost, use a [message broker](../../manual/choosing.md).
+
+## Operations
+
+ 
+| operation | What it does |
+| --- | --- |
+| `ADD`, `OFFER`, `PUT` | Adds the body. When the queue has a `capacity` and is full, `ADD` fails, `OFFER` gives `false`, and `PUT` waits |
+| `POLL`, `TAKE` | Takes the first element. When the queue is empty, `POLL` gives an empty body, and `TAKE` waits |
+| `PEEK`, `ELEMENT` | Reads the first element, and leaves it there. When the queue is empty, `ELEMENT` fails |
+| `DRAIN` | Takes all elements, or as many as the header `CamelIgniteQueueMaxElements` says |
+| `SIZE`, `CONTAINS` | Counts the elements, or looks for the body |
+| `REMOVE`, `RETAIN_ALL`, `CLEAR` | Removes the body, everything else, or everything |
+| `ARRAY`, `ITERATOR` | Gives all elements, and leaves them there |
+
+`timeoutMillis` is the time that `OFFER` and `POLL` wait. The header `CamelIgniteQueueOperation` can choose the operation for each message. Without it and without the option, the route fails. The operations that need an element fail without a body.
+
+## URI format
+
+```
+ignite-queue:name[?options]
+```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (8) | [Component Options](#_generated_component) (5) | [Message Headers](#_generated_headers) (4) | [Message Body](#_generated_body)
 
 ## Configuring Options
 

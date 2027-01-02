@@ -37,7 +37,7 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-Jump to: [Endpoint Options](#_generated_endpoint) (128) | [Component Options](#_generated_component) (127) | [Message Headers](#_generated_headers) (7) | [Message Body](#_generated_body)
+Jump to: [Endpoint Options](#_generated_endpoint) (129) | [Component Options](#_generated_component) (128) | [Message Headers](#_generated_headers) (7) | [Message Body](#_generated_body)
 
 > **Tip**
 > The page [Debezium](debezium-summary.md) is the same for all databases: what is in the message, how to get JSON, where the position is saved, and what happens when something goes wrong. Read it first.
@@ -160,6 +160,7 @@ With the following _path_ and _query_ parameters:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **additionalProperties** (consumer) | Properties for the Debezium engine and connector that have no option of their own, such as the Kafka brokers of the KafkaOffsetBackingStore or single message transformations, for example additionalProperties.bootstrap.servers=localhost:9092. This is a multi-value option with prefix: additionalProperties. |  | Map |
+| **breakOnFirstError** (consumer) | Whether to stop at a change event that the route failed to process, without saving its position. The Debezium engine then stops with a failure. With restartOnFailure, a new engine gets the same event again after restartDelay, so an event that always fails is tried again and again, and the events after it wait. Without it, the route receives no more events until it is restarted, and then gets the same event again. An exception that the error handler has handled, such as by a dead letter channel, is not a failure. When false, the exception handler gets the exception, and the consumer continues with the next event. | false | boolean |
 | **internalKeyConverter** (consumer) | **Deprecated** The converter class that Camel passes to Debezium as internal.key.converter. Debezium does not read this property: it always stores the keys of the offsets as JSON, so this option has no effect. Deprecation note: Debezium 3.x does not read internal.key.converter. Remove this option; there is no replacement. | org.apache.kafka.connect.json.JsonConverter | String |
 | **internalValueConverter** (consumer) | **Deprecated** The converter class that Camel passes to Debezium as internal.value.converter. Debezium does not read this property: it always stores the values of the offsets as JSON, so this option has no effect. Deprecation note: Debezium 3.x does not read internal.value.converter. Remove this option; there is no replacement. | org.apache.kafka.connect.json.JsonConverter | String |
 | **offsetCommitPolicy** (consumer) | The Java class that decides when the offsets are committed. It must implement io.debezium.engine.spi.OffsetCommitPolicy. The default PeriodicCommitOffsetPolicy commits every offsetFlushIntervalMs, and AlwaysCommitOffsetPolicy commits after each batch of events. | io.debezium.engine.spi.OffsetCommitPolicy$PeriodicCommitOffsetPolicy | String |
@@ -305,12 +306,13 @@ Enum values:
 
 These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.debezium-db2.`
 
-All 127 component options
+All 128 component options
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **additionalProperties** (consumer) | Properties for the Debezium engine and connector that have no option of their own, such as the Kafka brokers of the KafkaOffsetBackingStore or single message transformations, for example additionalProperties.bootstrap.servers=localhost:9092. This is a multi-value option with prefix: additionalProperties. |  | Map |
+| **breakOnFirstError** (consumer) | Whether to stop at a change event that the route failed to process, without saving its position. The Debezium engine then stops with a failure. With restartOnFailure, a new engine gets the same event again after restartDelay, so an event that always fails is tried again and again, and the events after it wait. Without it, the route receives no more events until it is restarted, and then gets the same event again. An exception that the error handler has handled, such as by a dead letter channel, is not a failure. When false, the exception handler gets the exception, and the consumer continues with the next event. | false | boolean |
 | **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **configuration** (consumer) | A shared configuration with the default connector options of all the endpoints of this component. Each endpoint uses a copy, which its own options override. |  | Db2ConnectorEmbeddedDebeziumConfiguration |
 | **internalKeyConverter** (consumer) | **Deprecated** The converter class that Camel passes to Debezium as internal.key.converter. Debezium does not read this property: it always stores the keys of the offsets as JSON, so this option has no effect. Deprecation note: Debezium 3.x does not read internal.key.converter. Remove this option; there is no replacement. | org.apache.kafka.connect.json.JsonConverter | String |

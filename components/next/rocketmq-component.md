@@ -2,7 +2,7 @@
 
 > For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
 
-The RocketMQ component allows you to produce and consume messages from [RocketMQ](https://rocketmq.apache.org/) instances.
+Send and receive messages with [Apache RocketMQ](https://rocketmq.apache.org/), version 4 and 5.
 
 -   **Category**: Messaging
 -   **Use it as**: Consumer (`from`) and producer (`to`)
@@ -47,152 +47,295 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-> **Note**
-> Since RocketMQ 5.x API is compatible with 4.x, this component works with both RocketMQ 4.x and 5.x. Users could change RocketMQ dependencies on their own.
+## Example
+
+One route sends orders, the other one works on them. When you start more copies of the second route, they share the work:
+
+**Java**
+
+```java
+from("timer:shop?period=1000")
+    .setBody(simple("Order ${exchangeId}"))
+    .to("rocketmq:ORDERS?producerGroup=shop");
+
+from("rocketmq:ORDERS?consumerGroup=stock")
+    .log("${body}");
+```
+
+**XML**
+
+```xml
+<routes>
+  <route>
+    <from uri="timer:shop?period=1000"/>
+    <setBody>
+      <simple>Order ${exchangeId}</simple>
+    </setBody>
+    <to uri="rocketmq:ORDERS?producerGroup=shop"/>
+  </route>
+  <route>
+    <from uri="rocketmq:ORDERS?consumerGroup=stock"/>
+    <log message="${body}"/>
+  </route>
+</routes>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: timer:shop
+      parameters:
+        period: 1000
+      steps:
+        - setBody:
+            expression:
+              simple:
+                expression: "Order ${exchangeId}"
+        - to:
+            uri: rocketmq:ORDERS
+            parameters:
+              producerGroup: shop
+
+- route:
+    from:
+      uri: rocketmq:ORDERS
+      parameters:
+        consumerGroup: stock
+      steps:
+        - log:
+            message: "${body}"
+```
+
+```properties
+camel.component.rocketmq.namesrvAddr = localhost:9876
+```
+
+```bash
+camel infra run rocketmq
+```
+
+-   `consumerGroup` and `producerGroup` are names that you choose. Both are needed
+    
+-   Each message goes to one consumer of a group. Another group gets all messages too
+    
+-   RocketMQ remembers how far a group is. A stopped application gets the messages that it missed
+    
+-   When the consumer starts before its topic exists, it can take half a minute until it gets the first message
+    
+
+## Get Only Some Messages
+
+A message can have a tag, and a consumer can ask for some tags only. The broker does not send the others:
+
+**Java**
+
+```java
+from("direct:order")
+    .setHeader("CamelRocketMQOverrideTag", simple("${header.country}"))
+    .to("rocketmq:ORDERS?producerGroup=shop");
+
+from("rocketmq:ORDERS?consumerGroup=stock-europe&subscribeTags=DK || DE")
+    .log("${header.CamelRocketMQTag}: ${body}");
+```
+
+**XML**
+
+```xml
+<routes>
+  <route>
+    <from uri="direct:order"/>
+    <setHeader name="CamelRocketMQOverrideTag">
+      <simple>${header.country}</simple>
+    </setHeader>
+    <to uri="rocketmq:ORDERS?producerGroup=shop"/>
+  </route>
+  <route>
+    <from uri="rocketmq:ORDERS?consumerGroup=stock-europe&amp;
+               subscribeTags=DK || DE"/>
+    <log message="${header.CamelRocketMQTag}: ${body}"/>
+  </route>
+</routes>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:order
+      steps:
+        - setHeader:
+            name: CamelRocketMQOverrideTag
+            expression:
+              simple:
+                expression: "${header.country}"
+        - to:
+            uri: rocketmq:ORDERS
+            parameters:
+              producerGroup: shop
+
+- route:
+    from:
+      uri: rocketmq:ORDERS
+      parameters:
+        consumerGroup: stock-europe
+        subscribeTags: DK || DE
+      steps:
+        - log:
+            message: "${header.CamelRocketMQTag}: ${body}"
+```
+
+-   All consumers of one group must ask for the same tags
+    
+-   With `messageSelectorType=sql`, the option `subscribeSql` is a condition, such as `TAGS = 'DK'`. The broker must allow this with `enablePropertyFilter=true`
+    
+-   The producer does not send the headers of the Camel message. Only the tag and the key travel with the body
+    
+
+## When a Message Fails
+
+When the route fails, RocketMQ sends the message again: after 10 seconds, then 30 seconds, one minute, two minutes, and so on, up to two hours. After 16 times, it puts it into the topic `%DLQ%stock`, where `stock` is the consumer group. The header `CamelRocketMQReconsumeTimes` says how often the message has come before. See [Error handling](#_error_handling) for the details.
+
+## Ask and Wait for the Answer
+
+One route asks for a price, and another one answers:
+
+**Java**
+
+```java
+from("direct:price")
+    .to("rocketmq:PRICE_REQUESTS?exchangePattern=InOut"
+        + "&producerGroup=shop&replyToTopic=PRICE_REPLIES"
+        + "&replyToConsumerGroup=shop-replies")
+    .log("${body}");
+
+from("rocketmq:PRICE_REQUESTS?consumerGroup=prices")
+    .setHeader("CamelRocketMQOverrideMessageKey", header("CamelRocketMQKey"))
+    .setBody(simple("${body} costs 5 euro"))
+    .to("rocketmq:PRICE_REPLIES?producerGroup=prices");
+```
+
+**XML**
+
+```xml
+<routes>
+  <route>
+    <from uri="direct:price"/>
+    <to uri="rocketmq:PRICE_REQUESTS?exchangePattern=InOut&amp;
+             producerGroup=shop&amp;replyToTopic=PRICE_REPLIES&amp;
+             replyToConsumerGroup=shop-replies"/>
+    <log message="${body}"/>
+  </route>
+  <route>
+    <from uri="rocketmq:PRICE_REQUESTS?consumerGroup=prices"/>
+    <setHeader name="CamelRocketMQOverrideMessageKey">
+      <header>CamelRocketMQKey</header>
+    </setHeader>
+    <setBody>
+      <simple>${body} costs 5 euro</simple>
+    </setBody>
+    <to uri="rocketmq:PRICE_REPLIES?producerGroup=prices"/>
+  </route>
+</routes>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:price
+      steps:
+        - to:
+            uri: rocketmq:PRICE_REQUESTS
+            parameters:
+              exchangePattern: InOut
+              producerGroup: shop
+              replyToTopic: PRICE_REPLIES
+              replyToConsumerGroup: shop-replies
+        - log:
+            message: "${body}"
+
+- route:
+    from:
+      uri: rocketmq:PRICE_REQUESTS
+      parameters:
+        consumerGroup: prices
+      steps:
+        - setHeader:
+            name: CamelRocketMQOverrideMessageKey
+            expression:
+              header:
+                expression: CamelRocketMQKey
+        - setBody:
+            expression:
+              simple:
+                expression: "${body} costs 5 euro"
+        - to:
+            uri: rocketmq:PRICE_REPLIES
+            parameters:
+              producerGroup: prices
+```
+
+-   Camel gives each request a key. The answer must have the same key, so the second route copies it
+    
+-   Without an answer, the route fails after `requestTimeoutMillis` (10 seconds)
+    
+-   Create both topics before you start, see [Topics](#_topics). With new topics, the first answer comes too late
+    
+-   When several copies of your application ask, give each one its own `replyToConsumerGroup`. Otherwise, a copy can get the answer of another one
+    
+
+## Connect and Log In
+
+Set the name servers and the login once, in `application.properties`. All endpoints use them:
+
+```properties
+camel.component.rocketmq.namesrvAddr = rocketmq1.example.com:9876;rocketmq2.example.com:9876
+camel.component.rocketmq.accessKey = orders
+camel.component.rocketmq.secretKey = {{env:ROCKETMQ_SECRET}}
+```
+
+`accessKey` is the name of the user, and `secretKey` the password. Without them, a broker that wants a login says `CODE: 16 DESC: username cannot be null`.
+
+The name server tells Camel the address of each broker, and Camel connects to this address. So it must be one that your application can reach. `brokerIP1` in the configuration of the broker sets it.
+
+## Topics
+
+By default, the broker creates a topic with the first message. In production, this is often turned off (`autoCreateTopicEnable=false`), and sending fails with `No route info of this topic`. This creates a topic:
+
+```bash
+mqadmin updateTopic -n rocketmq1.example.com:9876 -c DefaultCluster -t ORDERS
+```
+
+## The exact rules
+
+The rest of the page is for looking up.
+
+## Topic, Tag and Key of a Message
+
+These headers change a message that the producer sends:
+
+ 
+| Header | What it sets |
+| --- | --- |
+| `CamelRocketMQOverrideTopicName` | The topic, in place of the one of the endpoint |
+| `CamelRocketMQOverrideTag` | The tag, in place of `sendTag` |
+| `CamelRocketMQOverrideMessageKey` | The key, by which you can find the message in the tools of RocketMQ |
+
+## Error handling
+
+The consumer acknowledges a message to RocketMQ (`CONSUME_SUCCESS`) when the exchange completes. When the exchange fails, or is marked rollback only, the consumer answers `RECONSUME_LATER`, and RocketMQ delivers the message again with an increasing delay, up to the maximum reconsume times of the consumer group (16 by default); after that the message goes to the dead letter queue of the consumer group. To acknowledge a message whose processing failed, handle the exception in the route, for example with `onException(…​).handled(true)`.
 
 ## URI format
 
 ```
-rocketmq:topicName?[options]
+rocketmq:topic[?options]
 ```
 
 Jump to: [Endpoint Options](#_generated_endpoint) (22) | [Component Options](#_generated_component) (20) | [Message Headers](#_generated_headers) (20) | [Message Body](#_generated_body)
-
-The topic name determines the topic to which the produced messages will be sent to. In the case of consumers, the topic name determines the topic will be subscribed. This component uses RocketMQ push consumer by default.
-
-## Usage
-
-### InOut Pattern
-
-InOut Pattern based on Message Key. When the producer sends the message, a messageKey will be generated and append to the message’s key.
-
-After the message sent, a consumer will listen to the topic configured by the parameter `ReplyToTopic`.
-
-When a message from `ReplyToTpic` contains the key, it means that the reply received and continue routing.
-
-If `requestTimeoutMillis` elapsed and no reply received, an exception will be thrown.
-
-_Java-only: uses ExchangePattern.InOut enum and string concatenation for the URI_
-
-```java
-from("rocketmq:START_TOPIC?consumerGroup=c1")
-
-.to(ExchangePattern.InOut, "rocketmq:INTERMEDIATE_TOPIC" +
-        "?producerGroup=intermediaProducer" +
-        "&consumerGroup=intermediateConsumer" +
-        "&replyToTopic=REPLY_TO_TOPIC" +
-        "&replyToConsumerGroup=replyToConsumerGroup" +
-        "&requestTimeoutMillis=30000")
-
-.to("log:InOutRoute?showAll=true")
-```
-
-### Error handling
-
-The consumer acknowledges a message to RocketMQ (`CONSUME_SUCCESS`) when the exchange completes. When the exchange fails, or is marked rollback only, the consumer answers `RECONSUME_LATER`, and RocketMQ delivers the message again with an increasing delay, up to the maximum reconsume times of the consumer group (16 by default); after that the message goes to the dead letter queue of the consumer group. To acknowledge a message whose processing failed, handle the exception in the route, for example with `onException(…​).handled(true)`.
-
-## Examples
-
-Receive messages from a topic named `from_topic`, route to `to_topic`.
-
-**Java**
-
-```java
-from("rocketmq:FROM_TOPIC?namesrvAddr=localhost:9876&consumerGroup=consumer")
-    .to("rocketmq:TO_TOPIC?namesrvAddr=localhost:9876&producerGroup=producer");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="rocketmq:FROM_TOPIC?namesrvAddr=localhost:9876&amp;consumerGroup=consumer"/>
-  <to uri="rocketmq:TO_TOPIC?namesrvAddr=localhost:9876&amp;producerGroup=producer"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: rocketmq:FROM_TOPIC
-      parameters:
-        namesrvAddr: "localhost:9876"
-        consumerGroup: consumer
-      steps:
-        - to:
-            uri: rocketmq:TO_TOPIC
-            parameters:
-              namesrvAddr: "localhost:9876"
-              producerGroup: producer
-```
-
-Setting specific headers can change routing behaviour. For example, if header `CamelRocketMQOverrideTopicName` was set, the message will be sent to `ACTUAL_TARGET` instead of `ORIGIN_TARGET`.
-
-**Java**
-
-```java
-from("rocketmq:FROM?consumerGroup=consumer")
-    .setHeader("CamelRocketMQOverrideTopicName", constant("ACTUAL_TARGET"))
-    .setHeader("CamelRocketMQOverrideTag", constant("OVERRIDE_TAG"))
-    .setHeader("CamelRocketMQOverrideMessageKey", constant("OVERRIDE_MESSAGE_KEY"))
-    .to("rocketmq:ORIGIN_TARGET?producerGroup=producer")
-    .to("log:RocketRoute?showAll=true");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="rocketmq:FROM?consumerGroup=consumer"/>
-  <setHeader name="CamelRocketMQOverrideTopicName">
-    <constant>ACTUAL_TARGET</constant>
-  </setHeader>
-  <setHeader name="CamelRocketMQOverrideTag">
-    <constant>OVERRIDE_TAG</constant>
-  </setHeader>
-  <setHeader name="CamelRocketMQOverrideMessageKey">
-    <constant>OVERRIDE_MESSAGE_KEY</constant>
-  </setHeader>
-  <to uri="rocketmq:ORIGIN_TARGET?producerGroup=producer"/>
-  <to uri="log:RocketRoute?showAll=true"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: rocketmq:FROM
-      parameters:
-        consumerGroup: consumer
-      steps:
-        - setHeader:
-            name: CamelRocketMQOverrideTopicName
-            expression:
-              constant:
-                expression: ACTUAL_TARGET
-        - setHeader:
-            name: CamelRocketMQOverrideTag
-            expression:
-              constant:
-                expression: OVERRIDE_TAG
-        - setHeader:
-            name: CamelRocketMQOverrideMessageKey
-            expression:
-              constant:
-                expression: OVERRIDE_MESSAGE_KEY
-        - to:
-            uri: rocketmq:ORIGIN_TARGET
-            parameters:
-              producerGroup: producer
-        - to:
-            uri: log:RocketRoute
-            parameters:
-              showAll: true
-```
 
 ## Configuring Options
 

@@ -2,7 +2,16 @@
 
 > For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
 
-The Dynamic Router Control endpoint is a special type of endpoint in the Dynamic Router component where routing participants can subscribe or unsubscribe dynamically at runtime. By sending control messages to this endpoint, participants can specify their own routing rules and alter the dynamic rule base of the Dynamic Router component in real-time. Participants can choose between using URI query parameters, and sending a control message as the exchange message body.
+Add, change and remove the receivers of the [Dynamic Router](dynamic-router-component.md) component, while your application runs.
+
+   
+| Action | What it does | The body is then | It fails when |
+| --- | --- | --- | --- |
+| `subscribe` | Adds a receiver to a channel | The ID | The channel has this ID already |
+| `update` | Changes a receiver | The ID | The channel does not have this ID |
+| `unsubscribe` | Removes a receiver | `true` | The channel does not have this ID |
+| `list` | Shows the receivers of a channel | A text with all receivers, or `[]` | Never |
+| `statistics` | Shows how many messages each receiver got | A text with the numbers, or `[]` | Never |
 
 -   **Category**: Messaging
 -   **Use it as**: Producer only (`to`)
@@ -35,76 +44,39 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## URI format
+## Example
 
-```
-dynamic-router-control:controlAction[?options]
-```
-
-Jump to: [Endpoint Options](#_generated_endpoint) (10) | [Component Options](#_generated_component) (2) | [Message Headers](#_generated_headers) (8) | [Message Body](#_generated_body)
-
-## Supplying the subscription predicate
-
-A subscription needs a predicate that decides which exchanges the participant receives. There are three ways to supply one, and they differ in who chooses it:
-
--   `predicateBean` — the name of a `Predicate` bound in the registry. The route author decides which predicates exist, and the control message only selects one of them by name.
-    
--   `predicate` and `expressionLanguage` as control endpoint URI parameters — the route author writes the expression, and every subscription made through that endpoint uses it.
-    
--   `predicate` and `expressionLanguage` carried in the control message, in its body or its headers — the sender of the control message chooses both the expression language and the expression.
-    
-
-The third form is disabled by default. The predicate is compiled and then evaluated against every exchange on the channel, so letting the control message choose both the language and the expression means the sender of that message decides what runs inside the Camel process. Set `allowPredicateFromMessage=true` on the control endpoint to enable it, and only do so when control messages can only come from a trusted source:
-
-```java
-from("kafka:subscriptions")
-    .unmarshal().json(DynamicRouterControlMessage.class)
-    .to("dynamic-router-control:subscribe?allowPredicateFromMessage=true");
-```
-
-When `allowPredicateFromMessage` is `false`, which is the default, a control message that supplies a `predicate` or an `expressionLanguage` is rejected with an `IllegalArgumentException`. Prefer `predicateBean`, or configure the predicate on the endpoint, when control messages arrive from outside the application.
-
-Subscription parameters that the control message does not carry fall back to the values configured on the control endpoint, so a participant can send only the parameters that identify it and let the endpoint supply the rest.
-
-## Results and failures
-
-A successful `subscribe` or `update` sets the subscription ID as the message body, and a successful `unsubscribe` sets `true`. A control message that cannot be applied fails the exchange with an `IllegalArgumentException` that names the channel and the subscription ID:
-
--   `subscribe` with the ID of a subscription that already exists on the channel. To change a subscription, use `update`.
-    
--   `update` of a subscription ID that does not exist on the channel.
-    
--   `unsubscribe` of a subscription ID that does not exist on the channel, or on a channel without subscriptions.
-    
--   `subscribe` or `update` without a subscribe channel.
-    
-
-A `list` or `statistics` of a channel without subscriptions returns an empty list (`[]`).
-
-## Subscribing
-
-Subscribing can be achieved by using query parameters in the control endpoint URI, or by sending a `DynamicRouterControlMessage` to the control endpoint URI.
-
-### URI examples
-
-Example URI `RouteBuilder` Subscription
+On Friday afternoon, the orders go to a queue for Monday, and on Monday morning this stops again:
 
 **Java**
 
 ```java
-// Send a subscribe request to the dynamic router that will match every exchange
-// and route messages to the URI: "direct:myDestination"
-from("direct:subscribe")
-    .to("dynamic-router-control:subscribe?subscribeChannel=myChannel&subscriptionId=mySubId&destinationUri=direct:myDestination&priority=5&predicate=true&expressionLanguage=simple");
+from("quartz:friday?cron=0 0 16 ? * FRI")
+    .to("dynamic-router-control:subscribe?subscribeChannel=orders"
+        + "&subscriptionId=weekend&destinationUri=seda:monday"
+        + "&priority=1&predicate=true");
+
+from("quartz:monday?cron=0 0 8 ? * MON")
+    .to("dynamic-router-control:unsubscribe?subscribeChannel=orders"
+        + "&subscriptionId=weekend");
 ```
 
 **XML**
 
 ```xml
-<route>
-  <from uri="direct:subscribe"/>
-  <to uri="dynamic-router-control:subscribe?subscribeChannel=myChannel&amp;subscriptionId=mySubId&amp;destinationUri=direct:myDestination&amp;priority=5&amp;predicate=true&amp;expressionLanguage=simple"/>
-</route>
+<routes>
+  <route>
+    <from uri="quartz:friday?cron=0 0 16 ? * FRI"/>
+    <to uri="dynamic-router-control:subscribe?subscribeChannel=orders&amp;
+             subscriptionId=weekend&amp;destinationUri=seda:monday&amp;
+             priority=1&amp;predicate=true"/>
+  </route>
+  <route>
+    <from uri="quartz:monday?cron=0 0 8 ? * MON"/>
+    <to uri="dynamic-router-control:unsubscribe?subscribeChannel=orders&amp;
+             subscriptionId=weekend"/>
+  </route>
+</routes>
 ```
 
 **YAML**
@@ -112,87 +84,141 @@ from("direct:subscribe")
 ```yaml
 - route:
     from:
-      uri: direct:subscribe
+      uri: quartz:friday
+      parameters:
+        cron: 0 0 16 ? * FRI
       steps:
         - to:
             uri: dynamic-router-control:subscribe
             parameters:
-              subscribeChannel: myChannel
-              subscriptionId: mySubId
-              destinationUri: direct:myDestination
-              priority: 5
-              predicate: "true"
-              expressionLanguage: simple
+              subscribeChannel: orders
+              subscriptionId: weekend
+              destinationUri: seda:monday
+              priority: 1
+              predicate: true
+
+- route:
+    from:
+      uri: quartz:monday
+      parameters:
+        cron: 0 0 8 ? * MON
+      steps:
+        - to:
+            uri: dynamic-router-control:unsubscribe
+            parameters:
+              subscribeChannel: orders
+              subscriptionId: weekend
 ```
 
-Example Java URI `ProducerTemplate` Subscription
+When there is nothing to remove, `unsubscribe` fails, such as on the first Monday when the application did not run on Friday.
 
-```java
-CamelContext context = new DefaultCamelContext();
-context.start();
-ProducerTemplate template = context.createProducerTemplate();
-RouteBuilder.addRoutes(context, rb -> {
-    // Route for subscriber destination
-    rb.from("direct:myDestination")
-            .to("log:dynamicRouterExample?showAll=true&multiline=true");
-    // Route for subscribing
-    rb.from("direct://subscribe")
-            .toD("dynamic-router-control://subscribe" +
-                    "?subscribeChannel=${header.subscribeChannel}" +
-                    "&subscriptionId=${header.subscriptionId}" +
-                    "&destinationUri=${header.destinationUri}" +
-                    "&priority=${header.priority}" +
-                    "&predicateBean=${header.predicateBean}");
-});
-Predicate predicate = PredicateBuilder.constant(true);
-context.getRegistry().bind("predicate", predicate);
-template.sendBodyAndHeaders("direct:subscribe", "",
-        Map.of("subscribeChannel", "test",
-                "subscriptionId", "testSubscription1",
-                "destinationUri", "direct:myDestination",
-                "priority", "1",
-                "predicateBean", "predicate"));
-```
+ 
+| Option | What it is |
+| --- | --- |
+| `subscribeChannel` | The name after `dynamic-router:` in the route that sends |
+| `subscriptionId` | A name for this receiver. It must be different from the others of the channel. Without it, `subscribe` makes one, and you find it in the body |
+| `destinationUri` | Where the messages go. It can be every endpoint of this application that can receive |
+| `priority` | The router looks at the lowest number first. Required |
+| `predicate` | The condition, such as `${header.country} == 'DK'`. `true` takes everything |
+| `expressionLanguage` | The language of the condition. The default is `simple` |
+> **Note**
+> Use `to` and not `toD` when the address has a condition. `toD` takes the options from the message, and a condition from there is refused, see [Who Chooses the Condition](#_who_chooses_the_condition).
 
-Above, because the control URI is dynamic, and since a `ProducerTemplate` does not have a built-in way to send to a dynamic URI, we have to send subscription parameters from a `ProducerTemplate` in a different way. The dynamic-aware endpoint uses headers "under the hood", because the URI params are converted to headers, so we can set the headers deliberately.
+## Change or Remove
 
-### DynamicRouterControlMessage example
-
-Example Java `DynamicRouterControlMessage` Subscription
-
-```java
-DynamicRouterControlMessage controlMessage = DynamicRouterControlMessage.newBuilder()
-    .subscribeChannel("myChannel")
-    .subscriptionId("mySubId")
-    .destinationUri("direct:myDestination")
-    .priority(5)
-    .predicate("true")
-    .expressionLanguage("simple")
-    .build();
-producerTemplate.sendBody("dynamic-router-control:subscribe?allowPredicateFromMessage=true", controlMessage);
-```
-
-## Unsubscribing
-
-Like subscribing, unsubscribing can also be achieved by using query parameters in the control endpoint URI, or by sending a `DynamicRouterControlMessage` to the control endpoint URI. The difference is that unsubscribing can be achieved by using either one or two parameters.
-
-### URI examples
-
-Example URI `RouteBuilder` Unsubscribe
+`update` needs all options again, also those that stay the same. `unsubscribe` only needs the channel and the ID:
 
 **Java**
 
 ```java
-from("direct:subscribe")
-    .to("dynamic-router-control:unsubscribe?subscribeChannel=myChannel&subscriptionId=mySubId");
+from("direct:change")
+    .to("dynamic-router-control:update?subscribeChannel=orders"
+        + "&subscriptionId=denmark&destinationUri=direct:denmark"
+        + "&priority=10&predicate=${header.country} in 'DK,SE'");
+
+from("direct:remove")
+    .to("dynamic-router-control:unsubscribe?subscribeChannel=orders"
+        + "&subscriptionId=denmark");
+```
+
+**XML**
+
+```xml
+<routes>
+  <route>
+    <from uri="direct:change"/>
+    <to uri="dynamic-router-control:update?subscribeChannel=orders&amp;
+             subscriptionId=denmark&amp;destinationUri=direct:denmark&amp;
+             priority=10&amp;predicate=${header.country} in 'DK,SE'"/>
+  </route>
+  <route>
+    <from uri="direct:remove"/>
+    <to uri="dynamic-router-control:unsubscribe?subscribeChannel=orders&amp;
+             subscriptionId=denmark"/>
+  </route>
+</routes>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:change
+      steps:
+        - to:
+            uri: dynamic-router-control:update
+            parameters:
+              subscribeChannel: orders
+              subscriptionId: denmark
+              destinationUri: direct:denmark
+              priority: 10
+              predicate: "${header.country} in 'DK,SE'"
+
+- route:
+    from:
+      uri: direct:remove
+      steps:
+        - to:
+            uri: dynamic-router-control:unsubscribe
+            parameters:
+              subscribeChannel: orders
+              subscriptionId: denmark
+```
+
+## Values from the Message
+
+Each option has a header that wins over it. This adds a receiver for a country, with a condition that is a bean:
+
+**Java**
+
+```java
+from("direct:join")
+    .setHeader("CamelDynamicRouterSubscriptionId", simple("${body}"))
+    .setHeader("CamelDynamicRouterDestinationUri", simple("seda:${body}"))
+    .setHeader("CamelDynamicRouterPredicateBean", simple("${body}"))
+    .to("dynamic-router-control:subscribe?subscribeChannel=orders"
+        + "&priority=10")
+    .removeHeaders("CamelDynamicRouter*");
 ```
 
 **XML**
 
 ```xml
 <route>
-  <from uri="direct:subscribe"/>
-  <to uri="dynamic-router-control:unsubscribe?subscribeChannel=myChannel&amp;subscriptionId=mySubId"/>
+  <from uri="direct:join"/>
+  <setHeader name="CamelDynamicRouterSubscriptionId">
+    <simple>${body}</simple>
+  </setHeader>
+  <setHeader name="CamelDynamicRouterDestinationUri">
+    <simple>seda:${body}</simple>
+  </setHeader>
+  <setHeader name="CamelDynamicRouterPredicateBean">
+    <simple>${body}</simple>
+  </setHeader>
+  <to uri="dynamic-router-control:subscribe?subscribeChannel=orders&amp;
+           priority=10"/>
+  <removeHeaders pattern="CamelDynamicRouter*"/>
 </route>
 ```
 
@@ -201,46 +227,134 @@ from("direct:subscribe")
 ```yaml
 - route:
     from:
-      uri: direct:subscribe
+      uri: direct:join
       steps:
+        - setHeader:
+            name: CamelDynamicRouterSubscriptionId
+            expression:
+              simple:
+                expression: "${body}"
+        - setHeader:
+            name: CamelDynamicRouterDestinationUri
+            expression:
+              simple:
+                expression: "seda:${body}"
+        - setHeader:
+            name: CamelDynamicRouterPredicateBean
+            expression:
+              simple:
+                expression: "${body}"
         - to:
-            uri: dynamic-router-control:unsubscribe
+            uri: dynamic-router-control:subscribe
             parameters:
-              subscribeChannel: myChannel
-              subscriptionId: mySubId
+              subscribeChannel: orders
+              priority: 10
+        - removeHeaders:
+            pattern: "CamelDynamicRouter*"
 ```
 
-Example Java URI `ProducerTemplate` Unsubscribe
-
-```java
-CamelContext context = new DefaultCamelContext();
-context.start();
-ProducerTemplate template = context.createProducerTemplate();
-RouteBuilder.addRoutes(context, rb -> {
-    // Route for unsubscribing
-    rb.from("direct://unsubscribe")
-            .toD("dynamic-router-control://unsubscribe" +
-                    "?subscribeChannel=${header.subscribeChannel}" +
-                    "&subscriptionId=${header.subscriptionId}");
-});
-template.sendBodyAndHeaders("direct:unsubscribe", "",
-        Map.of("subscribeChannel", "test",
-                "subscriptionId", "testSubscription1"));
+```properties
+camel.beans.denmark = #class:org.apache.camel.model.language.SimpleExpression
+camel.beans.denmark.expression = ${header.country} == 'DK'
 ```
 
-Above, because the control URI is dynamic, we have to send it from a `ProducerTemplate` in a different way. The dynamic-aware endpoint uses headers, rather than URI params, so we set the headers deliberately.
+With the body `denmark`, this subscribes the receiver `denmark`. The last step removes the headers, so that the next control step does not use them again.
 
-### DynamicRouterControlMessage example
+## Let Other Applications Subscribe
 
-Example Java `DynamicRouterControlMessage` Unsubscribe
+Another application sends a message with its subscription, here as JSON through Kafka:
+
+```json
+{
+  "subscribeChannel": "orders",
+  "subscriptionId": "denmark",
+  "destinationUri": "kafka:orders-denmark",
+  "priority": 10,
+  "predicateBean": "denmark"
+}
+```
+
+**Java**
 
 ```java
-DynamicRouterControlMessage controlMessage = DynamicRouterControlMessage.newBuilder()
-    .subscribeChannel("myChannel")
-    .subscriptionId("mySubId")
+from("kafka:subscriptions")
+    .unmarshal().json(DynamicRouterControlMessage.class)
+    .to("dynamic-router-control:subscribe");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="kafka:subscriptions"/>
+  <unmarshal>
+    <json unmarshalType="org.apache.camel.component.dynamicrouter.control.DynamicRouterControlMessage"/>
+  </unmarshal>
+  <to uri="dynamic-router-control:subscribe"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: kafka:subscriptions
+      steps:
+        - unmarshal:
+            json:
+              unmarshalType: org.apache.camel.component.dynamicrouter.control.DynamicRouterControlMessage
+        - to:
+            uri: dynamic-router-control:subscribe
+```
+
+-   The bean `denmark` is in the application with the router, as shown above
+    
+-   `kafka:orders-denmark` is an address that both applications can reach. Limit what others can choose with [`allowedSchemes`](dynamic-router-component.md#_receivers_in_other_applications)
+    
+-   To remove a receiver, send the channel and the ID to `dynamic-router-control:unsubscribe` in the same way
+    
+
+In Java code, a builder makes this message:
+
+_Java-only: a subscription from code_
+
+```java
+var message = DynamicRouterControlMessage.newBuilder()
+    .subscribeChannel("orders")
+    .subscriptionId("denmark")
+    .destinationUri("direct:denmark")
+    .priority(10)
+    .predicateBean("denmark")
     .build();
-producerTemplate.sendBody("dynamic-router-control:unsubscribe", controlMessage);
+producerTemplate.sendBody("dynamic-router-control:subscribe", message);
 ```
+
+## Who Chooses the Condition
+
+  
+| The condition is | Who chooses it | How |
+| --- | --- | --- |
+| A bean: `predicateBean` | You write the conditions, and the message picks one by its name | Always possible |
+| `predicate` in the address | You. It is the same for all who subscribe with this address | Always possible |
+| `predicate` in the message | The one who sends the message, also the language | Only with `allowPredicateFromMessage=true` |
+> **Warning**
+> With `allowPredicateFromMessage=true`, the sender of a subscription decides what code runs in your application, for each message of the channel. Only use it when nobody else can send to this address. Without it, such a message fails with an `IllegalArgumentException`.
+
+## When It Does Not Work
+
+ 
+| What you see | What to do |
+| --- | --- |
+| `A subscription with ID …​ already exists` | Use `update`, or another ID |
+| `No subscription with ID …​ exists on channel` | Check the ID and the channel with `list` |
+| `The subscribe channel is required` | Set `subscribeChannel`, or its header |
+| `…​ cannot be taken from a control message` | See [Who Chooses the Condition](#_who_chooses_the_condition) |
+| No error, but the receiver gets nothing | Another receiver with a lower `priority` number takes the message. Use `recipientMode=allMatch`, or change the numbers |
+
+## The exact rules
+
+The rest of the page is for looking up.
 
 ## The Dynamic Rule Base
 
@@ -259,109 +373,27 @@ Predicate msgType = header("messageType").isEqualTo("payment");
 
 ## JMX Control and Monitoring Operations
 
-The Dynamic Router Control component supports some JMX operations that allow you to control and monitor the component. It is beyond the scope of this document to go into detail about JMX, so this is a list of the operations that are supported. For more information about JMX, see the [JMX](../../manual/jmx.md) documentation.
+The control service is an MBean, so you can do the same with a [JMX](../../manual/jmx.md) tool:
 
-Subscribing with a predicate expression
+  
+| Operation | What it does | Parameters, in this order |
+| --- | --- | --- |
+| `subscribeWithPredicateExpression` | Adds or changes a receiver, with a condition as text | Channel, ID, destination URI, priority, condition, language, update |
+| `subscribeWithPredicateBean` | The same, with the name of a bean | Channel, ID, destination URI, priority, name of the bean, update |
+| `subscribeWithPredicateInstance` | The same, with a `Predicate` object | Channel, ID, destination URI, priority, object, update |
+| `removeSubscription` | Removes a receiver | Channel, ID |
+| Attribute `SubscriptionsMap` | Shows the receivers of all channels | None |
+| Attribute `SubscriptionsStatisticsMap` | Shows how many messages each receiver got | None |
 
-```java
-String subscribeWithPredicateExpression(
-        String subscribeChannel, String subscriptionId, String destinationUri, int priority,
-        String predicate, String expressionLanguage, boolean update)
+`update` is `false` to add a receiver, and `true` to change one. The same errors as above come as an `IllegalArgumentException`.
+
+## URI format
+
+```
+dynamic-router-control:controlAction[?options]
 ```
 
-This operation provides the ability to subscribe to a channel with a predicate expression. The parameters, in order, are as follows:
-
--   channel name
-    
--   subscription ID
-    
--   destination URI
-    
--   priority
-    
--   predicate expression
-    
--   expression language
-    
--   update the subscription (true), or add a new one (false)
-    
-
-Subscribing with a predicate bean
-
-```java
-String subscribeWithPredicateBean(
-        String subscribeChannel, String subscriptionId, String destinationUri, int priority,
-        String predicateBean, boolean update)
-```
-
-This operation provides the ability to subscribe to a channel with the name of a Predicate that has been bound in the registry. The parameters, in order, are as follows:
-
--   channel name
-    
--   subscription ID
-    
--   destination URI
-    
--   priority
-    
--   predicate bean name
-    
--   update the subscription (true), or add a new one (false)
-    
-
-Subscribing with a predicate instance
-
-```java
-String subscribeWithPredicateInstance(
-        String subscribeChannel, String subscriptionId, String destinationUri, int priority,
-        Object predicate, boolean update)
-```
-
-This operation provides the ability to subscribe to a channel with an instance of a Predicate. The parameters, in order, are as follows:
-
--   channel name
-    
--   subscription ID
-    
--   destination URI
-    
--   priority
-    
--   predicate instance
-    
--   update the subscription (true), or add a new one (false)
-    
-
-Unsubscribing
-
-```java
-boolean removeSubscription(String subscribeChannel, String subscriptionId)
-```
-
-This operation provides the ability to unsubscribe from a channel. The parameters, in order, are as follows:
-
--   channel name
-    
--   subscription ID
-    
-
-The subscribe operations fail with an `IllegalArgumentException` when a subscription with the same ID already exists on the channel (use `update=true` to change it), or when `update` is `true` and no subscription with the ID exists. `removeSubscription` fails with an `IllegalArgumentException` when no subscription with the ID exists on the channel.
-
-Getting the subscriptions map
-
-```java
-Map<String, ConcurrentSkipListSet<PrioritizedFilter>> getSubscriptionsMap()
-```
-
-This operation provides the ability to get the subscriptions map. The map is keyed by channel name, and the values are a set of prioritized filters.
-
-Getting the subscriptions statistics map
-
-```java
-Map<String, List<PrioritizedFilterStatistics>> getSubscriptionsStatisticsMap()
-```
-
-This operation provides the ability to get the subscriptions statistics map. The map is keyed by channel name, and the values are a list of prioritized filter statistics, including the number of messages that have matched the filter, and had the exchange sent to the destination URI.
+Jump to: [Endpoint Options](#_generated_endpoint) (10) | [Component Options](#_generated_component) (2) | [Message Headers](#_generated_headers) (8) | [Message Body](#_generated_body)
 
 ## Configuring Options
 

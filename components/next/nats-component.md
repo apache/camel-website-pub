@@ -2,7 +2,7 @@
 
 > For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
 
-[NATS](http://nats.io/) is a fast and reliable messaging platform.
+Send and receive messages with [NATS](https://nats.io/), a small and fast message broker. It can also keep messages, with its part JetStream.
 
 -   **Category**: Messaging
 -   **Use it as**: Consumer (`from`) and producer (`to`)
@@ -45,43 +45,37 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## URI format
+## Example
 
-```
-nats:topic[?options]
-```
-
-Jump to: [Endpoint Options](#_generated_endpoint) (45) | [Component Options](#_generated_component) (45) | [Message Headers](#_generated_headers) (9) | [Message Body](#_generated_body)
-
-Where **topic** is the topic name
-
-## Usage
-
-### Configuring servers
-
-You configure the NATS servers on either the component or the endpoint.
-
-Set them once on the component, in `application.properties`. Several servers are separated by comma:
-
-```properties
-camel.component.nats.servers = nats1.example.com:4222,nats2.example.com:4222
-```
-
-Or you can specify the servers in the endpoint URI
+One route sends orders, the other one works on them. When you start more copies of the second route, they share the work:
 
 **Java**
 
 ```java
-from("direct:send").to("nats:test?servers=localhost:4222");
+from("timer:shop?period=1000")
+    .setBody(simple("Order ${exchangeId}"))
+    .to("nats:orders");
+
+from("nats:orders?queueName=stock")
+    .log("${body}");
 ```
 
 **XML**
 
 ```xml
-<route>
-  <from uri="direct:send"/>
-  <to uri="nats:test?servers=localhost:4222"/>
-</route>
+<routes>
+  <route>
+    <from uri="timer:shop?period=1000"/>
+    <setBody>
+      <simple>Order ${exchangeId}</simple>
+    </setBody>
+    <to uri="nats:orders"/>
+  </route>
+  <route>
+    <from uri="nats:orders?queueName=stock"/>
+    <log message="${body}"/>
+  </route>
+</routes>
 ```
 
 **YAML**
@@ -89,17 +83,263 @@ from("direct:send").to("nats:test?servers=localhost:4222");
 ```yaml
 - route:
     from:
-      uri: direct:send
+      uri: timer:shop
+      parameters:
+        period: 1000
       steps:
+        - setBody:
+            expression:
+              simple:
+                expression: "Order ${exchangeId}"
         - to:
-            uri: nats:test
-            parameters:
-              servers: localhost:4222
+            uri: nats:orders
+
+- route:
+    from:
+      uri: nats:orders
+      parameters:
+        queueName: stock
+      steps:
+        - log:
+            message: "${body}"
 ```
 
-The endpoint configuration will override any server configuration on the component level.
+```properties
+camel.component.nats.servers = localhost:4222
+```
 
-### Configuring username and password or token
+```bash
+camel infra run nats
+```
+
+-   `orders` is the subject, which is what NATS calls a topic
+    
+-   All consumers with the same `queueName` share the messages: each message goes to one of them. Without `queueName`, every consumer gets every message
+    
+-   NATS does not keep the messages of this example. When nobody listens, they are gone. See [Lose No Message](#_lose_no_message) for the other way
+    
+
+## Many Subjects
+
+A subject can have several parts, with a dot between them. A consumer can listen to many of them:
+
+ 
+| Subject | You get |
+| --- | --- |
+| `orders.eu` | This one |
+| `orders.*` | `orders.eu` and `orders.us`, but not `orders.us.ny` |
+| `orders.>` | Everything that begins with `orders.` |
+
+**Java**
+
+```java
+from("nats:orders.*")
+    .log("${header.CamelNatsSubject}: ${body}");
+
+from("direct:send")
+    .toD("nats:orders.${header.country}");
+```
+
+**XML**
+
+```xml
+<routes>
+  <route>
+    <from uri="nats:orders.*"/>
+    <log message="${header.CamelNatsSubject}: ${body}"/>
+  </route>
+  <route>
+    <from uri="direct:send"/>
+    <toD uri="nats:orders.${header.country}"/>
+  </route>
+</routes>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: nats:orders.*
+      steps:
+        - log:
+            message: "${header.CamelNatsSubject}: ${body}"
+
+- route:
+    from:
+      uri: direct:send
+      steps:
+        - toD:
+            uri: nats:orders.${header.country}
+```
+
+## Lose No Message
+
+JetStream is a part of the NATS server that keeps messages. This consumer also gets the orders that came while it was stopped, and a failed order comes again:
+
+**Java**
+
+```java
+from("nats:shop.orders?jetstreamEnabled=true&jetstreamName=SHOP"
+    + "&durableName=stock&maxDeliver=5")
+    .to("file:orders");
+
+from("timer:shop?period=1000")
+    .setBody(simple("Order ${exchangeId}"))
+    .to("nats:shop.orders?jetstreamEnabled=true");
+```
+
+**XML**
+
+```xml
+<routes>
+  <route>
+    <from uri="nats:shop.orders?jetstreamEnabled=true&amp;jetstreamName=SHOP&amp;
+               durableName=stock&amp;maxDeliver=5"/>
+    <to uri="file:orders"/>
+  </route>
+  <route>
+    <from uri="timer:shop?period=1000"/>
+    <setBody>
+      <simple>Order ${exchangeId}</simple>
+    </setBody>
+    <to uri="nats:shop.orders?jetstreamEnabled=true"/>
+  </route>
+</routes>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: nats:shop.orders
+      parameters:
+        jetstreamEnabled: true
+        jetstreamName: SHOP
+        durableName: stock
+        maxDeliver: 5
+      steps:
+        - to:
+            uri: file:orders
+
+- route:
+    from:
+      uri: timer:shop
+      parameters:
+        period: 1000
+      steps:
+        - setBody:
+            expression:
+              simple:
+                expression: "Order ${exchangeId}"
+        - to:
+            uri: nats:shop.orders
+            parameters:
+              jetstreamEnabled: true
+```
+
+-   `jetstreamName` is the stream, the place where the messages are kept. Camel makes it when it is not there
+    
+-   `durableName` is the name by which the server remembers how far you are. Camel adds `-durable` to it, so look for `stock-durable` in the tools of NATS
+    
+-   When the route fails, the message comes again after `nackWait` (5 seconds). With `maxDeliver`, this ends after 5 times. Without it, it never ends
+    
+-   The header `CamelNatsDeliveryCounter` says how often the message has come
+    
+-   The producer waits until the server has stored the message
+    
+-   The server also remembers the settings of the consumer. When you change one of them later, such as `maxDeliver`, the route gets no messages, and writes the WARN `Existing consumer cannot be modified`. Delete the old one first, with `nats consumer rm SHOP stock-durable`
+    
+
+The server must have JetStream turned on, with `nats-server -js`. The one of `camel infra run nats` has it. Without JetStream, both routes still work, but nothing is kept, and only the consumer writes a WARN.
+
+  
+|  | NATS without JetStream | JetStream |
+| --- | --- | --- |
+| Messages are kept | No | Yes, in a stream |
+| Nobody listens | The message is gone | It waits |
+| The route fails | The message is gone | It comes again |
+| Request and reply | Yes | No |
+
+## Ask and Wait for the Answer
+
+One route asks for a price, and another one answers, also on another machine:
+
+**Java**
+
+```java
+from("platform-http:/prices/{product}")
+    .setBody(simple("${header.product}"))
+    .to("nats:prices?exchangePattern=InOut&requestTimeout=2000");
+
+from("nats:prices?exchangePattern=InOut&queueName=prices")
+    .setBody(simple("${body} costs 5 euro"));
+```
+
+**XML**
+
+```xml
+<routes>
+  <route>
+    <from uri="platform-http:/prices/{product}"/>
+    <setBody>
+      <simple>${header.product}</simple>
+    </setBody>
+    <to uri="nats:prices?exchangePattern=InOut&amp;requestTimeout=2000"/>
+  </route>
+  <route>
+    <from uri="nats:prices?exchangePattern=InOut&amp;queueName=prices"/>
+    <setBody>
+      <simple>${body} costs 5 euro</simple>
+    </setBody>
+  </route>
+</routes>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: platform-http:/prices/{product}
+      steps:
+        - setBody:
+            expression:
+              simple:
+                expression: "${header.product}"
+        - to:
+            uri: nats:prices
+            parameters:
+              exchangePattern: InOut
+              requestTimeout: 2000
+
+- route:
+    from:
+      uri: nats:prices
+      parameters:
+        exchangePattern: InOut
+        queueName: prices
+      steps:
+        - setBody:
+            expression:
+              simple:
+                expression: "${body} costs 5 euro"
+```
+
+ 
+| What you see | What it means |
+| --- | --- |
+| `CancellationException`, at once | Nobody listens to this subject |
+| `ExchangeTimedOutException`, after `requestTimeout` | Somebody listens, but sent no answer, for example because the route failed |
+
+## Connect and Log In
+
+Set the servers once, in `application.properties`. All endpoints use them, and the option `servers` of an endpoint wins:
+
+```properties
+camel.component.nats.servers = nats1.example.com:4222,nats2.example.com:4222
+```
 
 The login is a part of the address of each server:
 
@@ -122,11 +362,38 @@ camel.component.nats.credentialsFilePath = file:/etc/nats/orders.creds
 
 With a wrong login, the route does not start: `AuthenticationException: Authentication error connecting to NATS server: Authorization Violation`.
 
-### Request/Reply support
+### TLS
 
-The producer supports request/reply: when the exchange pattern is InOut, it waits for the reply message, up to `requestTimeout`, and the payload of the reply becomes the message body, as a byte array. When no reply arrives within `requestTimeout`, the exchange fails with an `ExchangeTimedOutException`.
+Turn TLS on with `secure`:
 
-The consumer sends back the message body as the reply message, when routing the message is complete, if the message has a reply subject and the consumer has `exchangePattern=InOut`. The body must convert to a byte array: text, bytes, a stream or a file. A body that does not, such as a Map, sends no reply.
+```properties
+camel.component.nats.servers = orders:{{env:NATS_PASSWORD}}@nats1.example.com:4222
+camel.component.nats.secure = true
+```
+
+When the certificate of the server comes from a private authority, give Camel a trust store that has the certificate of this authority:
+
+```properties
+camel.component.nats.sslContextParameters = #bean:tls
+
+camel.beans.tls = #class:org.apache.camel.support.jsse.SSLContextParameters
+camel.beans.tls.trustManagers = #class:org.apache.camel.support.jsse.TrustManagersParameters
+camel.beans.tls.trustManagers.keyStore = #class:org.apache.camel.support.jsse.KeyStoreParameters
+camel.beans.tls.trustManagers.keyStore.resource = file:/etc/shop/ca.p12
+camel.beans.tls.trustManagers.keyStore.password = {{env:TRUST_STORE_PASSWORD}}
+```
+
+## The exact rules
+
+The rest of the page is for looking up.
+
+## The Body of a Message
+
+The consumer gives you a `byte[]`. The producer sends text, bytes, a stream or a file as it is, and the headers too. It sends the text of any other object, such as `{apples=2}` for a `Map`, so make JSON first, with `marshal().json()`. A message without a body fails.
+
+## Request and Reply
+
+The producer supports request/reply: when the exchange pattern is InOut, it waits for the reply message, up to `requestTimeout`, and the payload of the reply becomes the message body, as a byte array. When no reply arrives within `requestTimeout`, the exchange fails with an `ExchangeTimedOutException`. When nobody listens to the subject, it fails at once with a `CancellationException`.
 
 A consumer replies when its `exchangePattern` is `InOut`, the message has a reply subject, `replyToDisabled` is `false`, and the exchange did not fail (NATS has no error reply, so a failed exchange is not answered and the requester times out). The body the route ends with is converted to a byte array and published to the reply subject:
 
@@ -137,132 +404,7 @@ A consumer replies when its `exchangePattern` is `InOut`, the message has a repl
 
 Replies are for core NATS only. The reply subject of a JetStream message is its ack subject, so a consumer with `jetstreamEnabled=true` never replies to a JetStream message, even when `exchangePattern` is `InOut`. The consumer logs a WARN when it starts with this combination.
 
-## Examples
-
-### Producer example
-
-**Java**
-
-```java
-from("direct:send")
-  .to("nats:mytopic");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:send"/>
-  <to uri="nats:mytopic"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:send
-      steps:
-        - to:
-            uri: nats:mytopic
-```
-
-In case of using authorization, you can directly specify your credentials in the server URL
-
-**Java**
-
-```java
-from("direct:send")
-  .to("nats:mytopic?servers=username:password@localhost:4222");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:send"/>
-  <to uri="nats:mytopic?servers=username:password@localhost:4222"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:send
-      steps:
-        - to:
-            uri: nats:mytopic
-            parameters:
-              servers: "username:password@localhost:4222"
-```
-
-or your token
-
-**Java**
-
-```java
-from("direct:send")
-  .to("nats:mytopic?servers=token@localhost:4222");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:send"/>
-  <to uri="nats:mytopic?servers=token@localhost:4222"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:send
-      steps:
-        - to:
-            uri: nats:mytopic
-            parameters:
-              servers: "token@localhost:4222"
-```
-
-### Consumer example
-
-**Java**
-
-```java
-from("nats:mytopic?maxMessages=5&queueName=myqueue")
-  .to("mock:result");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="nats:mytopic?maxMessages=5&amp;queueName=myqueue"/>
-  <to uri="mock:result"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: nats:mytopic
-      parameters:
-        maxMessages: 5
-        queueName: myqueue
-      steps:
-        - to:
-            uri: mock:result
-```
-
-### JetStream producer
+## JetStream producer
 
 With `jetstreamEnabled=true`, the producer publishes each message to JetStream and waits until the stream that takes in the subject has stored it. Sending fails with `503 No Responders Available For Request` when no stream takes in the subject. On a server without JetStream, the message is published as plain NATS.
 
@@ -270,7 +412,7 @@ When `jetstreamName` is set, the producer checks at startup that this stream exi
 
 `requestTimeout` is how long the producer waits for the acknowledgement. With `jetstreamAsync=true` (the default), the NATS client also gives up on the acknowledgement after `requestCleanupInterval` (5 seconds by default) to twice that, so set both to wait longer.
 
-### Manual Acknowledgment (JetStream)
+## Manual Acknowledgment (JetStream)
 
 When consuming from JetStream, by default messages are automatically acknowledged after successful route processing, or negatively acknowledged (redelivered) on failure.
 
@@ -290,7 +432,7 @@ from("nats:mytopic?jetstreamEnabled=true&jetstreamName=mystream&durableName=myco
 
 If the route completes without calling any NatsManualAck method, the message remains unacknowledged and NATS will redeliver it after `ackWait` expires (default 30 seconds).
 
-### JetStream push consumer whose consumer was deleted
+## JetStream push consumer whose consumer was deleted
 
 With `jetstreamEnabled=true` and `pullSubscription=false`, the server deletes an ephemeral JetStream consumer (no `durableName`, and no durable name in the `consumerConfiguration`) after about 5 seconds without a subscriber, for example while the client is disconnected, and loses it on a restart. After every reconnect the Camel consumer asks the server for its consumer, and subscribes again when its ephemeral consumer is gone:
 
@@ -306,6 +448,14 @@ With `jetstreamEnabled=true` and `pullSubscription=false`, the server deletes an
 A durable consumer is not created again: when it is gone (deleted by an administrator, or after its `inactiveThreshold`), the Camel consumer logs a WARN and keeps its subscription, and messages arrive again when the durable is created again with the same deliver subject.
 
 The consumer is checked only after a reconnect. A consumer that is deleted while the connection stays up (for example with `nats consumer rm`) is not detected, and the route receives nothing more until it is restarted.
+
+## URI format
+
+```
+nats:subject[?options]
+```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (45) | [Component Options](#_generated_component) (45) | [Message Headers](#_generated_headers) (9) | [Message Body](#_generated_body)
 
 ## Configuring Options
 

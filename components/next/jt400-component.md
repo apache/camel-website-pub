@@ -2,7 +2,15 @@
 
 > For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
 
-The JT400 component allows you to exchange messages with an IBM i system using data queues, message queues, or program call. IBM i is the replacement for AS/400 and iSeries servers.
+Work with an IBM i system (formerly AS/400 and iSeries): read and write its data queues and message queues, and call its programs.
+
+   
+| Object | Ends with | from does | to does |
+| --- | --- | --- | --- |
+| Data queue | `.DTAQ` | Reads the entries | Writes an entry |
+| Message queue | `.MSGQ` | Reads the new messages | Sends a message, or answers one |
+| Program | `.PGM` | \- | Calls it |
+| Service program | `.SRVPGM` | \- | Calls one of its procedures |
 
 -   **Category**: Messaging
 -   **Use it as**: Consumer (`from`) and producer (`to`)
@@ -48,74 +56,84 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## URI format
-
-To send or receive data from a data queue
-
-```
-jt400://system/QSYS.LIB/library.LIB/queue.DTAQ?userID=user&password=RAW(secret)[&options]
-```
-
-To send or receive messages from a message queue
-
-```
-jt400://system/QSYS.LIB/library.LIB/queue.MSGQ?userID=user&password=RAW(secret)[&options]
-```
-
-To call a program
-
-```
-jt400://system/QSYS.LIB/library.LIB/program.PGM?userID=user&password=RAW(secret)[&options]
-```
-
-To call a service program
-
-```
-jt400://system/QSYS.LIB/library.LIB/program.SRVPGM?userID=user&password=RAW(secret)[&options]
-```
-
-The suffix of the object path (`.DTAQ`, `.MSGQ`, `.PGM` or `.SRVPGM`) selects what the endpoint works with.
-
-The user profile and its password are set with the `userID` and `password` options. Wrap the password in `RAW()` when it has characters such as `&` or `+`, so it is used as is:
-
-```
-jt400://mysystem/QSYS.LIB/MYLIB.LIB/MYQ.DTAQ?userID=bob&password=RAW(secret)
-```
-
-Jump to: [Endpoint Options](#_generated_endpoint) (39) | [Component Options](#_generated_component) (6) | [Message Headers](#_generated_headers) (9) | [Message Body](#_generated_body)
-
-They can also be given in the user info before the system name, as in `jt400://bob:secret@mysystem/QSYS.LIB/MYLIB.LIB/MYQ.DTAQ`, or mixed, as in `jt400://bob@mysystem/QSYS.LIB/MYLIB.LIB/MYQ.DTAQ?password=RAW(secret)`. The endpoint fails to start when the user profile or the password is missing, or when the user info and the option give different values for it.
-
-## Usage
-
-When configured as a data queue consumer endpoint, the endpoint will poll a data queue on an IBM i system. For every entry on the data queue, a new `Exchange` is sent with the entry’s data in the _In_ message’s body, formatted either as a `String` or a `byte[]`, depending on the format.
-
-For a data queue provider endpoint, the _In_ message body contents will be put on the data queue as either raw bytes or text.
-
-When configured as a message queue consumer endpoint, the endpoint will poll a message queue on an IBM i system. For every entry on the queue, a new `Exchange` is sent with the entry’s data in the _In_ message’s body. The data is always formatted as a `String`. Note that only new messages will be processed. That is, this endpoint will not process any existing messages on the queue that have already been handled by another program.
-
-For a message queue provider endpoint, the _In_ message body contents are presumed to be text and sent to the queue as an informational message. Inquiry messages or messages requiring a message ID are not supported.
-
-### Connection pool
-
-You can explicitly configure a connection pool on the Jt400Component, or as an uri option on the endpoint.
-
-### Program call
-
-This endpoint expects the input to be an `Object[]` (a `List` is converted to an array), whose object types are `int`, `long`, `CharSequence` (such as `String`), or `byte[]`. All other data types in the input array will be converted to `String`. For character inputs, CCSID handling is performed through the native jt400 library mechanisms. A parameter can be _omitted_ by passing null as the value in its position (the program has to support it). The `outputFieldsIdx` option lists the output parameters (in any order); when it is not set, all parameters are input-only. The `fieldsLength` option gives the length of each parameter. A length is needed for output parameters and for text and `byte[]` input parameters, but not for `int` and `long` inputs. After the program execution, the endpoint returns an `Object[]` in the message body. Depending on _format_, the returned array will be populated with `byte[]` or `String` objects representing the values as they were returned by the program. Input-only parameters will contain the same data as the beginning of the invocation. A program call endpoint can only be used as a producer.
-
-For a service program (`.SRVPGM`), the input and output parameters and the output-only parameters are passed by reference. An input-only parameter is passed by value when it is at most 4 bytes long (such as an `int`), and by reference otherwise (such as a `long`, or a text or `byte[]` value longer than 4 bytes). When a service program call has more than 7 parameters, all of them are passed by reference, as JTOpen requires that for such a call; an input-only parameter of at most 4 bytes is then passed by reference too.
-
 ## Example
 
-In the snippet below, the data for an exchange sent to the `direct:george` endpoint will be put in the data queue `PENNYLANE` in library `BEATLES` on a system named `LIVERPOOL`.  
-Another user connects to the same data queue to receive the information from the data queue and forward it to the `mock:ringo` endpoint.
+Each order from the data queue `ORDERS` in the library `SHOP` goes to a bean, and its answer to the data queue `DONE`:
 
 **Java**
 
 ```java
-from("direct:george").to("jt400://GEORGE:EGROEG@LIVERPOOL/QSYS.LIB/BEATLES.LIB/PENNYLANE.DTAQ");
-from("jt400://RINGO:OGNIR@LIVERPOOL/QSYS.LIB/BEATLES.LIB/PENNYLANE.DTAQ").to("mock:ringo");
+from("jt400://{{ibmi.host}}/QSYS.LIB/SHOP.LIB/ORDERS.DTAQ"
+    + "?userID={{ibmi.user}}&password=RAW({{ibmi.password}})")
+    .to("bean:orderService")
+    .to("jt400://{{ibmi.host}}/QSYS.LIB/SHOP.LIB/DONE.DTAQ"
+        + "?userID={{ibmi.user}}&password=RAW({{ibmi.password}})");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="jt400://{{ibmi.host}}/QSYS.LIB/SHOP.LIB/ORDERS.DTAQ?userID={{ibmi.user}}&amp;
+             password=RAW({{ibmi.password}})"/>
+  <to uri="bean:orderService"/>
+  <to uri="jt400://{{ibmi.host}}/QSYS.LIB/SHOP.LIB/DONE.DTAQ?userID={{ibmi.user}}&amp;
+           password=RAW({{ibmi.password}})"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: jt400://{{ibmi.host}}/QSYS.LIB/SHOP.LIB/ORDERS.DTAQ
+      parameters:
+        userID: "{{ibmi.user}}"
+        password: RAW({{ibmi.password}})
+      steps:
+        - to:
+            uri: bean:orderService
+        - to:
+            uri: jt400://{{ibmi.host}}/QSYS.LIB/SHOP.LIB/DONE.DTAQ
+            parameters:
+              userID: "{{ibmi.user}}"
+              password: RAW({{ibmi.password}})
+```
+
+```properties
+ibmi.host = ibmi.example.com
+ibmi.user = {{env:IBMI_USER}}
+ibmi.password = {{env:IBMI_PASSWORD}}
+```
+
+-   The address is the path of the object: all begin with `QSYS.LIB`, and each library ends with `.LIB`
+    
+-   `RAW()` keeps signs such as `&` or `+` in the password as they are
+    
+-   The entries are text. For bytes, set `format=binary`
+    
+-   The user needs the rights for the object on the IBM i system
+    
+-   `secured=true` turns TLS on. Without it, everything goes over the network in clear text
+    
+
+## Data Queues with a Key
+
+In such a queue, each entry has a key. The first route writes an order with the number of the customer as the key. The second one only reads the orders of the customer 4711:
+
+**Java**
+
+```java
+from("direct:order")
+    .setHeader("CamelJt400Key", simple("${header.customer}"))
+    .to("jt400://{{ibmi.host}}/QSYS.LIB/SHOP.LIB/KEYED.DTAQ?keyed=true"
+        + "&userID={{ibmi.user}}&password=RAW({{ibmi.password}})");
+
+from("jt400://{{ibmi.host}}/QSYS.LIB/SHOP.LIB/KEYED.DTAQ?keyed=true"
+    + "&searchKey=4711&userID={{ibmi.user}}"
+    + "&password=RAW({{ibmi.password}})")
+    .to("bean:orderService");
 ```
 
 **XML**
@@ -123,12 +141,18 @@ from("jt400://RINGO:OGNIR@LIVERPOOL/QSYS.LIB/BEATLES.LIB/PENNYLANE.DTAQ").to("mo
 ```xml
 <routes>
   <route>
-    <from uri="direct:george"/>
-    <to uri="jt400://GEORGE:EGROEG@LIVERPOOL/QSYS.LIB/BEATLES.LIB/PENNYLANE.DTAQ"/>
+    <from uri="direct:order"/>
+    <setHeader name="CamelJt400Key">
+      <simple>${header.customer}</simple>
+    </setHeader>
+    <to uri="jt400://{{ibmi.host}}/QSYS.LIB/SHOP.LIB/KEYED.DTAQ?keyed=true&amp;
+             userID={{ibmi.user}}&amp;password=RAW({{ibmi.password}})"/>
   </route>
   <route>
-    <from uri="jt400://RINGO:OGNIR@LIVERPOOL/QSYS.LIB/BEATLES.LIB/PENNYLANE.DTAQ"/>
-    <to uri="mock:ringo"/>
+    <from uri="jt400://{{ibmi.host}}/QSYS.LIB/SHOP.LIB/KEYED.DTAQ?keyed=true&amp;
+               searchKey=4711&amp;userID={{ibmi.user}}&amp;
+               password=RAW({{ibmi.password}})"/>
+    <to uri="bean:orderService"/>
   </route>
 </routes>
 ```
@@ -138,155 +162,127 @@ from("jt400://RINGO:OGNIR@LIVERPOOL/QSYS.LIB/BEATLES.LIB/PENNYLANE.DTAQ").to("mo
 ```yaml
 - route:
     from:
-      uri: direct:george
+      uri: direct:order
       steps:
+        - setHeader:
+            name: CamelJt400Key
+            expression:
+              simple:
+                expression: "${header.customer}"
         - to:
-            uri: jt400://GEORGE:EGROEG@LIVERPOOL/QSYS.LIB/BEATLES.LIB/PENNYLANE.DTAQ
-
-- route:
-    from:
-      uri: jt400://RINGO:OGNIR@LIVERPOOL/QSYS.LIB/BEATLES.LIB/PENNYLANE.DTAQ
-      steps:
-        - to:
-            uri: mock:ringo
-```
-
-### Program call examples
-
-In the snippet below, the data Exchange sent to the direct:work endpoint will contain three strings that will be used as the arguments for the program “compute” in the library “assets”. This program will write the output values in the second and third parameters. All the parameters will be sent to the direct:play endpoint.
-
-**Java**
-
-```java
-from("direct:work").to("jt400://GRUPO:ATWORK@server/QSYS.LIB/assets.LIB/compute.PGM?fieldsLength=10,10,512&outputFieldsIdx=1,2").to("direct:play");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:work"/>
-  <to uri="jt400://GRUPO:ATWORK@server/QSYS.LIB/assets.LIB/compute.PGM?fieldsLength=10,10,512&amp;outputFieldsIdx=1,2"/>
-  <to uri="direct:play"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:work
-      steps:
-        - to:
-            uri: jt400://GRUPO:ATWORK@server/QSYS.LIB/assets.LIB/compute.PGM
-            parameters:
-              fieldsLength: "10,10,512"
-              outputFieldsIdx: "1,2"
-        - to:
-            uri: direct:play
-```
-
-In this example, the camel route will call the QUSRTVUS API to retrieve 16 bytes from the user space “MYUSRSPACE” in the “MYLIB” library.
-
-_Java-only: uses lambda Processor to set program call parameters_
-
-```java
-from("timer://foo?period=60000")
-    .process( exchange -> {
-        String usrSpc = "MYUSRSPACEMYLIB     ";
-        Object[] parms = new Object[] {
-            usrSpc, // Qualified user space name
-            1,      // starting position
-            16,     // length of data
-            "" // output
-        };
-        exchange.getIn().setBody(parms);
-    })
-    .to("jt400://*CURRENT:*CURRENT@localhost/qsys.lib/QUSRTVUS.PGM?fieldsLength=20,4,4,16&outputFieldsIdx=3")
-    .setBody(simple("${body[3]}"))
-    .to("direct:foo");
-```
-
-### Writing to keyed data queues
-
-**Java**
-
-```java
-from("jms:queue:input")
-    .to("jt400://username:password@system/lib.lib/MSGINDQ.DTAQ?keyed=true");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="jms:queue:input"/>
-    <to uri="jt400://username:password@system/lib.lib/MSGINDQ.DTAQ?keyed=true"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: jms:queue:input
-      steps:
-        - to:
-            uri: jt400://username:password@system/lib.lib/MSGINDQ.DTAQ
+            uri: jt400://{{ibmi.host}}/QSYS.LIB/SHOP.LIB/KEYED.DTAQ
             parameters:
               keyed: true
-```
+              userID: "{{ibmi.user}}"
+              password: RAW({{ibmi.password}})
 
-### Reading from keyed data queues
-
-**Java**
-
-```java
-from("jt400://username:password@system/lib.lib/MSGOUTDQ.DTAQ?keyed=true&searchKey=MYKEY&searchType=GE")
-    .to("jms:queue:output");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="jt400://username:password@system/lib.lib/MSGOUTDQ.DTAQ?keyed=true&amp;searchKey=MYKEY&amp;searchType=GE"/>
-    <to uri="jms:queue:output"/>
-</route>
-```
-
-**YAML**
-
-```yaml
 - route:
     from:
-      uri: jt400://username:password@system/lib.lib/MSGOUTDQ.DTAQ
+      uri: jt400://{{ibmi.host}}/QSYS.LIB/SHOP.LIB/KEYED.DTAQ
       parameters:
         keyed: true
-        searchKey: MYKEY
-        searchType: GE
+        searchKey: 4711
+        userID: "{{ibmi.user}}"
+        password: RAW({{ibmi.password}})
       steps:
         - to:
-            uri: jms:queue:output
+            uri: bean:orderService
 ```
 
-### Writing to message queues
+With `searchType=GE`, it reads all keys from this one on. There are also `GT`, `LE`, `LT` and `NE`.
+
+## Message Queues
 
 **Java**
 
 ```java
-from("jms:queue:input")
-    .to("jt400://username:password@system/lib.lib/MSGINQ.MSGQ");
+from("jt400://{{ibmi.host}}/QSYS.LIB/SHOP.LIB/ALERTS.MSGQ"
+    + "?userID={{ibmi.user}}&password=RAW({{ibmi.password}})")
+    .log("${header.CamelJt400MessageSeverity}: ${body}");
+
+from("direct:alert")
+    .to("jt400://{{ibmi.host}}/QSYS.LIB/SHOP.LIB/ALERTS.MSGQ"
+        + "?userID={{ibmi.user}}&password=RAW({{ibmi.password}})");
+```
+
+**XML**
+
+```xml
+<routes>
+  <route>
+    <from uri="jt400://{{ibmi.host}}/QSYS.LIB/SHOP.LIB/ALERTS.MSGQ?userID={{ibmi.user}}&amp;
+               password=RAW({{ibmi.password}})"/>
+    <log message="${header.CamelJt400MessageSeverity}: ${body}"/>
+  </route>
+  <route>
+    <from uri="direct:alert"/>
+    <to uri="jt400://{{ibmi.host}}/QSYS.LIB/SHOP.LIB/ALERTS.MSGQ?userID={{ibmi.user}}&amp;
+             password=RAW({{ibmi.password}})"/>
+  </route>
+</routes>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: jt400://{{ibmi.host}}/QSYS.LIB/SHOP.LIB/ALERTS.MSGQ
+      parameters:
+        userID: "{{ibmi.user}}"
+        password: RAW({{ibmi.password}})
+      steps:
+        - log:
+            message: "${header.CamelJt400MessageSeverity}: ${body}"
+
+- route:
+    from:
+      uri: direct:alert
+      steps:
+        - to:
+            uri: jt400://{{ibmi.host}}/QSYS.LIB/SHOP.LIB/ALERTS.MSGQ
+            parameters:
+              userID: "{{ibmi.user}}"
+              password: RAW({{ibmi.password}})
+```
+
+-   Camel only reads new messages, and not the ones that another program has seen already
+    
+-   The message stays in the queue and is marked as old. With `messageAction=REMOVE`, it is removed
+    
+-   The body is always text
+    
+-   A message that you send is for information. A question, or a message with a message ID, is not possible
+    
+
+### Answer a Question
+
+A program can ask a question and wait for the answer. Such a message has the header `CamelJt400MessageReplyToKey`. Send the answer to the same queue:
+
+**Java**
+
+```java
+from("jt400://{{ibmi.host}}/QSYS.LIB/SHOP.LIB/QUESTIONS.MSGQ"
+    + "?userID={{ibmi.user}}&password=RAW({{ibmi.password}})")
+    .filter(simple("${header.CamelJt400MessageReplyToKey} != null"))
+        .to("bean:operator")
+        .to("jt400://{{ibmi.host}}/QSYS.LIB/SHOP.LIB/QUESTIONS.MSGQ"
+            + "?userID={{ibmi.user}}&password=RAW({{ibmi.password}})")
+    .end();
 ```
 
 **XML**
 
 ```xml
 <route>
-    <from uri="jms:queue:input"/>
-    <to uri="jt400://username:password@system/lib.lib/MSGINQ.MSGQ"/>
+  <from uri="jt400://{{ibmi.host}}/QSYS.LIB/SHOP.LIB/QUESTIONS.MSGQ?userID={{ibmi.user}}&amp;
+             password=RAW({{ibmi.password}})"/>
+  <filter>
+    <simple>${header.CamelJt400MessageReplyToKey} != null</simple>
+    <to uri="bean:operator"/>
+    <to uri="jt400://{{ibmi.host}}/QSYS.LIB/SHOP.LIB/QUESTIONS.MSGQ?userID={{ibmi.user}}&amp;
+             password=RAW({{ibmi.password}})"/>
+  </filter>
 </route>
 ```
 
@@ -295,27 +291,56 @@ from("jms:queue:input")
 ```yaml
 - route:
     from:
-      uri: jms:queue:input
+      uri: jt400://{{ibmi.host}}/QSYS.LIB/SHOP.LIB/QUESTIONS.MSGQ
+      parameters:
+        userID: "{{ibmi.user}}"
+        password: RAW({{ibmi.password}})
       steps:
-        - to:
-            uri: jt400://username:password@system/lib.lib/MSGINQ.MSGQ
+        - filter:
+            expression:
+              simple:
+                expression: "${header.CamelJt400MessageReplyToKey} != null"
+            steps:
+              - to:
+                  uri: bean:operator
+              - to:
+                  uri: jt400://{{ibmi.host}}/QSYS.LIB/SHOP.LIB/QUESTIONS.MSGQ
+                  parameters:
+                    userID: "{{ibmi.user}}"
+                    password: RAW({{ibmi.password}})
 ```
 
-### Reading from a message queue
+As long as this header is there and the body is not empty, the message is an answer. Without it, it is a new message.
+
+## Call a Program
+
+The body is a list with one value for each parameter. This program gets the number of an article and its amount, and gives back the price as a text of 10 characters:
 
 **Java**
 
 ```java
-from("jt400://username:password@system/lib.lib/MSGOUTQ.MSGQ")
-    .to("jms:queue:output");
+from("direct:price")
+    .setBody().groovy("[headers.article, 5, null]")
+    .to("jt400://{{ibmi.host}}/QSYS.LIB/SHOP.LIB/PRICE.PGM"
+        + "?fieldsLength=8,4,10&outputFieldsIdx=2&userID={{ibmi.user}}"
+        + "&password=RAW({{ibmi.password}})")
+    .setBody(simple("${body[2]}"));
 ```
 
 **XML**
 
 ```xml
 <route>
-    <from uri="jt400://username:password@system/lib.lib/MSGOUTQ.MSGQ"/>
-    <to uri="jms:queue:output"/>
+  <from uri="direct:price"/>
+  <setBody>
+    <groovy>[headers.article, 5, null]</groovy>
+  </setBody>
+  <to uri="jt400://{{ibmi.host}}/QSYS.LIB/SHOP.LIB/PRICE.PGM?fieldsLength=8,4,10&amp;
+           outputFieldsIdx=2&amp;userID={{ibmi.user}}&amp;
+           password=RAW({{ibmi.password}})"/>
+  <setBody>
+    <simple>${body[2]}</simple>
+  </setBody>
 </route>
 ```
 
@@ -324,26 +349,64 @@ from("jt400://username:password@system/lib.lib/MSGOUTQ.MSGQ")
 ```yaml
 - route:
     from:
-      uri: jt400://username:password@system/lib.lib/MSGOUTQ.MSGQ
+      uri: direct:price
       steps:
+        - setBody:
+            expression:
+              groovy:
+                expression: "[headers.article, 5, null]"
         - to:
-            uri: jms:queue:output
+            uri: jt400://{{ibmi.host}}/QSYS.LIB/SHOP.LIB/PRICE.PGM
+            parameters:
+              fieldsLength: 8,4,10
+              outputFieldsIdx: 2
+              userID: "{{ibmi.user}}"
+              password: RAW({{ibmi.password}})
+        - setBody:
+            expression:
+              simple:
+                expression: "${body[2]}"
 ```
 
-### Replying to an inquiry message on a message queue
+ 
+| Option | What it is |
+| --- | --- |
+| `fieldsLength` | The length of each parameter in bytes, as the program defines it |
+| `outputFieldsIdx` | Which parameters the program writes to. The first one is 0 |
+| `procedureName` | Only for a service program: the name of the procedure |
 
-_Java-only: uses Java constants, lambda expression, and choice with header() predicate_
+-   The body after the call is a list with all parameters. The ones that you have only given to the program have their old value
+    
+-   A number (`int` or `long`) stays a number, and `byte[]` stays bytes. Everything else becomes text
+    
+-   `null` leaves a parameter out
+    
 
-```java
-from("jt400://username:password@localhost/qsys.lib/qusrsys.lib/myq.msgq?sendingReply=true")
-.choice()
-    .when(header("CamelJt400MessageType").isEqualTo(AS400Message.INQUIRY))
-        .process((exchange) -> {
-            String reply = // insert reply logic here
-            exchange.getIn().setBody(reply);
-        })
-        .to("jt400://username:password@localhost/qsys.lib/qusrsys.lib/myq.msgq");
+## The exact rules
+
+The rest of the page is for looking up.
+
+## Address and Login
+
+The user and the password can also be in front of the name of the system, as in `jt400://bob:secret@mysystem/QSYS.LIB/MYLIB.LIB/MYQ.DTAQ`, or only the user. The endpoint fails to start when the user profile or the password is missing, or when this and the option have different values.
+
+## Connection pool
+
+You can explicitly configure a connection pool on the Jt400Component, or as an uri option on the endpoint.
+
+## Parameters of a Program
+
+This endpoint expects the input to be an `Object[]` (a `List` is converted to an array), whose object types are `int`, `long`, `CharSequence` (such as `String`), or `byte[]`. All other data types in the input array will be converted to `String`. For character inputs, CCSID handling is performed through the native jt400 library mechanisms. A parameter can be _omitted_ by passing null as the value in its position (the program has to support it). The `outputFieldsIdx` option lists the output parameters (in any order); when it is not set, all parameters are input-only. The `fieldsLength` option gives the length of each parameter. A length is needed for output parameters and for text and `byte[]` input parameters, but not for `int` and `long` inputs. After the program execution, the endpoint returns an `Object[]` in the message body. Depending on _format_, the returned array will be populated with `byte[]` or `String` objects representing the values as they were returned by the program. Input-only parameters will contain the same data as the beginning of the invocation. A program call endpoint can only be used as a producer.
+
+For a service program (`.SRVPGM`), the input and output parameters and the output-only parameters are passed by reference. An input-only parameter is passed by value when it is at most 4 bytes long (such as an `int`), and by reference otherwise (such as a `long`, or a text or `byte[]` value longer than 4 bytes). When a service program call has more than 7 parameters, all of them are passed by reference, as JTOpen requires that for such a call; an input-only parameter of at most 4 bytes is then passed by reference too.
+
+## URI format
+
 ```
+jt400://systemName/objectPath[?options]
+```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (39) | [Component Options](#_generated_component) (6) | [Message Headers](#_generated_headers) (9) | [Message Body](#_generated_body)
 
 ## Configuring Options
 

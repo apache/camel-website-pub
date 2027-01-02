@@ -2,15 +2,12 @@
 
 > For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
 
-The Ignite ID Generator endpoint is one of camel-ignite endpoints that allow you to interact with [Ignite Atomic Sequences and ID Generators](https://apacheignite.readme.io/docs/id-generator).
-
-`ADD_AND_GET` and `GET_AND_ADD` add the number in the body to the sequence, and fail without a body. The other operations do not use the body. The operation is the `operation` option, or the `CamelIgniteIdGenOperation` header; without either, the producer fails.
+Count up over all copies of your application with [Ignite](https://ignite.apache.org/docs/ignite2/latest/data-structures/id-generator), so that no number comes twice.
 
 -   **Category**: Cache, Clustering
 -   **Use it as**: Producer only (`to`)
 -   **Status**: Stable, since Camel 2.17
 -   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/ignite.md), [Quarkus](../../camel-quarkus/next/reference/extensions/ignite.md) (JVM only)
--   **Run it locally**: `camel infra run ignite` ([Dev Services](../../manual/camel-jbang-dev-services.md))
 
 Add the component to your project:
 
@@ -47,31 +44,80 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-Jump to: [Endpoint Options](#_generated_endpoint) (7) | [Component Options](#_generated_component) (5) | [Message Headers](#_generated_headers) (1) | [Message Body](#_generated_body)
+## Example
 
-## Usage
+Each order gets a number, and the first one is 1001:
 
-The component needs an Ignite node: [Ignite](ignite-summary.md) describes the ways to give it one. A node of its own with the default configuration takes one line in `application.properties`. Ignite also needs the `--add-opens` JVM options that its documentation lists.
+**Java**
 
-```properties
-camel.component.ignite-idgen.ignite-configuration = #class:org.apache.ignite.configuration.IgniteConfiguration
+```java
+from("platform-http:/orders?httpMethodRestrict=POST")
+    .to("ignite-idgen:orderIds?operation=INCREMENT_AND_GET"
+        + "&initialValue=1000")
+    .setBody(simple("Your order has the number ${body}"));
 ```
 
-Each `INCREMENT_AND_GET` returns the next number of the `orderIds` sequence, which starts after its `initialValue`:
+**XML**
+
+```xml
+<route>
+  <from uri="platform-http:/orders?httpMethodRestrict=POST"/>
+  <to uri="ignite-idgen:orderIds?operation=INCREMENT_AND_GET&amp;
+           initialValue=1000"/>
+  <setBody>
+    <simple>Your order has the number ${body}</simple>
+  </setBody>
+</route>
+```
+
+**YAML**
 
 ```yaml
 - route:
     from:
-      uri: direct:nextOrderId
+      uri: platform-http:/orders
+      parameters:
+        httpMethodRestrict: POST
       steps:
         - to:
             uri: ignite-idgen:orderIds
             parameters:
               operation: INCREMENT_AND_GET
               initialValue: 1000
-        - log:
-            message: "Order id: ${body}"
+        - setBody:
+            expression:
+              simple:
+                expression: "Your order has the number ${body}"
 ```
+
+```properties
+camel.component.ignite-idgen.ignite-configuration = #class:org.apache.ignite.configuration.IgniteConfiguration
+```
+
+This starts an Ignite node inside your application. Java needs some options for it, see [Start Ignite](ignite-summary.md#_start_ignite). To use several Ignite components, [share one node](ignite-summary.md#_one_node_for_several_components).
+
+> **Caution**
+> The numbers are not without gaps, and a later number can be lower. Each node takes 1,000 numbers at once, as this is faster. With `batchSize=1`, a node asks for each number. When all nodes have stopped, the sequence begins again, unless Ignite stores its data on disk.
+
+## Operations
+
+ 
+| operation | What you get |
+| --- | --- |
+| `INCREMENT_AND_GET` | The next number |
+| `GET_AND_INCREMENT` | The number now, and then it goes one up |
+| `ADD_AND_GET`, `GET_AND_ADD` | The same, but it goes up by the number in the body |
+| `GET` | The number now |
+
+The header `CamelIgniteIdGenOperation` can choose the operation for each message. Without it and without the option, the route fails.
+
+## URI format
+
+```
+ignite-idgen:name[?options]
+```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (7) | [Component Options](#_generated_component) (5) | [Message Headers](#_generated_headers) (1) | [Message Body](#_generated_body)
 
 ## Configuring Options
 

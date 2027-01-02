@@ -225,7 +225,7 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **functionApp** (producer) | **Required** The Azure Function App name. |  | String |
+| **functionApp** (producer) | **Required** The name of the function app. For invokeFunction, it can also be the full host name of the app, which must end with .azurewebsites.net, such as myapp-a1b2c3d4e5.westeurope-01.azurewebsites.net: use it for an app with a unique default host name. |  | String |
 | **functionName** (producer) | The function within the function app. Required for the invokeFunction and getFunction operations. |  | String |
 
 ### Query Parameters
@@ -454,7 +454,7 @@ Enum values:
 
 
  |  | FunctionsOperations |
-| **CamelAzureFunctionsFunctionApp** (producer) Constant: [`FUNCTION_APP`](https://javadoc.io/doc/org.apache.camel/camel-azure-functions/latest/org/apache/camel/component/azure/functions/FunctionsConstants.html#FUNCTION_APP) | The name of the function app. Overrides the function app of the endpoint. |  | String |
+| **CamelAzureFunctionsFunctionApp** (producer) Constant: [`FUNCTION_APP`](https://javadoc.io/doc/org.apache.camel/camel-azure-functions/latest/org/apache/camel/component/azure/functions/FunctionsConstants.html#FUNCTION_APP) | The name of the function app, or for invokeFunction also its full host name that ends with .azurewebsites.net. Overrides the function app of the endpoint. |  | String |
 | **CamelAzureFunctionsFunctionName** (producer) Constant: [`FUNCTION_NAME`](https://javadoc.io/doc/org.apache.camel/camel-azure-functions/latest/org/apache/camel/component/azure/functions/FunctionsConstants.html#FUNCTION_NAME) | The function within the function app. Overrides the function name of the endpoint. |  | String |
 | **CamelAzureFunctionsResourceGroup** (producer) Constant: [`RESOURCE_GROUP`](https://javadoc.io/doc/org.apache.camel/camel-azure-functions/latest/org/apache/camel/component/azure/functions/FunctionsConstants.html#RESOURCE_GROUP) | The name of the resource group of the function app. Overrides the resourceGroup option. |  | String |
 | **CamelAzureFunctionsHttpMethod** (producer) Constant: [`HTTP_METHOD`](https://javadoc.io/doc/org.apache.camel/camel-azure-functions/latest/org/apache/camel/component/azure/functions/FunctionsConstants.html#HTTP_METHOD) | The HTTP method of the invokeFunction request. Overrides the httpMethod option. |  | String |

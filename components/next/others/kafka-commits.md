@@ -6,9 +6,9 @@
 
 ## Manual commits with the Kafka consumer
 
-By default, the Kafka consumer will use auto commit, where the offset will be committed automatically in the background using a given interval.
+By default, the Kafka consumer commits the offsets by itself, in the background and at an interval.
 
-In case you want to force manual commits, you can use `KafkaManualCommit` API from the Camel Exchange, stored on the message header. This requires turning on manual commits by either setting the option `allowManualCommit` to `true` on the `KafkaComponent` or on the endpoint, for example:
+To decide in your route when a record is committed, set `allowManualCommit` to `true` and `autoCommitEnable` to `false`. Set both, as `allowManualCommit` alone does not turn off the automatic commit. You can set them on the endpoint, or on the component:
 
 _Java-only: programmatic component configuration_
 
@@ -26,7 +26,7 @@ camel.component.kafka.auto-commit-enable=false
 camel.component.kafka.allow-manual-commit=true
 ```
 
-By default, it uses the `NoopCommitManager` behind the scenes. To commit an offset, you will need to use the `KafkaManualCommit` from Java code such as a Camel `Processor`:
+Then commit from Java code, such as a Camel `Processor`. The header `CamelKafkaManualCommit` has a `KafkaManualCommit` for the record:
 
 _Java-only: manual commit processor_
 
@@ -38,22 +38,50 @@ public void process(Exchange exchange) {
 }
 ```
 
-> **Tip**
-> The header name is `CamelKafkaManualCommit`.
-
 After a restart or a rebalance, the consumer starts again after the last record that the route committed:
 
 ![A partition with the records 40 to 47. The route has committed up to record 42, and has processed up to record 45. After a restart or a rebalance, the consumer starts after the last commit, so the records 43, 44 and 45 are read again](../_images/kafka-commits.svg)
 
-The `KafkaManualCommit` will force a synchronous commit which will block until the commit is acknowledged on Kafka, or if it fails an exception is thrown. You can use an asynchronous commit as well by configuring the `KafkaManualCommitFactory` with the `DefaultKafkaManualAsyncCommitFactory` implementation.
+### Synchronous or asynchronous commit
 
-Then `commit()` records the offset, and the consumer thread commits it before its next poll, using the Kafka asynchronous commit API. So the asynchronous commit can be called from a thread other than the consumer thread, for example after an aggregator. A commit of a record that was polled before its partition was revoked from the consumer (for example in a rebalance, also when the partition is assigned to the consumer again) or before the route was suspended and resumed is not made: the consumer reads that record again.
+The option `kafkaManualCommitFactory` decides how `commit()` works:
 
-With the synchronous or the asynchronous commit, a partition that is revoked from the consumer (in a rebalance, or when the consumer stops) is committed only up to the last record that the route committed with `KafkaManualCommit.commit()`, not up to the last record that the consumer processed. A record that the route still holds, for example in an aggregation group that is not complete, is not committed for it: the records that the route did not commit are consumed again after a rebalance or a restart, so they may be processed more than once.
+ 
+| Factory | What `commit()` does |
+| --- | --- |
+| Not set | Synchronous: it waits until Kafka has accepted the commit, and throws an exception if this fails. Camel uses the `NoopCommitManager`, which never commits by itself. |
+| `DefaultKafkaManualCommitFactory` | Synchronous, as above. Camel can also commit by itself after an error, see [breakOnFirstError](#_manual_commits_and_breakonfirsterror). |
+| `DefaultKafkaManualAsyncCommitFactory` | Asynchronous: it only keeps the offset. The consumer thread commits it before its next poll, with the asynchronous API of Kafka. Camel can also commit by itself after an error. |
+| Your own `KafkaManualCommitFactory` | Creates your own `KafkaManualCommit`. |
+> **Warning**
+> Call a synchronous commit only from the consumer thread. Some EIPs, and asynchronous or concurrent steps, go on in another thread. For example, the Aggregate EIP completes its groups in its own `Aggregator` thread. There, a synchronous commit fails with a `java.util.ConcurrentModificationException` and the message `KafkaConsumer is not safe for multi-threaded access`. Use the asynchronous commit instead.
 
-If you want to use a custom implementation of `KafkaManualCommit` then you can configure a custom `KafkaManualCommitFactory` on the `KafkaComponent` that creates instances of your custom implementation.
+### Rebalance, restart and suspend
 
-When configuring a consumer to use manual commit and a specific `CommitManager` it is important to understand how these influence the behavior of `breakOnFirstError`
+When a partition is revoked from the consumer, in a rebalance or when the consumer stops, Camel does not commit more than the route did. This is so for the synchronous and the asynchronous commit.
+
+So a record that the route processed but did not commit is read again, and may be processed more than once. This can be a record that the route still holds, for example in an aggregation group that is not complete.
+
+An asynchronous commit is not made, and the record is read again, when one of these happened after the record was polled:
+
+-   The partition was revoked from the consumer. This is so also when the consumer got the partition back.
+    
+-   The route was suspended and resumed.
+    
+
+### Manual commits and breakOnFirstError
+
+With `breakOnFirstError=true`, the consumer stops at a record that fails, goes back to the last committed offset, and polls again. What is committed then depends on the factory:
+
+ 
+| Factory | What happens when a record fails |
+| --- | --- |
+| Not set (`NoopCommitManager`) | Camel commits nothing. Your route must commit the records that it has processed, with `KafkaManualCommit`. Otherwise they can be read again too. |
+| `DefaultKafkaManualCommitFactory` or `DefaultKafkaManualAsyncCommitFactory` | Camel commits the records that were processed before the failed one, **whether the route committed them or not**. The failed record is read again, until it is processed without an error. |
+
+This is for a consumer without batching. For batches, see [Break on First Error in Batching Mode](#_break_on_first_error_in_batching_mode).
+
+To set the factory:
 
 _Java-only: programmatic component configuration_
 
@@ -75,30 +103,27 @@ camel.component.kafka.break-on-first-error=true
 camel.component.kafka.kafka-manual-commit-factory=#class:org.apache.camel.component.kafka.consumer.DefaultKafkaManualCommitFactory
 ```
 
-When the `CommitManager` is left to the default `NoopCommitManager` then `breakOnFirstError` will not automatically commit the offset so that the message with an error is retried. The consumer must manage that in the route using `KafkaManualCommit`.
-
-When the `CommitManager` is changed to either the synchronous or asynchronous manager then `breakOnFirstError` will automatically commit the offset so that the message with an error is retried. This message will be continually retried until it can be processed without an error. The break commits the records processed before the failed one, whether the route committed them or not.
-
-> **Note**
-> A synchronous commit must be called by the consumer thread. Certain EIPs, async or concurrent operations in the DSL continue on another thread: for example, the Aggregate EIP completes its groups on its own `Aggregator` thread. A synchronous commit on such a thread makes the Kafka client throw a `java.util.ConcurrentModificationException` with the message `KafkaConsumer is not safe for multi-threaded access`. Use the asynchronous commit there instead.
-
 ## Batching Consumer
 
-To use a Kafka batching consumer with Camel, an application has to set the configuration `batching` to `true`.
+Set `batching` to `true` to get many records at once. The body of the message is then a list, with one exchange for each record.
 
-The received records are stored in a list in the exchange used in the pipeline. As such, it is possible to commit individually every record or the whole batch at once by committing the last exchange on the list.
+A batch goes to the route when one of these is true:
 
-The size of the batch is controlled by the option `maxPollRecords`.
+ 
+| Option | When the batch is complete |
+| --- | --- |
+| `maxPollRecords` | The batch has this number of records. |
+| `pollTimeoutMs` | No new record came for this time. Each new record starts the time again. So when records come slowly but all the time, this may not happen for a long time. |
+| `batchingIntervalMs` | This time has passed since the batch was started. Set it to limit the wait when records come slowly. It is not set by default. |
 
-Camel will wait until the number of records has been received per batch size (`maxPollRecords`). However, this can take a long time, if there are too few records and no new records is being received.
+Camel checks the interval only between two polls. So it waits at most `pollTimeoutMs + batchingIntervalMs`. With `pollTimeoutMs=10000` and `batchingIntervalMs=20000`, this is 30 seconds.
 
-To avoid blocking for too long, waiting for the whole set of records to fill the batch, it is possible to use the `pollTimeoutMs` option to set a timeout for the polling. The timeout is only triggered if there has not received any new messages for the given timeout period. So for example if `pollTimeoutMs=10000` then the timeout is 10 seconds, and this will only trigger if Camel did not receive any new messages from Kafka for 10 seconds. The timeout trigger will reset if a message has been received, so if you continuously and slowly receive new messages, then this timeout may not trigger for a long time. Therefore, the option `batchingIntervalMs` can therefore be used to specify an interval (in mills) to trigger the batch completion, to avoid waiting for more messages to be received to reach the batch size. For example setting `batchingIntervalMs=20000` would let Camel wait at most `pollTimeoutMs + batchingIntervalMs` before triggering a batch completion. In this example that would be 30 seconds.
-
-Notice the `pollTimeoutMs` should not be set to a high value, as it’s used directly by Kafka while receiving new messages from the broker. Camel is not active during this processing, and if the option has been configured with a high value, then Camel cannot trigger batch timeout or interval completion ahead of time. Therefore, it’s recommended to keep this value as default.
+> **Tip**
+> Keep the default of `pollTimeoutMs`. Kafka uses this time while it waits for records, and Camel cannot complete a batch during this wait. With a high value, a batch can be complete much later than you want.
 
 ### Batch Headers
 
-The exchange carrying the batch also exposes the record metadata headers that every record in the batch agrees on: `CamelKafkaTopic` and `CamelKafkaPartition`. This makes it possible to read them on the batch itself, before splitting it. When the batch is split, each child exchange carries the body and the headers of its own record:
+The message with the batch has the headers `CamelKafkaTopic` and `CamelKafkaPartition`, so you can read them before you split the batch. After a split, each message has the body and the headers of its own record:
 
 _Java-only: reading the topic from the batch and the offset from each record_
 
@@ -110,15 +135,13 @@ from("kafka:topic?groupId=myGroup&batching=true&maxPollRecords=10")
     .end();
 ```
 
-A header is only set on the batch when **every** record in the batch carries the same value for it. If the batch spans multiple topics or partitions, the corresponding header is not set, since no single value would be correct for the batch as a whole. Per-record headers that naturally differ, such as `CamelKafkaOffset`, are never set on the batch — read those from the individual exchanges in the body.
+A header is only on the batch when **every** record has the same value for it. When the records are from several topics or partitions, the header is not set.
+
+Headers that are different for each record, such as `CamelKafkaOffset`, are never on the batch. Read them from the exchanges in the body.
 
 ### Automatic Commits
 
-By default, Camel uses automatic commits when using batch processing. In this case, Camel automatically commits the records after they have been successfully processed by the application.
-
-In case of failures, the records will not be processed.
-
-The code below provides an example of this approach:
+By default, Camel commits the records of a batch after the route has processed the batch without an error:
 
 _Java-only: batch processing with inline processor_
 
@@ -140,11 +163,15 @@ from("kafka:topic?groupId=myGroup&pollTimeoutMs=1000&batching=true&maxPollRecord
 
 #### Handling Errors with Automatic Commits
 
-When using automatic commits, Camel will not commit records if there is a failure in processing. Because of this, there is a risk that records could be reprocessed multiple times.
+When the route fails, Camel does not commit the batch. What happens next depends on `breakOnFirstError`:
 
-It is recommended to implement appropriate error handling mechanisms and patterns (i.e.; such as dead-letter queues), to prevent failed records from blocking processing progress.
+ 
+| breakOnFirstError | What happens to the batch |
+| --- | --- |
+| `false (default)` | The consumer goes on with the next records. When a later batch is committed, this moves the offset past the failed one. So **the failed batch is skipped**. It is read again only if the consumer restarts, or a rebalance happens, before that commit. |
+| `true` | The whole batch is read again, until it works. See the next section. |
 
-The code below provides an example of handling errors with automatic commits:
+So handle the errors in your route. With `continued(true)`, the route goes on after the error, and the batch is committed:
 
 _Java-only: error handling with batch processing_
 
@@ -170,22 +197,24 @@ from("kafka:topic?groupId=myGroup&pollTimeoutMs=1000&batching=true&maxPollRecord
 ```
 
 > **Tip**
-> In a production scenario, applications should send failed records to a separate topic (dead-letter queue) or fix the condition that led to the failure.
+> In production, send the failed records to a topic of their own (dead letter queue), or fix what made them fail.
 
 #### Break on First Error in Batching Mode
 
-The `breakOnFirstError` option is also supported in batching mode, providing the same error handling behavior as in streaming mode but applied to batch processing.
+With `breakOnFirstError=true`, a batch that fails is not skipped. The consumer goes back to the committed offset, waits `breakOnFirstErrorDelayMs`, and polls again. It does not leave the consumer group.
 
-When `breakOnFirstError=true` is configured with batching enabled:
+ 
+| Commits | What happens when a batch fails |
+| --- | --- |
+| Automatic | Camel commits the offset of the first record of the batch. So the whole batch is read again, until it works. This includes the records in it that were processed before the error. |
+| Manual | Camel commits nothing. The consumer goes back to what your route has committed. Your error handler can commit before this. |
 
--   **Auto Commit Mode**: When an error occurs during batch processing, Camel does not commit the failed batch: it commits the offset of the first record of the batch. The same Kafka consumer then seeks back to that offset and polls again, so the whole batch is consumed again, also the records in it that were processed before the error. This also works when the partition had no committed offset yet, for example with a new consumer group, where the consumer would otherwise start from `autoOffsetReset`. Camel retries the batch until it completes without an error.
-    
--   **Manual Commit Mode**: When an error occurs, the route’s error handler is responsible for performing the manual commit (if desired) before the consumer seeks back.
-    
--   **Seek back**: After an error triggers `breakOnFirstError`, the same Kafka consumer seeks back to the committed position, waits `breakOnFirstErrorDelayMs`, and polls again. A partition with no committed offset is seeked to the first record of the failed batch. With `seekTo=BEGINNING` or `seekTo=END`, a committed offset that an earlier run left is not used when it would skip records of the failed batch or replay the records that `seekTo` skipped. It does not leave the consumer group.
-    
+Where the consumer goes back to in special cases:
 
-The behavior is consistent with streaming mode, ensuring that error handling patterns work similarly across both processing modes.
+-   **There is no committed offset**, for example in a new consumer group: to the first record of the failed batch. It does not use `autoOffsetReset`.
+    
+-   **With `seekTo=BEGINNING` or `seekTo=END`**, there can be a committed offset from an earlier run. It is not used when this would skip records of the failed batch, or read records again that `seekTo` skipped.
+    
 
 Example with automatic commits:
 
@@ -260,7 +289,7 @@ public class BatchProcessor implements Processor {
 }
 ```
 
-Example with manual commits:
+In the example with manual commits, the error handler also commits. This commits the last record of the batch, so **the failed batch is not read again**. To read it again, do not commit in the error handler.
 
 **Java DSL**
 
@@ -397,9 +426,9 @@ public class SuccessCommitProcessor implements Processor {
 
 ### Manual Commits
 
-When working with batch processing with manual commits, it’s up to the application to commit the records, and handle the outcome of potentially invalid records.
+With `allowManualCommit=true`, your route must commit the records of a batch, and decide what to do with records that are not valid. Each exchange of the list has its own `CamelKafkaManualCommit` header. The message with the batch has the one of the last record.
 
-The code below provides an example of this approach:
+A commit is for one partition, and includes the records before it in this partition. So when all records of the batch are from the same partition, commit the last one:
 
 _Java-only: batch processing with manual commits_
 
@@ -422,13 +451,19 @@ from("kafka:topic?batching=true&allowManualCommit=true&maxPollRecords=100&kafkaM
     });
 ```
 
+> **Warning**
+> A batch can have records from several partitions. Then commit the last record of **each** partition. When you commit only the last exchange of the list, the records of the other partitions are not committed, and can be read again.
+
 ### Dealing with long polling timeouts
 
-In some cases, applications may want the polling process to have a long timeout (see: `pollTimeoutMs`).
+If you need a long `pollTimeoutMs`, also change two other settings:
 
-To properly do so, first make sure to have a max polling interval that is higher than the polling timeout (see: `maxPollIntervalMs`).
+-   `maxPollIntervalMs` must be higher than `pollTimeoutMs`.
+    
+-   The shutdown timeout of Camel must be longer than `pollTimeoutMs`. Otherwise Camel can stop the consumer before it has committed and closed.
+    
 
-Then, make sure that the shutdown timeout is longer than the polling timeout, so that committing, closing and other Kafka operations are not abruptly aborted. The shutdown timeout is in **seconds**, and 45 by default. For instance, to wait up to 2 minutes:
+The shutdown timeout is in **seconds**, and 45 by default. For example, to wait up to 2 minutes:
 
 _Java-only: programmatic shutdown timeout configuration_
 
@@ -445,32 +480,12 @@ camel.main.shutdown-timeout=120
 
 ## The Kafka idempotent repository
 
-The `camel-kafka` library provides a Kafka topic-based idempotent repository. This repository stores broadcasts all changes to idempotent state (add/remove) in a Kafka topic, and populates a local in-memory cache for each repository’s process instance through event sourcing. The topic used must be unique per idempotent repository instance. The mechanism does not have any requirements about the number of topic partitions, as the repository consumes from all partitions at the same time. It also does not have any requirements about the replication factor of the topic. Each repository instance that uses the topic, (e.g., typically on different machines running in parallel) controls its own consumer group, so in a cluster of 10 Camel processes using the same topic, each will control its own offset. On startup, the instance subscribes to the topic, rewinds the offset to the beginning and rebuilds the cache to the latest state. The cache will not be considered warmed up until one poll of `pollDurationMs` in length returns 0 records. Startup will not be completed until either the cache has warmed up, or 30 seconds go by; if the latter happens, the idempotent repository may be in an inconsistent state until its consumer catches up to the end of the topic. Be mindful of the format of the header used for the uniqueness check. By default, it uses Strings as the data types. When using primitive numeric formats, the header must be deserialized accordingly. Check the samples below for examples.
+The `KafkaIdempotentRepository` remembers which messages were processed, for the [Idempotent Consumer](../eips/idempotentConsumer-eip.md). It writes each change to a Kafka topic, and keeps the ids in a local cache. Other instances of your application read the topic, and update their own cache.
 
-A `KafkaIdempotentRepository` has the following properties:
+> **Warning**
+> This is not a lock between instances. Each one checks only its own cache, and sees the ids of the others a little later (eventually consistent). In this time, two instances can both accept the same id. When this must never happen, use a repository that adds an id atomically in a shared store, such as JDBC, Hazelcast, Infinispan (remote) or Redis.
 
-  
-| Property | Default | Description |
-| --- | --- | --- |
-| `topic` |  | **Required** The name of the Kafka topic to use to broadcast changes. (required) |
-| `bootstrapServers` |  | **Required** The `bootstrap.servers` property on the internal Kafka producer and consumer. Use this as shorthand if not setting `consumerConfig` and `producerConfig`. If used, this component will apply sensible default configurations for the producer and consumer. |
-| `groupId` |  | The groupId to assign to the idempotent consumer. |
-| `startupOnly` | `false` | Whether to sync on startup only, or to continue syncing while Camel is running. |
-| `maxCacheSize` | `1000` | How many of the most recently used keys should be stored in memory (default 1000). |
-| `pollDurationMs` | `100` | The poll duration of the Kafka consumer. The local caches are updated immediately. This value will affect how far behind other peers that update their caches from the topic are relative to the idempotent consumer instance that sent the cache action message. The default value of this is 100 ms. If setting this value explicitly, be aware that there is a tradeoff between the remote cache liveness and the volume of network traffic between this repository’s consumer and the Kafka brokers. The cache warmup process also depends on there being one poll that fetches nothing - this indicates that the stream has been consumed up to the current point. If the poll duration is excessively long for the rate at which messages are sent on the topic, there exists a possibility that the cache cannot be warmed up and will operate in an inconsistent state relative to its peers until it catches up. |
-| `producerConfig` |  | Sets the properties that will be used by the Kafka producer that broadcasts changes. Overrides `bootstrapServers`, so must define the Kafka `bootstrap.servers` property itself |
-| `consumerConfig` |  | Sets the properties that will be used by the Kafka consumer that populates the cache from the topic. Overrides `bootstrapServers`, so must define the Kafka `bootstrap.servers` property itself |
-> **Note**
-> The Kafka idempotent repository is eventually consistent. Each instance checks its own local cache, and sees the adds of the other instances only after it has polled them from the topic. Two instances can both accept the same key within that lag. It is not a lock for competing consumers: use a repository that adds atomically in a shared store, such as JDBC, Hazelcast, Infinispan (remote) or Redis, when two instances must never process the same key.
-
-`clear()` writes a clear record with the reserved key `camel-repository-clear` to every partition of the topic, so it also works on a topic with `cleanup.policy=compact`, which rejects a record without a key. That key cannot be used as a message id. Kafka orders records only within a partition, so a clear record removes only the ids of its own partition that were written before it: on a restart the ids written before the clear do not come back, whatever the number of partitions, and the ids written after it are not removed by a clear record of another partition that is read back after them. A clear record written by an older version, to one partition only, clears only that partition, and an older version applies every clear record to the whole cache, so do not clear while older instances still use the topic.
-
-The repository can be instantiated by defining the `topic` and `bootstrapServers`, or the `producerConfig` and `consumerConfig` property sets can be explicitly defined to enable features such as SSL/SASL. To use, this repository must be placed in the Camel registry, as it is `CamelContext` aware.
-
-Sample usage is as follows:
-
-> **Note**
-> The `KafkaIdempotentRepository` bean must be registered in the Camel registry before it can be referenced by the route.
+Register the repository as a bean in the Camel registry, before a route uses it:
 
 _Java-only: registering the bean_
 
@@ -492,7 +507,7 @@ _XML: registering the bean_
 </bean>
 ```
 
-With the properties of the Kafka clients:
+With the properties of the Kafka clients, for example for SSL/SASL:
 
 _XML: registering the bean with client properties_
 
@@ -506,6 +521,8 @@ _XML: registering the bean with client properties_
   </properties>
 </bean>
 ```
+
+Then use it in a route:
 
 **Java**
 
@@ -545,7 +562,47 @@ from("direct:performInsert")
                   uri: "sql:INSERT INTO ..."
 ```
 
-There are 3 alternatives to choose from when using idempotency with numeric identifiers. The first one is to use the static method `numericHeader` method from `org.apache.camel.component.kafka.serde.KafkaSerdeHelper` to perform the conversion for you:
+### Properties of the repository
+
+Set `topic` and `bootstrapServers`. Or set `topic`, `producerConfig` and `consumerConfig`, when the Kafka clients need more settings.
+
+  
+| Property | Default | Description |
+| --- | --- | --- |
+| `topic` |  | **Required** The Kafka topic for the changes. Use a topic of its own for each repository. |
+| `bootstrapServers` |  | The Kafka brokers. **Required** for the consumer if `consumerConfig` is not set, and for the producer if `producerConfig` is not set. |
+| `groupId` |  | The group ID of the Kafka consumer. Each instance reads the whole topic, whatever the group ID is. Not used when `consumerConfig` is set. |
+| `startupOnly` | `false` | Whether to read the topic only at startup. Then the instance does not see later changes of the others. |
+| `maxCacheSize` | `1000` | How many ids are kept in memory: those used most recently. An id that is no longer in memory is not found as a duplicate. |
+| `pollDurationMs` | `100` | How long each poll waits for records, in milliseconds. See [below](#_startup_and_changes_of_other_instances). |
+| `producerConfig` |  | The properties of the Kafka producer that writes the changes. This replaces `bootstrapServers`, so it must have `bootstrap.servers`. |
+| `consumerConfig` |  | The properties of the Kafka consumer that reads the topic. This replaces `bootstrapServers`, so it must have `bootstrap.servers`. |
+
+### Startup and changes of other instances
+
+At startup, each instance reads the whole topic from the beginning, up to the records that are there at this time. The startup waits until this is done. So a topic with many records makes the startup longer.
+
+After that, the instance goes on reading the changes of the others, unless `startupOnly` is `true`. Each instance reads all partitions, and has its own position in the topic. So 10 instances each read everything.
+
+The topic can have any number of partitions, and any replication factor.
+
+### Clear the repository
+
+`clear()` writes a record with the key `camel-repository-clear` to every partition of the topic. Do not use this key as a message id.
+
+-   After a restart, the ids from before the clear do not come back. The ids that were added after it stay. This works with any number of partitions, as the record clears only the older ids of its own partition.
+    
+-   It also works for a topic with `cleanup.policy=compact`, which does not accept records without a key.
+    
+
+> **Warning**
+> Do not clear the repository while instances with an older Camel version still use the topic. An older version applies each of these records to its whole cache. And when an older version clears, it writes to one partition only, so only the ids of this partition are cleared.
+
+### Numeric ids
+
+The repository uses text for the ids. When the id is a number in a Kafka header, it must be converted first. There are three ways.
+
+Use the method `numericHeader` of `org.apache.camel.component.kafka.serde.KafkaSerdeHelper`:
 
 _Java-only: numericHeader helper method_
 
@@ -556,7 +613,7 @@ from("direct:performInsert")
     .end();
 ```
 
-Alternatively, it is possible to use a custom serializer configured via the route URL to perform the conversion:
+Or write a header deserializer, and set it with the option `headerDeserializer` on the Kafka endpoint:
 
 _Java-only: custom header deserializer class_
 
@@ -577,7 +634,7 @@ public class CustomHeaderDeserializer extends DefaultKafkaHeaderDeserializer {
 }
 ```
 
-Lastly, it is also possible to do so in a processor:
+Or convert the header in a processor:
 
 _Java-only: processor for header type conversion_
 

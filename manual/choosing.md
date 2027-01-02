@@ -36,6 +36,8 @@ To serve HTTP:
 | [amqp](../components/4.22.x/amqp-component.md) | The broker speaks AMQP 1.0, such as Azure Service Bus or Artemis. |
 | [spring-rabbitmq](../components/4.22.x/spring-rabbitmq-component.md) | RabbitMQ. |
 | [kafka](../components/4.22.x/kafka-component.md) | Apache Kafka. |
+| [paho-mqtt5](../components/4.22.x/paho-mqtt5-component.md) | A broker for sensors and other small devices, with the protocol MQTT. [hivemq](../components/next/hivemq-component.md) also speaks the older MQTT 3.1.1. |
+| [nats](../components/4.22.x/nats-component.md), [pulsar](../components/4.22.x/pulsar-component.md), [rocketmq](../components/4.22.x/rocketmq-component.md), [iggy](../components/4.22.x/iggy-component.md) | The broker with the same name. |
 
 ## Files on another machine
 

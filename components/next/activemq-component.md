@@ -2,23 +2,17 @@
 
 > For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
 
-The ActiveMQ component is an extension to the JMS component and has been pre-configured for using Apache ActiveMQ 5.x (not Artemis). Users of Apache ActiveMQ Artemis should use the JMS component.
+Send and receive messages with [Apache ActiveMQ Classic](https://activemq.apache.org/components/classic/) 5.
 
-> **Important**
-> The camel-activemq component is best intended for ActiveMQ 5.x classic brokers. If you use ActiveMQ 6.x brokers, then use the camel-activemq6 component instead.
->
-> The ActiveMQ support of Spring Boot (`spring-boot-starter-activemq`) uses the ActiveMQ Classic 6.x client (`org.apache.activemq:activemq-client`), and Spring Boot manages its version. With that starter, use the camel-activemq6 component, which uses the same client.
-
+ 
+| Your broker | The component |
+| --- | --- |
+| ActiveMQ Classic 6 | [ActiveMQ 6.x](activemq6-component.md) |
+| ActiveMQ Classic 5 | This one |
+| ActiveMQ Artemis | [JMS](jms-component.md), with the client library of Artemis |
+| Another broker | See [Which one should I use](../../manual/choosing.md#_message_brokers) |
 > **Note**
-> Up to Camel 2.x, ActiveMQ shipped this component itself, as the `activemq-camel` JAR with the class `org.apache.activemq.camel.component.ActiveMQComponent`. Since Camel 3.0, the component is part of Camel as `camel-activemq`, with the class `org.apache.camel.component.activemq.ActiveMQComponent`, and is released with each Camel version. Replace `activemq-camel` with `camel-activemq` of your Camel version, see the [Camel 3 migration guide](../../manual/camel-3-migration-guide.md).
-
-> **Tip**
-> **More documentation**
->
-> See the JMS component for more documentation and examples
-
-> **Tip**
-> Is this the right one? See [Which one should I use](../../manual/choosing.md#_message_brokers) for message brokers.
+> Spring Boot comes with the client of ActiveMQ 6. So when your application uses `spring-boot-starter-activemq`, take the [ActiveMQ 6.x](activemq6-component.md) component.
 
 -   **Category**: Messaging
 -   **Use it as**: Consumer (`from`) and producer (`to`)
@@ -63,64 +57,37 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## URI format
+## Example
 
-```
-activemq:[queue:|topic:]destinationName[?options]
-```
-
-Jump to: [Endpoint Options](#_generated_endpoint) (107) | [Component Options](#_generated_component) (114) | [Message Headers](#_generated_headers) (19) | [Message Body](#_generated_body)
-
-Where `destinationName` is a JMS queue or topic name. By default, the `destinationName` is interpreted as a queue name. For example, to connect to the queue, `foo` use:
-
-```
-activemq:foo
-```
-
-## Connecting to the broker
-
-The component creates the connection factory itself, from the `brokerURL` component option. Without it, the client connects to `failover://tcp://localhost:61616`. With Camel Main, Spring Boot or Quarkus, set the URL and the credentials in `application.properties`:
-
-```properties
-camel.component.activemq.broker-url = failover:(tcp://broker1:61616,tcp://broker2:61616)?randomize=false&initialReconnectDelay=100
-camel.component.activemq.username = admin
-camel.component.activemq.password = secret
-```
-
-`brokerURL` is an option of the component, not of the endpoint. A value in a properties file is not parsed as an endpoint URI, so a `failover:(…​)` URL with `&` in its query needs no `RAW(…​)` there.
-
-By default, the component wraps the connection factory in a pool (`usePooledConnection=true`). The pool needs the `org.messaginghub:pooled-jms` JAR on the classpath, which `camel-activemq` does not bring in: without it, creating the connection factory fails. Add that dependency, or set `usePooledConnection=false`.
-
-The options `usePooledConnection`, `useSingleConnection` and `trustAllPackages` apply only to the connection factory that the component creates. They are not used when you set a `connectionFactory` yourself, or when the component takes the single `ConnectionFactory` bean of the registry (`allowAutoWiredConnectionFactory`, enabled by default). When `brokerURL` is set on the component, and that connection factory is an `ActiveMQConnectionFactory` (also inside a Spring `CachingConnectionFactory`), the component writes the URL into it.
-
-The options `useSingleConnection` and `usePooledConnection` can also be set on an endpoint, such as `activemq:queue:orders?useSingleConnection=true`, with the same limits.
-
-The `username` and `password` options cannot be used with a Spring `CachingConnectionFactory` or `SingleConnectionFactory` that you set, or that is autowired: set the credentials on its target connection factory.
-
-## Examples
-
-The following examples connect to the broker of the `brokerURL` component option, see "Connecting to the broker".
-
-### Producer Example
+The first route sends an order to the queue `orders`, and the second one receives it:
 
 **Java**
 
 ```java
-from("timer:mytimer?period=5000")
-    .setBody(constant("HELLO from Camel!"))
-    .to("activemq:queue:HELLO.WORLD");
+from("timer:order?repeatCount=1")
+    .setBody(constant("1 mug"))
+    .to("activemq:queue:orders");
+
+from("activemq:queue:orders")
+    .log("New order: ${body}");
 ```
 
 **XML**
 
 ```xml
-<route>
-  <from uri="timer:mytimer?period=5000"/>
-  <setBody>
-    <constant>HELLO from Camel!</constant>
-  </setBody>
-  <to uri="activemq:queue:HELLO.WORLD"/>
-</route>
+<routes>
+  <route>
+    <from uri="timer:order?repeatCount=1"/>
+    <setBody>
+      <constant>1 mug</constant>
+    </setBody>
+    <to uri="activemq:queue:orders"/>
+  </route>
+  <route>
+    <from uri="activemq:queue:orders"/>
+    <log message="New order: ${body}"/>
+  </route>
+</routes>
 ```
 
 **YAML**
@@ -128,33 +95,87 @@ from("timer:mytimer?period=5000")
 ```yaml
 - route:
     from:
-      uri: timer:mytimer
+      uri: timer:order
       parameters:
-        period: 5000
+        repeatCount: 1
       steps:
         - setBody:
             expression:
               constant:
-                expression: "HELLO from Camel!"
+                expression: 1 mug
         - to:
-            uri: activemq:queue:HELLO.WORLD
+            uri: activemq:queue:orders
+
+- route:
+    from:
+      uri: activemq:queue:orders
+      steps:
+        - log:
+            message: "New order: ${body}"
 ```
 
-### Consumer Example
+```properties
+camel.component.activemq.broker-url = tcp://localhost:61616
+camel.component.activemq.username = artemis
+camel.component.activemq.password = artemis
+```
+
+```bash
+camel infra run artemis
+```
+
+This starts an Artemis broker, as it also speaks the protocol of ActiveMQ Classic. To try it with ActiveMQ Classic itself, and without a login, run `docker run -p 61616:61616 apache/activemq-classic:5.19.2`.
+
+## Queue or Topic
+
+ 
+| Address | Who gets a message |
+| --- | --- |
+| `activemq:queue:orders`, or `activemq:orders` | One consumer. The message waits in the queue until there is one |
+| `activemq:topic:orders` | Each consumer that is connected at this moment. For one that must not miss a message, see [Durable Subscriptions](others/jms-consumer.md#_durable_subscriptions). Or use a [virtual topic](#_send_to_several_applications) |
+
+## Connect and Log In
+
+Set the broker and the login once, in `application.properties`. This is for two brokers, where Camel takes the other one when the first one is down:
+
+```properties
+camel.component.activemq.broker-url = failover:\
+  (tcp://broker1:61616,tcp://broker2:61616)?randomize=false
+camel.component.activemq.username = orders
+camel.component.activemq.password = {{env:ACTIVEMQ_PASSWORD}}
+```
+
+ 
+| What you see | What to do |
+| --- | --- |
+| `User name [null] or password is invalid` | The broker wants a login. Set `username` and `password` |
+| `Could not refresh JMS Connection …​ retrying` | The consumer does not reach the broker. It tries again every 5 seconds |
+| Nothing at all, and the route waits | With `failover:`, the client tries without an end, also at the start. Add `startupMaxReconnectAttempts=5` after the `?` to get an error |
+| An error about `JmsPoolConnectionFactory` | The library of the pool is missing, see below |
+
+With a Maven project, also add `org.messaginghub:pooled-jms`. Camel uses it to keep connections open, and not to open a new one for each message. The Camel CLI gets it by itself. To work without it, set `usePooledConnection=false`.
+
+For TLS, the address is `ssl://broker1:61617`. See [TLS](others/jms-connections.md#_tls) for the certificates.
+
+## When Your Route Fails
+
+By default, the message is **lost**: Camel removes it from the queue before the route begins. With `transacted=true`, it goes back to the queue, and comes again:
 
 **Java**
 
 ```java
-from("activemq:queue:HELLO.WORLD")
-    .log("Received a message - ${body}");
+from("activemq:queue:orders?transacted=true")
+    .to("bean:warehouse?method=reserve")
+    .to("activemq:queue:reserved");
 ```
 
 **XML**
 
 ```xml
 <route>
-  <from uri="activemq:queue:HELLO.WORLD"/>
-  <log message="Received a message - ${body}"/>
+  <from uri="activemq:queue:orders?transacted=true"/>
+  <to uri="bean:warehouse?method=reserve"/>
+  <to uri="activemq:queue:reserved"/>
 </route>
 ```
 
@@ -163,11 +184,233 @@ from("activemq:queue:HELLO.WORLD")
 ```yaml
 - route:
     from:
-      uri: activemq:queue:HELLO.WORLD
+      uri: activemq:queue:orders
+      parameters:
+        transacted: true
+      steps:
+        - to:
+            uri: bean:warehouse
+            parameters:
+              method: reserve
+        - to:
+            uri: activemq:queue:reserved
+```
+
+> **Important**
+> The message that this route sends to `reserved` must be taken back too when the route fails. This only works when both endpoints share one connection factory. With `broker-url` alone, each endpoint has its own one, and the message in `reserved` stays, one for each attempt.
+
+So make one connection factory for the component, in place of `broker-url`:
+
+```properties
+camel.beans.activemqCF = #class:org.apache.activemq.ActiveMQConnectionFactory
+camel.beans.activemqCF.brokerURL = tcp://localhost:61616
+camel.beans.activemqCF.userName = orders
+camel.beans.activemqCF.password = {{env:ACTIVEMQ_PASSWORD}}
+camel.beans.pooledCF = #class:org.messaginghub.pooled.jms.JmsPoolConnectionFactory
+camel.beans.pooledCF.connectionFactory = #bean:activemqCF
+
+camel.component.activemq.connection-factory = #bean:pooledCF
+```
+
+### Number of Attempts
+
+A message comes seven times, one right after the other. Then ActiveMQ moves it to the queue `ActiveMQ.DLQ`, for the failed messages of all queues. From the second attempt on, the header `JMSXDeliveryCount` says which one it is.
+
+This makes ten attempts, with 30 seconds between them:
+
+```properties
+camel.beans.activemqCF.brokerURL = tcp://localhost:61616?\
+  jms.redeliveryPolicy.maximumRedeliveries=9&\
+  jms.redeliveryPolicy.initialRedeliveryDelay=30000&\
+  jms.redeliveryPolicy.redeliveryDelay=30000
+```
+
+**Java**
+
+```java
+from("activemq:queue:orders?transacted=true&cacheLevelName=CACHE_CONSUMER")
+    .to("bean:warehouse?method=reserve")
+    .to("activemq:queue:reserved");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="activemq:queue:orders?transacted=true&amp;
+             cacheLevelName=CACHE_CONSUMER"/>
+  <to uri="bean:warehouse?method=reserve"/>
+  <to uri="activemq:queue:reserved"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: activemq:queue:orders
+      parameters:
+        transacted: true
+        cacheLevelName: CACHE_CONSUMER
+      steps:
+        - to:
+            uri: bean:warehouse
+            parameters:
+              method: reserve
+        - to:
+            uri: activemq:queue:reserved
+```
+
+-   Without `cacheLevelName=CACHE_CONSUMER`, there is no pause. The client counts the time, but Camel would start a new one after each failure
+    
+-   While the client waits, this consumer gets no other messages. With `concurrentConsumers`, the other ones go on
+    
+
+## Send to Several Applications
+
+With a virtual topic, each application has a queue of its own. So no one misses a message when it is stopped, and several copies of an application share the work:
+
+**Java**
+
+```java
+from("direct:order")
+    .to("activemq:topic:VirtualTopic.Orders");
+
+from("activemq:queue:Consumer.stock.VirtualTopic.Orders")
+    .log("Stock: ${body}");
+
+from("activemq:queue:Consumer.mail.VirtualTopic.Orders")
+    .log("Mail: ${body}");
+```
+
+**XML**
+
+```xml
+<routes>
+  <route>
+    <from uri="direct:order"/>
+    <to uri="activemq:topic:VirtualTopic.Orders"/>
+  </route>
+  <route>
+    <from uri="activemq:queue:Consumer.stock.VirtualTopic.Orders"/>
+    <log message="Stock: ${body}"/>
+  </route>
+  <route>
+    <from uri="activemq:queue:Consumer.mail.VirtualTopic.Orders"/>
+    <log message="Mail: ${body}"/>
+  </route>
+</routes>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:order
+      steps:
+        - to:
+            uri: activemq:topic:VirtualTopic.Orders
+
+- route:
+    from:
+      uri: activemq:queue:Consumer.stock.VirtualTopic.Orders
       steps:
         - log:
-            message: "Received a message - ${body}"
+            message: "Stock: ${body}"
+
+- route:
+    from:
+      uri: activemq:queue:Consumer.mail.VirtualTopic.Orders
+      steps:
+        - log:
+            message: "Mail: ${body}"
 ```
+
+The names have fixed parts: the topic begins with `VirtualTopic.`, and the queue is `Consumer.`, a name for the application, and the name of the topic. The queue begins to collect messages when the application connects for the first time.
+
+## Many Queues
+
+A consumer can read from many queues, and a producer can send to several ones at once:
+
+ 
+| Address | What it means |
+| --- | --- |
+| `from`: `activemq:queue:orders.*` | The queues `orders.eu` and `orders.us`, but not `orders.us.ny` |
+| `from`: `activemq:queue:orders.>` | All queues that begin with `orders.` |
+| `to`: `activemq:queue:orders.eu,audit` | Both queues get the message |
+
+The header `JMSDestination` says which queue a message came from.
+
+## Send a Message Later
+
+The broker can keep a message back. This reminder comes after one hour:
+
+**Java**
+
+```java
+from("direct:remind")
+    .setHeader("AMQ_SCHEDULED_DELAY", constant("3600000"))
+    .to("activemq:queue:reminders");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="direct:remind"/>
+  <setHeader name="AMQ_SCHEDULED_DELAY">
+    <constant>3600000</constant>
+  </setHeader>
+  <to uri="activemq:queue:reminders"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:remind
+      steps:
+        - setHeader:
+            name: AMQ_SCHEDULED_DELAY
+            expression:
+              constant:
+                expression: "3600000"
+        - to:
+            uri: activemq:queue:reminders
+```
+
+The value is in milliseconds. This only works when the broker has `schedulerSupport="true"` on the element `<broker>` of its `activemq.xml`. By default, it has not, and the message arrives at once.
+
+## More Topics
+
+The component is built on the JMS component, and has all its options and features. These pages are for both:
+
+ 
+| Page | What you find there |
+| --- | --- |
+| [JMS](jms-component.md) | Send a request and wait for the reply, types of messages |
+| [Consumers and Transactions](others/jms-consumer.md) | Several messages at a time, order, durable subscriptions, a dead letter queue of your own |
+| [Sending](others/jms-sending.md) | A queue from the message, priority, expiry |
+| [Request-Reply](others/jms-request-reply.md) | Time-outs, and queues for the replies |
+| [Message Mapping](others/jms-message-mapping.md) | How body and headers are sent |
+
+## The exact rules
+
+The rest of the page is for looking up.
+
+## Who Makes the Connection Factory
+
+The options `usePooledConnection`, `useSingleConnection` and `trustAllPackages` apply only to the connection factory that the component creates. They are not used when you set a `connectionFactory` yourself, or when the component takes the single `ConnectionFactory` bean of the registry (`allowAutoWiredConnectionFactory`, enabled by default).
+
+When `brokerURL` is set on the component, and that connection factory is an `ActiveMQConnectionFactory` (also inside a Spring `CachingConnectionFactory`), the component writes the URL into it.
+
+The options `useSingleConnection` and `usePooledConnection` can also be set on an endpoint, such as `activemq:queue:orders?useSingleConnection=true`, with the same limits.
+
+The `username` and `password` options cannot be used with a Spring `CachingConnectionFactory` or `SingleConnectionFactory` that you set, or that is autowired: set the credentials on its target connection factory.
 
 ## Connection factory and transactions
 
@@ -184,6 +427,18 @@ camel.component.activemq.connection-factory = #bean:pooledCF
 ```
 
 When the endpoints share one pool, they get the same connection, whose client id cannot be changed: give an endpoint with its own `clientId` (for example for a durable subscription) a `connectionFactory` of its own, otherwise its consumer cannot connect and keeps retrying. `useSingleConnection=true` cannot be combined with a `clientId`: the shared connection of the Spring `SingleConnectionFactory` refuses to set a client id.
+
+## From Camel 2
+
+Up to Camel 2.x, ActiveMQ shipped this component itself, as the `activemq-camel` JAR with the class `org.apache.activemq.camel.component.ActiveMQComponent`. Since Camel 3.0, the component is part of Camel as `camel-activemq`, with the class `org.apache.camel.component.activemq.ActiveMQComponent`, and is released with each Camel version. Replace `activemq-camel` with `camel-activemq` of your Camel version, see the [Camel 3 migration guide](../../manual/camel-3-migration-guide.md).
+
+## URI format
+
+```
+activemq:[queue:|topic:]name[?options]
+```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (107) | [Component Options](#_generated_component) (114) | [Message Headers](#_generated_headers) (19) | [Message Body](#_generated_body)
 
 ## Configuring Options
 

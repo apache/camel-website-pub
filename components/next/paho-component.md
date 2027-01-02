@@ -5,7 +5,10 @@
 > **Warning**
 > **Deprecated:** This paho is deprecated and may be removed in a future release.
 
-Paho component provides a connector for the [MQTT](https://en.wikipedia.org/wiki/MQTT) messaging protocol using the [Eclipse Paho](https://eclipse.org/paho/) library. Paho is one of the most popular MQTT libraries, so if you would like to integrate it with your Java project - Camel Paho connector is a way to go.
+Send and receive messages with MQTT 3.1.1, the protocol of sensors, machines and other small devices. It works with every MQTT broker, such as Mosquitto, HiveMQ or EMQX.
+
+> **Warning**
+> This component is deprecated, as its Java client gets no new versions. For a new application, use [Paho MQTT 5](paho-mqtt5-component.md). When your broker has only MQTT 3.1.1, use [HiveMQ](hivemq-component.md) with `mqttVersion=MQTT_3_1_1`.
 
 -   **Category**: Messaging, IoT
 -   **Use it as**: Consumer (`from`) and producer (`to`)
@@ -50,15 +53,330 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## URI format
+## Example
 
+Watch the temperature of all rooms, and send an alarm when one is too hot:
+
+**Java**
+
+```java
+from("paho:sensors/+/temperature")
+    .convertBodyTo(String.class)
+    .filter(simple("${body} > 30"))
+        .log("${header.CamelMqttTopic} has ${body} degrees")
+        .to("paho:alarms")
+    .end();
 ```
-paho:topic[?options]
+
+**XML**
+
+```xml
+<route>
+  <from uri="paho:sensors/+/temperature"/>
+  <convertBodyTo type="String"/>
+  <filter>
+    <simple>${body} > 30</simple>
+    <log message="${header.CamelMqttTopic} has ${body} degrees"/>
+    <to uri="paho:alarms"/>
+  </filter>
+</route>
 ```
 
-Jump to: [Endpoint Options](#_generated_endpoint) (33) | [Component Options](#_generated_component) (32) | [Message Headers](#_generated_headers) (5) | [Message Body](#_generated_body)
+**YAML**
 
-Where `topic` is the name of the topic.
+```yaml
+- route:
+    from:
+      uri: paho:sensors/+/temperature
+      steps:
+        - convertBodyTo:
+            type: String
+        - filter:
+            expression:
+              simple:
+                expression: "${body} > 30"
+            steps:
+              - log:
+                  message: "${header.CamelMqttTopic} has ${body} degrees"
+              - to:
+                  uri: paho:alarms
+```
+
+Start a broker on your machine, and send a value with a tool of Mosquitto:
+
+```bash
+camel infra run mosquitto
+mosquitto_pub -t sensors/kitchen/temperature -m 31
+```
+
+It writes `sensors/kitchen/temperature has 31 degrees`.
+
+-   The message body is a `byte[]`, so the route makes a text of it first
+    
+-   The header `CamelMqttTopic` says which topic the message came from
+    
+-   Without more settings, Camel uses the broker at `localhost`, port 1883. For another one, see [Connect and log in](#_connect_and_log_in)
+    
+
+## Listen to Many Topics
+
+ 
+| Topic | You get |
+| --- | --- |
+| `sensors/kitchen/temperature` | This one topic |
+| `sensors/+/temperature` | The temperature of every room: `+` is one level |
+| `sensors/#` | Everything below `sensors`: `#` is all levels, and only at the end |
+| `$share/shop/orders` | The topic `orders`, shared between all copies of the application, see below |
+
+## Several Copies of Your Application
+
+With the topic `orders`, each copy of your application gets every message. With `$share/shop/orders`, each message goes to only one of them. `shop` is a name that you choose for the group:
+
+**Java**
+
+```java
+from("paho:$share/shop/orders")
+    .to("file:orders");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="paho:$share/shop/orders"/>
+  <to uri="file:orders"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: paho:$share/shop/orders
+      steps:
+        - to:
+            uri: file:orders
+```
+
+This is a part of MQTT 5, but many brokers, such as Mosquitto and HiveMQ, can do it with MQTT 3.1.1 too. The order of the messages is lost, and each copy needs a `clientId` of its own, or none.
+
+## Send to a Topic from the Message
+
+Each lamp has a topic of its own:
+
+**Java**
+
+```java
+from("platform-http:/lamps/{room}?httpMethodRestrict=POST")
+    .toD("paho:lamps/${header.room}/set");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="platform-http:/lamps/{room}?httpMethodRestrict=POST"/>
+  <toD uri="paho:lamps/${header.room}/set"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: platform-http:/lamps/{room}
+      parameters:
+        httpMethodRestrict: POST
+      steps:
+        - toD:
+            uri: paho:lamps/${header.room}/set
+```
+
+```bash
+curl -H 'Content-Type: text/plain' -d on http://localhost:8080/lamps/kitchen
+```
+
+All topics use the same connection to the broker. The header `CamelPahoOverrideTopic` does the same, when the route has `to` and not `toD`.
+
+## Keep the Last Value
+
+Normally, the broker forgets a message as soon as it has sent it on. With `retained`, it keeps the last message of a topic, and a new listener gets it at once:
+
+**Java**
+
+```java
+from("timer:status?period=60000")
+    .setBody(simple("open since ${date:now:HH:mm}"))
+    .to("paho:shop/status?retained=true");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="timer:status?period=60000"/>
+  <setBody>
+    <simple>open since ${date:now:HH:mm}</simple>
+  </setBody>
+  <to uri="paho:shop/status?retained=true"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: timer:status
+      parameters:
+        period: 60000
+      steps:
+        - setBody:
+            expression:
+              simple:
+                expression: "open since ${date:now:HH:mm}"
+        - to:
+            uri: paho:shop/status
+            parameters:
+              retained: true
+```
+
+The header `CamelPahoRetained` does the same for one message. A retained message without a body removes the old one.
+
+## Lose No Message
+
+Two things decide whether a message can get lost: the quality of service (`qos`), and whether the broker remembers your application while it is not connected.
+
+ 
+| Option qos | On the way between your application and the broker |
+| --- | --- |
+| `0` | A message can get lost. Fast, for values that come again soon |
+| `1` | A message arrives, but it can come twice |
+| `2` (default) | A message arrives once. Slower |
+
+The broker and the sender choose the `qos` of a message too, and the lowest one counts.
+
+This route also gets the messages that came while it was stopped:
+
+**Java**
+
+```java
+from("paho:orders?clientId=shop-orders&cleanSession=false&qos=1"
+    + "&manualAcksEnabled=true")
+    .to("file:orders");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="paho:orders?clientId=shop-orders&amp;cleanSession=false&amp;
+             qos=1&amp;manualAcksEnabled=true"/>
+  <to uri="file:orders"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: paho:orders
+      parameters:
+        clientId: shop-orders
+        cleanSession: false
+        qos: 1
+        manualAcksEnabled: true
+      steps:
+        - to:
+            uri: file:orders
+```
+
+-   `clientId` is the name by which the broker remembers the application. It must be different for each route and each copy
+    
+-   With `cleanSession=false`, the broker keeps the messages until the application comes back. How long and how many is a setting of the broker
+    
+-   The broker starts to remember the application when it connects for the first time. Messages with `qos` 0 are not kept
+    
+-   `manualAcksEnabled` tells the broker that a message is done only when the route is done. A message whose route failed comes again, but only after the next connect, such as the next start. [Paho MQTT 5](paho-mqtt5-component.md) connects again by itself for this
+    
+
+To make the broker forget the application, connect once with the same `clientId` and without `cleanSession=false`.
+
+## Tell Others When You Are Gone
+
+The broker can send a message for you when your application breaks or loses the network:
+
+**Java**
+
+```java
+from("paho:orders?willTopic=shop/orders/state&willPayload=offline"
+    + "&willQos=1&willRetained=true")
+    .to("file:orders");
+
+from("timer:online?repeatCount=1")
+    .setBody(constant("online"))
+    .to("paho:shop/orders/state?retained=true");
+```
+
+**XML**
+
+```xml
+<routes>
+  <route>
+    <from uri="paho:orders?willTopic=shop/orders/state&amp;
+               willPayload=offline&amp;willQos=1&amp;willRetained=true"/>
+    <to uri="file:orders"/>
+  </route>
+  <route>
+    <from uri="timer:online?repeatCount=1"/>
+    <setBody>
+      <constant>online</constant>
+    </setBody>
+    <to uri="paho:shop/orders/state?retained=true"/>
+  </route>
+</routes>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: paho:orders
+      parameters:
+        willTopic: shop/orders/state
+        willPayload: offline
+        willQos: 1
+        willRetained: true
+      steps:
+        - to:
+            uri: file:orders
+
+- route:
+    from:
+      uri: timer:online
+      parameters:
+        repeatCount: 1
+      steps:
+        - setBody:
+            expression:
+              constant:
+                expression: online
+        - to:
+            uri: paho:shop/orders/state
+            parameters:
+              retained: true
+```
+
+-   A listener of `shop/orders/state` always knows the state, as both messages are retained
+    
+-   This is called the last will. The broker does not send it when the application stops in the normal way
+    
+-   The will belongs to one connection, and each endpoint has its own one. So set it on the consumer, which is always connected
+    
 
 ## Connect and log in
 
@@ -74,164 +392,49 @@ camel.component.paho.password = {{env:MQTT_PASSWORD}}
 
 With a wrong password, or without one, the route does not start: `Not authorized to connect (5)`.
 
-## Usage
+### A Certificate of Your Own Authority
 
-### Default payload type
+When the certificate of the broker comes from a private authority, Java does not know it, and the route does not start: `PKIX path building failed`. Give Camel a trust store with the certificate of this authority:
 
-By default, the Camel Paho component operates on the binary payloads extracted out of (or put into) the MQTT message:
+```properties
+camel.component.paho.brokerUrl = ssl://mqtt.example.com:8883
+camel.component.paho.sslClientProps[com.ibm.ssl.trustStore] = /etc/shop/ca.p12
+camel.component.paho.sslClientProps[com.ibm.ssl.trustStorePassword] = {{env:TRUST_STORE_PASSWORD}}
+```
 
-_Java-only: receiving and sending binary payloads using the Paho component_
+```bash
+keytool -importcert -alias ca -file ca.pem -keystore ca.p12 -storetype PKCS12
+```
+
+## The exact rules
+
+The rest of the page is for looking up.
+
+## The Body of a Message
+
+MQTT knows only bytes. The consumer gives you a `byte[]`, and the producer sends text, bytes, a stream or a file as it is. For other objects, such as a `Map`, make JSON first, with `marshal().json()`.
+
+In Java code, Camel converts for you:
+
+_Java-only: ask for a message, and send one_
 
 ```java
-// Receive payload
-byte[] payload = (byte[]) consumerTemplate.receiveBody("paho:topic");
+String text = consumerTemplate.receiveBody("paho:orders", String.class);
 
-// Send payload
-byte[] payload = "message".getBytes();
-producerTemplate.sendBody("paho:topic", payload);
+producerTemplate.sendBody("paho:orders", "two apples");
 ```
 
-Of course, Camel built-in [type conversion API](../../manual/type-converter.md) can perform the automatic data type transformations for you. In the example below Camel automatically converts binary payload into `String` (and conversely):
+## Connections
 
-_Java-only: automatic type conversion of payloads_
+Each endpoint has its own producer, which connects its own MQTT client, with a generated client id when `clientId` is not set. To publish to many topics, use one endpoint and the `CamelPahoOverrideTopic` header, or [toD](eips/toD-eip.md), which sends to one endpoint and gives the topic in this header. Do not send to an endpoint URI per topic, for example with a `ProducerTemplate`: each URI keeps a connected client until its producer is stopped.
 
-```java
-// Receive payload
-String payload = consumerTemplate.receiveBody("paho:topic", String.class);
+## URI format
 
-// Send payload
-String payload = "message";
-producerTemplate.sendBody("paho:topic", payload);
+```
+paho:topic[?options]
 ```
 
-## Examples
-
-For example, the following snippet reads messages from the MQTT broker installed on the same host as the Camel router:
-
-**Java**
-
-```java
-from("paho:some/queue")
-    .to("mock:test");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="paho:some/queue"/>
-  <to uri="mock:test"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: paho:some/queue
-      steps:
-        - to:
-            uri: mock:test
-```
-
-While the snippet below sends a message to the MQTT broker:
-
-**Java**
-
-```java
-from("direct:test")
-    .to("paho:some/target/queue");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:test"/>
-  <to uri="paho:some/target/queue"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:test
-      steps:
-        - to:
-            uri: paho:some/target/queue
-```
-
-For example, this is how to read messages from the remote MQTT broker:
-
-**Java**
-
-```java
-from("paho:some/queue?brokerUrl=tcp://iot.eclipse.org:1883")
-    .to("mock:test");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="paho:some/queue?brokerUrl=tcp://iot.eclipse.org:1883"/>
-  <to uri="mock:test"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: paho:some/queue
-      parameters:
-        brokerUrl: "tcp://iot.eclipse.org:1883"
-      steps:
-        - to:
-            uri: mock:test
-```
-
-And here we override the default topic and set to a dynamic topic
-
-**Java**
-
-```java
-from("direct:test")
-    .setHeader("CamelPahoOverrideTopic", simple("${header.customerId}"))
-    .to("paho:some/target/queue");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="direct:test"/>
-    <setHeader name="CamelPahoOverrideTopic">
-        <simple>${header.customerId}</simple>
-    </setHeader>
-    <to uri="paho:some/target/queue"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:test
-      steps:
-        - setHeader:
-            name: CamelPahoOverrideTopic
-            expression:
-              simple:
-                expression: "${header.customerId}"
-        - to:
-            uri: paho:some/target/queue
-```
+Jump to: [Endpoint Options](#_generated_endpoint) (33) | [Component Options](#_generated_component) (32) | [Message Headers](#_generated_headers) (5) | [Message Body](#_generated_body)
 
 ## Configuring Options
 

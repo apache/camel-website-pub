@@ -2,17 +2,12 @@
 
 > For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
 
-The Ignite Compute endpoint is one of camel-ignite endpoints which allows you to run [compute operations](https://apacheignite.readme.io/docs/compute-grid) on the cluster by passing in an IgniteCallable, an IgniteRunnable, an IgniteClosure, or collections of them, along with their parameters if necessary.
-
-The host part of the endpoint URI is a symbolic endpoint ID, it is not used for any purposes.
-
-The endpoint tries to run the object passed in the body of the IN message as the compute job. It expects different payload types depending on the execution type.
+Run a piece of work on the nodes of an [Ignite](https://ignite.apache.org/docs/ignite2/latest/distributed-computing/distributed-computing) cluster, and get the result.
 
 -   **Category**: Cache, Clustering
 -   **Use it as**: Producer only (`to`)
 -   **Status**: Stable, since Camel 2.17
 -   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/ignite.md), [Quarkus](../../camel-quarkus/next/reference/extensions/ignite.md) (JVM only)
--   **Run it locally**: `camel infra run ignite` ([Dev Services](../../manual/camel-jbang-dev-services.md))
 
 Add the component to your project:
 
@@ -49,51 +44,111 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-Jump to: [Endpoint Options](#_generated_endpoint) (9) | [Component Options](#_generated_component) (5) | [Message Headers](#_generated_headers) (5) | [Message Body](#_generated_body)
+## Example
 
-## Expected payload types
+The work is a class. Ignite sends it to one of the nodes:
 
-Each operation expects the indicated types:
+_Java-only: count the words of a text_
 
- 
-| Operation | Expected payloads |
-| --- | --- |
-| CALL | Collection of IgniteCallable, or a single IgniteCallable. |
-| BROADCAST | IgniteCallable, IgniteRunnable, IgniteClosure. |
-| APPLY | IgniteClosure. |
-| EXECUTE | ComputeTask, Class<? extends ComputeTask> or an object representing parameters if the taskName option is not null. |
-| RUN | A Collection of IgniteRunnables, or a single IgniteRunnable. |
-| AFFINITY\_CALL | IgniteCallable. |
-| AFFINITY\_RUN | IgniteRunnable. |
+```java
+import org.apache.camel.BindToRegistry;
+import org.apache.ignite.lang.IgniteClosure;
 
-Without a body the producer fails, except EXECUTE with the `taskName` option, which then passes the `CamelIgniteComputeParameters` header to the task. RUN and AFFINITY\_RUN have no result: they keep the body, or leave no body when `propagateIncomingBodyIfNoReturnValue` is `false`.
+@BindToRegistry("wordCount")
+public class WordCount implements IgniteClosure<String, Integer> {
 
-## Usage
+    @Override
+    public Integer apply(String text) {
+        return text.split(" ").length;
+    }
+}
+```
 
-The component needs an Ignite node: [Ignite](ignite-summary.md) describes the ways to give it one. A node of its own with the default configuration takes one line in `application.properties`. Ignite also needs the `--add-opens` JVM options that its documentation lists.
+**Java**
+
+```java
+from("direct:count")
+    .setHeader("CamelIgniteComputeParameters", simple("${body}"))
+    .setBody(simple("${ref:wordCount}"))
+    .to("ignite-compute:words?executionType=APPLY")
+    .log("${body} words");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="direct:count"/>
+  <setHeader name="CamelIgniteComputeParameters">
+    <simple>${body}</simple>
+  </setHeader>
+  <setBody>
+    <simple>${ref:wordCount}</simple>
+  </setBody>
+  <to uri="ignite-compute:words?executionType=APPLY"/>
+  <log message="${body} words"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:count
+      steps:
+        - setHeader:
+            name: CamelIgniteComputeParameters
+            expression:
+              simple:
+                expression: "${body}"
+        - setBody:
+            expression:
+              simple:
+                expression: "${ref:wordCount}"
+        - to:
+            uri: ignite-compute:words
+            parameters:
+              executionType: APPLY
+        - log:
+            message: "${body} words"
+```
 
 ```properties
 camel.component.ignite-compute.ignite-configuration = #class:org.apache.ignite.configuration.IgniteConfiguration
 ```
 
-The body is the job to run. Here it is an `IgniteCallable` bean named `wordCountJob`, and the result of the job becomes the body:
+This starts an Ignite node inside your application. Java needs some options for it, see [Start Ignite](ignite-summary.md#_start_ignite). To use several Ignite components, [share one node](ignite-summary.md#_one_node_for_several_components).
 
-```yaml
-- route:
-    from:
-      uri: direct:compute
-      steps:
-        - setBody:
-            expression:
-              simple:
-                expression: "${ref:wordCountJob}"
-        - to:
-            uri: ignite-compute:compute
-            parameters:
-              executionType: CALL
-        - log:
-            message: "Result: ${body}"
+The body is the work, and the header is its input. After this, the body is the result. The name after `ignite-compute:` has no meaning. With the Camel CLI, add `--dep=camel:ignite`, as the class uses Ignite.
+
+## Kinds of Work
+
+  
+| executionType | The body is | What happens |
+| --- | --- | --- |
+| `APPLY` | `IgniteClosure` | Runs it with the input from the header. With a list as the input, it runs once for each element |
+| `CALL` | `IgniteCallable`, or several in a `Collection` | Runs it on one node, and gives the result |
+| `RUN` | `IgniteRunnable`, or several in a `Collection` | The same, without a result |
+| `BROADCAST` | `IgniteCallable`, `IgniteRunnable` or `IgniteClosure` | Runs it on all nodes |
+| `EXECUTE` | `ComputeTask`, or its `Class` | Runs a task that splits the work. With `taskName`, the body is its input |
+| `AFFINITY_CALL`, `AFFINITY_RUN` | `IgniteCallable`, `IgniteRunnable` | Runs it on the node that has the data of a key. Needs the headers `CamelIgniteComputeAffinityCacheName` and `CamelIgniteComputeAffinityKey` |
+
+## The exact rules
+
+The rest of the page is for looking up.
+
+## Without a Body or a Result
+
+Without a body the producer fails, except EXECUTE with the `taskName` option, which then passes the `CamelIgniteComputeParameters` header to the task. RUN and AFFINITY\_RUN have no result: they keep the body, or leave no body when `propagateIncomingBodyIfNoReturnValue` is `false`.
+
+## URI format
+
 ```
+ignite-compute:endpointId[?options]
+```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (9) | [Component Options](#_generated_component) (5) | [Message Headers](#_generated_headers) (5) | [Message Body](#_generated_body)
 
 ## Configuring Options
 

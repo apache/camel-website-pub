@@ -2,9 +2,7 @@
 
 > For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
 
-**Since Camel 2.17**
-
-[Apache Ignite](https://ignite.apache.org/) In-Memory Data Fabric is a high performance, integrated and distributed in-memory platform for computing and transacting on large-scale data sets in real-time, orders of magnitude faster than possible with traditional disk-based or flash technologies. It is designed to deliver uncompromised performance for a wide set of in-memory computing use cases from high-performance computing, to the industry’s most advanced data grid, highly available service grid, and streaming. See all [features](https://ignite.apache.org/features.html).
+[Apache Ignite](https://ignite.apache.org/docs/ignite2/latest/) is a memory that several copies of an application share: caches, queues, sets, counters and messages. It runs inside your application, so you need no server.
 
 ![apache ignite](_images/apache-ignite.png)
 
@@ -40,9 +38,7 @@ Add, take and inspect the elements of a distributed Ignite queue.
 
 Add, remove and inspect the elements of a distributed Ignite set.
 
-## Installation
-
-To use this component, add the following dependency to your `pom.xml`:
+## Start Ignite
 
 ```xml
 <dependency>
@@ -52,75 +48,94 @@ To use this component, add the following dependency to your `pom.xml`:
 </dependency>
 ```
 
-## Initializing the Ignite component
+When you use one Ignite component, one line in `application.properties` starts a node for it:
 
-Each instance of the Ignite component is associated with an underlying `org.apache.ignite.Ignite` instance. You can interact with two Ignite clusters by initializing two instances of the Ignite component and binding them to different `IgniteConfigurations`. Each endpoint scheme has its own component class, such as `org.apache.camel.component.ignite.cache.IgniteCacheComponent` for `ignite-cache` (the others are `IgniteComputeComponent`, `IgniteEventsComponent`, `IgniteIdGenComponent`, `IgniteMessagingComponent`, `IgniteQueueComponent` and `IgniteSetComponent`); the examples below use the cache one. There are three ways to initialize the Ignite component:
-
--   By passing in an existing `org.apache.ignite.Ignite` instance. Here’s an example:
-    
-
-```xml
-<bean name="ignite-cache" type="org.apache.camel.component.ignite.cache.IgniteCacheComponent">
-  <properties>
-    <property key="ignite" value="#bean:ignite"/>
-  </properties>
-</bean>
+```properties
+camel.component.ignite-cache.ignite-configuration = #class:org.apache.ignite.configuration.IgniteConfiguration
 ```
 
--   By passing in an `IgniteConfiguration`. Here’s an example:
-    
+Ignite works with the inner parts of Java, and Java must allow it. Otherwise, you see `java.nio.DirectByteBuffer.address field is unavailable`. This starts a route with the Camel CLI:
 
-```xml
-<camel>
-  <bean name="igniteConfiguration" type="org.apache.ignite.configuration.IgniteConfiguration">
-    <properties>
-      <property key="igniteInstanceName" value="orders"/>
-    </properties>
-  </bean>
-
-  <bean name="ignite-cache" type="org.apache.camel.component.ignite.cache.IgniteCacheComponent">
-    <properties>
-      <property key="igniteConfiguration" value="#bean:igniteConfiguration"/>
-    </properties>
-  </bean>
-</camel>
+```bash
+export JAVA_TOOL_OPTIONS="--add-opens=java.base/java.nio=ALL-UNNAMED \
+  --add-opens=java.base/sun.nio.ch=ALL-UNNAMED \
+  --add-opens=java.base/java.util=ALL-UNNAMED \
+  --add-opens=java.base/java.lang=ALL-UNNAMED \
+  --add-opens=java.base/java.lang.invoke=ALL-UNNAMED"
+camel run orders.camel.yaml application.properties
 ```
 
--   By passing in a URL, InputStream or String (a path or URL) of a Spring XML configuration file of Ignite. In all three cases, you inject them in the same property called configurationResource. Here’s an example:
-    
+Some features of Ignite need more of them, see its [list](https://ignite.apache.org/docs/ignite2/latest/quick-start/java).
 
-```xml
-<bean name="ignite-cache" type="org.apache.camel.component.ignite.cache.IgniteCacheComponent">
-  <properties>
-    <property key="configurationResource" value="file:[...]/ignite-config.xml"/>
-  </properties>
-</bean>
-```
+## One Node for Several Components
 
-When `ignite` is set, the component uses that instance and neither starts nor stops it. Otherwise the component starts an Ignite node when it starts, from `configurationResource` when it is set, or else from `igniteConfiguration`, and stops the node when it stops.
+Each component starts a node of its own. With two of them, you see `Default Ignite instance has already been started`. So start the node yourself, and give it to each component that you use. Do this also for one component alone, when your route begins with `ignite-messaging` or `ignite-events`:
 
-Additionally, if using Camel programmatically, there are several convenience static methods in each component class (here `IgniteCacheComponent`) that return a component out of these configuration options:
-
--   `IgniteCacheComponent#fromIgnite(Ignite)`
-    
--   `IgniteCacheComponent#fromConfiguration(IgniteConfiguration)`
-    
--   `IgniteCacheComponent#fromInputStream(InputStream)`
-    
--   `IgniteCacheComponent#fromUrl(URL)`
-    
--   `IgniteCacheComponent#fromLocation(String)`
-    
-
-You may use those methods to quickly create a component with your chosen configuration technique.
-
-Each `ignite-*` scheme is a component of its own, and a component that is given a configuration starts its own Ignite node. To use one Ignite node for all of them, start the node yourself and give the same `Ignite` instance to each component that you use:
+_Java-only: one node for two components_
 
 ```java
-Ignite ignite = Ignition.start(igniteConfiguration);
-context.addComponent("ignite-cache", IgniteCacheComponent.fromIgnite(ignite));
-context.addComponent("ignite-messaging", IgniteMessagingComponent.fromIgnite(ignite));
+import org.apache.camel.builder.RouteBuilder;
+import org.apache.camel.component.ignite.cache.IgniteCacheComponent;
+import org.apache.camel.component.ignite.messaging.IgniteMessagingComponent;
+import org.apache.ignite.Ignite;
+import org.apache.ignite.Ignition;
+import org.apache.ignite.configuration.IgniteConfiguration;
+
+public class IgniteSetup extends RouteBuilder {
+
+    @Override
+    public void configure() {
+        IgniteConfiguration config = new IgniteConfiguration();
+        config.setIgniteInstanceName("shop");
+
+        Ignite ignite = Ignition.start(config);
+        getContext().addComponent("ignite-cache",
+                IgniteCacheComponent.fromIgnite(ignite));
+        getContext().addComponent("ignite-messaging",
+                IgniteMessagingComponent.fromIgnite(ignite));
+    }
+}
 ```
+
+There is a class for each component: `IgniteCacheComponent`, `IgniteMessagingComponent`, `IgniteEventsComponent`, `IgniteComputeComponent`, `IgniteQueueComponent`, `IgniteSetComponent` and `IgniteIdGenComponent`. Your routes can be in another file, and in XML or YAML. With the Camel CLI, add `--dep=camel:ignite`, as this class uses Ignite.
+
+## Several Copies of Your Application
+
+Each copy is a node, and together they are a cluster. Tell each node where the others can be, in the code that starts it:
+
+_Java-only: the addresses of all nodes_
+
+```java
+TcpDiscoveryVmIpFinder addresses = new TcpDiscoveryVmIpFinder();
+addresses.setAddresses(List.of("10.0.0.11:47500..47509", "10.0.0.12:47500..47509"));
+config.setDiscoverySpi(new TcpDiscoverySpi().setIpFinder(addresses));
+```
+
+When a node has joined, Ignite writes `Topology snapshot` with `servers=2` to the log.
+
+-   Without this, Ignite looks for other nodes with multicast. Many networks and firewalls block it, and then each copy works alone, without an error. Where it works, a different application in the same network can join too
+    
+-   For Kubernetes and the clouds, Ignite has other ways to find the nodes, see [Clustering](https://ignite.apache.org/docs/ignite2/latest/clustering/clustering)
+    
+-   The data is in memory only, and each entry is on one node. When this node stops, its entries are lost. Set `backups` for a cache to keep a copy on another node, or let Ignite store its data on disk
+    
+-   With `setClientMode(true)`, your application has no data, and uses the nodes of others
+    
+
+## The exact rules
+
+The rest of the page is for looking up.
+
+## Ways to Give a Node to a Component
+
+ 
+| Option | What it is |
+| --- | --- |
+| `ignite` | A node that runs already. The component neither starts nor stops it. It wins over the others |
+| `configurationResource` | A Spring XML file of Ignite: a path, a URL or an `InputStream`. The component starts a node with it, and stops it. It also needs the JAR `org.apache.ignite:ignite-spring` |
+| `igniteConfiguration` | An `IgniteConfiguration`. The component starts a node with it, and stops it |
+
+In Java, each component class has a method for each of them: `fromIgnite`, `fromConfiguration`, `fromInputStream`, `fromUrl` and `fromLocation`.
 
 ## General options
 
@@ -129,4 +144,4 @@ All endpoints share the following options:
      
 | Option | Type | Default value | Description | propagateIncomingBodyIfNoReturnValue | boolean |
 | --- | --- | --- | --- | --- | --- |
-| true | If the underlying Ignite operation returns void (no return type), this flag determines whether the producer will copy the _IN_ body into the _OUT_ body. | treatCollectionsAsCacheObjects | boolean | false | Some Ignite operations can deal with multiple elements at once, if passed a Collection. Enabling this option will treat Collections as a single object, invoking the operation variant for cardinality 1. |
+| true | If the underlying Ignite operation returns void (no return type), this flag says whether the message keeps its body. When `false`, the body is empty. | treatCollectionsAsCacheObjects | boolean | false | Some Ignite operations can deal with multiple elements at once, if passed a Collection. Enabling this option will treat Collections as a single object, invoking the operation variant for cardinality 1. |

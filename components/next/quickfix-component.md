@@ -2,7 +2,7 @@
 
 > For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
 
-The Quickfix component adapts the [QuickFIX/J](http://www.quickfixj.org/) FIX engine for using in Camel. This component uses the standard [Financial Information eXchange (FIX) protocol](http://www.fixprotocol.org/) for message transport.
+Send orders to banks, brokers and exchanges, and get their answers, with [FIX](https://www.fixtrading.org/), the protocol of the financial world. Camel uses the engine of [QuickFIX/J](https://www.quickfixj.org/).
 
 -   **Category**: Messaging
 -   **Use it as**: Consumer (`from`) and producer (`to`)
@@ -44,56 +44,499 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## URI format
+## Example
 
+Two systems that speak FIX have a _session_: both know the name of the other one, and count all messages. The sessions are in a file of QuickFIX/J, here `trader.cfg` on the classpath:
+
+```ini
+[session]
+ConnectionType=initiator
+BeginString=FIX.4.4
+SenderCompID=SHOP
+TargetCompID=MARKET
+SocketConnectHost=localhost
+SocketConnectPort=7001
 ```
-quickfix:configFile[?sessionID=sessionID&lazyCreateEngine=true|false]
+
+The first route sends an order, and the second one receives the answers:
+
+**Java**
+
+```java
+from("timer:buy?repeatCount=1&delay=5000")
+    .setBody().groovy("""
+        import quickfix.field.*
+        import quickfix.fix44.NewOrderSingle
+        def order = new NewOrderSingle(new ClOrdID('A1'),
+            new Side(Side.BUY), new TransactTime(),
+            new OrdType(OrdType.MARKET))
+        order.set(new Symbol('MUG'))
+        order.set(new OrderQty(5))
+        order""")
+    .to("quickfix:trader.cfg?sessionID=FIX.4.4:SHOP->MARKET");
+
+from("quickfix:trader.cfg?sessionID=FIX.4.4:SHOP->MARKET")
+    .filter(simple("${header.EventCategory} == 'AppMessageReceived'"
+        + " && ${header.MessageType} == '8'"))
+        .log("Order ${body.clOrdID.value}: ${body.cumQty.value} pieces")
+    .end();
 ```
 
-Jump to: [Endpoint Options](#_generated_endpoint) (7) | [Component Options](#_generated_component) (8) | [Message Headers](#_generated_headers) (3) | [Message Body](#_generated_body)
+**XML**
 
-The `configFile` is the name of the QuickFIX/J configuration to use for the FIX engine (located as a resource found in your classpath). The optional `sessionID` identifies a specific FIX session. The format of the sessionID is:
-
+```xml
+<routes>
+  <route>
+    <from uri="timer:buy?repeatCount=1&amp;delay=5000"/>
+    <setBody>
+      <groovy>
+        import quickfix.field.*
+        import quickfix.fix44.NewOrderSingle
+        def order = new NewOrderSingle(new ClOrdID('A1'),
+            new Side(Side.BUY), new TransactTime(),
+            new OrdType(OrdType.MARKET))
+        order.set(new Symbol('MUG'))
+        order.set(new OrderQty(5))
+        order
+      </groovy>
+    </setBody>
+    <to uri="quickfix:trader.cfg?sessionID=FIX.4.4:SHOP->MARKET"/>
+  </route>
+  <route>
+    <from uri="quickfix:trader.cfg?sessionID=FIX.4.4:SHOP->MARKET"/>
+    <filter>
+      <simple>${header.EventCategory} == 'AppMessageReceived' &amp;&amp; ${header.MessageType} == '8'</simple>
+      <log message="Order ${body.clOrdID.value}: ${body.cumQty.value} pieces"/>
+    </filter>
+  </route>
+</routes>
 ```
-(BeginString):(SenderCompID)[/(SenderSubID)[/(SenderLocationID)]]->(TargetCompID)[/(TargetSubID)[/(TargetLocationID)]]
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: timer:buy
+      parameters:
+        repeatCount: 1
+        delay: 5000
+      steps:
+        - setBody:
+            expression:
+              groovy:
+                expression: |-
+                  import quickfix.field.*
+                  import quickfix.fix44.NewOrderSingle
+                  def order = new NewOrderSingle(new ClOrdID('A1'),
+                      new Side(Side.BUY), new TransactTime(),
+                      new OrdType(OrdType.MARKET))
+                  order.set(new Symbol('MUG'))
+                  order.set(new OrderQty(5))
+                  order
+        - to:
+            uri: quickfix:trader.cfg
+            parameters:
+              sessionID: FIX.4.4:SHOP->MARKET
+
+- route:
+    from:
+      uri: quickfix:trader.cfg
+      parameters:
+        sessionID: FIX.4.4:SHOP->MARKET
+      steps:
+        - filter:
+            expression:
+              simple:
+                expression: "${header.EventCategory} == 'AppMessageReceived' && ${header.MessageType} == '8'"
+            steps:
+              - log:
+                  message: "Order ${body.clOrdID.value}: ${body.cumQty.value} pieces"
 ```
 
-The optional `lazyCreateEngine` parameter allows creating QuickFIX/J engine on demand:
-
--   The value `true` means the engine is started when the first message is sent or there’s consumer configured in route definition.
+-   The name of a session is `version:me->the other one`, here `FIX.4.4:SHOP->MARKET`. Without `sessionID`, a consumer gets the messages of all sessions of the file
     
--   When the value `false` is used, the engine is started at the endpoint creation.
+-   The body is a Java object of QuickFIX/J for each kind of message, such as `NewOrderSingle` for an order. The type `8` is an `ExecutionReport`, the answer to an order
+    
+-   A timer starts this example. Camel connects when it starts, and again after 30 seconds when the connection is lost
     
 
-When this parameter is missing, the value of component’s property `lazyCreateEngines` is being used.
+### A Market to Test With
 
-Example URIs:
+To try this on your machine, you need the other side too. This is `market.cfg`:
 
+```ini
+[session]
+ConnectionType=acceptor
+BeginString=FIX.4.4
+SenderCompID=MARKET
+TargetCompID=SHOP
+SocketAcceptPort=7001
+RejectMessageOnUnhandledException=Y
 ```
-quickfix:config.cfg
 
-quickfix:config.cfg?sessionID=FIX.4.2:MyTradingCompany->SomeExchange
+It fills each order at once, for 12.50:
 
-quickfix:config.cfg?sessionID=FIX.4.2:MyTradingCompany->SomeExchange&lazyCreateEngine=true
+**Java**
+
+```java
+from("quickfix:market.cfg?exchangePattern=InOut")
+    .choice()
+        .when(simple("${header.EventCategory} == 'AppMessageReceived'"
+                + " && ${header.MessageType} == 'D'"))
+            .to("direct:fill")
+        .otherwise()
+            .setBody(simple("${null}"))
+    .end();
+
+from("direct:fill")
+    .setBody().groovy("""
+        import quickfix.field.*
+        import quickfix.fix44.ExecutionReport
+        def report = new ExecutionReport(new OrderID('M1'),
+            new ExecID('E1'), new ExecType(ExecType.TRADE),
+            new OrdStatus(OrdStatus.FILLED), body.side, new LeavesQty(0),
+            new CumQty(body.orderQty.value), new AvgPx(12.5))
+        report.set(body.clOrdID)
+        report.set(body.symbol)
+        report""");
 ```
 
-## Endpoints
+**XML**
 
-FIX sessions are endpoints for the quickfix component. An endpoint URI may specify a single session or all sessions managed by a specific QuickFIX/J engine. Typical applications will use only one FIX engine, but advanced users may create multiple FIX engines by referencing different configuration files in quickfix component endpoint URIs.
+```xml
+<routes>
+  <route>
+    <from uri="quickfix:market.cfg?exchangePattern=InOut"/>
+    <choice>
+      <when>
+        <simple>${header.EventCategory} == 'AppMessageReceived' &amp;&amp; ${header.MessageType} == 'D'</simple>
+        <to uri="direct:fill"/>
+      </when>
+      <otherwise>
+        <setBody>
+          <simple>${null}</simple>
+        </setBody>
+      </otherwise>
+    </choice>
+  </route>
+  <route>
+    <from uri="direct:fill"/>
+    <setBody>
+      <groovy>
+        import quickfix.field.*
+        import quickfix.fix44.ExecutionReport
+        def report = new ExecutionReport(new OrderID('M1'),
+            new ExecID('E1'), new ExecType(ExecType.TRADE),
+            new OrdStatus(OrdStatus.FILLED), body.side, new LeavesQty(0),
+            new CumQty(body.orderQty.value), new AvgPx(12.5))
+        report.set(body.clOrdID)
+        report.set(body.symbol)
+        report
+      </groovy>
+    </setBody>
+  </route>
+</routes>
+```
 
-When a consumer does not include a session ID in the endpoint URI, it will receive exchanges for all sessions managed by the FIX engine associated with the configuration file specified in the URI. If a producer does not specify a session in the endpoint URI, then it must include the session-related fields in the FIX message being sent. If a session is specified in the URI, then the component will automatically inject the session-related fields into the FIX message.
+**YAML**
 
-## Usage
+```yaml
+- route:
+    from:
+      uri: quickfix:market.cfg
+      parameters:
+        exchangePattern: InOut
+      steps:
+        - choice:
+            when:
+              - expression:
+                  simple:
+                    expression: "${header.EventCategory} == 'AppMessageReceived' && ${header.MessageType} == 'D'"
+                steps:
+                  - to:
+                      uri: direct:fill
+            otherwise:
+              steps:
+                - setBody:
+                    expression:
+                      simple:
+                        expression: "${null}"
 
-The `DataDictionary` exchange property is useful if string messages are being received and need to be parsed in a route. QuickFIX/J requires a data dictionary to parse certain types of messages (with repeating groups, for example). By setting the `DataDictionary` exchange property (`QuickfixjEndpoint.DATA_DICTIONARY_KEY`) in the route after receiving a message string, the FIX engine can properly parse the data. The property can hold a `quickfix.DataDictionary` instance or the name of a data dictionary resource, such as `FIX44.xml`. When the property is not set, the data dictionary of the session identified by the `SessionID` header is used, if that session exists.
+- route:
+    from:
+      uri: direct:fill
+      steps:
+        - setBody:
+            expression:
+              groovy:
+                expression: |-
+                  import quickfix.field.*
+                  import quickfix.fix44.ExecutionReport
+                  def report = new ExecutionReport(new OrderID('M1'),
+                      new ExecID('E1'), new ExecType(ExecType.TRADE),
+                      new OrdStatus(OrdStatus.FILLED), body.side, new LeavesQty(0),
+                      new CumQty(body.orderQty.value), new AvgPx(12.5))
+                  report.set(body.clOrdID)
+                  report.set(body.symbol)
+                  report
+```
 
-### QuickFIX/J Configuration Extensions
+With `exchangePattern=InOut`, the body at the end of the route is the answer. The empty body of `otherwise` means: no answer.
+
+## What a Consumer Gets
+
+A route gets more than the messages of the other side: everything that happens in the session. So always look at the header `EventCategory` first:
+
+ 
+| EventCategory | What has happened |
+| --- | --- |
+| `AppMessageReceived` | The other side has sent a business message, such as an order. This is the one that you need |
+| `AppMessageSent` | You have sent a business message |
+| `AdminMessageReceived`, `AdminMessageSent` | Messages for the session itself, such as the login and the heartbeat |
+| `SessionLogon`, `SessionLogoff` | The session is ready, or has ended. Without a body |
+| `SessionCreated` | The engine has started. Without a body |
+
+The header `MessageType` is the type of FIX: `D` is a new order, `8` is the report about an order, and `A` is the login.
+
+## Wait for the Answer
+
+When somebody waits for the result, such as a web page, tell Camel how to find the answer. Here, it is the report with the number of the order:
+
+**Java**
+
+```java
+from("platform-http:/buy")
+    .to("direct:makeOrder")
+    .setProperty("CorrelationCriteria").groovy("""
+        import org.apache.camel.component.quickfixj.MessagePredicate
+        import quickfix.SessionID
+        import quickfix.field.*
+        new MessagePredicate(new SessionID('FIX.4.4:MARKET->SHOP'),
+            MsgType.EXECUTION_REPORT).withField(ClOrdID.FIELD, headers.id)""")
+    .setProperty("CorrelationTimeout", constant("5000"))
+    .to("quickfix:trader.cfg?sessionID=FIX.4.4:SHOP->MARKET")
+    .setBody(simple("Bought for ${body.avgPx.value}"));
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="platform-http:/buy"/>
+  <to uri="direct:makeOrder"/>
+  <setProperty name="CorrelationCriteria">
+    <groovy>
+      import org.apache.camel.component.quickfixj.MessagePredicate
+      import quickfix.SessionID
+      import quickfix.field.*
+      new MessagePredicate(new SessionID('FIX.4.4:MARKET->SHOP'),
+          MsgType.EXECUTION_REPORT).withField(ClOrdID.FIELD, headers.id)
+    </groovy>
+  </setProperty>
+  <setProperty name="CorrelationTimeout">
+    <constant>5000</constant>
+  </setProperty>
+  <to uri="quickfix:trader.cfg?sessionID=FIX.4.4:SHOP->MARKET"/>
+  <setBody>
+    <simple>Bought for ${body.avgPx.value}</simple>
+  </setBody>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: platform-http:/buy
+      steps:
+        - to:
+            uri: direct:makeOrder
+        - setProperty:
+            name: CorrelationCriteria
+            expression:
+              groovy:
+                expression: |-
+                  import org.apache.camel.component.quickfixj.MessagePredicate
+                  import quickfix.SessionID
+                  import quickfix.field.*
+                  new MessagePredicate(new SessionID('FIX.4.4:MARKET->SHOP'),
+                      MsgType.EXECUTION_REPORT).withField(ClOrdID.FIELD, headers.id)
+        - setProperty:
+            name: CorrelationTimeout
+            expression:
+              constant:
+                expression: "5000"
+        - to:
+            uri: quickfix:trader.cfg
+            parameters:
+              sessionID: FIX.4.4:SHOP->MARKET
+        - setBody:
+            expression:
+              simple:
+                expression: "Bought for ${body.avgPx.value}"
+```
+
+-   `direct:makeOrder` makes the message, as in the first example
+    
+-   The session is the one that the **other side** sees: `FIX.4.4:MARKET->SHOP`, and not `FIX.4.4:SHOP->MARKET`
+    
+-   Without an answer in the time of `CorrelationTimeout`, the route fails with an `ExchangeTimedOutException`. The default is one second. The order can still be done
+    
+
+> **Important**
+> A route that starts with HTTP waits for an answer, also when you do not want one: `An InOut exchange needs the CorrelationCriteria exchange property`. To only send the message, call the endpoint with the [exchange pattern](../../manual/exchange-pattern.md) `InOnly`.
+
+## When Your Route Fails
+
+> **Caution**
+> When the route fails, the engine asks for the same message again, at once and without an end. In our test, this was 200 times each second, and no other message came through.
+
+There are two ways out:
+
+-   Set `RejectMessageOnUnhandledException=Y` in the session, as in the market above. The sender then gets a message of the type `j`, a reject, and the next message goes on
+    
+-   Save the message first, for example in a queue, and work on it in a second route:
+    
+
+**Java**
+
+```java
+from("quickfix:market.cfg")
+    .filter(simple("${header.EventCategory} == 'AppMessageReceived'"))
+        .convertBodyTo(String.class)
+        .to("jms:queue:orders")
+    .end();
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="quickfix:market.cfg"/>
+  <filter>
+    <simple>${header.EventCategory} == 'AppMessageReceived'</simple>
+    <convertBodyTo type="String"/>
+    <to uri="jms:queue:orders"/>
+  </filter>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: quickfix:market.cfg
+      steps:
+        - filter:
+            expression:
+              simple:
+                expression: "${header.EventCategory} == 'AppMessageReceived'"
+            steps:
+              - convertBodyTo:
+                  type: String
+              - to:
+                  uri: jms:queue:orders
+```
+
+## After a Restart
+
+Both sides count the messages of a session. By default, Camel keeps the numbers in memory, and they are lost when it stops. Then, the other side can refuse the login: `MsgSeqNum too low`. Keep them in a folder:
+
+```ini
+[session]
+FileStorePath=/var/shop/fix
+```
+
+With it, both sides can also send the messages again that the other one has missed. For a test, `ResetOnLogon=Y` begins with 1 at each login.
+
+## Log In
+
+The names of the session are often enough. When the other side wants a user name and a password, write them into the login message before it goes out:
+
+**Java**
+
+```java
+from("quickfix:trader.cfg")
+    .filter(simple("${header.EventCategory} == 'AdminMessageSent'"
+        + " && ${header.MessageType} == 'A'"))
+        .script().groovy("""
+            body.setString(553, '{{fix.username}}')
+            body.setString(554, '{{fix.password}}')""")
+    .end();
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="quickfix:trader.cfg"/>
+  <filter>
+    <simple>${header.EventCategory} == 'AdminMessageSent' &amp;&amp; ${header.MessageType} == 'A'</simple>
+    <script>
+      <groovy>
+      body.setString(553, '{{fix.username}}')
+      body.setString(554, '{{fix.password}}')
+    </groovy>
+    </script>
+  </filter>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: quickfix:trader.cfg
+      steps:
+        - filter:
+            expression:
+              simple:
+                expression: "${header.EventCategory} == 'AdminMessageSent' && ${header.MessageType} == 'A'"
+            steps:
+              - script:
+                  expression:
+                    groovy:
+                      expression: |-
+                        body.setString(553, '{{fix.username}}')
+                        body.setString(554, '{{fix.password}}')
+```
+
+-   553 and 554 are the numbers of the two fields in FIX
+    
+-   Change the message in this route, and not in another thread, such as after `seda`. Otherwise, it is already gone
+    
+-   To refuse a login as the acceptor, throw a `quickfix.RejectLogon` for the category `AdminMessageReceived`
+    
+-   By default, the engine writes all messages to the screen, also the password. See [Logging](#_logging)
+    
+
+For TLS, add `SocketUseSSL=Y` to the session. For your own certificate, also set `SocketKeyStore` and `SocketKeyStorePassword`.
+
+## The exact rules
+
+The rest of the page is for looking up.
+
+## Address of a Session
+
+The name of the file is on the classpath. With `file:`, it is in the file system, as in `quickfix:file:conf/trader.cfg`. Each file has its own engine. A session can have more parts:
+
+```text
+version:me[/mySubID[/myLocationID]]->other[/otherSubID[/otherLocationID]]
+```
+
+A producer without `sessionID` needs these names in the header of the FIX message. The engine starts with Camel. With `lazyCreateEngine=true`, it starts with the first message, or with a consumer.
+
+## QuickFIX/J Configuration Extensions
 
 When using QuickFIX/J directly, one typically writes code to create instances of logging adapters, message stores, and communication connectors. The quickfix component will automatically create instances of these classes based on information in the configuration file. It also provides defaults for many of the commonly required settings and adds additional capabilities (like the ability to activate JMX support).
 
-The following sections describe how the quickfix component processes the QuickFIX/J configuration. For comprehensive information about QuickFIX/J configuration, see the [user manual](http://www.quickfixj.org/quickfixj/usermanual/usage/configuration.html).
+The following sections describe how the quickfix component processes the QuickFIX/J configuration. For comprehensive information about QuickFIX/J configuration, see the [user manual](https://www.quickfixj.org/usermanual/usage/configuration.html).
 
-#### Communication Connectors
+### Communication Connectors
 
 When the component detects an initiator or acceptor session setting in the QuickFIX/J configuration file, it will automatically create the corresponding initiator and/or acceptor connector. These settings can be in the default or in a specific session section of the configuration file.
 
@@ -111,7 +554,7 @@ The threading model for the QuickFIX/J session connectors can also be specified.
 | `ThreadModel=ThreadPerConnector` | Use `SocketInitiator` or `SocketAcceptor` (default) |
 | `ThreadModel=ThreadPerSession` | Use `ThreadedSocketInitiator` or `ThreadedSocketAcceptor` |
 
-#### Logging
+### Logging
 
 The QuickFIX/J logger implementation can be specified by including the following settings in the default section of the configuration file. The `ScreenLog` is the default if none of the following settings are present in the configuration. It’s an error to include settings that imply more than one log implementation. The log factory implementation can also be set directly on the Quickfix component. This will override any related values in the QuickFIX/J settings file.
 
@@ -125,7 +568,7 @@ The QuickFIX/J logger implementation can be specified by including the following
 | `FileLogPath` | Use a `FileLog` |
 | `JdbcDriver` or `JdbcDataSourceName`, with `JdbcLogEventTable` | Use a `JdbcLog` |
 
-#### Message Store
+### Message Store
 
 The QuickFIX/J message store implementation can be specified by including the following settings in the default section of the configuration file. The `MemoryStore` is the default if none of the following settings are present in the configuration. It’s an error to include settings that imply more than one message store implementation. The message store factory implementation can also be set directly on the Quickfix component. This will override any related values in the QuickFIX/J settings file.
 
@@ -136,277 +579,44 @@ The QuickFIX/J message store implementation can be specified by including the fo
 | `FileStorePath` | Use a `FileStore` |
 | `SleepycatDatabaseDir` | Use a `SleepycatStore` |
 
-#### Message Factory
+### Message Factory
 
 A message factory is used to construct domain objects from raw FIX messages. The default message factory is `DefaultMessageFactory`. However, advanced applications may require a custom message factory. This can be set on the QuickFIX/J component.
 
-#### JMX
+### JMX
 
  
 | Default/Global Setting | Component Action |
 | --- | --- |
 | `UseJmx` | if `Y`, then enable QuickFIX/J JMX |
 
-#### Other Defaults
+### Other Defaults
 
 The component provides some default settings for what are normally required settings in QuickFIX/J configuration files. `SessionStartTime` and `SessionEndTime` default to "00:00:00", meaning the session will not be automatically started and stopped. The `HeartBtInt` (heartbeat interval) defaults to 30 seconds.
 
-#### Minimal Initiator Configuration Example
+## Messages as Text
 
-```
-[SESSION]
-ConnectionType=initiator
-BeginString=FIX.4.4
-SenderCompID=YOUR_SENDER
-TargetCompID=YOUR_TARGET
-```
+The `DataDictionary` exchange property is useful if string messages are being received and need to be parsed in a route. QuickFIX/J requires a data dictionary to parse certain types of messages (with repeating groups, for example). By setting the `DataDictionary` exchange property (`QuickfixjEndpoint.DATA_DICTIONARY_KEY`) in the route after receiving a message string, the FIX engine can properly parse the data. The property can hold a `quickfix.DataDictionary` instance or the name of a data dictionary resource, such as `FIX44.xml`. When the property is not set, the data dictionary of the session identified by the `SessionID` header is used, if that session exists.
 
-### Using the InOut Message Exchange Pattern
-
-Although the FIX protocol is event-driven and asynchronous, there are specific pairs of messages that represent a request-reply message exchange. To use an InOut exchange pattern, there should be a single request message and single reply message to the request. Examples include an OrderStatusRequest message and UserRequest.
-
-#### Implementing InOut Exchanges for Consumers
-
-Add `exchangePattern=InOut` to the QuickFIX/J endpoint URI. The `MessageOrderStatusService` in the example below is a bean with a synchronous service method. The method returns the response to the request (an ExecutionReport in this case) which is then sent back to the requestor session. The `otherwise` sets a null body, so the other messages are not answered.
-
-**Java**
-
-```java
-    from("quickfix:examples/inprocess.qf.cfg?sessionID=FIX.4.2:MARKET->TRADER&exchangePattern=InOut")
-        .choice()
-            .when(header(QuickfixjEndpoint.MESSAGE_TYPE_KEY).isEqualTo(MsgType.ORDER_STATUS_REQUEST))
-                .bean(new MarketOrderStatusService())
-            .otherwise()
-                .setBody(simple("${null}"));
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: quickfix:examples/inprocess.qf.cfg
-      parameters:
-        sessionID: "FIX.4.2:MARKET->TRADER"
-        exchangePattern: InOut
-      steps:
-        - choice:
-            when:
-              - expression:
-                  simple:
-                    expression: "${header.MessageType} == 'H'"
-                steps:
-                  - bean:
-                      beanType: com.example.MarketOrderStatusService
-            otherwise:
-              steps:
-                - setBody:
-                    expression:
-                      simple:
-                        expression: "${null}"
-```
-
-In YAML, the headers are written by name: `MessageType` is `QuickfixjEndpoint.MESSAGE_TYPE_KEY`, and the type of an OrderStatusRequest is `H`.
+## Rules for Answers
 
 A reply is sent only for an application message received (the `AppMessageReceived` event): the reply is the body the route ends with. This can be a new FIX message, or the received message changed in place. A route that does not change the body sends the received message back, so set a null body when a message must not be answered (for example in the `otherwise` of a `choice`). The other events (such as the Logon being sent) are never answered. A reply that is not a FIX message, such as a `Map`, is not sent: the error goes to the exception handler of the consumer (logged at WARN by default). No reply is sent when the exchange failed.
 
 The reply is always sent on the session the request was received on. Changing the `SessionID` header while routing does not change where the reply goes. To send a message to another session, use a QuickFIX/J producer endpoint with the `sessionID` option.
 
-#### Implementing InOut Exchanges for Producers
-
-For producers, sending a message will block until a reply is received or a timeout occurs. There is no standard way to correlate reply messages in FIX. Therefore, a correlation criteria must be defined for each type of InOut exchange. The correlation criteria and timeout can be specified using `Exchange` properties.
-
-   
-| Description | Key String | Key Constant | Default |
-| --- | --- | --- | --- |
-| Correlation Criteria | `CorrelationCriteria` | `QuickfixjProducer.CORRELATION_CRITERIA_KEY` | None |
-| Correlation Timeout in Milliseconds | `CorrelationTimeout` | `QuickfixjProducer.CORRELATION_TIMEOUT_KEY` | 1000 |
-
-The correlation criteria is defined with a `MessagePredicate` object. The following example will treat a FIX `ExecutionReport` from the specified session where the transaction type is STATUS and the Order ID matches our request. The SenderCompID and TargetCompID of the session ID are matched as given against the header of the reply, so use the session ID as the _replier_ sees it: for a request sent on `FIX.4.2:TRADER→MARKET`, use `FIX.4.2:MARKET→TRADER`. The correlation criteria is required for an InOut exchange: without it, the exchange fails with an `IllegalArgumentException` before the message is sent. Use the `InOnly` exchange pattern to send a message without waiting for a reply.
-
-_Java-only: programmatic correlation criteria setup using QuickFIX/J API_
-
-```java
-exchange.setProperty(QuickfixjProducer.CORRELATION_CRITERIA_KEY,
-    new MessagePredicate(new SessionID(sessionID), MsgType.EXECUTION_REPORT)
-        .withField(ExecTransType.FIELD, Integer.toString(ExecTransType.STATUS))
-        .withField(OrderID.FIELD, request.getString(OrderID.FIELD)));
-```
-
-### Spring Configuration
-
-The QuickFIX/J component includes a `QuickfixjConfiguration` class for configuring the session settings. A type converter for QuickFIX/J session ID strings is also included. The following example shows a simple configuration of an acceptor and initiator session with default settings for both sessions.
-
-```xml
-    <!-- camel route -->
-    <camelContext id="quickfixjContext" xmlns="http://camel.apache.org/schema/spring">
-        <route>
-            <from uri="quickfix:example"/>
-            <filter>
-                <simple>${in.header.EventCategory} == 'AppMessageReceived'</simple>
-                <to uri="log:test"/>
-            </filter>
-        </route>
-        <route>
-            <from uri="seda:test"/>
-            <to uri="lazyQuickfix:example"/>
-        </route>
-    </camelContext>
-
-    <!-- quickfix component -->
-    <bean id="quickfix" class="org.apache.camel.component.quickfixj.QuickfixjComponent">
-        <property name="configurations">
-            <util:map>
-                <entry key="example" value-ref="quickfixjConfiguration"/>
-            </util:map>
-        </property>
-        <property name="messageFactory">
-            <bean class="org.apache.camel.component.quickfixj.QuickfixjSpringTest.CustomMessageFactory"/>
-        </property>
-    </bean>
-
-    <!-- lazy quickfix component -->
-    <bean id="lazyQuickfix" class="org.apache.camel.component.quickfixj.QuickfixjComponent">
-        <property name="lazyCreateEngines" value="true" />
-        <property name="configurations">
-            <util:map>
-                <entry key="example" value-ref="lazyQuickfixjConfiguration"/>
-            </util:map>
-        </property>
-        <property name="messageFactory">
-            <bean class="org.apache.camel.component.quickfixj.QuickfixjSpringTest.CustomMessageFactory"/>
-        </property>
-    </bean>
-
-    <!-- quickfix settings -->
-    <bean id="quickfixjConfiguration" class="org.apache.camel.component.quickfixj.QuickfixjConfiguration">
-        <property name="defaultSettings">
-            <util:map>
-                <entry key="SocketConnectProtocol" value="VM_PIPE"/>
-                <entry key="SocketAcceptProtocol" value="VM_PIPE"/>
-                <entry key="UseDataDictionary" value="N"/>
-            </util:map>
-        </property>
-        <property name="sessionSettings">
-            <util:map>
-                <entry key="FIX.4.2:INITIATOR->ACCEPTOR">
-                    <util:map>
-                        <entry key="ConnectionType" value="initiator"/>
-                        <entry key="SocketConnectHost" value="localhost"/>
-                        <entry key="SocketConnectPort" value="5000"/>
-                    </util:map>
-                </entry>
-                <entry key="FIX.4.2:ACCEPTOR->INITIATOR">
-                    <util:map>
-                        <entry key="ConnectionType" value="acceptor"/>
-                        <entry key="SocketAcceptPort" value="5000"/>
-                    </util:map>
-                </entry>
-            </util:map>
-        </property>
-    </bean>
-```
-
-### Exception handling
-
-QuickFIX/J behavior can be modified if certain exceptions are thrown during processing of a message. If a `RejectLogon` exception is thrown while processing an incoming logon administrative message, then the logon will be rejected.
-
-Normally, QuickFIX/J handles the logon process automatically. However, sometimes an outgoing logon message must be modified to include credentials required by a FIX counterparty. If the FIX logon message body is modified when sending a logon message (`EventCategory=AdminMessageSent` the modified message will be sent to the counterparty. It is important that the outgoing logon message is being processed _synchronously_. If it is processed asynchronously (on another thread), the FIX engine will immediately send the unmodified outgoing message when its callback method returns.
-
-### FIX Sequence Number Management
-
-If an application exception is thrown during _synchronous_ exchange processing, this will cause QuickFIX/J to not increment incoming FIX message sequence numbers and will cause a resend of the counterparty message. This FIX protocol behavior is primarily intended to handle _transport_ errors rather than application errors. There are risks associated with using this mechanism to handle application errors. The primary risk is that the message will repeatedly cause application errors each time it’s re-received. A better solution is to persist the incoming message (database, JMS queue) immediately before processing it. This also allows the application to process messages asynchronously without losing messages when errors occur.
+## Send after the Login
 
 Although it’s possible to send messages to a FIX session before it’s logged on (the messages will be sent at logon time), it is usually a better practice to wait until the session is logged on. This eliminates the required sequence number resynchronization steps at logon. Waiting for session logon can be done by setting up a route that processes the `SessionLogon` event category and signals the application to start sending messages.
 
 See the FIX protocol specifications and the QuickFIX/J documentation for more details about FIX sequence number management.
 
-## Examples
+## URI format
 
-### Route Examples
-
-Several examples are included in the QuickFIX/J component source code (test subdirectories). One of these examples implements a trivial trade execution simulation. The example defines an application component that uses the URI scheme "trade-executor".
-
-The following route receives messages for the trade executor session and passes application messages to the trade executor component.
-
-**Java**
-
-```java
-from("quickfix:examples/inprocess.qf.cfg?sessionID=FIX.4.2:MARKET->TRADER").
-    filter(header(QuickfixjEndpoint.EVENT_CATEGORY_KEY).isEqualTo(QuickfixjEventCategory.AppMessageReceived)).
-    to("trade-executor:market");
+```
+quickfix:configurationName[?options]
 ```
 
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: quickfix:examples/inprocess.qf.cfg
-      parameters:
-        sessionID: "FIX.4.2:MARKET->TRADER"
-      steps:
-        - filter:
-            expression:
-              simple:
-                expression: "${header.EventCategory} == 'AppMessageReceived'"
-            steps:
-              - to:
-                  uri: trade-executor:market
-```
-
-The trade executor component generates messages that are routed back to the trade session. The session ID must be set in the FIX message itself since no session ID is specified in the endpoint URI.
-
-**Java**
-
-```java
-from("trade-executor:market").to("quickfix:examples/inprocess.qf.cfg");
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: trade-executor:market
-      steps:
-        - to:
-            uri: quickfix:examples/inprocess.qf.cfg
-```
-
-The trader session consumes execution report messages from the market and processes them.
-
-**Java**
-
-```java
-from("quickfix:examples/inprocess.qf.cfg?sessionID=FIX.4.2:TRADER->MARKET").
-    filter(header(QuickfixjEndpoint.MESSAGE_TYPE_KEY).isEqualTo(MsgType.EXECUTION_REPORT)).
-    bean(new MyTradeExecutionProcessor());
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: quickfix:examples/inprocess.qf.cfg
-      parameters:
-        sessionID: "FIX.4.2:TRADER->MARKET"
-      steps:
-        - filter:
-            expression:
-              simple:
-                expression: "${header.MessageType} == '8'"
-            steps:
-              - bean:
-                  beanType: com.example.MyTradeExecutionProcessor
-```
-
-The type of an ExecutionReport is `8`.
-
-### Additional Examples
-
-The source code contains an example called `RequestReplyExample` that demonstrates the InOut exchanges for a consumer and producer. This example creates a simple HTTP server endpoint that accepts order status requests. The HTTP request is converted to a FIX `OrderStatusRequestMessage`, is augmented with a correlation criteria, and is then routed to a quickfix endpoint. The response is then converted to a JSON-formatted string and sent back to the HTTP server endpoint to be provided as the web response.
+Jump to: [Endpoint Options](#_generated_endpoint) (7) | [Component Options](#_generated_component) (8) | [Message Headers](#_generated_headers) (3) | [Message Body](#_generated_body)
 
 ## Configuring Options
 

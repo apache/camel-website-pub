@@ -2,15 +2,12 @@
 
 > For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
 
-The Ignite Sets endpoint is one of camel-ignite endpoints that allows you to interact with [Ignite Set data structures](https://apacheignite.readme.io/docs/queue-and-set).
-
-`ADD`, `CONTAINS`, `REMOVE` and `RETAIN_ALL` use the body as the element, and fail without a body. The operation is the `operation` option, or the `CamelIgniteSetsOperation` header; without either, the producer fails.
+A set that all copies of your application share, in the memory of [Ignite](https://ignite.apache.org/docs/ignite2/latest/data-structures/queue-and-set). Each element is in it only once.
 
 -   **Category**: Cache, Clustering
 -   **Use it as**: Producer only (`to`)
 -   **Status**: Stable, since Camel 2.17
 -   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/ignite.md), [Quarkus](../../camel-quarkus/next/reference/extensions/ignite.md) (JVM only)
--   **Run it locally**: `camel infra run ignite` ([Dev Services](../../manual/camel-jbang-dev-services.md))
 
 Add the component to your project:
 
@@ -47,34 +44,112 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-Jump to: [Endpoint Options](#_generated_endpoint) (6) | [Component Options](#_generated_component) (5) | [Message Headers](#_generated_headers) (1) | [Message Body](#_generated_body)
+## Example
 
-## Usage
+Greet each visitor only the first time, no matter which copy of the application they come to:
 
-The component needs an Ignite node: [Ignite](ignite-summary.md) describes the ways to give it one. A node of its own with the default configuration takes one line in `application.properties`. Ignite also needs the `--add-opens` JVM options that its documentation lists.
+**Java**
+
+```java
+from("platform-http:/hello/{name}")
+    .setBody(simple("${header.name}"))
+    .to("ignite-set:visitors?operation=ADD")
+    .choice()
+        .when(simple("${body} == true"))
+            .setBody(simple("Welcome, ${header.name}"))
+        .otherwise()
+            .setBody(simple("Welcome back, ${header.name}"))
+    .end();
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="platform-http:/hello/{name}"/>
+  <setBody>
+    <simple>${header.name}</simple>
+  </setBody>
+  <to uri="ignite-set:visitors?operation=ADD"/>
+  <choice>
+    <when>
+      <simple>${body} == true</simple>
+      <setBody>
+        <simple>Welcome, ${header.name}</simple>
+      </setBody>
+    </when>
+    <otherwise>
+      <setBody>
+        <simple>Welcome back, ${header.name}</simple>
+      </setBody>
+    </otherwise>
+  </choice>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: platform-http:/hello/{name}
+      steps:
+        - setBody:
+            expression:
+              simple:
+                expression: "${header.name}"
+        - to:
+            uri: ignite-set:visitors
+            parameters:
+              operation: ADD
+        - choice:
+            when:
+              - expression:
+                  simple:
+                    expression: "${body} == true"
+                steps:
+                  - setBody:
+                      expression:
+                        simple:
+                          expression: "Welcome, ${header.name}"
+            otherwise:
+              steps:
+                - setBody:
+                    expression:
+                      simple:
+                        expression: "Welcome back, ${header.name}"
+```
 
 ```properties
 camel.component.ignite-set.ignite-configuration = #class:org.apache.ignite.configuration.IgniteConfiguration
 ```
 
-`ADD` adds the body to the set, and sets the body to `true` when the item was not in the set yet. `SIZE` then sets the number of items as the body:
+This starts an Ignite node inside your application. Java needs some options for it, see [Start Ignite](ignite-summary.md#_start_ignite). To use several Ignite components, [share one node](ignite-summary.md#_one_node_for_several_components).
 
-```yaml
-- route:
-    from:
-      uri: direct:visit
-      steps:
-        - to:
-            uri: ignite-set:visitedPages
-            parameters:
-              operation: ADD
-        - to:
-            uri: ignite-set:visitedPages
-            parameters:
-              operation: SIZE
-        - log:
-            message: "Pages visited: ${body}"
+`ADD` gives `true` when the element is new, and `false` when it was there already.
+
+## Operations
+
+ 
+| operation | What it does |
+| --- | --- |
+| `ADD` | Adds the body |
+| `CONTAINS` | Looks if the body is there |
+| `REMOVE` | Removes the body |
+| `SIZE` | Counts the elements |
+| `RETAIN_ALL` | Removes everything that is not in the body |
+| `CLEAR` | Removes everything |
+| `ARRAY`, `ITERATOR` | Gives all elements |
+
+The header `CamelIgniteSetsOperation` can choose the operation for each message. Without it and without the option, the route fails. `ADD`, `CONTAINS`, `REMOVE` and `RETAIN_ALL` fail without a body.
+
+## URI format
+
 ```
+ignite-set:name[?options]
+```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (6) | [Component Options](#_generated_component) (5) | [Message Headers](#_generated_headers) (1) | [Message Body](#_generated_body)
 
 ## Configuring Options
 

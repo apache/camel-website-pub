@@ -2,19 +2,12 @@
 
 > For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
 
-The Ignite Cache endpoint is one of camel-ignite endpoints that allow you to interact with an [Ignite Cache](https://apacheignite.readme.io/docs/data-grid). This offers both a Producer (to invoke cache operations on an Ignite cache) and a Consumer (to consume changes from a continuous query).
-
-The cache value is the body of the message, and the cache key is in the `CamelIgniteCacheKey` message header. GET and REMOVE take the key from the body when that header is not set. A PUT of a `Map` body without that header puts all its entries; with the header, or with `treatCollectionsAsCacheObjects=true`, the `Map` is stored as one value.
-
-Even if you configure a fixed operation in the endpoint URI, you can vary it per-exchange by setting the `CamelIgniteCacheOperation` message header. Without either, the producer fails.
-
-With `fireExistingQueryResults=true`, the consumer first sends the entries that the initial query finds, each with the value as the body and the key in the `CamelIgniteCacheKey` header, like the events that follow.
+Store values in a cache of [Ignite](https://ignite.apache.org/docs/ignite2/latest/key-value-api/basic-cache-operations), read them, and hear about changes. The cache is shared by all copies of your application.
 
 -   **Category**: Cache, Clustering
 -   **Use it as**: Consumer (`from`) and producer (`to`)
 -   **Status**: Stable, since Camel 2.17
 -   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/ignite.md), [Quarkus](../../camel-quarkus/next/reference/extensions/ignite.md) (JVM only)
--   **Run it locally**: `camel infra run ignite` ([Dev Services](../../manual/camel-jbang-dev-services.md))
 
 Add the component to your project:
 
@@ -51,46 +44,166 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-Jump to: [Endpoint Options](#_generated_endpoint) (17) | [Component Options](#_generated_component) (6) | [Message Headers](#_generated_headers) (7) | [Message Body](#_generated_body)
+## Example
 
-## Usage
+The first route keeps an order, and the second one reads it again:
 
-The component needs an Ignite node: [Ignite](ignite-summary.md) describes the ways to give it one. A node of its own with the default configuration takes one line in `application.properties`. Ignite also needs the `--add-opens` JVM options that its documentation lists.
+**Java**
 
-```properties
-camel.component.ignite-cache.ignite-configuration = #class:org.apache.ignite.configuration.IgniteConfiguration
+```java
+from("platform-http:/orders/{id}?httpMethodRestrict=PUT")
+    .convertBodyTo(String.class)
+    .setHeader("CamelIgniteCacheKey", simple("${header.id}"))
+    .to("ignite-cache:orders?operation=PUT");
+
+from("platform-http:/orders/{id}?httpMethodRestrict=GET")
+    .setHeader("CamelIgniteCacheKey", simple("${header.id}"))
+    .to("ignite-cache:orders?operation=GET");
 ```
 
-The following routes put an order in the `orders` cache, and get it back by its key:
+**XML**
+
+```xml
+<routes>
+  <route>
+    <from uri="platform-http:/orders/{id}?httpMethodRestrict=PUT"/>
+    <convertBodyTo type="String"/>
+    <setHeader name="CamelIgniteCacheKey">
+      <simple>${header.id}</simple>
+    </setHeader>
+    <to uri="ignite-cache:orders?operation=PUT"/>
+  </route>
+  <route>
+    <from uri="platform-http:/orders/{id}?httpMethodRestrict=GET"/>
+    <setHeader name="CamelIgniteCacheKey">
+      <simple>${header.id}</simple>
+    </setHeader>
+    <to uri="ignite-cache:orders?operation=GET"/>
+  </route>
+</routes>
+```
+
+**YAML**
 
 ```yaml
 - route:
     from:
-      uri: direct:putOrder
+      uri: platform-http:/orders/{id}
+      parameters:
+        httpMethodRestrict: PUT
       steps:
+        - convertBodyTo:
+            type: String
         - setHeader:
             name: CamelIgniteCacheKey
             expression:
               simple:
-                expression: "${header.orderId}"
+                expression: "${header.id}"
         - to:
             uri: ignite-cache:orders
             parameters:
               operation: PUT
+
 - route:
     from:
-      uri: direct:getOrder
+      uri: platform-http:/orders/{id}
+      parameters:
+        httpMethodRestrict: GET
       steps:
         - setHeader:
             name: CamelIgniteCacheKey
             expression:
               simple:
-                expression: "${header.orderId}"
+                expression: "${header.id}"
         - to:
             uri: ignite-cache:orders
             parameters:
               operation: GET
 ```
+
+```properties
+camel.component.ignite-cache.ignite-configuration = #class:org.apache.ignite.configuration.IgniteConfiguration
+```
+
+This starts an Ignite node inside your application. Java needs some options for it, see [Start Ignite](ignite-summary.md#_start_ignite). To use several Ignite components, [share one node](ignite-summary.md#_one_node_for_several_components).
+
+```bash
+curl -X PUT -H 'Content-Type: text/plain' -d '1 mug' http://localhost:8080/orders/A1
+curl http://localhost:8080/orders/A1
+```
+
+The name of the cache is `orders`. Ignite makes it when it does not exist. When nothing is there for the key, `GET` gives an empty body.
+
+## Operations
+
+ 
+| operation | What it does |
+| --- | --- |
+| `PUT` | Stores the body. The key is the header `CamelIgniteCacheKey`. Without the header, the body can be a `Map` with many entries |
+| `GET` | Reads the value of the key. A body with a `Set` of keys reads many |
+| `REMOVE` | Removes the value of the key |
+| `REPLACE` | Stores the body only when the key exists. With the header `CamelIgniteCacheOldValue`, only when this is the value now |
+| `SIZE` | Counts the entries |
+| `CLEAR` | Removes everything |
+| `QUERY` | Runs the Ignite query in the body, or in the header `CamelIgniteCacheQuery` |
+| `REBALANCE` | Spreads the entries over the nodes again |
+
+The header `CamelIgniteCacheOperation` can choose the operation for each message. Without it and without the option, the route fails.
+
+## Listen for Changes
+
+As a consumer, you get a message for each change in the cache, from every node:
+
+**Java**
+
+```java
+from("ignite-cache:orders")
+    .log("${header.CamelIgniteCacheEventType} ${header.CamelIgniteCacheKey}:"
+        + " ${body}");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="ignite-cache:orders"/>
+  <log message="${header.CamelIgniteCacheEventType} ${header.CamelIgniteCacheKey}: ${body}"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: ignite-cache:orders
+      steps:
+        - log:
+            message: "${header.CamelIgniteCacheEventType} ${header.CamelIgniteCacheKey}: ${body}"
+```
+
+It writes `CREATED A1: 1 mug`. The other types are `UPDATED`, `REMOVED` and `EXPIRED`. The old value is in the header `CamelIgniteCacheOldValue`. With `fireExistingQueryResults=true` and a `query`, you first get the entries that are there already.
+
+## The exact rules
+
+The rest of the page is for looking up.
+
+## Keys and Values
+
+-   `GET` and `REMOVE` take the key from the body when the header `CamelIgniteCacheKey` is not set
+    
+-   A `PUT` of a `Map` without that header puts all its entries. With the header, or with `treatCollectionsAsCacheObjects=true`, the `Map` is stored as one value
+    
+-   With `fireExistingQueryResults=true`, each existing entry has the value as the body and the key in the header, like the changes that follow
+    
+
+## URI format
+
+```
+ignite-cache:cacheName[?options]
+```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (17) | [Component Options](#_generated_component) (6) | [Message Headers](#_generated_headers) (7) | [Message Body](#_generated_body)
 
 ## Configuring Options
 
