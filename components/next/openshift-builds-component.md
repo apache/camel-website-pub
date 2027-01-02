@@ -2,9 +2,9 @@
 
 > For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
 
-The Openshift Builds component is one of [Kubernetes Components](kubernetes-summary.md) which provides a producer to execute Openshift builds operations.
+See the builds of OpenShift, which make container images in the cluster.
 
-See [Connecting to the cluster](kubernetes-summary.md#_connecting_to_the_cluster) for the login, and for the role that a pod needs.
+It is one of the [Kubernetes components](kubernetes-summary.md). See [Connecting to the cluster](kubernetes-summary.md#_connecting_to_the_cluster) for the login, and for the role that a pod needs.
 
 -   **Category**: Container, Cloud
 -   **Use it as**: Producer only (`to`)
@@ -48,43 +48,35 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-Jump to: [Endpoint Options](#_generated_endpoint) (22) | [Component Options](#_generated_component) (3) | [Message Headers](#_generated_headers) (4) | [Message Body](#_generated_body)
+## Example
 
-## Usage
-
-### Supported producer operation
-
--   `listBuilds`
-    
--   `listBuildsByLabels`
-    
--   `getBuild`
-    
-
-The operations use the namespace of the `CamelKubernetesNamespaceName` header, or else of the `namespace` option. Without a namespace, `listBuilds` and `listBuildsByLabels` list the builds of all namespaces; `getBuild` requires one. `listBuildsByLabels` requires the `CamelKubernetesBuildsLabels` header.
-
-## Examples
-
-### Openshift Builds Producer Examples
-
--   `listBuilds`: this operation lists the builds on an Openshift cluster
-    
+List the builds that failed:
 
 **Java**
 
 ```java
-from("direct:list")
-    .to("openshift-builds:local?operation=listBuilds")
-    .to("mock:result");
+from("direct:start")
+    .to("openshift-builds:local?operation=listBuilds&namespace=shop")
+    .split(simple("${body}"))
+        .filter(simple("${body.status.phase} in 'Failed,Error'"))
+            .log("${body.metadata.name}: ${body.status.message}")
+        .end()
+    .end();
 ```
 
 **XML**
 
 ```xml
 <route>
-  <from uri="direct:list"/>
-  <to uri="openshift-builds:local?operation=listBuilds"/>
-  <to uri="mock:result"/>
+  <from uri="direct:start"/>
+  <to uri="openshift-builds:local?operation=listBuilds&amp;namespace=shop"/>
+  <split>
+    <simple>${body}</simple>
+    <filter>
+      <simple>${body.status.phase} in 'Failed,Error'</simple>
+      <log message="${body.metadata.name}: ${body.status.message}"/>
+    </filter>
+  </split>
 </route>
 ```
 
@@ -93,34 +85,52 @@ from("direct:list")
 ```yaml
 - route:
     from:
-      uri: direct:list
+      uri: direct:start
       steps:
         - to:
             uri: openshift-builds:local
             parameters:
               operation: listBuilds
-        - to:
-            uri: mock:result
+              namespace: shop
+        - split:
+            expression:
+              simple:
+                expression: "${body}"
+            steps:
+              - filter:
+                  expression:
+                    simple:
+                      expression: "${body.status.phase} in 'Failed,Error'"
+                  steps:
+                    - log:
+                        message: "${body.metadata.name}: ${body.status.message}"
 ```
 
-This operation returns a List of Builds from your Openshift cluster
+Other phases are `New`, `Pending`, `Running`, `Complete` and `Cancelled`. This component only reads. To start a build, use `oc start-build`.
 
--   `listBuildsByLabels`: this operation lists the builds by labels on an Openshift cluster
+## The exact rules
+
+The rest of the page is for looking up.
+
+## All Operations
+
+The option `operation` says what the producer (`to`) does:
+
+   
+| Operation | Must be there | Can be there | Message body after it |
+| --- | --- | --- | --- |
+| `listBuilds` | – | namespace | A `List` of `Build` |
+| `listBuildsByLabels` | `CamelKubernetesBuildsLabels` | namespace | A `List` of `Build` |
+| `getBuild` | `CamelKubernetesBuildName` namespace | – | The `Build`, or `null` when there is none |
+
+-   **namespace** is the option `namespace`, or the header `CamelKubernetesNamespaceName`. The header wins when both are there. Without one, the `list` operations give you the objects of all namespaces
+    
+-   In the [role](kubernetes-summary.md#_permissions) of the pod, `apiGroups` is `["build.openshift.io"]` and `resources` is `["builds"]`
+    
+-   The header `CamelKubernetesOperation` chooses the operation when the option `operation` is not set
     
 
-_Java-only: sets a Map header for label selection_
-
-```java
-from("direct:listByLabels")
-    .process(exchange -> {
-        exchange.getIn().setHeader("CamelKubernetesBuildsLabels",
-            Map.of("key1", "value1", "key2", "value2"));
-    })
-    .to("openshift-builds:local?operation=listBuildsByLabels")
-    .to("mock:result");
-```
-
-This operation returns a list of builds from your cluster using a label selector (with key1 and key2, with value value1 and value2)
+Jump to: [Endpoint Options](#_generated_endpoint) (22) | [Component Options](#_generated_component) (3) | [Message Headers](#_generated_headers) (4) | [Message Body](#_generated_body)
 
 ## Configuring Options
 

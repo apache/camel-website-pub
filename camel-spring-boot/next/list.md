@@ -1449,6 +1449,8 @@ Number of miscellaneous extensions: 0 in 0 JAR artifacts (0 deprecated)
 | [Camel YAML DSL Validator Maven Plugin](../../components/next/others/camel-yaml-dsl-validator-maven-plugin.md) | undefined-starter |  |  |  |
 | [Cassandra CQL - Repositories](../../components/next/others/cql-repositories.md) | undefined-starter |  |  |  |
 | [Chaos](../../components/next/others/chaos.md) | camel-chaos-starter | Preview | 4.24 | Turn on faults in a running Camel application during development, and report how the routes cope |
+| [Chaos - Report and Explorations](../../components/next/others/chaos-report.md) | undefined-starter |  |  |  |
+| [Chaos - Rules](../../components/next/others/chaos-rules.md) | undefined-starter |  |  |  |
 | [CLI Connector](../../components/next/others/cli-connector.md) | camel-cli-connector-starter | Stable | 3.19 | Let the Camel CLI see and manage the running application (status, start and stop routes, send messages, trace, debug) through files in ~/.camel or a WebSocket |
 | [CLI Debug](../../components/next/others/cli-debug.md) | camel-cli-debug-starter | Stable | 4.17 | Turn on the Camel debugger at startup and wait for the Camel CLI to attach with camel debug --remote-attach, for development only |
 | [Cloudevents](../../components/next/others/cloudevents.md) | camel-cloudevents-starter | Stable | 3.15 | Data type transformers that turn the CloudEvent headers of a Camel message into CloudEvents HTTP binding headers or a CloudEvents JSON event (specification 1.0) |
@@ -1461,6 +1463,7 @@ Number of miscellaneous extensions: 0 in 0 JAR artifacts (0 deprecated)
 | [CXF Transport](../../components/next/others/cxf-transport.md) | camel-cxf-transport-starter | Stable | 2.8 | Camel Transport for Apache CXF |
 | [Debug](../../components/next/others/debug.md) | camel-debug-starter | Stable | 3.15 | Turn on the Camel debugger at startup and expose it over JMX, so IDEs such as IntelliJ IDEA, Eclipse and VS Code can debug routes, for development only |
 | [Diagram](../../components/next/others/diagram.md) | camel-diagram-starter | Stable | 4.21 | Render routes as diagrams, as PNG images or ASCII art text, for the Camel API, the Camel CLI and a developer console |
+| [DJL - Models](../../components/next/others/djl-models.md) | undefined-starter |  |  |  |
 | [Docling - Command Line](../../components/next/others/docling-cli.md) | undefined-starter |  |  |  |
 | [Docling - Large Documents](../../components/next/others/docling-async-processing.md) | undefined-starter |  |  |  |
 | [Docling - Many Documents at Once](../../components/next/others/docling-batch-processing.md) | undefined-starter |  |  |  |
@@ -1564,6 +1567,8 @@ Number of miscellaneous extensions: 0 in 0 JAR artifacts (0 deprecated)
 | [Salesforce - REST API](../../components/next/others/salesforce-rest-api.md) | undefined-starter |  |  |  |
 | [Salesforce - Streaming and Pub/Sub](../../components/next/others/salesforce-streaming.md) | undefined-starter |  |  |  |
 | [Sanitizer](../../components/next/others/sanitizer.md) | camel-sanitizer-starter | Preview | 4.24 | Check during development and tests that the processors of the routes keep the contract of AsyncProcessor and that the commits of the consumers run exactly once, and report where they break it |
+| [Semantic - Audit and Monitoring](../../components/next/others/semantic-audit.md) | undefined-starter |  |  |  |
+| [Semantic - Declarations and Experts](../../components/next/others/semantic-rules.md) | undefined-starter |  |  |  |
 | [Semantic Micrometer](../../components/next/others/semantic-micrometer.md) | camel-semantic-micrometer-starter | Preview | 4.24 | Export semantic assessments and expert measurements with Micrometer |
 | [Semantic OpenAI](../../components/next/others/semantic-openai.md) | camel-semantic-openai-starter | Preview | 4.24 | Assess text and images with typed OpenAI Decisions through Semantic experts |
 | [Semantic TypeSafe AI](../../components/next/others/semantic-typesafe-ai.md) | camel-semantic-typesafe-ai-starter | Preview | 4.24 | Semantic expert using the TypeSafe AI decision API |

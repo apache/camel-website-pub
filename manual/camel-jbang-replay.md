@@ -64,7 +64,8 @@ Then change the route, run it again with stubs in the place of the external syst
 
 ```bash
 camel run shop.camel.yaml --stub=sql
-camel cmd replay shop --endpoint=orders --from=recordings/orders --ignore=/createdAt,/lines/*/id
+camel cmd replay shop --endpoint=orders --from=recordings/orders \
+    --ignore=/createdAt,/lines/*/id
 001  same
 002  same
 003  different
@@ -302,7 +303,8 @@ No recorded answer for http:stock/items/HAT: the route goes on with the message 
 Many routes give no answer that tells much: they end by sending to a queue, or with an insert into a database. The command therefore also compares what the route sends to external systems with the calls that were recorded:
 
 ```bash
-camel cmd replay shop --endpoint=orders --from=recordings/orders --ignore=/sentAt,header:orderTime
+camel cmd replay shop --endpoint=orders --from=recordings/orders \
+    --ignore=/sentAt,header:orderTime
 001  same
 002  different
      sent to kafka://shipping: body /country

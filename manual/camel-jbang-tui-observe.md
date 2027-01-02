@@ -71,15 +71,10 @@ The Timeline tab (key `4`) shows the last minute of the selected integration on 
     
 -   **Routes** has a line per route (on a tall screen two rows high, with room around the panels and taller charts). The height is the exchanges done that second, and the colour the worst that happened to them: completed, recovered by redelivery, handled by the error handler (such as the dead letter channel), or failed. A second a chaos rule had the route down is shaded, and a mark says what happened to the route then: `▶` started, `■` stopped, `↻` reloaded, `✕` removed. A `▒` is a second a circuit breaker of the route was open (the Circuit Breaker EIP with camel-resilience4j or camel-microprofile-fault-tolerance, or the throttling exception route policy), and the route says `⚡ open 10s`: why it went quiet, or ran its fallback, without failing.
     
-
-![The Timeline of the circuit breaker example: the supplier fails three times, then the circuit breaker of stock-check is open for 10 seconds](_images/jbang/camel-tui-timeline-circuit-breaker.png)
-
 -   The selected route is shown in detail: its outcomes stacked per second, its mean processing time with the p95 and max of its slowest second, its exchanges in flight, its redelivery attempts and its slowest remote calls. The screen opens on the route that had the worst time.
     
 
 `w` switches the window between 1, 2 and 5 minutes, and `Space` pauses so a moment does not scroll away. Paused, `Left` and `Right` move a cursor over the seconds (`Shift` with them goes back and forth in the 5 minutes kept), and `Enter` lists the exchanges of the second at the cursor: the failed, handled and recovered ones and the 3 slowest, with their outcome, time and slowest call. `Enter` again shows the selected exchange with the remote calls it made and its exception, or for a recovered one the failure it was redelivered for.
-
-![The exchanges of a second of the error handling example: one order recovered by redelivery, and one handled by the error handler and parked as a file](_images/jbang/camel-tui-timeline-exchanges.png)
 
 `Shift+F8` asks the AI to explain what happened, as a story of cause and effect.
 
@@ -89,11 +84,9 @@ The integration records the timeline itself, for the last 5 minutes, with the `t
 
 The Inspect tab (key `8`) lets you step through an exchange processor by processor, like scrubbing through a video of the message’s journey, to see what Camel does with your data at every step.
 
-![Inspect tab showing message history and exchange details](_images/jbang/camel-tui-inspect.png)
-
 ### History of Last Exchange
 
-When you open the Inspect tab, it shows the last completed message: the exchange that finished last, with the steps of the routes it reached downstream (over direct, seda, kafka, and so on). Only that one message is kept: the next one that completes replaces it. `f` keeps the message shown instead of following the last one, and `f` again follows again. To see many recent exchanges, turn on tracing (see [Live Tracing](#_live_tracing)).
+When you open the Inspect tab, it shows the last completed message: the exchange that finished last, with the steps of the routes it reached downstream (over direct, seda, kafka, and so on). The tab stays on that message while you read it. `F5` shows the message that completed last by now, and `f` turns follow on or off: with follow on, the tab always shows the last one. To see many recent exchanges, turn on tracing (see [Live Tracing](#_live_tracing)).
 
 The top panel lists every processing step with:
 
@@ -107,6 +100,8 @@ The top panel lists every processing step with:
     
 
 Select a step with arrow keys, and the detail panel below shows the full exchange state: body content, headers, properties, and variables at that exact point in the processing chain.
+
+![The steps of an order through the checkout and warehouse routes, and one step in detail: its three headers, and the body, which is now the pick list that the step before made](_images/jbang/camel-tui-inspect.png)
 
 ### Controlling What You See
 
@@ -178,9 +173,7 @@ Use `s` to cycle sort order (time, route, elapsed, exchange) and `S` to reverse.
 
 ### Recording Messages
 
-Press `r` on the Inspect tab to record the messages of a route, for a [replay](camel-jbang-tui-testing.md#_replay) after you changed it. The form has the route of the selected exchange, a new folder named after it (such as `recordings/orders`), the number of messages after which the recording ends (20), and whether to mask the values of sensitive headers. `Enter` starts it:
-
-![The Inspect tab while it records: the traced exchanges of the orders route, and at the bottom of the list Recording orders: 3 of 20](_images/jbang/camel-tui-record.png)
+Press `r` on the Inspect tab to record the messages of a route, for a [replay](camel-jbang-tui-testing.md#_replay) after you changed it. The form has the route of the selected exchange, a new folder named after it (such as `recordings/orders`), the number of messages after which the recording ends (20), and whether to mask the values of sensitive headers. `Enter` starts it, and the bottom of the list shows how far it is, such as `Recording orders: 3 of 20`.
 
 -   Each message is saved with the answer of the route, and the calls the route made to external systems, as `camel trace --save --with-reply` does it (see [Replaying recorded messages and comparing the answers](camel-jbang-replay.md#_replaying_recorded_messages_and_comparing_the_answers)).
     
@@ -245,5 +238,3 @@ Features:
 This helps to understand the latency of an integration with several routes, and to relate Camel processing to the calls to external services (HTTP, database, messaging).
 
 ![An agent run in the waterfall: two model calls and a tool call, with the steps, tokens and time of the run in the detail panel](_images/jbang/camel-tui-spans-agent-run.png)
-
-![The conversation of an agent run: the question, the call of a route tool with its result, and the answer](_images/jbang/camel-tui-spans-conversation.png)

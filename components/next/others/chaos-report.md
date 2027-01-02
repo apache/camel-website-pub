@@ -1,0 +1,459 @@
+# Chaos - Report and Explorations
+
+> For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
+
+[Back to Chaos](chaos.md)
+
+This page has the details of the report of [camel-chaos](chaos.md), of the suggestions, and of explorations by an AI agent. Read that page first. Most of the fields below are for tools that read the JSON.
+
+## The report
+
+ 
+| Where | How |
+| --- | --- |
+| The Camel CLI | `camel get chaos --report`, and `--json` for JSON |
+| The log | When the context stops, if any rule was added (`camel.chaos.reportOnShutdown`) |
+| A file | `camel.chaos.reportFile`, or `camel run --chaos-report=<file>`, as JSON |
+| Java | `ChaosManager.report()`, then `toText()` for a person or `toJson()` for a tool |
+
+The report has:
+
+-   the verdict, with the reasons of a FAIL, see [Expectations and the verdict](chaos.md#_expectations_and_the_verdict)
+    
+-   the seed
+    
+-   each rule, in the order of the ids, with the latest version first
+    
+-   the counts per route
+    
+-   what was tried per route, and the last faults
+    
+-   the journal of an exploration, if there was one
+    
+
+### Per rule
+
+-   the rule itself, its id and version, and the rule in plain words (`description`)
+    
+-   its state: `active`, `waiting` (for its start with `from=`), `ended`, `removed` or `replaced`
+    
+-   how many matches it had, and how many faults fired at each hook
+    
+-   how many faults were skipped, with the reasons, such as `a stream body` (`skippedReasons`)
+    
+-   how many messages were lost as the rule kept them from the dead letter channel (`lostAtDlq`)
+    
+-   its expectation, with the value so far
+    
+
+### Per route
+
+ 
+| Count | What it counts |
+| --- | --- |
+| `completed` | The exchanges that completed in the route. This includes the ones that the error handler handled. |
+| `failed` | The exchanges that failed in the route, also the ones marked rollback only. |
+| `failedKeptByConsumer` | The failed exchanges whose message is not lost, as the consumer keeps it and reads it again. See [below](#_messages_that_the_consumer_keeps). |
+| `handled` | The completed exchanges after the error handler handled a failure: the dead letter channel, or `onException` with `handled(true)`. A failure handled in a route that is called with `direct` counts in the calling routes, too. |
+| `redeliveries` | The redelivery attempts of the error handler, in the route of the step that it tries again. |
+| `stubbedConsumer` | Not a count: the component that the consumer is a stub of (`camel run --stub`), such as `kafka`. Left out when it is not a stub. A stub does not read a kept message again. |
+
+#### How the exchanges are counted
+
+-   Each exchange counts once in each route it goes through, by its last result there. When it fails in a `direct` route and completes there after a redelivery of the calling route, this is one completed exchange.
+    
+-   A route that is called with `direct` counts the exchange, too. The copy of a wire tap or of a seda queue counts in the route that reads it. The copies of a split or multicast count in the routes that they are sent to.
+    
+-   A message that fails and is read again by the consumer is a new exchange. So there is one failed and one completed exchange.
+    
+-   The routes are counted while there are rules, also ended ones.
+    
+-   Exchanges that finish while the context stops are not counted.
+    
+
+#### Messages that the consumer keeps
+
+These consumers keep a failed message and read it again:
+
+ 
+| Component | When |
+| --- | --- |
+| `file`, `ftp`, `sftp`, `ftps` | Without `moveFailed` |
+| `jms`, `activemq`, `activemq6`, `amqp` | With `transacted=true`, or with `acknowledgementModeName=CLIENT_ACKNOWLEDGE` and `asyncConsumer=false` |
+| `kafka` | With `breakOnFirstError=true` |
+
+-   Options that are set on the component count, too. For a stub, only the options of its URI count (see [With stubs](chaos.md#_with_stubs)).
+    
+-   An acknowledgement mode that Java sets as a number (`setAcknowledgementMode`) is not seen.
+    
+-   An exchange marked with `markRollbackOnly` is kept only by the JMS consumers of the table.
+    
+
+### The live state of the rules
+
+While the rules run, the report shows how each one is doing:
+
+```text
+    r1 active: endpoint=kafka:orders* error rate=0.05 until=10m
+      matches 1250, fired 61 (send 61), skipped 0, ends in 7m12s
+      rate 4.9% of 5%, last fired 2s ago, 6 faults in the last minute
+      effect on 58 exchanges: 55 recovered by redelivery, 2 handled by the error handler, 1 in flight
+  recent faults:
+    2s ago r1 error ChaosException at send kafka://orders, route orders, exchange 4F2A...
+```
+
+-   **The observed rate**, next to the rate of the rule: `rate 4.8% of 5%`, `rate 20% of 1 in 5` for `rate=every:5`, and `rate 15% of 5s in 30s` for `rate=burst:5s/30s`.
+    
+-   **When it fires next**: for `rate=every:N` the matches until then, and for `rate=burst:` how long the burst lasts or when the next one starts.
+    
+-   **When it last fired**, and its faults in the last minute.
+    
+-   **The effect** on the exchanges that it faulted, see the next section.
+    
+-   **The last 20 faults** of all rules, the latest first. Each has the time, the rule, the fault, the hook, the route, the endpoint (without its query) or the step, and the exchange id.
+    
+
+#### The effect of a rule
+
+Each exchange that a rule faulted counts once, when it is done:
+
+ 
+| Effect | Meaning |
+| --- | --- |
+| `completed` | It completed without a redelivery after the fault, such as after a `delay` |
+| `recovered` | A redelivery of the error handler recovered it |
+| `handled` | The error handler handled it, such as with the dead letter channel |
+| `failed` | It failed |
+| in flight | It is not done yet |
+
+-   Only exchanges that a route processes count.
+    
+-   For a `stall` or `lifecycle` rule, the exchanges count that are sent to the route while it is down, over `direct` or `seda`. An HTTP call to a `platform-http` route does not count, as that is another endpoint.
+    
+-   In a circuit breaker, a fault counts with how the whole exchange was done. So when the fallback answered, it shows as `completed`.
+    
+
+For example, a route that is called with `direct:inventory?block=false` is stopped for 3 seconds, and 5 orders go to the dead letter channel. This shows as `5 handled by the error handler`: the redelivery stopped before the route was back.
+
+#### Find the exchanges that chaos faulted
+
+An exchange that a rule faulted has the exchange property `CamelChaosRule` with the id of the rule. With more than one rule, it is the last one. So the tracer, the message history and the route of a dead letter channel can show why the exchange is there.
+
+A redelivery removes the property. So a later failure that chaos did not make has no such mark.
+
+### The JSON of the report
+
+At the top it has `verdict`, `reasons`, `final`, `lost`, `seed`, `rules`, `routes`, `recentFaults`, `tried` and `exploration`.
+
+These fields of a rule show its live state. A `stall` or `lifecycle` rule has no rate:
+
+ 
+| Field | Meaning |
+| --- | --- |
+| `rate` | The rate of the rule: 1 without `rate=`, and for `rate=burst:` the share of the period that is in the burst |
+| `observedRate` | The share of the matches it fired at, once it had a match |
+| `nextFireIn` | The matches until a `rate=every:N` rule fires again |
+| `burstEndsIn` or `nextBurstIn` | Milliseconds, for an active `rate=burst:` rule |
+| `startsIn` | Milliseconds, for a rule that waits for its start |
+| `lastFiredAgo` | Milliseconds since it last fired |
+| `faultsLastMinute`, `faultsPerSecond` | The number of faults in the last minute, and 60 counts from the oldest second to the current one |
+| `effect` | `faulted`, `completed`, `recovered`, `handled`, `failed` and `inFlight`, once it faulted an exchange |
+
+Each entry of `recentFaults` has:
+
+-   `timestamp`, `ago`, `rule`, `version`, and `fault` (such as `error status 503` or `delay 2s`)
+    
+-   `hook` (not for a lifecycle rule), `route`, and `endpoint` or `step`
+    
+-   `exchangeId` (not at a poll)
+    
+
+`ChaosManager.reset()` (`chaos-clear --reset`) also clears the recent faults.
+
+### What has been tried
+
+When is a route tested enough? The report shows per route which kinds of faults were tried, and what happened. It also shows which kinds are suggested for the route but not tried yet:
+
+```none
+$ camel get chaos --report
+...
+  tried, per route:
+  ROUTE     KIND                     RULES  FIRED  OUTCOME
+  orders    errors                   r1        24  21 recovered, 1 handled, 0 failed; expect orders:handled<=0 unmet
+  orders    slow, lost, duplicate                  not tried yet
+  shipping  dead letter channel                    not tried yet
+```
+
+ 
+| Kind | The faults |
+| --- | --- |
+| `errors` | A send or a step fails |
+| `slow` | A delay, or an error that waits first (a timeout) |
+| `lost` | A send is dropped |
+| `corrupt`, `duplicate` | The faults with these names |
+| `consumer` | A fault of the polls, or at the entry of the route |
+| `lifecycle` | `stall` and `lifecycle` |
+| `dead letter channel` | A fault with `at=dlq` |
+
+-   A kind is tried in a route when a rule of that kind fired there. Removed and replaced rules count, too.
+    
+-   A rule that expects no message lost between two routes (`expect=orders->shipping:lost<=0`) also counts as `lost` for the first route.
+    
+-   A dead letter channel that routes share is tried when it was tried in one of them.
+    
+-   The outcome says how the faulted exchanges were done, and if the expectations were met.
+    
+-   What is not tried comes from the suggestions. It is updated at most every 10 seconds. When nothing is left, you have tried all that chaos suggests for the route.
+    
+
+In JSON, `tried` has for each `route`:
+
+-   `kinds`, each with `kind`, `rules`, `fired`, `recovered`, `handled`, `failed` and `expectations`
+    
+-   `notTried`
+    
+
+## The suggestions
+
+`camel cmd chaos-suggest` (see [What to try](chaos.md#_what_to_try)) makes the suggestions from what the routes do:
+
+ 
+| What a route does | What is suggested |
+| --- | --- |
+| An HTTP call, without a circuit breaker | The service answers with an error (`status=503`). The service does not answer in time (`timeout`) |
+| An HTTP call, in a route with a circuit breaker | The service is down for a while (`outage`): does the breaker open, and does the fallback answer? The service does not answer in time (`timeout`) |
+| An HTTP call with an address that is known only when it sends (`toD`) | The service answers 503, or is down for a while when the route has a circuit breaker. The resource is not there (`status=404`). See [below](#_http_calls_with_tod) |
+| A call to another route (`direct`), in a route with a circuit breaker | That route is down for a while (`outage`). Half of the calls fail (`rate=0.5`): does the breaker open? |
+| A write to a file | The file cannot be written |
+| A call over another protocol | The connection is refused. The call is slow |
+| An input that can deliver a message again (Kafka, JMS, AMQP, SQS and more, or a file without `moveFailed`) | The call out is made twice (`duplicate`): is it safe to repeat? |
+| A dead letter channel | It fails, too (`at=dlq`): is the message then lost? Add it with a rule that fails a route |
+| A hand-off to another route over `seda`, `vm` or `disruptor` | The next route fails: is a message lost between the two routes? |
+| An input from outside (not `direct` or `seda`) | The route fails at its entry: what does the sender see? For a polling consumer, the polls fail instead. The route stalls for a while |
+| A remote call and a dead letter channel | Two faults at once: the call is down for a minute while the dead letter channel fails, too. Are messages lost? |
+| A remote call | Two faults at once: the call is slow, and some calls fail. How long does an exchange take? |
+
+-   There are at most 40 suggestions. The ones most worth trying come first. Two faults at once (`combined`) come late in the list.
+    
+-   A dead letter channel that routes share is suggested once for all of them, and not for the route that reads it.
+    
+-   The rules have no query of the endpoint, as it can hold a secret.
+    
+
+For a `toD`, the rule has the address up to the first expression: `endpoint=http://stock/items/*` for `http://stock/items/${variable.sku}`. An address that starts with an expression is left out, as it can go anywhere.
+
+### The expectations of the suggestions
+
+Each suggestion has an expectation, so the report has a verdict and you can run it as an experiment:
+
+ 
+| Suggestion | Expectation |
+| --- | --- |
+| A hand-off | No message is lost between the two routes |
+| A duplicate | The route that gets the call does no work twice. Only when it is a route of the integration |
+| A fault in a route that another route calls (over `direct`, `seda`, or HTTP to the same integration) | No exchange fails in the _calling_ route, such as `expect=orders:failed<=0` for a stalled `payment` that `orders` calls |
+| All others | No exchange fails in the route (`expect=orders:failed<=0`) |
+
+A route with redelivery, a dead letter channel, or a circuit breaker with a fallback passes. A route without error handling for the fault fails the verdict, and this is what you want to find.
+
+### How to feed a route
+
+The `feed:` line of a suggestion depends on the input of the route:
+
+ 
+| Input | How to feed it |
+| --- | --- |
+| `timer`, `scheduler`, `cron`, `quartz` | It feeds itself (no `feed:` line) |
+| `platform-http`, `rest` | `curl` with the method and path of the route, on the port of the HTTP server (`camel.server.port`, 8080 by default) |
+| `jetty`, `netty-http`, `undertow`, `servlet`, `vertx-http` | `curl` to the address in its URI |
+| `file` | Write a file into its folder |
+| Any other, such as `direct`, `seda`, a broker or a stub of a broker | `camel cmd send` with the route id as the endpoint, and `--repeat` and `--interval` |
+
+When the input is a real remote system, the messages go there. The CLI says so, and `real` is `true` in the JSON. Run with `--stub=remote` to use a stub instead.
+
+### The JSON of the suggestions
+
+`ChaosManager.suggest()` gives `suggestions`, each with:
+
+ 
+| Field | Meaning |
+| --- | --- |
+| `route`, `kind`, `title`, `why` | As in the text |
+| `recipe` | The known rule that it is made from, see [The model of the rules](chaos-rules.md#_the_model_of_the_rules) |
+| `rule` | The rule to add |
+| `rules` | For two faults at once: all rules, to add together |
+| `routes` | For a dead letter channel: the routes that share it |
+| `tried` | A rule of this kind fired in the route already. Each rule of two faults at once counts as its own kind |
+| `feed` | How to feed the route |
+
+`feed` has:
+
+ 
+| Field | Meaning |
+| --- | --- |
+| `kind` | `self`, `http`, `file` or `send` |
+| `hint` | The text of the `feed:` line |
+| `real` | `true` when the messages go to a real system |
+| `fed` | The route gets messages without a feed, from a timer or from another route that has one. An experiment then needs no feed |
+| `replay`, `files`, `replayRoute` | For a route with files that can be put back, see the next section |
+
+### Use the same files again
+
+A `file:<folder>` route moves the files it took to `.camel`, or to the folder of its `move` option. `ChaosManager.replayFiles(route)` puts them back under their own names, so the route takes the same files again. This is the `replay` command of the `chaos` action. Use it to run an experiment again with the same input.
+
+In the JSON of a suggestion, `replay` is the folder with the files, and `files` is how many there are. A route that gets its messages from such a file route has them, too. Then `replayRoute` is the file route to replay.
+
+-   A file with the same name that still waits in the folder is left as it is.
+    
+-   One call puts back at most 1000 files.
+    
+-   A route with `noop=true` or `delete=true` has no `replay`. The first does not take a file of the same name again, and the second keeps no files.
+    
+
+## The journal of an exploration
+
+[An exploration](chaos.md#_an_exploration) explains what it is. The report has its journal:
+
+```text
+$ camel get chaos --report
+...
+  exploration: running, 6m12s left of 10m0s, focus: orders
+    rules tried: r1, r2
+    baseline (before the first rule): orders 30 completed, 0 failed
+```
+
+These start and finish an exploration:
+
+  
+| From | Start | Finish |
+| --- | --- | --- |
+| Camel CLI | `camel cmd chaos-explore-start` | `camel cmd chaos-explore-finish` |
+| Java | `ChaosManager.startExploration(budget, focus)` | `finishExploration()` |
+| The `chaos` action of the CLI connector | `{"action": "chaos", "command": "explore-start", "budget": "10m", "focus": "orders"}` | `explore-finish` |
+
+In JSON the journal is `exploration`:
+
+ 
+| Field | Meaning |
+| --- | --- |
+| `running`, `startedAt`, `budget`, `deadline`, `timeLeft` | Its time. `timeLeft` only while it runs |
+| `focus` | What the agent should look at, such as a route |
+| `rules` | The rules added while it ran |
+| `baseline`, `baselineAt` | The counts per `route` before the first rule: `completed`, `failed`, `failedKeptByConsumer`, `handled` and `redeliveries` |
+| `baselineReset` | A scenario was loaded while it ran. This starts the counts again, and the baseline is zero |
+| `finishedAt`, `finishedBy` | When it finished, and why: `finished` or `deadline` |
+| `removed` | How many rules were removed at the end |
+| `experiments`, `refused`, `summary` | See below |
+
+The journal stays in the report until the next exploration starts, or the report is reset.
+
+The deadline is checked each time chaos is used, such as when a rule is added or the report is read. The status of the application reads it every second.
+
+### Experiments
+
+An experiment is a hypothesis and the rules that test it. At least one rule must have an expectation (`expect=`), which decides the hypothesis. The rules are added together, all or none. One experiment can be open at a time, and only while an exploration runs.
+
+`camel cmd chaos-experiment` runs a whole experiment. It begins it, sends the messages (`--feed` with `--body`, `--repeat` and `--interval`, as `camel cmd send`), waits until the expectations are decided (at most `--wait`), and ends it. Or do it in steps:
+
+  
+| From | Begin | End |
+| --- | --- | --- |
+| Java | `ChaosManager.beginExperiment(hypothesis, rules)`, or with a third parameter `feedRoute` | `endExperiment(note)` |
+| The `chaos` action | `experiment-begin` with `hypothesis`, `rule` (several separated by `;`) and an optional `feedRoute` | `experiment-end`, with an optional `note` of what the agent thinks of it |
+
+For example:
+
+```json
+{"action": "chaos", "command": "experiment-begin", "hypothesis": "an order never fails",
+ "rule": "endpoint=http:payment* error status=503 until=1m expect=orders:failed<=0 within=70s",
+ "feedRoute": "orders"}
+```
+
+At the end, camel-chaos reads the result and then removes the rules. When the exploration finishes, or its time is over, the open experiment ends, too.
+
+`feedRoute` is the route that you send the messages to, as `--feed` does in the CLI. The experiment is refused when these messages do not reach a route of its expectations, and no route with a timer or scheduler reaches one either. To find this out:
+
+-   Chaos follows the sends over `direct`, `seda`, a broker, or HTTP to the same integration.
+    
+-   It does not refuse when a route on the way has a send that is known only when it sends (`toD`, `wireTap`, `recipientList`).
+    
+
+#### The verdict of an experiment
+
+ 
+| Verdict | When |
+| --- | --- |
+| `FAIL` | An expectation is unmet. Or a rule failed or dropped the send of a dead letter channel, so a message was lost (`lostAtDeadLetterChannel`, and per rule `lostAtDeadLetterChannelPerRule`). |
+| `PASS` | All expectations are met, a fault fired, and the routes of the expectations had messages. |
+| `PENDING` | It is still open, and an expectation is not decided or no fault has fired yet. |
+| `INCONCLUSIVE` | It ended, but the result says nothing. The `reason` says why. |
+
+The `reasonKind` of an `INCONCLUSIVE` experiment:
+
+ 
+| `reasonKind` | What happened |
+| --- | --- |
+| `neverFired` | None of its faults fired. |
+| `noMessages` | A route of an expectation had no messages, such as when the messages went to another route. |
+| `uncountedFailures` | Exchanges failed in a route of an expectation, but the expectation does not count them. For example, `refunds->payment:lost<=0` counts only what completed in `refunds`. The reason names the expectation to use. |
+| `notDecided` | It ended before an expectation was decided. |
+
+`alsoFailed` lists the other routes that failed, when no expectation counts their failures. For example, an experiment that expects `refunds:maxTime<=30s` can pass while 2 refunds failed. `alsoFailed` then says so.
+
+#### Loose expectations
+
+An expectation is `loose` when it allows some failures, such as `failed<=5`, `lost<=2` or `duplicates=1`. The counts of an experiment start at 0, so 0 is the right limit. A `PASS` with only loose expectations says little, and is marked with `loosePass`.
+
+#### An experiment in the report
+
+```text
+$ camel get chaos --report
+...
+    experiments:
+      1 FAIL  an order never fails (r1, r2, ended after 1m4s)
+        expect orders:failed<=0: unmet, 9 failed
+        routes: orders 41 completed, 9 failed
+        note: orders has no error handler
+```
+
+In JSON each entry of `experiments` has:
+
+ 
+| Field | Meaning |
+| --- | --- |
+| `number`, `hypothesis`, `rules`, `ruleTexts` | What it is, with the ids and the text of its rules |
+| `open`, `startedAt`, `elapsed` | Its time |
+| `verdict`, `reason`, `reasonKind` | See above |
+| `expectations` | Per rule `expect`, `state` (`met`, `unmet` or `pending`), `actual`, `value` (in words) and `loose` |
+| `gaps` | What a `FAIL` found: `route:kind` of each unmet expectation (`orders:failed`, `refunds->payment:lost`), and `lost at the dead letter channel <endpoint>` |
+| `loosePass`, `alsoFailed` | See above |
+| `faults` | The number of faults per rule |
+| `routes` | What each route did while it ran, with the same counts as the baseline |
+| `endedAt`, `endedBy`, `note` | Once it ended. `endedBy` is `ended`, `finished` or `deadline` |
+
+Experiments that were refused are in `refused`, with the time, the hypothesis, the rules and the reason. They have no number. An example is one without an expectation, or with a feed that misses its routes.
+
+### The summary of an exploration
+
+The journal ends with a `summary`. Use it to compare explorations, such as two AI models on the same integration, or the run of this night with the last one:
+
+```text
+    summary: 4 experiments: 1 PASS (1 loose), 2 FAIL, 1 INCONCLUSIVE (1 never fired); 1 gap, 1 refused; telling 50%; 1m31s used, 78% of it in experiments
+    gaps: orders:failed (experiments 1, 2)
+```
+
+ 
+| Field | Meaning |
+| --- | --- |
+| `experiments`, `pass`, `fail`, `inconclusive`, `open` | How many experiments, by verdict |
+| `inconclusiveBy` | The inconclusive ones per `reasonKind` |
+| `loosePass` | The passes with only loose expectations |
+| `gaps` | The different problems that were found, each with its `experiments`. Two failures of `orders:failed` are one gap |
+| `refused` | How many experiments were refused |
+| `budgetUsed` | The time from the start to the finish, or until now |
+| `inExperiments`, `inExperimentsShare` | The time in experiments, and its share of the time used |
+| `telling` | The share of the ended experiments with a useful result: a `FAIL`, or a `PASS` that is not loose |
+
+There is no total score. You decide which of these facts matter.
+
+`camel cmd chaos-explore` saves the summary at the end of the markdown report, and in the JSON report as `exploration.summary`.

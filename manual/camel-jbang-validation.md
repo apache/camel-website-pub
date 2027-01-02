@@ -161,7 +161,8 @@ WARN: the top-level onException of b.yaml applies to the routes of a.yaml too, a
 
 ```bash
 $ camel validate yaml --camel-version=4.18.0 orders.yaml
-$ camel validate source --runtime=quarkus --quarkus-version=3.40.1 orders.yaml application.properties
+$ camel validate source \
+    --runtime=quarkus --quarkus-version=3.40.1 orders.yaml application.properties
 Validation error detected (errors:1)
 
 	File: orders.yaml

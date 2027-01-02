@@ -4,7 +4,27 @@
 
 **Since Camel 2.17**
 
-The Kubernetes components integrate your application with Kubernetes standalone or on top of Openshift.
+Work with a Kubernetes or OpenShift cluster from a route: start jobs, change settings, scale applications, and notice when something happens. There is one component for each kind of object.
+
+## Which Component Do You Need
+
+ 
+| You want to | Use |
+| --- | --- |
+| Start a job, and wait until it is done | [Job](kubernetes-job-component.md) |
+| Create or pause a job with a schedule | [CronJob](kubernetes-cronjob-component.md) |
+| Start or stop copies of an application, or install a new version | [Deployments](kubernetes-deployments-component.md) |
+| Change how an application scales by itself | [HPA](kubernetes-hpa-component.md) |
+| Find pods that do not start | [Pods](kubernetes-pods-component.md) |
+| Get a message when something goes wrong in the cluster | [Events](kubernetes-events-component.md) |
+| Read or change settings and passwords | [ConfigMap](kubernetes-config-maps-component.md), [Secrets](kubernetes-secrets-component.md) |
+| Set up a namespace for a team | [Namespaces](kubernetes-namespaces-component.md), [Resources Quota](kubernetes-resources-quota-component.md), [Service Account](kubernetes-service-accounts-component.md) |
+| Give an application an address in the cluster | [Services](kubernetes-services-component.md) |
+| Work with disks | [Persistent Volume Claim](kubernetes-persistent-volumes-claims-component.md), [Persistent Volume](kubernetes-persistent-volumes-component.md) |
+| Know if a machine has a problem | [Nodes](kubernetes-nodes-component.md) |
+| Work with the objects of an operator, such as certificates | [Custom Resources](kubernetes-custom-resources-component.md) |
+| Work with builds of OpenShift | [Builds](openshift-builds-component.md), [Build Config](openshift-build-configs-component.md) |
+| Let only one copy of your application run a route | [Master](master-component.md) |
 
 ## Kubernetes components
 
@@ -183,6 +203,21 @@ roleRef:
   name: pod-reader
 ```
 
+The verbs depend on what the route does:
+
+ 
+| The route | Verbs |
+| --- | --- |
+| `list` operations | `list` |
+| `get` operations | `get` |
+| `create` operations | `create` |
+| `update` operations | `get` and `update` |
+| `delete` operations | `delete` |
+| `scale` operations | `get` and `update` on `deployments/scale`, and `get` on `deployments` |
+| Consumer (`from`) | `watch` |
+
+The page of each component says which `apiGroups` and `resources` it needs.
+
 Without the `namespace` option, a route lists or watches the resources of **all** namespaces. This needs a `ClusterRole` and a `ClusterRoleBinding`. So do nodes, namespaces and persistent volumes, which are not in a namespace.
 
 ### Another cluster
@@ -270,77 +305,22 @@ The options of the endpoint for the login are then not used. With more than one 
 | `PKIX path building failed` | The certificate of the cluster is missing: `caCertData` or `caCertFile`. |
 | `java.io.IOException: kubernetes.default.svc` | `local`, but there is no kubeconfig file, and the application is not in a pod. |
 
-## Usage
+## How the Components Work
 
-### Producer examples
+All components work in the same way:
 
-Here we show some examples of producer using camel-kubernetes.
+-   **Create:** the name and the contents (`spec`) of the new object are in headers. The route can read them from the YAML file that you use with `kubectl`, see [Pods](kubernetes-pods-component.md)
+    
+-   **Update:** this replaces the object. To change one value, get the object first, change it, and write it back, see [Deployments](kubernetes-deployments-component.md)
+    
+-   **Delete:** the name is in a header
+    
+-   **List** and **get:** the message body has the objects of the Kubernetes client. Their fields have the same names as in YAML, such as `${body.metadata.name}`
+    
+-   **Notice a change:** the consumer (`from`) gives you one message for each change, see [Pods](kubernetes-pods-component.md)
+    
 
-### Create a pod
-
-**Java**
-
-```java
-from("direct:createPod")
-    .to("kubernetes-pods:local?operation=createPod");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:createPod"/>
-  <to uri="kubernetes-pods:local?operation=createPod"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:createPod
-      steps:
-        - to:
-            uri: kubernetes-pods:local
-            parameters:
-              operation: createPod
-```
-
-By using the `CamelKubernetesPodSpec` header, you can specify your PodSpec and pass it to this operation.
-
-### Delete a pod
-
-**Java**
-
-```java
-from("direct:deletePod")
-    .to("kubernetes-pods:local?operation=deletePod");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:deletePod"/>
-  <to uri="kubernetes-pods:local?operation=deletePod"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:deletePod
-      steps:
-        - to:
-            uri: kubernetes-pods:local
-            parameters:
-              operation: deletePod
-```
-
-By using the `CamelKubernetesPodName` header, you can specify your Pod name and pass it to this operation.
+The message body is a Java object. To get JSON or YAML from it, use `Serialization.asJson(body)` or `asYaml` of the Kubernetes client, for example in [Groovy](languages/groovy-language.md).
 
 ## Using Kubernetes ConfigMaps and Secrets
 

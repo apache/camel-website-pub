@@ -1,4 +1,4 @@
-urls[852]{loc,lastmod}:
+urls[857]{loc,lastmod}:
   https://camel.apache.org/components/next/ai-guardrail-component.md,
   https://camel.apache.org/components/next/ai-prompt-component.md,
   https://camel.apache.org/components/next/ai-resource-component.md,
@@ -43,6 +43,8 @@ urls[852]{loc,lastmod}:
   https://camel.apache.org/components/next/others/a2a-reference.md,
   https://camel.apache.org/components/next/others/ai-observability.md,
   https://camel.apache.org/components/next/others/ai-tool-security.md,
+  https://camel.apache.org/components/next/others/chaos-report.md,
+  https://camel.apache.org/components/next/others/chaos-rules.md,
   https://camel.apache.org/components/next/others/chaos.md,
   https://camel.apache.org/components/next/others/cql-repositories.md,
   https://camel.apache.org/components/next/others/cxf-attachments.md,
@@ -51,6 +53,7 @@ urls[852]{loc,lastmod}:
   https://camel.apache.org/components/next/others/cxf-soap-headers-faults.md,
   https://camel.apache.org/components/next/others/cxf-spring.md,
   https://camel.apache.org/components/next/others/cxf-ws-security.md,
+  https://camel.apache.org/components/next/others/djl-models.md,
   https://camel.apache.org/components/next/others/docling-cli.md,
   https://camel.apache.org/components/next/others/file-charset.md,
   https://camel.apache.org/components/next/others/file-locks.md,
@@ -93,8 +96,10 @@ urls[852]{loc,lastmod}:
   https://camel.apache.org/components/next/others/openai-webhooks.md,
   https://camel.apache.org/components/next/others/protobuf-schema.md,
   https://camel.apache.org/components/next/others/sanitizer.md,
+  https://camel.apache.org/components/next/others/semantic-audit.md,
   https://camel.apache.org/components/next/others/semantic-micrometer.md,
   https://camel.apache.org/components/next/others/semantic-openai.md,
+  https://camel.apache.org/components/next/others/semantic-rules.md,
   https://camel.apache.org/components/next/others/semantic-typesafe-ai.md,
   https://camel.apache.org/components/next/others/semantic-wolf-defender.md,
   https://camel.apache.org/components/next/others/sftp-connections.md,

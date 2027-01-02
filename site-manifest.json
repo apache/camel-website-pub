@@ -1,6 +1,6 @@
 {
   "version": "3-dj.1",
-  "generated": 1798878128676,
+  "generated": 1798886041685,
   "url": "https://camel.apache.org",
   "components": [
     {
@@ -19445,7 +19445,7 @@
               "module": "ROOT",
               "path": "starters/weaviate.adoc",
               "url": "/camel-spring-boot/next/starters/weaviate.html",
-              "title": "weaviate"
+              "title": "Weaviate"
             },
             {
               "module": "ROOT",
@@ -23533,6 +23533,18 @@
             },
             {
               "module": "others",
+              "path": "chaos-report.adoc",
+              "url": "/components/next/others/chaos-report.html",
+              "title": "Chaos - Report and Explorations"
+            },
+            {
+              "module": "others",
+              "path": "chaos-rules.adoc",
+              "url": "/components/next/others/chaos-rules.html",
+              "title": "Chaos - Rules"
+            },
+            {
+              "module": "others",
               "path": "chaos.adoc",
               "url": "/components/next/others/chaos.html",
               "title": "Chaos"
@@ -23614,6 +23626,12 @@
               "path": "diagram.adoc",
               "url": "/components/next/others/diagram.html",
               "title": "Diagram"
+            },
+            {
+              "module": "others",
+              "path": "djl-models.adoc",
+              "url": "/components/next/others/djl-models.html",
+              "title": "DJL - Models"
             },
             {
               "module": "others",
@@ -24247,6 +24265,12 @@
             },
             {
               "module": "others",
+              "path": "semantic-audit.adoc",
+              "url": "/components/next/others/semantic-audit.html",
+              "title": "Semantic - Audit and Monitoring"
+            },
+            {
+              "module": "others",
               "path": "semantic-micrometer.adoc",
               "url": "/components/next/others/semantic-micrometer.html",
               "title": "Semantic Micrometer"
@@ -24256,6 +24280,12 @@
               "path": "semantic-openai.adoc",
               "url": "/components/next/others/semantic-openai.html",
               "title": "Semantic OpenAI"
+            },
+            {
+              "module": "others",
+              "path": "semantic-rules.adoc",
+              "url": "/components/next/others/semantic-rules.html",
+              "title": "Semantic - Declarations and Experts"
             },
             {
               "module": "others",
@@ -35867,6 +35897,12 @@
             },
             {
               "module": "ROOT",
+              "path": "camel-jbang-mcp-tools.adoc",
+              "url": "/manual/camel-jbang-mcp-tools.html",
+              "title": "Camel CLI MCP Server - Tools in Detail"
+            },
+            {
+              "module": "ROOT",
               "path": "camel-jbang-mcp.adoc",
               "url": "/manual/camel-jbang-mcp.html",
               "title": "Camel CLI MCP Server"
@@ -36038,6 +36074,12 @@
               "path": "camel-jbang-validation.adoc",
               "url": "/manual/camel-jbang-validation.html",
               "title": "Camel CLI - Validation"
+            },
+            {
+              "module": "ROOT",
+              "path": "camel-jbang-verify-reference.adoc",
+              "url": "/manual/camel-jbang-verify-reference.html",
+              "title": "Camel CLI - Verify Reference (Preview)"
             },
             {
               "module": "ROOT",
@@ -37571,6 +37613,12 @@
               "path": "jmx.adoc",
               "url": "/manual/jmx.html",
               "title": "JMX"
+            },
+            {
+              "module": "ROOT",
+              "path": "kafka-to-database.adoc",
+              "url": "/manual/kafka-to-database.html",
+              "title": "From Kafka to a Database"
             },
             {
               "module": "ROOT",

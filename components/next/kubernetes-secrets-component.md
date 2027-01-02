@@ -2,9 +2,9 @@
 
 > For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
 
-The Kubernetes Secrets component is one of [Kubernetes Components](kubernetes-summary.md) which provides a producer to execute Kubernetes Secrets operations.
+Create, read and change secrets, such as passwords and certificates. Your own application can also [read its passwords](#_using_secrets_properties_function_with_kubernetes) from there, without this component in a route.
 
-See [Connecting to the cluster](kubernetes-summary.md#_connecting_to_the_cluster) for the login, and for the role that a pod needs.
+It is one of the [Kubernetes components](kubernetes-summary.md). See [Connecting to the cluster](kubernetes-summary.md#_connecting_to_the_cluster) for the login, and for the role that a pod needs.
 
 -   **Category**: Container, Cloud
 -   **Use it as**: Producer only (`to`)
@@ -48,89 +48,56 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-Jump to: [Endpoint Options](#_generated_endpoint) (22) | [Component Options](#_generated_component) (3) | [Message Headers](#_generated_headers) (6) | [Message Body](#_generated_body)
-
-## Usage
-
-### Supported producer operation
-
--   `listSecrets`
-    
--   `listSecretsByLabels`
-    
--   `getSecret`
-    
--   `createSecret`
-    
--   `updateSecret`
-    
--   `deleteSecret`
-    
-
 ## Example
 
-### Kubernetes Secrets Producer Examples
-
--   `listSecrets`: this operation lists the secrets on a kubernetes cluster
-    
+Pods can only use the secrets of their own namespace. Copy the login for the image registry to the namespace in the message body:
 
 **Java**
 
 ```java
-from("direct:list")
-    .to("kubernetes-secrets:local?operation=listSecrets")
-    .to("mock:result");
+from("direct:start")
+    .setHeader("CamelKubernetesSecretName", constant("registry-login"))
+    .setHeader("CamelKubernetesNamespaceName", constant("shop"))
+    .setVariable("target", body())
+    .to("kubernetes-secrets:local?operation=getSecret")
+    .setHeader("CamelKubernetesSecret").groovy("""
+        import io.fabric8.kubernetes.api.model.SecretBuilder
+        new SecretBuilder(body)
+            .withNewMetadata().withName(body.metadata.name).endMetadata()
+            .build()""")
+    .setHeader("CamelKubernetesNamespaceName", variable("target"))
+    .to("kubernetes-secrets:local?operation=createSecret")
+    .log("Copied to ${body.metadata.namespace}");
 ```
 
 **XML**
 
 ```xml
 <route>
-  <from uri="direct:list"/>
-  <to uri="kubernetes-secrets:local?operation=listSecrets"/>
-  <to uri="mock:result"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:list
-      steps:
-        - to:
-            uri: kubernetes-secrets:local
-            parameters:
-              operation: listSecrets
-        - to:
-            uri: mock:result
-```
-
-This operation returns a list of secrets from your cluster
-
--   `listSecretsByLabels`: this operation lists the Secrets by labels on a kubernetes cluster
-    
-
-**Java**
-
-```java
-from("direct:listByLabels")
-    .setHeader("CamelKubernetesSecretsLabels", constant("key1=value1,key2=value2"))
-    .to("kubernetes-secrets:local?operation=listSecretsByLabels")
-    .to("mock:result");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:listByLabels"/>
-  <setHeader name="CamelKubernetesSecretsLabels">
-    <constant>key1=value1,key2=value2</constant>
+  <from uri="direct:start"/>
+  <setHeader name="CamelKubernetesSecretName">
+    <constant>registry-login</constant>
   </setHeader>
-  <to uri="kubernetes-secrets:local?operation=listSecretsByLabels"/>
-  <to uri="mock:result"/>
+  <setHeader name="CamelKubernetesNamespaceName">
+    <constant>shop</constant>
+  </setHeader>
+  <setVariable name="target">
+    <simple>${body}</simple>
+  </setVariable>
+  <to uri="kubernetes-secrets:local?operation=getSecret"/>
+  <setHeader name="CamelKubernetesSecret">
+    <groovy>
+      import io.fabric8.kubernetes.api.model.SecretBuilder
+      new SecretBuilder(body)
+          .withNewMetadata().withName(body.metadata.name).endMetadata()
+          .build()
+    </groovy>
+  </setHeader>
+  <setHeader name="CamelKubernetesNamespaceName">
+    <variable>target</variable>
+  </setHeader>
+  <to uri="kubernetes-secrets:local?operation=createSecret"/>
+  <log message="Copied to ${body.metadata.namespace}"/>
 </route>
 ```
 
@@ -139,22 +106,216 @@ from("direct:listByLabels")
 ```yaml
 - route:
     from:
-      uri: direct:listByLabels
+      uri: direct:start
       steps:
         - setHeader:
-            name: CamelKubernetesSecretsLabels
+            name: CamelKubernetesSecretName
             expression:
               constant:
-                expression: key1=value1,key2=value2
+                expression: registry-login
+        - setHeader:
+            name: CamelKubernetesNamespaceName
+            expression:
+              constant:
+                expression: shop
+        - setVariable:
+            name: target
+            expression:
+              simple:
+                expression: "${body}"
         - to:
             uri: kubernetes-secrets:local
             parameters:
-              operation: listSecretsByLabels
+              operation: getSecret
+        - setHeader:
+            name: CamelKubernetesSecret
+            expression:
+              groovy:
+                expression: |-
+                  import io.fabric8.kubernetes.api.model.SecretBuilder
+                  new SecretBuilder(body)
+                      .withNewMetadata().withName(body.metadata.name).endMetadata()
+                      .build()
+        - setHeader:
+            name: CamelKubernetesNamespaceName
+            expression:
+              variable:
+                expression: target
         - to:
-            uri: mock:result
+            uri: kubernetes-secrets:local
+            parameters:
+              operation: createSecret
+        - log:
+            message: "Copied to ${body.metadata.namespace}"
 ```
 
-This operation returns a list of Secrets from your cluster using a label selector (with key1 and key2, with value value1 and value2)
+-   `getSecret` gives the secret, and `createSecret` wants one in the header `CamelKubernetesSecret`
+    
+-   The copy gets new metadata with only the name, because the old one has the namespace and the ID of the first secret
+    
+-   Groovy makes the copy, so add the dependency `camel-groovy`
+    
+
+> **Caution**
+> The message now has a secret in its body and its headers. Do not log them, and remove them before you send the message to another system.
+
+## Create a Secret
+
+**Java**
+
+```java
+from("direct:start")
+    .setHeader("CamelKubernetesSecret").groovy("""
+        import io.fabric8.kubernetes.api.model.SecretBuilder
+        new SecretBuilder()
+            .withNewMetadata().withName('db-login').endMetadata()
+            .addToStringData('username', 'shop')
+            .addToStringData('password', body)
+            .build()""")
+    .to("kubernetes-secrets:local?operation=createSecret&namespace=shop")
+    .removeHeaders("CamelKubernetesSecret")
+    .setBody(simple("${body.metadata.name}"))
+    .log("Created ${body}");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="direct:start"/>
+  <setHeader name="CamelKubernetesSecret">
+    <groovy>
+      import io.fabric8.kubernetes.api.model.SecretBuilder
+      new SecretBuilder()
+          .withNewMetadata().withName('db-login').endMetadata()
+          .addToStringData('username', 'shop')
+          .addToStringData('password', body)
+          .build()
+    </groovy>
+  </setHeader>
+  <to uri="kubernetes-secrets:local?operation=createSecret&amp;
+           namespace=shop"/>
+  <removeHeaders pattern="CamelKubernetesSecret"/>
+  <setBody>
+    <simple>${body.metadata.name}</simple>
+  </setBody>
+  <log message="Created ${body}"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - setHeader:
+            name: CamelKubernetesSecret
+            expression:
+              groovy:
+                expression: |-
+                  import io.fabric8.kubernetes.api.model.SecretBuilder
+                  new SecretBuilder()
+                      .withNewMetadata().withName('db-login').endMetadata()
+                      .addToStringData('username', 'shop')
+                      .addToStringData('password', body)
+                      .build()
+        - to:
+            uri: kubernetes-secrets:local
+            parameters:
+              operation: createSecret
+              namespace: shop
+        - removeHeaders:
+            pattern: "CamelKubernetesSecret"
+        - setBody:
+            expression:
+              simple:
+                expression: "${body.metadata.name}"
+        - log:
+            message: "Created ${body}"
+```
+
+With `addToStringData`, you give the password as it is. When you read a secret, its values are in `body.data`, in Base64. The function that reads them needs the dependency `camel-base64`:
+
+**Java**
+
+```java
+from("direct:start")
+    .setHeader("CamelKubernetesSecretName", constant("db-login"))
+    .to("kubernetes-secrets:local?operation=getSecret&namespace=shop")
+    .setVariable("user", simple("${base64Decode(${body.data[username]})}"))
+    .log("User: ${variable.user}");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="direct:start"/>
+  <setHeader name="CamelKubernetesSecretName">
+    <constant>db-login</constant>
+  </setHeader>
+  <to uri="kubernetes-secrets:local?operation=getSecret&amp;namespace=shop"/>
+  <setVariable name="user">
+    <simple>${base64Decode(${body.data[username]})}</simple>
+  </setVariable>
+  <log message="User: ${variable.user}"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - setHeader:
+            name: CamelKubernetesSecretName
+            expression:
+              constant:
+                expression: db-login
+        - to:
+            uri: kubernetes-secrets:local
+            parameters:
+              operation: getSecret
+              namespace: shop
+        - setVariable:
+            name: user
+            expression:
+              simple:
+                expression: "${base64Decode(${body.data[username]})}"
+        - log:
+            message: "User: ${variable.user}"
+```
+
+## The exact rules
+
+The rest of the page is for looking up.
+
+## All Operations
+
+The option `operation` says what the producer (`to`) does:
+
+   
+| Operation | Must be there | Can be there | Message body after it |
+| --- | --- | --- | --- |
+| `listSecrets` | – | namespace | A `List` of `Secret` |
+| `listSecretsByLabels` | `CamelKubernetesSecretsLabels` | namespace | A `List` of `Secret` |
+| `getSecret` | `CamelKubernetesSecretName` namespace | – | The `Secret`, or `null` when there is none |
+| `createSecret` | `CamelKubernetesSecret` namespace | `CamelKubernetesSecretsAnnotations` | The new `Secret` |
+| `updateSecret` | `CamelKubernetesSecret` namespace | `CamelKubernetesSecretsAnnotations` | The changed `Secret` |
+| `deleteSecret` | `CamelKubernetesSecretName` namespace | – | `true`, or `false` when there is none |
+
+-   **namespace** is the option `namespace`, or the header `CamelKubernetesNamespaceName`. The header wins when both are there. Without one, the `list` operations give you the objects of all namespaces
+    
+-   `update` replaces what is there. Labels and annotations that you do not send are removed, and it fails when there is no object with this name
+    
+-   In the [role](kubernetes-summary.md#_permissions) of the pod, `apiGroups` is `[""]` and `resources` is `["secrets"]`
+    
+-   The header `CamelKubernetesOperation` chooses the operation when the option `operation` is not set
+    
 
 ## Using secrets properties function with Kubernetes
 
@@ -307,6 +468,8 @@ Note that `camel.vault.kubernetes.secrets` is not mandatory: Camel also tracks e
 Whenever a tracked secret is updated in the same namespace of the running application, the Camel context will be reloaded, refreshing the secret value.
 
 Camel lists the Secrets of that namespace and then watches them (with a Kubernetes informer), so when RBAC is enabled the ServiceAccount needs the `list` and `watch` permissions on `secrets`. When the API server closes the watch (for example with 410 Gone because the watch is too old), Camel lists the Secrets again, so an update made in the meantime still reloads the context.
+
+Jump to: [Endpoint Options](#_generated_endpoint) (22) | [Component Options](#_generated_component) (3) | [Message Headers](#_generated_headers) (6) | [Message Body](#_generated_body)
 
 ## Configuring Options
 

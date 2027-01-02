@@ -2,9 +2,9 @@
 
 > For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
 
-The Kubernetes Deployments component is one of [Kubernetes Components](kubernetes-summary.md) which provides a producer to execute Kubernetes Deployments operations and a consumer to consume events related to Deployments objects.
+Change how many copies of an application run, install a new version of it, and notice when it is ready.
 
-See [Connecting to the cluster](kubernetes-summary.md#_connecting_to_the_cluster) for the login, and for the role that a pod needs.
+It is one of the [Kubernetes components](kubernetes-summary.md). See [Connecting to the cluster](kubernetes-summary.md#_connecting_to_the_cluster) for the login, and for the role that a pod needs.
 
 -   **Category**: Container, Cloud
 -   **Use it as**: Consumer (`from`) and producer (`to`)
@@ -48,49 +48,165 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-Jump to: [Endpoint Options](#_generated_endpoint) (29) | [Component Options](#_generated_component) (4) | [Message Headers](#_generated_headers) (9) | [Message Body](#_generated_body)
+## Example
 
-## Usage
-
-### Supported producer operation
-
--   `listDeployments`
-    
--   `listDeploymentsByLabels`
-    
--   `getDeployment`
-    
--   `createDeployment`
-    
--   `updateDeployment`
-    
--   `deleteDeployment`
-    
--   `scaleDeployment`
-    
-
-## Examples
-
-### Kubernetes Deployments Producer Examples
-
--   `listDeployments`: this operation lists the deployments on a kubernetes cluster
-    
+Stop the application `web` in the evening, and start it again with three copies in the morning:
 
 **Java**
 
 ```java
-from("direct:list")
-    .to("kubernetes-deployments:local?operation=listDeployments")
-    .to("mock:result");
+from("quartz:evening?cron=0 0 20 * * ?")
+    .setHeader("CamelKubernetesDeploymentName", constant("web"))
+    .setHeader("CamelKubernetesDeploymentReplicas", constant("0"))
+    .to("kubernetes-deployments:local?operation=scaleDeployment"
+        + "&namespace=shop")
+    .log("Copies of web: ${body}");
+
+from("quartz:morning?cron=0 0 6 * * ?")
+    .setHeader("CamelKubernetesDeploymentName", constant("web"))
+    .setHeader("CamelKubernetesDeploymentReplicas", constant("3"))
+    .to("kubernetes-deployments:local?operation=scaleDeployment"
+        + "&namespace=shop")
+    .log("Copies of web: ${body}");
+```
+
+**XML**
+
+```xml
+<routes>
+  <route>
+    <from uri="quartz:evening?cron=0 0 20 * * ?"/>
+    <setHeader name="CamelKubernetesDeploymentName">
+      <constant>web</constant>
+    </setHeader>
+    <setHeader name="CamelKubernetesDeploymentReplicas">
+      <constant>0</constant>
+    </setHeader>
+    <to uri="kubernetes-deployments:local?operation=scaleDeployment&amp;
+             namespace=shop"/>
+    <log message="Copies of web: ${body}"/>
+  </route>
+  <route>
+    <from uri="quartz:morning?cron=0 0 6 * * ?"/>
+    <setHeader name="CamelKubernetesDeploymentName">
+      <constant>web</constant>
+    </setHeader>
+    <setHeader name="CamelKubernetesDeploymentReplicas">
+      <constant>3</constant>
+    </setHeader>
+    <to uri="kubernetes-deployments:local?operation=scaleDeployment&amp;
+             namespace=shop"/>
+    <log message="Copies of web: ${body}"/>
+  </route>
+</routes>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: quartz:evening
+      parameters:
+        cron: 0 0 20 * * ?
+      steps:
+        - setHeader:
+            name: CamelKubernetesDeploymentName
+            expression:
+              constant:
+                expression: web
+        - setHeader:
+            name: CamelKubernetesDeploymentReplicas
+            expression:
+              constant:
+                expression: "0"
+        - to:
+            uri: kubernetes-deployments:local
+            parameters:
+              operation: scaleDeployment
+              namespace: shop
+        - log:
+            message: "Copies of web: ${body}"
+
+- route:
+    from:
+      uri: quartz:morning
+      parameters:
+        cron: 0 0 6 * * ?
+      steps:
+        - setHeader:
+            name: CamelKubernetesDeploymentName
+            expression:
+              constant:
+                expression: web
+        - setHeader:
+            name: CamelKubernetesDeploymentReplicas
+            expression:
+              constant:
+                expression: "3"
+        - to:
+            uri: kubernetes-deployments:local
+            parameters:
+              operation: scaleDeployment
+              namespace: shop
+        - log:
+            message: "Copies of web: ${body}"
+```
+
+The answer comes at once. The pods need some time to start and to stop.
+
+## Install a New Version
+
+Read the deployment, change the image, and write it back. The message body is the new image, such as `shop/web:2.1`:
+
+**Java**
+
+```java
+from("direct:start")
+    .setVariable("image", body())
+    .setHeader("CamelKubernetesDeploymentName", constant("web"))
+    .to("kubernetes-deployments:local?operation=getDeployment"
+        + "&namespace=shop")
+    .script().groovy("""
+        body.spec.template.spec.containers[0].image = variables.image""")
+    .setHeader("CamelKubernetesDeploymentSpec", simple("${body.spec}"))
+    .setHeader("CamelKubernetesDeploymentsLabels",
+        simple("${body.metadata.labels}"))
+    .setHeader("CamelKubernetesDeploymentsAnnotations",
+        simple("${body.metadata.annotations}"))
+    .to("kubernetes-deployments:local?operation=updateDeployment"
+        + "&namespace=shop")
+    .log("web now uses ${body.spec.template.spec.containers[0].image}");
 ```
 
 **XML**
 
 ```xml
 <route>
-  <from uri="direct:list"/>
-  <to uri="kubernetes-deployments:local?operation=listDeployments"/>
-  <to uri="mock:result"/>
+  <from uri="direct:start"/>
+  <setVariable name="image">
+    <simple>${body}</simple>
+  </setVariable>
+  <setHeader name="CamelKubernetesDeploymentName">
+    <constant>web</constant>
+  </setHeader>
+  <to uri="kubernetes-deployments:local?operation=getDeployment&amp;
+           namespace=shop"/>
+  <script>
+    <groovy>body.spec.template.spec.containers[0].image = variables.image</groovy>
+  </script>
+  <setHeader name="CamelKubernetesDeploymentSpec">
+    <simple>${body.spec}</simple>
+  </setHeader>
+  <setHeader name="CamelKubernetesDeploymentsLabels">
+    <simple>${body.metadata.labels}</simple>
+  </setHeader>
+  <setHeader name="CamelKubernetesDeploymentsAnnotations">
+    <simple>${body.metadata.annotations}</simple>
+  </setHeader>
+  <to uri="kubernetes-deployments:local?operation=updateDeployment&amp;
+           namespace=shop"/>
+  <log message="web now uses ${body.spec.template.spec.containers[0].image}"/>
 </route>
 ```
 
@@ -99,50 +215,75 @@ from("direct:list")
 ```yaml
 - route:
     from:
-      uri: direct:list
+      uri: direct:start
       steps:
+        - setVariable:
+            name: image
+            expression:
+              simple:
+                expression: "${body}"
+        - setHeader:
+            name: CamelKubernetesDeploymentName
+            expression:
+              constant:
+                expression: web
         - to:
             uri: kubernetes-deployments:local
             parameters:
-              operation: listDeployments
+              operation: getDeployment
+              namespace: shop
+        - script:
+            expression:
+              groovy:
+                expression: "body.spec.template.spec.containers[0].image = variables.image"
+        - setHeader:
+            name: CamelKubernetesDeploymentSpec
+            expression:
+              simple:
+                expression: "${body.spec}"
+        - setHeader:
+            name: CamelKubernetesDeploymentsLabels
+            expression:
+              simple:
+                expression: "${body.metadata.labels}"
+        - setHeader:
+            name: CamelKubernetesDeploymentsAnnotations
+            expression:
+              simple:
+                expression: "${body.metadata.annotations}"
         - to:
-            uri: mock:result
+            uri: kubernetes-deployments:local
+            parameters:
+              operation: updateDeployment
+              namespace: shop
+        - log:
+            message: "web now uses ${body.spec.template.spec.containers[0].image}"
 ```
 
-This operation returns a List of Deployment from your cluster
+The route sends the labels and annotations too, because `updateDeployment` removes those that it does not get. Kubernetes then starts the new pods, and stops the old ones.
 
--   `listDeploymentsByLabels`: this operation lists the deployments by labels on a kubernetes cluster
-    
-
-_Java-only: sets a Map header for label selection_
-
-```java
-from("direct:listByLabels")
-    .process(exchange -> {
-        exchange.getIn().setHeader("CamelKubernetesDeploymentsLabels",
-            Map.of("key1", "value1", "key2", "value2"));
-    })
-    .to("kubernetes-deployments:local?operation=listDeploymentsByLabels")
-    .to("mock:result");
-```
-
-This operation returns a List of Deployments from your cluster, using a label selector (with key1 and key2, with value value1 and value2)
-
-### Kubernetes Deployments Consumer Example
+## Notice When It Is Ready
 
 **Java**
 
 ```java
-from("kubernetes-deployments:local")
-    .to("log:result");
+from("kubernetes-deployments:local?namespace=shop&resourceName=web")
+    .filter(simple("${body.status.updatedReplicas} == ${body.spec.replicas}"
+        + " && ${body.status.readyReplicas} == ${body.spec.replicas}"))
+        .log("web is ready with ${body.status.readyReplicas} copies")
+    .end();
 ```
 
 **XML**
 
 ```xml
 <route>
-  <from uri="kubernetes-deployments:local"/>
-  <to uri="log:result"/>
+  <from uri="kubernetes-deployments:local?namespace=shop&amp;
+             resourceName=web"/>
+  <filter>
+    <simple>${body.status.updatedReplicas} == ${body.spec.replicas} &amp;&amp; ${body.status.readyReplicas} == ${body.spec.replicas}</simple>
+    <log message="web is ready with ${body.status.readyReplicas} copies"/>
+  </filter>
 </route>
 ```
 
@@ -152,23 +293,78 @@ from("kubernetes-deployments:local")
 - route:
     from:
       uri: kubernetes-deployments:local
+      parameters:
+        namespace: shop
+        resourceName: web
       steps:
-        - to:
-            uri: log:result
+        - filter:
+            expression:
+              simple:
+                expression: "${body.status.updatedReplicas} == ${body.spec.replicas} && ${body.status.readyReplicas} == ${body.spec.replicas}"
+            steps:
+              - log:
+                  message: "web is ready with ${body.status.readyReplicas} copies"
 ```
 
-This consumer returns a message per event received for all Deployments from all namespaces in the cluster.
+## The exact rules
 
-You can narrow the scope of the consumer using the following query parameter combinations:
+The rest of the page is for looking up.
 
--   `labelKey` + `labelValue` - Watch Deployments with the specified label in any namespace.
+## All Operations
+
+The option `operation` says what the producer (`to`) does:
+
+   
+| Operation | Must be there | Can be there | Message body after it |
+| --- | --- | --- | --- |
+| `listDeployments` | – | namespace | A `List` of `Deployment` |
+| `listDeploymentsByLabels` | `CamelKubernetesDeploymentsLabels` | namespace | A `List` of `Deployment` |
+| `getDeployment` | `CamelKubernetesDeploymentName` | namespace | The `Deployment`, or `null` when there is none |
+| `deleteDeployment` | `CamelKubernetesDeploymentName` namespace | – | `true`, or `false` when there is none |
+| `createDeployment` | `CamelKubernetesDeploymentName` `CamelKubernetesDeploymentSpec` namespace | `CamelKubernetesDeploymentsLabels` `CamelKubernetesDeploymentsAnnotations` | The new `Deployment` |
+| `updateDeployment` | `CamelKubernetesDeploymentName` `CamelKubernetesDeploymentSpec` namespace | `CamelKubernetesDeploymentsLabels` `CamelKubernetesDeploymentsAnnotations` | The changed `Deployment` |
+| `scaleDeployment` | `CamelKubernetesDeploymentName` `CamelKubernetesDeploymentReplicas` namespace | – | How many copies you asked for |
+
+-   **namespace** is the option `namespace`, or the header `CamelKubernetesNamespaceName`. The header wins when both are there. Without one, the `list` operations give you the objects of all namespaces
     
--   `namespace` - Watch all Deployments in the specified namespace.
+-   `update` replaces what is there. Labels and annotations that you do not send are removed, and it fails when there is no object with this name
     
--   `namespace` + `resourceName` - Watch the Deployment with the specified name in the given namespace.
+-   In the [role](kubernetes-summary.md#_permissions) of the pod, `apiGroups` is `["apps"]` and `resources` is `["deployments", "deployments/scale"]`
     
--   `namespace` + `labelKey` + `labelValue` - Watch Deployments with the specified label in the given namespace.
+-   The header `CamelKubernetesOperation` chooses the operation when the option `operation` is not set
     
+
+## Watch for Changes
+
+The consumer (`from`) asks the cluster to tell it about each change. Each change is one message:
+
+ 
+| Where | What |
+| --- | --- |
+| Message body | The `Deployment` after the change |
+| Header `CamelKubernetesEventAction` | `ADDED`, `MODIFIED` or `DELETED` |
+| Header `CamelKubernetesEventTimestamp` | When the message came, in milliseconds |
+
+-   At the start, you also get one `ADDED` message for each object that is already there
+    
+-   One change in the cluster can give several `MODIFIED` messages, as the cluster writes the status step by step
+    
+-   When the connection breaks, Camel watches again by itself. Then `ADDED` can come again for the same object
+    
+-   When several copies of your application run, each of them gets all messages. To let only one of them work, see [Master](master-component.md)
+    
+
+These options say what you watch:
+
+ 
+| Options | What you get |
+| --- | --- |
+| none | All deployments in all namespaces |
+| `namespace` | All in this namespace |
+| `namespace` and `resourceName` | Only the one with this name |
+| `labelKey` and `labelValue` | Those with this label, in all namespaces, or in the one of `namespace` |
+
+Jump to: [Endpoint Options](#_generated_endpoint) (29) | [Component Options](#_generated_component) (4) | [Message Headers](#_generated_headers) (9) | [Message Body](#_generated_body)
 
 ## Configuring Options
 

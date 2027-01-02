@@ -2,9 +2,9 @@
 
 > For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
 
-The Kubernetes Service Account component is one of [Kubernetes Components](kubernetes-summary.md) which provides a producer to execute Kubernetes Service Account (SA) operations.
+Create and find service accounts. A service account is the user with which a pod logs in to the cluster.
 
-See [Connecting to the cluster](kubernetes-summary.md#_connecting_to_the_cluster) for the login, and for the role that a pod needs.
+It is one of the [Kubernetes components](kubernetes-summary.md). See [Connecting to the cluster](kubernetes-summary.md#_connecting_to_the_cluster) for the login, and for the role that a pod needs.
 
 -   **Category**: Container, Cloud
 -   **Use it as**: Producer only (`to`)
@@ -48,47 +48,40 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-Jump to: [Endpoint Options](#_generated_endpoint) (22) | [Component Options](#_generated_component) (3) | [Message Headers](#_generated_headers) (5) | [Message Body](#_generated_body)
+## Example
 
-## Usage
-
-### Supported producer operation
-
--   `listServiceAccounts`
-    
--   `listServiceAccountsByLabels`
-    
--   `getServiceAccount`
-    
--   `createServiceAccount`
-    
--   `updateServiceAccount`
-    
--   `deleteServiceAccount`
-    
-
-## Examples
-
-### Kubernetes ServiceAccounts Produce Examples
-
--   `listServiceAccounts`: this operation lists the SAs on a kubernetes cluster
-    
+Create a service account with the name in the message body:
 
 **Java**
 
 ```java
-from("direct:list")
-    .to("kubernetes-service-accounts:local?operation=listServiceAccounts")
-    .to("mock:result");
+from("direct:start")
+    .setHeader("CamelKubernetesServiceAccount").groovy("""
+        import io.fabric8.kubernetes.api.model.ServiceAccountBuilder
+        new ServiceAccountBuilder()
+            .withNewMetadata().withName(body).endMetadata()
+            .build()""")
+    .to("kubernetes-service-accounts:local?operation=createServiceAccount"
+        + "&namespace=shop")
+    .log("Created ${body.metadata.name}");
 ```
 
 **XML**
 
 ```xml
 <route>
-  <from uri="direct:list"/>
-  <to uri="kubernetes-service-accounts:local?operation=listServiceAccounts"/>
-  <to uri="mock:result"/>
+  <from uri="direct:start"/>
+  <setHeader name="CamelKubernetesServiceAccount">
+    <groovy>
+      import io.fabric8.kubernetes.api.model.ServiceAccountBuilder
+      new ServiceAccountBuilder()
+          .withNewMetadata().withName(body).endMetadata()
+          .build()
+    </groovy>
+  </setHeader>
+  <to uri="kubernetes-service-accounts:local?operation=createServiceAccount&amp;
+           namespace=shop"/>
+  <log message="Created ${body.metadata.name}"/>
 </route>
 ```
 
@@ -97,34 +90,109 @@ from("direct:list")
 ```yaml
 - route:
     from:
-      uri: direct:list
+      uri: direct:start
+      steps:
+        - setHeader:
+            name: CamelKubernetesServiceAccount
+            expression:
+              groovy:
+                expression: |-
+                  import io.fabric8.kubernetes.api.model.ServiceAccountBuilder
+                  new ServiceAccountBuilder()
+                      .withNewMetadata().withName(body).endMetadata()
+                      .build()
+        - to:
+            uri: kubernetes-service-accounts:local
+            parameters:
+              operation: createServiceAccount
+              namespace: shop
+        - log:
+            message: "Created ${body.metadata.name}"
+```
+
+-   The header `CamelKubernetesServiceAccount` has the whole object, with its name
+    
+-   Groovy makes it, so add the dependency `camel-groovy`
+    
+-   A new service account may do nothing. It needs a role, see [Permissions](kubernetes-summary.md#_permissions)
+    
+
+## Which Ones Are There?
+
+**Java**
+
+```java
+from("direct:start")
+    .to("kubernetes-service-accounts:local?operation=listServiceAccounts"
+        + "&namespace=shop")
+    .split(simple("${body}"))
+        .log("${body.metadata.name}")
+    .end();
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="direct:start"/>
+  <to uri="kubernetes-service-accounts:local?operation=listServiceAccounts&amp;
+           namespace=shop"/>
+  <split>
+    <simple>${body}</simple>
+    <log message="${body.metadata.name}"/>
+  </split>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:start
       steps:
         - to:
             uri: kubernetes-service-accounts:local
             parameters:
               operation: listServiceAccounts
-        - to:
-            uri: mock:result
+              namespace: shop
+        - split:
+            expression:
+              simple:
+                expression: "${body}"
+            steps:
+              - log:
+                  message: "${body.metadata.name}"
 ```
 
-This operation returns a list of services from your cluster
+## The exact rules
 
--   `listServiceAccountsByLabels`: this operation lists the SAs by labels on a kubernetes cluster
+The rest of the page is for looking up.
+
+## All Operations
+
+The option `operation` says what the producer (`to`) does:
+
+   
+| Operation | Must be there | Can be there | Message body after it |
+| --- | --- | --- | --- |
+| `listServiceAccounts` | – | namespace | A `List` of `ServiceAccount` |
+| `listServiceAccountsByLabels` | `CamelKubernetesServiceAccountsLabels` | namespace | A `List` of `ServiceAccount` |
+| `getServiceAccount` | `CamelKubernetesServiceAccountName` namespace | – | The `ServiceAccount`, or `null` when there is none |
+| `createServiceAccount` | `CamelKubernetesServiceAccount` namespace | – | The new `ServiceAccount` |
+| `updateServiceAccount` | `CamelKubernetesServiceAccount` namespace | – | The changed `ServiceAccount` |
+| `deleteServiceAccount` | `CamelKubernetesServiceAccountName` namespace | – | `true`, or `false` when there is none |
+
+-   **namespace** is the option `namespace`, or the header `CamelKubernetesNamespaceName`. The header wins when both are there. Without one, the `list` operations give you the objects of all namespaces
+    
+-   `update` replaces what is there. Labels and annotations that you do not send are removed, and it fails when there is no object with this name
+    
+-   In the [role](kubernetes-summary.md#_permissions) of the pod, `apiGroups` is `[""]` and `resources` is `["serviceaccounts"]`
+    
+-   The header `CamelKubernetesOperation` chooses the operation when the option `operation` is not set
     
 
-_Java-only: sets a Map header for label selection_
-
-```java
-from("direct:listByLabels")
-    .process(exchange -> {
-        exchange.getIn().setHeader("CamelKubernetesServiceAccountsLabels",
-            Map.of("key1", "value1", "key2", "value2"));
-    })
-    .to("kubernetes-service-accounts:local?operation=listServiceAccountsByLabels")
-    .to("mock:result");
-```
-
-This operation returns a list of services from your cluster using a label selector (with key1 and key2, with value value1 and value2)
+Jump to: [Endpoint Options](#_generated_endpoint) (22) | [Component Options](#_generated_component) (3) | [Message Headers](#_generated_headers) (5) | [Message Body](#_generated_body)
 
 ## Configuring Options
 

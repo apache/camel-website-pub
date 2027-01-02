@@ -2,10 +2,7 @@
 
 > For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
 
-The KServe component provides the ability to access various AI model servers using the [KServe Open Inference Protocol V2](https://kserve.github.io/website/latest/modelserving/data_plane/v2_protocol/). This allows Camel to remotely perform inference with AI models on various model servers that support the KServe V2 protocol.
-
-> **Note**
-> Currently, this component only supports [GRPC API](https://kserve.github.io/website/latest/reference/swagger-ui/#grpc).
+Ask a model that runs on [KServe](https://kserve.github.io/website/), or on another server with the same protocol, such as NVIDIA Triton or MLServer. The protocol is the Open Inference Protocol (V2), and Camel uses it with gRPC.
 
 -   **Category**: AI
 -   **Use it as**: Producer only (`to`)
@@ -39,17 +36,113 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## URI format
+## Example
 
+A model knows the prices of flats. The route sends the size and the number of rooms:
+
+**Java**
+
+```java
+import inference.GrpcPredictV2.InferTensorContents;
+import inference.GrpcPredictV2.ModelInferRequest;
+import java.util.List;
+
+from("timer:once?repeatCount=1")
+    .setBody(constant(request(120, 3)))
+    .to("kserve:infer?modelName=price")
+    .log("Price: ${body.getOutputs(0).contents.fp32ContentsList}");
+
+ModelInferRequest request(float size, float rooms) {
+    return ModelInferRequest.newBuilder()
+        .addInputs(ModelInferRequest.InferInputTensor.newBuilder()
+            .setName("x").setDatatype("FP32").addShape(1).addShape(2)
+            .setContents(InferTensorContents.newBuilder()
+                .addAllFp32Contents(List.of(size, rooms))))
+        .build();
+}
 ```
-kserve:api[?options]
+
+**XML**
+
+```xml
+<route>
+  <from uri="timer:once?repeatCount=1"/>
+  <setBody>
+    <groovy>
+      import inference.GrpcPredictV2.*
+      def numbers = InferTensorContents.newBuilder()
+          .addAllFp32Contents([120.0f, 3.0f])
+      def x = ModelInferRequest.InferInputTensor.newBuilder()
+          .setName('x').setDatatype('FP32').addShape(1).addShape(2)
+          .setContents(numbers)
+      ModelInferRequest.newBuilder().addInputs(x).build()
+    </groovy>
+  </setBody>
+  <to uri="kserve:infer?modelName=price"/>
+  <log message="Price: ${body.getOutputs(0).contents.fp32ContentsList}"/>
+</route>
 ```
 
-Jump to: [Endpoint Options](#_generated_endpoint) (7) | [Component Options](#_generated_component) (10) | [Message Headers](#_generated_headers) (2) | [Message Body](#_generated_body)
+**YAML**
 
-Where `api` represents one of the [KServe Open Inference Protocol GRPC API](https://kserve.github.io/website/latest/reference/swagger-ui/#grpc).
+```yaml
+- route:
+    from:
+      uri: timer:once
+      parameters:
+        repeatCount: 1
+      steps:
+        - setBody:
+            expression:
+              groovy:
+                expression: |-
+                  import inference.GrpcPredictV2.*
+                  def numbers = InferTensorContents.newBuilder()
+                      .addAllFp32Contents([120.0f, 3.0f])
+                  def x = ModelInferRequest.InferInputTensor.newBuilder()
+                      .setName('x').setDatatype('FP32').addShape(1).addShape(2)
+                      .setContents(numbers)
+                  ModelInferRequest.newBuilder().addInputs(x).build()
+        - to:
+            uri: kserve:infer
+            parameters:
+              modelName: price
+        - log:
+            message: "Price: ${body.getOutputs(0).contents.fp32ContentsList}"
+```
 
-## Usage
+-   The body must be a `ModelInferRequest`. Camel does not make one from JSON or from a list, so build it in the route
+    
+-   The name, the kind of numbers (`FP32`) and the shape are those of the model. Here it is one row with two numbers. [The metadata](#_modelmetadata_api) tells them, when the server knows them
+    
+-   Some servers, such as Triton, give the numbers back as bytes, in `rawOutputContents`. Then `contents` is empty. See [Infer](#_infer_modelinfer_api) for how to read them
+    
+-   XML and YAML use [Groovy](languages/groovy-language.md) to build it, so add the dependency `camel-groovy`
+    
+-   With the Camel CLI, the Java example needs `--dep=camel:kserve`, because it uses classes of this component
+    
+
+## Connect
+
+```properties
+camel.component.kserve.target = models.example.com:8001
+camel.component.kserve.rpc-deadline = 5000
+```
+
+-   `target` is the gRPC port of the server. The default is `localhost:8001`
+    
+-   `rpcDeadline` is the longest time for a call, in milliseconds. Without it, Camel waits without an end
+    
+-   Camel uses no encryption by default. For TLS, bind a `ChannelCredentials` in the registry and set `credentials`
+    
+-   The headers `CamelKServeModelName` and `CamelKServeModelVersion` choose the model for one message
+    
+
+## The exact rules
+
+The rest of the page is for looking up.
+
+## Operations
 
 Set `rpcDeadline` in milliseconds to limit how long each gRPC call may run. For example, `rpcDeadline=5000` sets a five-second deadline starting with each call. The default, `0`, leaves the deadline unset. If a call exceeds its deadline, the exchange fails with the gRPC status `DEADLINE_EXCEEDED`.
 
@@ -71,7 +164,7 @@ kserve:<api>[?options]
 
 The input body of `infer`, `model/ready` and `model/metadata` is the protobuf request of the API or its `Builder`. The component does not parse any other body that is not empty, such as text, JSON, bytes or a `Map`: the exchange fails with an `InvalidPayloadException` that names the request type of the API, so build the protobuf request before the endpoint. Without a body, or with an empty one (a blank `String` or an empty `byte[]`), the request is built from the options and headers only, which is all that `model/ready` and `model/metadata` need. The `server/ready`, `server/live` and `server/metadata` APIs do not use the body.
 
-## Examples
+## Examples for Each Operation
 
 ### Infer (ModelInfer) API
 
@@ -115,20 +208,6 @@ void postprocess(Exchange exchange) {
     }
     exchange.getMessage().setBody(ints);
 }
-```
-
-Specify the model name and version with headers
-
-```java
-from("direct:infer-with-headers")
-    .setBody(constant(createRequest()))
-    .setHeader("CamelKServeModelName", constant("simple"))
-    .setHeader("CamelKServeModelVersion", constant("1"))
-    .to("kserve:infer")
-    .process(this::postprocess)
-    .log("Result: ${body}");
-
-// ... Same as the previous example
 ```
 
 ### ModelReady API
@@ -258,57 +337,6 @@ from("direct:model-metadata")
             message: "Metadata: ${body}"
 ```
 
-Specify the model name and version with headers
-
-**Java**
-
-```java
-from("direct:model-metadata-with-headers")
-    .setHeader("CamelKServeModelName", constant("simple"))
-    .setHeader("CamelKServeModelVersion", constant("1"))
-    .to("kserve:model/metadata")
-    .log("Metadata: ${body}");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:model-metadata-with-headers"/>
-  <setHeader name="CamelKServeModelName">
-    <constant>simple</constant>
-  </setHeader>
-  <setHeader name="CamelKServeModelVersion">
-    <constant>1</constant>
-  </setHeader>
-  <to uri="kserve:model/metadata"/>
-  <log message="Metadata: ${body}"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:model-metadata-with-headers
-      steps:
-        - setHeader:
-            name: CamelKServeModelName
-            expression:
-              constant:
-                expression: simple
-        - setHeader:
-            name: CamelKServeModelVersion
-            expression:
-              constant:
-                expression: "1"
-        - to:
-            uri: kserve:model/metadata
-        - log:
-            message: "Metadata: ${body}"
-```
-
 ### ServerReady API
 
 Check if the server is ready
@@ -413,6 +441,16 @@ from("direct:server-metadata")
         - log:
             message: "Metadata: ${body}"
 ```
+
+## URI format
+
+```
+kserve:api[?options]
+```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (7) | [Component Options](#_generated_component) (10) | [Message Headers](#_generated_headers) (2) | [Message Body](#_generated_body)
+
+Where `api` represents one of the [KServe Open Inference Protocol GRPC API](https://kserve.github.io/website/latest/reference/swagger-ui/#grpc).
 
 ## Configuring Options
 

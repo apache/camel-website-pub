@@ -2,9 +2,9 @@
 
 > For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
 
-The Kubernetes Nodes component is one of [Kubernetes Components](kubernetes-summary.md) which provides a producer to execute Kubernetes Node operations and a consumer to consume events related to Node objects.
+Notice when a machine of the cluster has a problem, and see what the machines have.
 
-See [Connecting to the cluster](kubernetes-summary.md#_connecting_to_the_cluster) for the login, and for the role that a pod needs.
+It is one of the [Kubernetes components](kubernetes-summary.md). See [Connecting to the cluster](kubernetes-summary.md#_connecting_to_the_cluster) for the login, and for the role that a pod needs.
 
 -   **Category**: Container, Cloud
 -   **Use it as**: Consumer (`from`) and producer (`to`)
@@ -48,91 +48,18 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-Jump to: [Endpoint Options](#_generated_endpoint) (29) | [Component Options](#_generated_component) (4) | [Message Headers](#_generated_headers) (6) | [Message Body](#_generated_body)
+## Example
 
-## Usage
-
-### Supported producer operation
-
--   `listNodes`
-    
--   `listNodesByLabels`
-    
--   `getNode`
-    
--   `createNode`
-    
--   `updateNode`
-    
--   `deleteNode`
-    
-
-## Examples
-
-### Kubernetes Nodes Producer Examples
-
--   `listNodes`: this operation lists the nodes on a kubernetes cluster
-    
-
-**Java**
-
-```java
-from("direct:list")
-    .to("kubernetes-nodes:local?operation=listNodes")
-    .to("mock:result");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:list"/>
-  <to uri="kubernetes-nodes:local?operation=listNodes"/>
-  <to uri="mock:result"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:list
-      steps:
-        - to:
-            uri: kubernetes-nodes:local
-            parameters:
-              operation: listNodes
-        - to:
-            uri: mock:result
-```
-
-This operation returns a List of Nodes from your cluster
-
--   `listNodesByLabels`: this operation lists the nodes by labels on a kubernetes cluster
-    
-
-_Java-only: sets a Map header for label selection_
-
-```java
-from("direct:listByLabels")
-    .process(exchange -> {
-        exchange.getIn().setHeader("CamelKubernetesNodesLabels",
-            Map.of("key1", "value1", "key2", "value2"));
-    })
-    .to("kubernetes-nodes:local?operation=listNodesByLabels")
-    .to("mock:result");
-```
-
-This operation returns a list of nodes from your cluster, using a label selector (with key1 and key2, with value value1 and value2)
-
-### Kubernetes Nodes Consumer Example
+Tell the team when a node is not ready:
 
 **Java**
 
 ```java
 from("kubernetes-nodes:local")
-    .to("log:result");
+    .filter().groovy("""
+        body.status.conditions.any { it.type == 'Ready' && it.status != 'True' }""")
+        .log("Node ${body.metadata.name} is not ready")
+    .end();
 ```
 
 **XML**
@@ -140,7 +67,10 @@ from("kubernetes-nodes:local")
 ```xml
 <route>
   <from uri="kubernetes-nodes:local"/>
-  <to uri="log:result"/>
+  <filter>
+    <groovy>body.status.conditions.any { it.type == 'Ready' &amp;&amp; it.status != 'True' }</groovy>
+    <log message="Node ${body.metadata.name} is not ready"/>
+  </filter>
 </route>
 ```
 
@@ -151,18 +81,124 @@ from("kubernetes-nodes:local")
     from:
       uri: kubernetes-nodes:local
       steps:
-        - to:
-            uri: log:result
+        - filter:
+            expression:
+              groovy:
+                expression: "body.status.conditions.any { it.type == 'Ready' && it.status != 'True' }"
+            steps:
+              - log:
+                  message: "Node ${body.metadata.name} is not ready"
 ```
 
-This consumer returns a message per event received for all Nodes in the cluster.
-
-You can narrow the scope of the consumer using the following query parameter combinations:
-
--   `labelKey` + `labelValue` - Watch Nodes with the specified label.
+-   A node tells the cluster how it is all the time, so there are many `MODIFIED` messages, and the filter is needed
     
--   `resourceName` - Watch the Nodes with the specified name.
+-   The filter uses [Groovy](languages/groovy-language.md), so add the dependency `camel-groovy`
     
+-   A node is not in a namespace, so a pod needs a `ClusterRole` for it
+    
+
+## What the Nodes Have
+
+**Java**
+
+```java
+from("direct:start")
+    .to("kubernetes-nodes:local?operation=listNodes")
+    .split(simple("${body}"))
+        .log("${body.metadata.name}: ${body.status.capacity[cpu]} CPUs,"
+            + " ${body.status.capacity[memory]} memory,"
+            + " ${body.status.nodeInfo.kubeletVersion}")
+    .end();
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="direct:start"/>
+  <to uri="kubernetes-nodes:local?operation=listNodes"/>
+  <split>
+    <simple>${body}</simple>
+    <log message="${body.metadata.name}: ${body.status.capacity[cpu]} CPUs, ${body.status.capacity[memory]} memory, ${body.status.nodeInfo.kubeletVersion}"/>
+  </split>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - to:
+            uri: kubernetes-nodes:local
+            parameters:
+              operation: listNodes
+        - split:
+            expression:
+              simple:
+                expression: "${body}"
+            steps:
+              - log:
+                  message: "${body.metadata.name}: ${body.status.capacity[cpu]} CPUs, ${body.status.capacity[memory]} memory, ${body.status.nodeInfo.kubeletVersion}"
+```
+
+## The exact rules
+
+The rest of the page is for looking up.
+
+## All Operations
+
+The option `operation` says what the producer (`to`) does:
+
+   
+| Operation | Must be there | Can be there | Message body after it |
+| --- | --- | --- | --- |
+| `listNodes` | – | – | A `List` of `Node` |
+| `listNodesByLabels` | `CamelKubernetesNodesLabels` | – | A `List` of `Node` |
+| `getNode` | `CamelKubernetesNodeName` | – | The `Node`, or `null` when there is none |
+| `createNode` | `CamelKubernetesNodeName` `CamelKubernetesNodeSpec` | `CamelKubernetesNodesLabels` | The new `Node` |
+| `updateNode` | `CamelKubernetesNodeName` `CamelKubernetesNodeSpec` | `CamelKubernetesNodesLabels` | The changed `Node` |
+| `deleteNode` | `CamelKubernetesNodeName` | – | `true`, or `false` when there is none |
+
+-   `update` replaces what is there. Labels and annotations that you do not send are removed, and it fails when there is no object with this name
+    
+-   In the [role](kubernetes-summary.md#_permissions) of the pod, `apiGroups` is `[""]` and `resources` is `["nodes"]`
+    
+-   The header `CamelKubernetesOperation` chooses the operation when the option `operation` is not set
+    
+
+## Watch for Changes
+
+The consumer (`from`) asks the cluster to tell it about each change. Each change is one message:
+
+ 
+| Where | What |
+| --- | --- |
+| Message body | The `Node` after the change |
+| Header `CamelKubernetesEventAction` | `ADDED`, `MODIFIED` or `DELETED` |
+| Header `CamelKubernetesEventTimestamp` | When the message came, in milliseconds |
+
+-   At the start, you also get one `ADDED` message for each object that is already there
+    
+-   One change in the cluster can give several `MODIFIED` messages, as the cluster writes the status step by step
+    
+-   When the connection breaks, Camel watches again by itself. Then `ADDED` can come again for the same object
+    
+-   When several copies of your application run, each of them gets all messages. To let only one of them work, see [Master](master-component.md)
+    
+
+These options say what you watch:
+
+ 
+| Options | What you get |
+| --- | --- |
+| none | All nodes |
+| `resourceName` | Only the one with this name |
+| `labelKey` and `labelValue` | Those with this label |
+
+Jump to: [Endpoint Options](#_generated_endpoint) (29) | [Component Options](#_generated_component) (4) | [Message Headers](#_generated_headers) (6) | [Message Body](#_generated_body)
 
 ## Configuring Options
 

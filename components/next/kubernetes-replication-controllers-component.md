@@ -2,9 +2,12 @@
 
 > For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
 
-The Kubernetes Replication Controller component is one of [Kubernetes Components](kubernetes-summary.md) which provides a producer to execute Kubernetes Replication controller operations and a consumer to consume events related to Replication Controller (RC) objects.
+Work with replication controllers, which keep a number of copies of a pod running.
 
-See [Connecting to the cluster](kubernetes-summary.md#_connecting_to_the_cluster) for the login, and for the role that a pod needs.
+> **Note**
+> This is the old way of Kubernetes. Applications of today use deployments, see [Kubernetes Deployments](kubernetes-deployments-component.md).
+
+It is one of the [Kubernetes components](kubernetes-summary.md). See [Connecting to the cluster](kubernetes-summary.md#_connecting_to_the_cluster) for the login, and for the role that a pod needs.
 
 -   **Category**: Container, Cloud
 -   **Use it as**: Consumer (`from`) and producer (`to`)
@@ -48,49 +51,35 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-Jump to: [Endpoint Options](#_generated_endpoint) (29) | [Component Options](#_generated_component) (4) | [Message Headers](#_generated_headers) (8) | [Message Body](#_generated_body)
+## Example
 
-## Usage
-
-### Supported producer operation
-
--   `listReplicationControllers`
-    
--   `listReplicationControllersByLabels`
-    
--   `getReplicationController`
-    
--   `createReplicationController`
-    
--   `updateReplicationController`
-    
--   `deleteReplicationController`
-    
--   `scaleReplicationController`
-    
-
-## Examples
-
-### Kubernetes Replication Controllers Producer Examples
-
--   `listReplicationControllers`: this operation lists the RCs on a kubernetes cluster
-    
+Let three copies of `web` run:
 
 **Java**
 
 ```java
-from("direct:list")
-    .to("kubernetes-replication-controllers:local?operation=listReplicationControllers")
-    .to("mock:result");
+from("direct:start")
+    .setHeader("CamelKubernetesReplicationControllerName", constant("web"))
+    .setHeader("CamelKubernetesReplicationControllerReplicas", constant("3"))
+    .to("kubernetes-replication-controllers:local"
+        + "?operation=scaleReplicationController&namespace=shop")
+    .log("Copies: ${body}");
 ```
 
 **XML**
 
 ```xml
 <route>
-  <from uri="direct:list"/>
-  <to uri="kubernetes-replication-controllers:local?operation=listReplicationControllers"/>
-  <to uri="mock:result"/>
+  <from uri="direct:start"/>
+  <setHeader name="CamelKubernetesReplicationControllerName">
+    <constant>web</constant>
+  </setHeader>
+  <setHeader name="CamelKubernetesReplicationControllerReplicas">
+    <constant>3</constant>
+  </setHeader>
+  <to uri="kubernetes-replication-controllers:local?operation=scaleReplicationController&amp;
+           namespace=shop"/>
+  <log message="Copies: ${body}"/>
 </route>
 ```
 
@@ -99,50 +88,48 @@ from("direct:list")
 ```yaml
 - route:
     from:
-      uri: direct:list
+      uri: direct:start
       steps:
+        - setHeader:
+            name: CamelKubernetesReplicationControllerName
+            expression:
+              constant:
+                expression: web
+        - setHeader:
+            name: CamelKubernetesReplicationControllerReplicas
+            expression:
+              constant:
+                expression: "3"
         - to:
             uri: kubernetes-replication-controllers:local
             parameters:
-              operation: listReplicationControllers
-        - to:
-            uri: mock:result
+              operation: scaleReplicationController
+              namespace: shop
+        - log:
+            message: "Copies: ${body}"
 ```
 
-This operation returns a list of RCs from your cluster
-
--   `listReplicationControllersByLabels`: this operation lists the RCs by labels on a kubernetes cluster
-    
-
-_Java-only: sets a Map header for label selection_
-
-```java
-from("direct:listByLabels")
-    .process(exchange -> {
-        exchange.getIn().setHeader("CamelKubernetesReplicationControllersLabels",
-            Map.of("key1", "value1", "key2", "value2"));
-    })
-    .to("kubernetes-replication-controllers:local?operation=listReplicationControllersByLabels")
-    .to("mock:result");
-```
-
-This operation returns a list of RCs from your cluster using a label selector (with key1 and key2, with value value1 and value2)
-
-### Kubernetes Replication Controllers Consumer Example
+## Notice When It Is Ready
 
 **Java**
 
 ```java
-from("kubernetes-replication-controllers:local")
-    .to("log:result");
+from("kubernetes-replication-controllers:local?namespace=shop")
+    .filter(simple("${body.status.readyReplicas} == ${body.spec.replicas}"))
+        .log("${body.metadata.name} is ready with ${body.status.readyReplicas}"
+            + " copies")
+    .end();
 ```
 
 **XML**
 
 ```xml
 <route>
-  <from uri="kubernetes-replication-controllers:local"/>
-  <to uri="log:result"/>
+  <from uri="kubernetes-replication-controllers:local?namespace=shop"/>
+  <filter>
+    <simple>${body.status.readyReplicas} == ${body.spec.replicas}</simple>
+    <log message="${body.metadata.name} is ready with ${body.status.readyReplicas} copies"/>
+  </filter>
 </route>
 ```
 
@@ -152,23 +139,77 @@ from("kubernetes-replication-controllers:local")
 - route:
     from:
       uri: kubernetes-replication-controllers:local
+      parameters:
+        namespace: shop
       steps:
-        - to:
-            uri: log:result
+        - filter:
+            expression:
+              simple:
+                expression: "${body.status.readyReplicas} == ${body.spec.replicas}"
+            steps:
+              - log:
+                  message: "${body.metadata.name} is ready with ${body.status.readyReplicas} copies"
 ```
 
-This consumer returns a message per event received for all ReplicationControllers from all namespaces in the cluster.
+## The exact rules
 
-You can narrow the scope of the consumer using the following query parameter combinations:
+The rest of the page is for looking up.
 
--   `labelKey` + `labelValue` - Watch Replication Controllers with the specified label in any namespace.
+## All Operations
+
+The option `operation` says what the producer (`to`) does:
+
+   
+| Operation | Must be there | Can be there | Message body after it |
+| --- | --- | --- | --- |
+| `listReplicationControllers` | – | namespace | A `List` of `ReplicationController` |
+| `listReplicationControllersByLabels` | `CamelKubernetesReplicationControllersLabels` | namespace | A `List` of `ReplicationController` |
+| `getReplicationController` | `CamelKubernetesReplicationControllerName` namespace | – | The `ReplicationController`, or `null` when there is none |
+| `createReplicationController` | `CamelKubernetesReplicationControllerName` `CamelKubernetesReplicationControllerSpec` namespace | `CamelKubernetesReplicationControllersLabels` | The new `ReplicationController` |
+| `updateReplicationController` | `CamelKubernetesReplicationControllerName` `CamelKubernetesReplicationControllerSpec` namespace | `CamelKubernetesReplicationControllersLabels` | The changed `ReplicationController` |
+| `deleteReplicationController` | `CamelKubernetesReplicationControllerName` namespace | – | `true`, or `false` when there is none |
+| `scaleReplicationController` | `CamelKubernetesReplicationControllerName` `CamelKubernetesReplicationControllerReplicas` namespace | – | How many copies you asked for |
+
+-   **namespace** is the option `namespace`, or the header `CamelKubernetesNamespaceName`. The header wins when both are there. Without one, the `list` operations give you the objects of all namespaces
     
--   `namespace` - Watch all Replication Controllers in the specified namespace.
+-   `update` replaces what is there. Labels and annotations that you do not send are removed, and it fails when there is no object with this name
     
--   `namespace` + `resourceName` - Watch the Replication Controller with the specified name in the given namespace.
+-   In the [role](kubernetes-summary.md#_permissions) of the pod, `apiGroups` is `[""]` and `resources` is `["replicationcontrollers", "replicationcontrollers/scale"]`
     
--   `namespace` + `labelKey` + `labelValue` - Watch Replication Controllers with the specified label in the given namespace.
+-   The header `CamelKubernetesOperation` chooses the operation when the option `operation` is not set
     
+
+## Watch for Changes
+
+The consumer (`from`) asks the cluster to tell it about each change. Each change is one message:
+
+ 
+| Where | What |
+| --- | --- |
+| Message body | The `ReplicationController` after the change |
+| Header `CamelKubernetesEventAction` | `ADDED`, `MODIFIED` or `DELETED` |
+| Header `CamelKubernetesEventTimestamp` | When the message came, in milliseconds |
+
+-   At the start, you also get one `ADDED` message for each object that is already there
+    
+-   One change in the cluster can give several `MODIFIED` messages, as the cluster writes the status step by step
+    
+-   When the connection breaks, Camel watches again by itself. Then `ADDED` can come again for the same object
+    
+-   When several copies of your application run, each of them gets all messages. To let only one of them work, see [Master](master-component.md)
+    
+
+These options say what you watch:
+
+ 
+| Options | What you get |
+| --- | --- |
+| none | All replication controllers in all namespaces |
+| `namespace` | All in this namespace |
+| `namespace` and `resourceName` | Only the one with this name |
+| `labelKey` and `labelValue` | Those with this label, in all namespaces, or in the one of `namespace` |
+
+Jump to: [Endpoint Options](#_generated_endpoint) (29) | [Component Options](#_generated_component) (4) | [Message Headers](#_generated_headers) (8) | [Message Body](#_generated_body)
 
 ## Configuring Options
 

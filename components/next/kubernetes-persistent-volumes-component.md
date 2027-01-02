@@ -2,9 +2,9 @@
 
 > For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
 
-The Kubernetes Persistent Volume component is one of [Kubernetes Components](kubernetes-summary.md) which provides a producer to execute Kubernetes Persistent Volume (PV) operations.
+See the disks of the cluster. This component only reads. To ask for a disk, use [Persistent Volume Claim](kubernetes-persistent-volumes-claims-component.md).
 
-See [Connecting to the cluster](kubernetes-summary.md#_connecting_to_the_cluster) for the login, and for the role that a pod needs.
+It is one of the [Kubernetes components](kubernetes-summary.md). See [Connecting to the cluster](kubernetes-summary.md#_connecting_to_the_cluster) for the login, and for the role that a pod needs.
 
 -   **Category**: Container, Cloud
 -   **Use it as**: Producer only (`to`)
@@ -48,41 +48,38 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-Jump to: [Endpoint Options](#_generated_endpoint) (22) | [Component Options](#_generated_component) (3) | [Message Headers](#_generated_headers) (3) | [Message Body](#_generated_body)
+## Example
 
-## Usage
-
-### Supported producer operation
-
--   `listPersistentVolumes`
-    
--   `listPersistentVolumesByLabels`
-    
--   `getPersistentVolume`
-    
-
-## Examples
-
-### Kubernetes Persistent Volumes Producer Examples
-
--   `listPersistentVolumes`: this operation lists the PVs on a kubernetes cluster
-    
+List the disks that nobody uses any more, but that were not deleted:
 
 **Java**
 
 ```java
-from("direct:list")
-    .to("kubernetes-persistent-volumes:local?operation=listPersistentVolumes")
-    .to("mock:result");
+from("timer:disks?period=86400000")
+    .to("kubernetes-persistent-volumes:local"
+        + "?operation=listPersistentVolumes")
+    .split(simple("${body}"))
+        .filter(simple("${body.status.phase} == 'Released'"))
+            .log("${body.metadata.name} (${body.spec.capacity[storage]}) was"
+                + " used by"
+                + " ${body.spec.claimRef.namespace}/${body.spec.claimRef.name}")
+        .end()
+    .end();
 ```
 
 **XML**
 
 ```xml
 <route>
-  <from uri="direct:list"/>
+  <from uri="timer:disks?period=86400000"/>
   <to uri="kubernetes-persistent-volumes:local?operation=listPersistentVolumes"/>
-  <to uri="mock:result"/>
+  <split>
+    <simple>${body}</simple>
+    <filter>
+      <simple>${body.status.phase} == 'Released'</simple>
+      <log message="${body.metadata.name} (${body.spec.capacity[storage]}) was used by ${body.spec.claimRef.namespace}/${body.spec.claimRef.name}"/>
+    </filter>
+  </split>
 </route>
 ```
 
@@ -91,34 +88,54 @@ from("direct:list")
 ```yaml
 - route:
     from:
-      uri: direct:list
+      uri: timer:disks
+      parameters:
+        period: 86400000
       steps:
         - to:
             uri: kubernetes-persistent-volumes:local
             parameters:
               operation: listPersistentVolumes
-        - to:
-            uri: mock:result
+        - split:
+            expression:
+              simple:
+                expression: "${body}"
+            steps:
+              - filter:
+                  expression:
+                    simple:
+                      expression: "${body.status.phase} == 'Released'"
+                  steps:
+                    - log:
+                        message: "${body.metadata.name} (${body.spec.capacity[storage]}) was used by ${body.spec.claimRef.namespace}/${body.spec.claimRef.name}"
 ```
 
-This operation returns a list of PVs from your cluster
-
--   `listPersistentVolumesByLabels`: this operation lists the PVs by labels on a kubernetes cluster
+-   The phase is `Available`, `Bound`, `Released` or `Failed`
+    
+-   A persistent volume is not in a namespace, so a pod needs a `ClusterRole` for it
     
 
-_Java-only: sets a Map header for label selection_
+## The exact rules
 
-```java
-from("direct:listByLabels")
-    .process(exchange -> {
-        exchange.getIn().setHeader("CamelKubernetesPersistentVolumesLabels",
-            Map.of("key1", "value1", "key2", "value2"));
-    })
-    .to("kubernetes-persistent-volumes:local?operation=listPersistentVolumesByLabels")
-    .to("mock:result");
-```
+The rest of the page is for looking up.
 
-This operation returns a list of PVs from your cluster using a label selector (with key1 and key2, with value value1 and value2)
+## All Operations
+
+The option `operation` says what the producer (`to`) does:
+
+   
+| Operation | Must be there | Can be there | Message body after it |
+| --- | --- | --- | --- |
+| `listPersistentVolumes` | – | – | A `List` of `PersistentVolume` |
+| `listPersistentVolumesByLabels` | `CamelKubernetesPersistentVolumesLabels` | – | A `List` of `PersistentVolume` |
+| `getPersistentVolume` | `CamelKubernetesPersistentVolumeName` | – | The `PersistentVolume`, or `null` when there is none |
+
+-   In the [role](kubernetes-summary.md#_permissions) of the pod, `apiGroups` is `[""]` and `resources` is `["persistentvolumes"]`
+    
+-   The header `CamelKubernetesOperation` chooses the operation when the option `operation` is not set
+    
+
+Jump to: [Endpoint Options](#_generated_endpoint) (22) | [Component Options](#_generated_component) (3) | [Message Headers](#_generated_headers) (3) | [Message Body](#_generated_body)
 
 ## Configuring Options
 

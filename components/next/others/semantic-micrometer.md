@@ -4,7 +4,42 @@
 
 **Since Camel 4.24**
 
-This module exports typed assessment completion events and supported expert measurements from the [Semantic language](../languages/semantic-language.md) to Micrometer. Add one dependency to bring both `camel-semantic` and `camel-micrometer` transitively, using the same version as Camel core:
+Count what your questions of the [Semantic](../languages/semantic-language.md) language cost in time, and which answers come how often. The numbers go to your monitoring through Micrometer.
+
+## Example
+
+Add one listener before Camel starts. It uses the same `MeterRegistry` as all other numbers of Camel:
+
+_Java-only: the listener is a Java class_
+
+```java
+import io.micrometer.core.instrument.MeterRegistry;
+import org.apache.camel.builder.RouteBuilder;
+import org.apache.camel.component.micrometer.MicrometerConstants;
+import org.apache.camel.component.micrometer.MicrometerUtils;
+import org.apache.camel.semantic.micrometer.MicrometerSemanticMetrics;
+
+public class SemanticMetrics extends RouteBuilder {
+    public void configure() {
+        MeterRegistry registry = MicrometerUtils.getOrCreateMeterRegistry(
+            getContext().getRegistry(), MicrometerConstants.METRICS_REGISTRY_NAME);
+        getContext().getManagementStrategy()
+            .addEventNotifier(new MicrometerSemanticMetrics(registry));
+    }
+}
+```
+
+Then start the application with its metrics, and look at them:
+
+```bash
+camel run SemanticMetrics.java route.camel.yaml application.properties \
+  --observe --dep=camel:semantic-openai --dep=camel:semantic-micrometer
+curl -s http://localhost:9876/observe/metrics | grep camel_semantic
+```
+
+For example, `camel_semantic_results_total` has the number of each answer, and `camel_semantic_duration_seconds_count` how often a question was asked. No text of a message is in the metrics.
+
+## Set It Up
 
 ```xml
 <dependency>
@@ -14,9 +49,13 @@ This module exports typed assessment completion events and supported expert meas
 </dependency>
 ```
 
+## The exact rules
+
+The rest of the page is for looking up.
+
 `camel-semantic` itself has no Micrometer dependency. This integration has no routing endpoint of its own; adding the dependency does not automatically register a collector. Prometheus is not a runtime dependency of this module: supply the registry implementation used by your application.
 
-## Register the collector
+## The Listener and Its Metrics
 
 Register one listener before starting the context, passing the application’s existing `MeterRegistry`:
 
@@ -74,13 +113,13 @@ This example exports five duration buckets per timer in Prometheus, including `+
 
 Prompts, input, interpretation, exception messages and per-execution identifiers are never metric labels. Choose stable expert/definition names and result labels. Bounds limit retained series, but collection loss still means that a distribution may cover only part of the evaluated population. Collection error counts do not prove that every event was delivered: the shared AI notification contract remains synchronous and best effort.
 
-## Expert-published scalar gauges
+## Numbers from the Expert Itself
 
 The same listener accepts `SemanticMonitoringEvent` snapshots with `kind=gauge`, a single finite numeric `values.value`, and an explicit unit of `1`, `ratio`, `bytes`, `seconds`, `milliseconds`, `nanoseconds`, `count`, `requests` or `assessments`. If supplied, `availability` must be `available`. It exports `camel.semantic.expert.value` with `source`, `measurement` (the snapshot ID), `unit` and the supplied `expert`, `definition`, `operation`, `provider`, `taskId`, `taskVersion`, `revision` dimensions. Missing dimensions are empty strings. Other dimension keys are rejected, including correlation and message identifiers.
 
 Values replace earlier values for that identity; repeated publication never increments a counter. At most 100 such identities are retained, independently of assessment populations. The producer owns meaning and update cadence. The last value remains until the next publication or collector shutdown; scraping does not refresh it. A publication with an unavailable or invalid value marks an existing gauge as `NaN`, rather than continuing to expose its old value. Only published snapshots are consumed: the listener does not call `SemanticMetricSource.snapshots()` or perform I/O while an assessment completes. Unsupported kinds, units, shapes or dimensions increment `unsupported_measurement`; aggregated counts are not guessed to be deltas, and snapshot means are never converted to latency observations.
 
-## Prometheus queries and lifecycle
+## Queries for Prometheus
 
 Expose the supplied registry through the runtime’s normal metrics endpoint. Prometheus scrapes that endpoint and owns time-series retention; it does not depend on the Camel TUI being connected. Select a scrape interval that fits your operational needs (for example 15 seconds) and use a rate window containing several scrapes. The shared listener does not provide automatic Main, Spring Boot or Quarkus registration, a Prometheus query client, historical TUI views or dashboards. Runtime-specific examples and Quarkus native validation are follow-up work.
 

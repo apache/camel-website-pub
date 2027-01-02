@@ -2,9 +2,12 @@
 
 > For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
 
-The Openshift Deployment Configs component is one of [Kubernetes Components](kubernetes-summary.md) which provides a producer to execute Openshift Deployment Configs operations and a consumer to consume events related to Deployment Configs objects.
+Work with the deployment configs of OpenShift, for example to change how many copies of an application run.
 
-See [Connecting to the cluster](kubernetes-summary.md#_connecting_to_the_cluster) for the login, and for the role that a pod needs.
+> **Note**
+> Deployment configs are deprecated since OpenShift 4.14. Use deployments for new applications, see [Kubernetes Deployments](kubernetes-deployments-component.md).
+
+It is one of the [Kubernetes components](kubernetes-summary.md). See [Connecting to the cluster](kubernetes-summary.md#_connecting_to_the_cluster) for the login, and for the role that a pod needs.
 
 -   **Category**: Container, Cloud
 -   **Use it as**: Consumer (`from`) and producer (`to`)
@@ -48,51 +51,35 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-Jump to: [Endpoint Options](#_generated_endpoint) (29) | [Component Options](#_generated_component) (4) | [Message Headers](#_generated_headers) (9) | [Message Body](#_generated_body)
+## Example
 
-## Usage
-
-### Supported producer operation
-
--   `listDeploymentConfigs`
-    
--   `listDeploymentConfigsByLabels`
-    
--   `getDeploymentConfig`
-    
--   `createDeploymentConfig`
-    
--   `updateDeploymentConfig`
-    
--   `deleteDeploymentConfig`
-    
--   `scaleDeploymentConfig`
-    
-
-The operations use the namespace of the `CamelKubernetesNamespaceName` header, or else of the `namespace` option. Without a namespace, `listDeploymentConfigs`, `listDeploymentConfigsByLabels` and `getDeploymentConfig` use the namespace of the Kubernetes client; the other operations require one. `listDeploymentConfigsByLabels` requires the `CamelKubernetesDeploymentsLabels` header. `scaleDeploymentConfig` returns the replicas in the spec of the scaled deployment config.
-
-## Examples
-
-### Openshift Deployment Configs Producer Examples
-
--   `listDeploymentConfigs`: this operation lists the deployments on an Openshift cluster
-    
+Let three copies of `web` run:
 
 **Java**
 
 ```java
-from("direct:list")
-    .to("openshift-deploymentconfigs:local?operation=listDeploymentConfigs")
-    .to("mock:result");
+from("direct:start")
+    .setHeader("CamelKubernetesDeploymentName", constant("web"))
+    .setHeader("CamelKubernetesDeploymentReplicas", constant("3"))
+    .to("openshift-deploymentconfigs:local?operation=scaleDeploymentConfig"
+        + "&namespace=shop")
+    .log("Copies: ${body}");
 ```
 
 **XML**
 
 ```xml
 <route>
-  <from uri="direct:list"/>
-  <to uri="openshift-deploymentconfigs:local?operation=listDeploymentConfigs"/>
-  <to uri="mock:result"/>
+  <from uri="direct:start"/>
+  <setHeader name="CamelKubernetesDeploymentName">
+    <constant>web</constant>
+  </setHeader>
+  <setHeader name="CamelKubernetesDeploymentReplicas">
+    <constant>3</constant>
+  </setHeader>
+  <to uri="openshift-deploymentconfigs:local?operation=scaleDeploymentConfig&amp;
+           namespace=shop"/>
+  <log message="Copies: ${body}"/>
 </route>
 ```
 
@@ -101,50 +88,48 @@ from("direct:list")
 ```yaml
 - route:
     from:
-      uri: direct:list
+      uri: direct:start
       steps:
+        - setHeader:
+            name: CamelKubernetesDeploymentName
+            expression:
+              constant:
+                expression: web
+        - setHeader:
+            name: CamelKubernetesDeploymentReplicas
+            expression:
+              constant:
+                expression: "3"
         - to:
             uri: openshift-deploymentconfigs:local
             parameters:
-              operation: listDeploymentConfigs
-        - to:
-            uri: mock:result
+              operation: scaleDeploymentConfig
+              namespace: shop
+        - log:
+            message: "Copies: ${body}"
 ```
 
-This operation returns a list of deployment configs from your cluster
-
--   `listDeploymentConfigsByLabels`: this operation lists the deployment configs by labels on an Openshift cluster
-    
-
-_Java-only: sets a Map header for label selection_
-
-```java
-from("direct:listByLabels")
-    .process(exchange -> {
-        exchange.getIn().setHeader("CamelKubernetesDeploymentsLabels",
-            Map.of("key1", "value1", "key2", "value2"));
-    })
-    .to("openshift-deploymentconfigs:local?operation=listDeploymentConfigsByLabels")
-    .to("mock:result");
-```
-
-This operation returns a list of deployment configs from your cluster using a label selector (with key1 and key2, with value value1 and value2)
-
-### Openshift Deployment Configs Consumer Example
+## Notice When It Is Ready
 
 **Java**
 
 ```java
-from("openshift-deploymentconfigs:local")
-    .to("log:result");
+from("openshift-deploymentconfigs:local?namespace=shop")
+    .filter(simple("${body.status.readyReplicas} == ${body.spec.replicas}"))
+        .log("${body.metadata.name} is ready with ${body.status.readyReplicas}"
+            + " copies")
+    .end();
 ```
 
 **XML**
 
 ```xml
 <route>
-  <from uri="openshift-deploymentconfigs:local"/>
-  <to uri="log:result"/>
+  <from uri="openshift-deploymentconfigs:local?namespace=shop"/>
+  <filter>
+    <simple>${body.status.readyReplicas} == ${body.spec.replicas}</simple>
+    <log message="${body.metadata.name} is ready with ${body.status.readyReplicas} copies"/>
+  </filter>
 </route>
 ```
 
@@ -154,23 +139,77 @@ from("openshift-deploymentconfigs:local")
 - route:
     from:
       uri: openshift-deploymentconfigs:local
+      parameters:
+        namespace: shop
       steps:
-        - to:
-            uri: log:result
+        - filter:
+            expression:
+              simple:
+                expression: "${body.status.readyReplicas} == ${body.spec.replicas}"
+            steps:
+              - log:
+                  message: "${body.metadata.name} is ready with ${body.status.readyReplicas} copies"
 ```
 
-This consumer returns a message per event received for all DeploymentConfigs from all namespaces in the cluster.
+## The exact rules
 
-You can narrow the scope of the consumer using the following query parameter combinations:
+The rest of the page is for looking up.
 
--   `labelKey` + `labelValue` - Watch DeploymentConfigs with the specified label in any namespace.
+## All Operations
+
+The option `operation` says what the producer (`to`) does:
+
+   
+| Operation | Must be there | Can be there | Message body after it |
+| --- | --- | --- | --- |
+| `listDeploymentConfigs` | – | namespace | A `List` of `DeploymentConfig` |
+| `listDeploymentConfigsByLabels` | `CamelKubernetesDeploymentsLabels` | namespace | A `List` of `DeploymentConfig` |
+| `getDeploymentConfig` | `CamelKubernetesDeploymentName` | namespace | The `DeploymentConfig`, or `null` when there is none |
+| `deleteDeploymentConfig` | `CamelKubernetesDeploymentName` namespace | – | `true`, or `false` when there is none |
+| `createDeploymentConfig` | `CamelKubernetesDeploymentName` `CamelKubernetesDeploymentConfigSpec` namespace | `CamelKubernetesDeploymentsLabels` | The new `DeploymentConfig` |
+| `updateDeploymentConfig` | `CamelKubernetesDeploymentName` `CamelKubernetesDeploymentConfigSpec` namespace | `CamelKubernetesDeploymentsLabels` | The changed `DeploymentConfig` |
+| `scaleDeploymentConfig` | `CamelKubernetesDeploymentName` `CamelKubernetesDeploymentReplicas` namespace | – | How many copies you asked for |
+
+-   **namespace** is the option `namespace`, or the header `CamelKubernetesNamespaceName`. The header wins when both are there. Without one, the operations that do not demand it use the namespace of your login
     
--   `namespace` - Watch all DeploymentConfigs in the specified namespace.
+-   `update` replaces what is there. Labels and annotations that you do not send are removed, and it fails when there is no object with this name
     
--   `namespace` + `resourceName` - Watch the DeploymentConfig with the specified name in the given namespace.
+-   In the [role](kubernetes-summary.md#_permissions) of the pod, `apiGroups` is `["apps.openshift.io"]` and `resources` is `["deploymentconfigs", "deploymentconfigs/scale"]`
     
--   `namespace` + `labelKey` + `labelValue` - Watch DeploymentConfigs with the specified label in the given namespace.
+-   The header `CamelKubernetesOperation` chooses the operation when the option `operation` is not set
     
+
+## Watch for Changes
+
+The consumer (`from`) asks the cluster to tell it about each change. Each change is one message:
+
+ 
+| Where | What |
+| --- | --- |
+| Message body | The `DeploymentConfig` after the change |
+| Header `CamelKubernetesEventAction` | `ADDED`, `MODIFIED` or `DELETED` |
+| Header `CamelKubernetesEventTimestamp` | When the message came, in milliseconds |
+
+-   At the start, you also get one `ADDED` message for each object that is already there
+    
+-   One change in the cluster can give several `MODIFIED` messages, as the cluster writes the status step by step
+    
+-   When the connection breaks, Camel watches again by itself. Then `ADDED` can come again for the same object
+    
+-   When several copies of your application run, each of them gets all messages. To let only one of them work, see [Master](master-component.md)
+    
+
+These options say what you watch:
+
+ 
+| Options | What you get |
+| --- | --- |
+| none | All deployment configs in all namespaces |
+| `namespace` | All in this namespace |
+| `namespace` and `resourceName` | Only the one with this name |
+| `labelKey` and `labelValue` | Those with this label, in all namespaces, or in the one of `namespace` |
+
+Jump to: [Endpoint Options](#_generated_endpoint) (29) | [Component Options](#_generated_component) (4) | [Message Headers](#_generated_headers) (9) | [Message Body](#_generated_body)
 
 ## Configuring Options
 

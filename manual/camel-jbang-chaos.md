@@ -25,11 +25,34 @@ camel get chaos myapp --report
 camel cmd chaos-clear
 ```
 
-`chaos-add`, `chaos-change` and `chaos-remove` take the name or pid of the integration; without it they act on the only integration that runs, or the only one with chaos switched on, and otherwise fail with the list of the running integrations. `chaos-add` prints the rule in plain words too (`fail 30% of the sends to kafka:orders*, for 1 minute`), and with `--dry-run` it adds nothing, and prints what the rule would hit now: the sends, polls, routes or steps, with their route. `camel cmd chaos-suggest` suggests rules to try per route from what the routes do (an HTTP call without a circuit breaker, a dead letter channel, a hand-off over seda, an input from outside), the most worth trying first, each with why and the `chaos-add` command that adds it, with an expectation of what should hold despite the faults. `camel get chaos` lists the current rules with their id, version, state, matches and the faults that fired, and `--report` shows the report: the verdict, the seed, every version of every rule, the counts per route, and what has been tried per route (the kinds of fault, how it went, and what the suggestions offer that no rule tried yet). Chaos is for development only: it stays off with profile `prod`, and the commands cannot switch it on.
+Chaos is for development only: it stays off with profile `prod`, and the commands cannot switch it on.
+
+ 
+| Command | What it does |
+| --- | --- |
+| `camel cmd chaos-add` | Adds a rule, and prints it in plain words (`fail 30% of the sends to kafka:orders*, for 1 minute`). With `--dry-run`, it adds nothing, and prints what the rule would hit now: the sends, polls, routes or steps, with their route. |
+| `camel cmd chaos-suggest` | Suggests rules to try per route, the most worth trying first. Each has the reason and the `chaos-add` command that adds it, with an expectation of what should hold despite the faults. |
+| `camel get chaos` | Lists the current rules with their id, version, state, matches and the faults that fired. |
+| `camel get chaos --report` | Shows the report: the verdict, the seed, every version of every rule, and the counts per route. It also shows what has been tried per route: the kinds of fault, how it went, and what the suggestions offer that no rule tried yet. |
+
+The suggestions come from what the routes do: an HTTP call without a circuit breaker, a dead letter channel, a hand-off over seda, or an input from outside.
+
+`chaos-add`, `chaos-change` and `chaos-remove` take the name or pid of the integration. Without it, they act on the only integration that runs, or the only one with chaos switched on. Otherwise, they fail with the list of the running integrations.
 
 ## Chaos explorations
 
-An exploration is a time to try chaos rules in, which camel-chaos enforces: at its deadline the rules are removed, whatever happens. In it, `camel cmd chaos-experiment` runs one experiment in one call. It adds the rules (one with an expectation that decides the hypothesis), sends the messages of `--feed` as `camel cmd send` does, waits until the expectations are decided (at most `--wait`), ends the experiment and prints what came of it:
+An exploration is a time to try chaos rules in. At its deadline, camel-chaos removes the rules, whatever happens.
+
+In it, `camel cmd chaos-experiment` runs one experiment in one call:
+
+1.  It adds the rules. One has an expectation that decides the hypothesis.
+    
+2.  It sends the messages of `--feed`, as `camel cmd send` does.
+    
+3.  It waits until the expectations are decided, at most `--wait`.
+    
+4.  It ends the experiment and prints what came of it.
+    
 
 ```bash
 camel cmd chaos-explore-start --budget=10m --focus=refunds
@@ -47,16 +70,42 @@ Experiment 1 FAIL  a failed refund is read again (r1, ended after 6s)
   waited 1s for the verdict; 9m51s left of the exploration
 ```
 
-The verdict is `FAIL` when an expectation is unmet (exit code 1), `PASS` when all are met, and `INCONCLUSIVE` when the wait was up before an expectation was decided. `--feed` takes the endpoint, or the id of the route, as the `feed:` line of `chaos-suggest` has it. `camel get chaos --report` shows the exploration with its experiments.
+ 
+| Verdict | When |
+| --- | --- |
+| `FAIL` | An expectation is unmet. The exit code is 1. |
+| `PASS` | All expectations are met. |
+| `INCONCLUSIVE` | The wait was up before an expectation was decided. |
 
-The messages of `--feed` are sent to the endpoint the route starts from, so they reach a route that starts from `direct`, `seda`, a stub (`camel run --stub=kafka`) or a broker. An experiment refuses a feed that cannot reach its route, with the reason: a route that starts from a timer, scheduler, cron or quartz makes its own messages (leave `--feed` out), and a route that starts from a component that only consumes cannot be fed this way. It also refuses a feed whose route does not lead to a route of its expectations, as the experiment would say nothing: the route the feed reaches, and the routes it sends to (over `direct`, `seda`, a broker, or HTTP to the integration’s own server), must include one, unless a route that makes its own messages, such as a timer, sends to it. For example `--feed=parked` for `expect=refunds:failed⇐0`:
+`camel get chaos --report` shows the exploration with its experiments.
+
+### Feed a route with messages
+
+`--feed` takes the endpoint, or the id of the route, as the `feed:` line of `chaos-suggest` has it. What happens depends on where the route starts from:
+
+ 
+| The route starts from | What happens |
+| --- | --- |
+| `direct`, `seda`, a stub (`camel run --stub=kafka`) or a broker | The messages are sent to that endpoint. |
+| `platform-http`, the REST DSL, or an HTTP server with its own address on this machine | HTTP requests are sent, see [Feed a route over HTTP](#_feed_a_route_over_http). |
+| `file:<folder>` | Files are written to the folder, see [Feed a route with files](#_feed_a_route_with_files). |
+| A timer, scheduler, cron or quartz | The feed is refused, as the route makes its own messages. Leave `--feed` out. |
+| Another component that only consumes | The feed is refused, as the route cannot be fed this way. |
+
+An experiment also refuses a feed that does not lead to a route of its expectations, as the experiment would say nothing. The feed leads to the route that it reaches, and to the routes that this one sends to: over `direct`, `seda`, a broker, or HTTP to the integration’s own server. There is one exception: a route of the expectations may get its messages from a route that makes its own, such as a timer.
+
+For example, `--feed=parked` for `expect=refunds:failed⇐0`:
 
 ```text
 ERROR: The feed goes to route parked, but not to route refunds of the expectations, so the experiment would say
 nothing: feed refunds instead (its id as the feed)
 ```
 
-A route that serves HTTP over the server of Camel (`platform-http`, or the REST DSL) is fed with HTTP requests to that server, on localhost and its port, with the path and method of the route, `--body` as the request body and `--header` as HTTP headers. They are sent while the experiment waits for its verdict, and its traffic counts the status codes the clients got, so a hypothesis such as "a client gets a 503, not a 500" has its evidence:
+#### Feed a route over HTTP
+
+A route that serves HTTP over the server of Camel (`platform-http`, or the REST DSL) is fed with HTTP requests to that server, on localhost and its port. The requests have the path and method of the route, `--body` as the request body, and `--header` as HTTP headers.
+
+They are sent while the experiment waits for its verdict. Its traffic counts the status codes the clients got, as evidence for a hypothesis such as "a client gets a 503, not a 500":
 
 ```bash
 camel cmd chaos-experiment --hypothesis='a client of payment gets an error, nothing is lost' \
@@ -70,9 +119,26 @@ camel cmd chaos-experiment --hypothesis='a client of payment gets an error, noth
 
 For a path with a parameter, `--feed` is the path to call, with an optional method: `--feed='PUT /orders/42'`. An HTTP server with its own address on this machine (netty-http, undertow, jetty) is fed at that address, called as localhost; one on another host is not fed.
 
-A route that starts from `file:<folder>` is fed with files: each message is written as a file into the folder the route polls, named so the route takes it: `chaos-<time>.json`, numbered as `chaos-<time>-<n>.json` when the messages are repeated, with the extension of its `include` or `antInclude` filter, else of the body. A `CamelFileName` in `--header` names the files instead. With `--body=replay:` nothing is sent: the files the route took, which it moved to `.camel` (or the folder of its `move` option), are put back into its folder under their own names, and again while the experiment runs, as the route takes them, so a rule with a rate meets enough messages. The route moves them over the ones there, so an experiment that is run again has the same messages. A route with `noop=true` never takes a file of the same name again, so it cannot be replayed.
+#### Feed a route with files
 
-A feed to a remote system that is not stubbed, such as a Kafka broker, has a warning, as the messages go to that system: use a local one (`camel infra run kafka`), or stub it. A broker that `camel infra run` started on this machine is such a local one: when the input of the route is on it (its address, as the integration reports it, is on a port of a service that `camel infra ps` lists), there is no warning, and the traffic says so:
+For a route that starts from `file:<folder>`, each message is written as a file into the folder the route polls. The name is chosen so that the route takes the file:
+
+-   The name is `chaos-<time>.json`, or `chaos-<time>-<n>.json` when the messages are repeated.
+    
+-   The extension is the one of the `include` or `antInclude` filter of the route, or else of the body.
+    
+-   A `CamelFileName` in `--header` names the files instead.
+    
+
+With `--body=replay:`, no new messages are sent. The files that the route took, and moved to `.camel` (or the folder of its `move` option), are put back into its folder under their own names. This is done again while the experiment runs, as the route takes them, so a rule with a rate meets enough messages.
+
+The route then moves the files over the ones there, so an experiment that is run again has the same messages. A route with `noop=true` never takes a file of the same name again, so it cannot be replayed.
+
+#### Feed a broker
+
+A feed to a remote system that is not stubbed, such as a Kafka broker, has a warning, as the messages go to that system. Use a local one (`camel infra run kafka`), or stub it.
+
+There is no warning for a broker that `camel infra run` started on this machine. The input of the route is on it when its address, as the integration reports it, is on a port of a service that `camel infra ps` lists. The traffic then says so:
 
 ```text
   traffic: 6 messages sent to kafka://refunds?brokers=localhost:9092&groupId=shop (the local kafka from camel infra) in 199ms
@@ -80,14 +146,27 @@ A feed to a remote system that is not stubbed, such as a Kafka broker, has a war
 
 A real broker tests what a stub cannot, such as a consumer that reads a failed message again or goes on without it.
 
-`camel cmd chaos-explore` lets the AI of `camel ask` do it all: let there be chaos. It starts the exploration with the budget, and the AI reads the suggestions, runs one experiment per call, reads each verdict, and goes on while there is time. It asks nothing on the way, as starting the command is the consent, and it never changes the routes. When it is done the exploration is finished, and its report and the journal of the experiments are printed (exit code 1 when an experiment failed):
+### Let the AI explore
+
+`camel cmd chaos-explore` lets the AI of `camel ask` do it all. It starts the exploration with the budget. Then the AI reads the suggestions, runs one experiment per call, reads each verdict, and goes on while there is time. At the end, the exploration is finished, and its report and the journal of the experiments are printed.
+
+It asks nothing on the way, as starting the command is the consent, and it never changes the routes. The exit code is 1 when an experiment failed.
 
 ```bash
 camel cmd chaos-explore --budget=10m
 camel cmd chaos-explore myApp --budget=1h --focus=refunds --api-type=anthropic
 ```
 
-It saves what it found in the project: the report and the journal in `test/chaos/reports/explore-<time>.md` (and `.json`), and each experiment that failed as a scenario, `test/chaos/explore-<time>-<n>.chaos`, which `camel run * --chaos=<file>` or `camel cmd chaos-load` replays (`--no-save` leaves them out). Run the integration with `--stub=remote`, so the experiments do not reach real systems. A route fed over HTTP or from files cannot be fed by an experiment yet. MCP clients have the same playbook as the prompt `camel_chaos_explore`. See [An exploration](../components/next/others/chaos.md#_an_exploration) in the camel-chaos documentation.
+Run the integration with `--stub=remote`, so the experiments do not reach real systems.
+
+It saves what it found in the project, unless you give `--no-save`:
+
+-   the report and the journal, in `test/chaos/reports/explore-<time>.md` (and `.json`)
+    
+-   each experiment that failed as a scenario, `test/chaos/explore-<time>-<n>.chaos`, which `camel run * --chaos=<file>` or `camel cmd chaos-load` replays
+    
+
+MCP clients have the same playbook as the prompt `camel_chaos_explore`. See [An exploration](../components/next/others/chaos.md#_an_exploration) in the camel-chaos documentation.
 
 ## Chaos scenarios
 
@@ -111,7 +190,8 @@ camel cmd chaos-load test/chaos/outage.chaos
 `camel run *` and `camel export` leave `.chaos` files out. A run with chaos ends with exit code 1 when the verdict is FAIL, so a scenario can gate a pipeline; `--chaos-report` writes the report as JSON when the run ends:
 
 ```bash
-camel run * --chaos=test/chaos/outage.chaos --max-seconds=240 --chaos-report=target/chaos-report.json
+camel run * --chaos=test/chaos/outage.chaos \
+    --max-seconds=240 --chaos-report=target/chaos-report.json
 ```
 
 Without an expectation (`expect=`) there is no verdict, and the run ends with exit code 0 and a line that says so. See [Scenarios](../components/next/others/chaos.md#_scenarios) and [Chaos in a pipeline](../components/next/others/chaos.md#_chaos_in_a_pipeline) in the camel-chaos documentation.

@@ -2,9 +2,9 @@
 
 > For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
 
-The Kubernetes Namespaces component is one of [Kubernetes Components](kubernetes-summary.md) which provides a producer to execute Kubernetes Namespace operations and a consumer to consume events related to Namespace events.
+Create, find and delete namespaces.
 
-See [Connecting to the cluster](kubernetes-summary.md#_connecting_to_the_cluster) for the login, and for the role that a pod needs.
+It is one of the [Kubernetes components](kubernetes-summary.md). See [Connecting to the cluster](kubernetes-summary.md#_connecting_to_the_cluster) for the login, and for the role that a pod needs.
 
 -   **Category**: Container, Cloud
 -   **Use it as**: Consumer (`from`) and producer (`to`)
@@ -48,47 +48,38 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-Jump to: [Endpoint Options](#_generated_endpoint) (29) | [Component Options](#_generated_component) (4) | [Message Headers](#_generated_headers) (6) | [Message Body](#_generated_body)
+## Example
 
-## Usage
-
-### Supported producer operation
-
--   `listNamespaces`
-    
--   `listNamespacesByLabels`
-    
--   `getNamespace`
-    
--   `createNamespace`
-    
--   `updateNamespace`
-    
--   `deleteNamespace`
-    
-
-## Examples
-
-### Kubernetes Namespaces Producer Examples
-
--   `listNamespaces`: this operation lists the namespaces on a kubernetes cluster
-    
+A team asks for a namespace with an HTTP request:
 
 **Java**
 
 ```java
-from("direct:list")
-    .to("kubernetes-namespaces:local?operation=listNamespaces")
-    .to("mock:result");
+from("platform-http:/teams/{team}?httpMethodRestrict=POST")
+    .setHeader("CamelKubernetesNamespaceName", simple("team-${header.team}"))
+    .setHeader("CamelKubernetesNamespaceLabels")
+        .groovy("[team: headers.team]")
+    .to("kubernetes-namespaces:local?operation=createNamespace")
+    .removeHeaders("CamelKubernetes*")
+    .setBody(simple("Created ${body.metadata.name}\\n"));
 ```
 
 **XML**
 
 ```xml
 <route>
-  <from uri="direct:list"/>
-  <to uri="kubernetes-namespaces:local?operation=listNamespaces"/>
-  <to uri="mock:result"/>
+  <from uri="platform-http:/teams/{team}?httpMethodRestrict=POST"/>
+  <setHeader name="CamelKubernetesNamespaceName">
+    <simple>team-${header.team}</simple>
+  </setHeader>
+  <setHeader name="CamelKubernetesNamespaceLabels">
+    <groovy>[team: headers.team]</groovy>
+  </setHeader>
+  <to uri="kubernetes-namespaces:local?operation=createNamespace"/>
+  <removeHeaders pattern="CamelKubernetes*"/>
+  <setBody>
+    <simple>Created ${body.metadata.name}\n</simple>
+  </setBody>
 </route>
 ```
 
@@ -97,72 +88,105 @@ from("direct:list")
 ```yaml
 - route:
     from:
-      uri: direct:list
+      uri: platform-http:/teams/{team}
+      parameters:
+        httpMethodRestrict: POST
       steps:
+        - setHeader:
+            name: CamelKubernetesNamespaceName
+            expression:
+              simple:
+                expression: "team-${header.team}"
+        - setHeader:
+            name: CamelKubernetesNamespaceLabels
+            expression:
+              groovy:
+                expression: "[team: headers.team]"
         - to:
             uri: kubernetes-namespaces:local
             parameters:
-              operation: listNamespaces
-        - to:
-            uri: mock:result
+              operation: createNamespace
+        - removeHeaders:
+            pattern: "CamelKubernetes*"
+        - setBody:
+            expression:
+              simple:
+                expression: "Created ${body.metadata.name}\\n"
 ```
 
-This operation returns a list of namespaces from your cluster
+```bash
+curl -X POST http://localhost:8080/teams/blue
+```
 
--   `listNamespacesByLabels`: this operation lists the namespaces by labels on a kubernetes cluster
+-   The namespace is the object here, so its name is in the header `CamelKubernetesNamespaceName`. The option `namespace` is not used
+    
+-   A name can have small letters, digits and `-`. Kubernetes refuses other names, and the request fails
+    
+-   `removeHeaders` keeps the headers of Camel out of the HTTP response
     
 
-_Java-only: sets a Map header for label selection_
+## Good to Know
 
-```java
-from("direct:listByLabels")
-    .process(exchange -> {
-        exchange.getIn().setHeader("CamelKubernetesNamespaceLabels",
-            Map.of("key1", "value1", "key2", "value2"));
-    })
-    .to("kubernetes-namespaces:local?operation=listNamespacesByLabels")
-    .to("mock:result");
-```
-
-This operation returns a list of namespaces from your cluster, using a label selector (with key1 and key2, with value value1 and value2)
-
-### Kubernetes Namespaces Consumer Example
-
-**Java**
-
-```java
-from("kubernetes-namespaces:local")
-    .to("log:result");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="kubernetes-namespaces:local"/>
-  <to uri="log:result"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: kubernetes-namespaces:local
-      steps:
-        - to:
-            uri: log:result
-```
-
-This consumer returns a message per event received for all Namespaces in the cluster.
-
-You can narrow the scope of the consumer using the following query parameter combinations:
-
--   `labelKey` + `labelValue` - Watch Namespaces with the specified label.
+-   To limit what the team can use, go on with [Resources Quota](kubernetes-resources-quota-component.md)
     
--   `resourceName` - Watch the Namespace with the specified name.
+-   `deleteNamespace` deletes **everything** in the namespace too. It gives its answer at once, and the cluster needs some time for the work
     
+
+## The exact rules
+
+The rest of the page is for looking up.
+
+## All Operations
+
+The option `operation` says what the producer (`to`) does:
+
+   
+| Operation | Must be there | Can be there | Message body after it |
+| --- | --- | --- | --- |
+| `listNamespaces` | – | – | A `List` of `Namespace` |
+| `listNamespacesByLabels` | `CamelKubernetesNamespaceLabels` | – | A `List` of `Namespace` |
+| `getNamespace` | `CamelKubernetesNamespaceName` | – | The `Namespace`, or `null` when there is none |
+| `createNamespace` | `CamelKubernetesNamespaceName` | `CamelKubernetesNamespaceLabels` `CamelKubernetesNamespaceAnnotations` | The new `Namespace` |
+| `updateNamespace` | `CamelKubernetesNamespaceName` | `CamelKubernetesNamespaceLabels` `CamelKubernetesNamespaceAnnotations` | The changed `Namespace` |
+| `deleteNamespace` | `CamelKubernetesNamespaceName` | – | `true`, or `false` when there is none |
+
+-   `update` replaces what is there. Labels and annotations that you do not send are removed, and it fails when there is no object with this name
+    
+-   In the [role](kubernetes-summary.md#_permissions) of the pod, `apiGroups` is `[""]` and `resources` is `["namespaces"]`
+    
+-   The header `CamelKubernetesOperation` chooses the operation when the option `operation` is not set
+    
+
+## Watch for Changes
+
+The consumer (`from`) asks the cluster to tell it about each change. Each change is one message:
+
+ 
+| Where | What |
+| --- | --- |
+| Message body | The `Namespace` after the change |
+| Header `CamelKubernetesEventAction` | `ADDED`, `MODIFIED` or `DELETED` |
+| Header `CamelKubernetesEventTimestamp` | When the message came, in milliseconds |
+
+-   At the start, you also get one `ADDED` message for each object that is already there
+    
+-   One change in the cluster can give several `MODIFIED` messages, as the cluster writes the status step by step
+    
+-   When the connection breaks, Camel watches again by itself. Then `ADDED` can come again for the same object
+    
+-   When several copies of your application run, each of them gets all messages. To let only one of them work, see [Master](master-component.md)
+    
+
+These options say what you watch:
+
+ 
+| Options | What you get |
+| --- | --- |
+| none | All namespaces |
+| `resourceName` | Only the one with this name |
+| `labelKey` and `labelValue` | Those with this label |
+
+Jump to: [Endpoint Options](#_generated_endpoint) (29) | [Component Options](#_generated_component) (4) | [Message Headers](#_generated_headers) (6) | [Message Body](#_generated_body)
 
 ## Configuring Options
 

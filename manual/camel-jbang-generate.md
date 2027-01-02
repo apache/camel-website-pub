@@ -54,7 +54,8 @@ With `--json`, each port also has the values of the [CXF](../components/4.22.x/c
 
 ```bash
 camel generate wsdl orders.wsdl --route=consumer --output=orders-service.camel.yaml
-camel generate wsdl orders.wsdl --route=producer --operation=getOrder --output=orders-client.camel.yaml
+camel generate wsdl orders.wsdl --route=producer --operation=getOrder \
+    --output=orders-client.camel.yaml
 ```
 
 -   `consumer` is a SOAP service: a `cxf:` consumer with schema validation, and a `choice` with a `when` per operation (on the `CamelCxfOperationName` header) that logs the request and returns a placeholder response element. The response is validated against the schema too, so until you fill in the placeholder the caller gets a SOAP fault that names the first element it misses. The address of the consumer is the path of the address of the WSDL, such as `cxf:/orders` for `http://localhost:8080/orders`. Camel Main (with `camel run`), Spring Boot and Quarkus all serve it on their HTTP server under `/services`, so the same route runs on each of them, at `http://localhost:8080/services/orders` with the default port. See [CXF Platform HTTP](../components/next/others/cxf-platform-http.md).

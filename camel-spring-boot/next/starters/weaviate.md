@@ -1,4 +1,4 @@
-# weaviate
+# Weaviate
 
 > For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
 
@@ -6,7 +6,7 @@ Create and delete collections, and create, update, delete, fetch, search and cou
 
 ## What’s inside
 
--   [weaviate component](../../../components/next/weaviate-component.md), URI syntax: `weaviate:collection`
+-   [Weaviate component](../../../components/next/weaviate-component.md), URI syntax: `weaviate:collection`
     
 
 Please refer to the above links for usage and configuration details.

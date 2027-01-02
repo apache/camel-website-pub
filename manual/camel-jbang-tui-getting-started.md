@@ -70,8 +70,6 @@ Camel Main, Spring Boot and Quarkus run the example in a separate JVM that only 
 
 When the example or folder has chaos scenarios (`test/chaos/*.chaos`), ←→ on the chaos testing row picks one, which is run with `--chaos=test/chaos/<name>.chaos`, so its rules are added at startup. Without one (`none, add rules yourself`, the default), chaos is on with no rules, and you add them while it runs.
 
-![The run options form of the chaos example, with chaos testing on and its payment-outage scenario picked](_images/jbang/camel-tui-run-chaos-scenario.png)
-
 When the example or folder has [Citrus tests](camel-jbang-test.md) (`test/*.citrus.it.yaml`, marked 🍋 in the example browser), the form starts with a _Launch_ row: ←→ on it picks between running the integration, running one of the tests, or all of them. A test starts the integration itself (its `camel: cli: run:` action) and then checks it, as `camel test run <file>` does, so the other options of the form do not apply and are greyed out. The integration the test starts is selected as soon as it appears, so you can watch it on the other tabs while the test runs, and the outcome of each test is on the [Tests](camel-jbang-tui-testing.md#_tests) tab (under More > Project).
 
 ### Running the Example
@@ -101,8 +99,6 @@ The TUI opens the directory in the Source tab so you can browse the project file
 Until it runs, the project is listed as _Stopped_: the Overview says what it is (runtime, Maven or route files, its folder) and the Source pane lists the routes it found and where they are, so `g` opens one. While it runs, the app takes its place under the name it gives itself, with the project’s name next to it; when the run ends, the project is back as Stopped and still selected.
 
 This way you can explore and run a Camel project without starting it separately first. `F2` > _Open Project…​_ opens another folder from inside the TUI.
-
-![A Quarkus project in the Source tab: its Java route and the bean of the line](_images/jbang/camel-tui-main-quarkus-source.png)
 
 ## Connecting Existing Spring Boot and Quarkus Applications
 

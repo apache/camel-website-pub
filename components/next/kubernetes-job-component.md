@@ -2,9 +2,9 @@
 
 > For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
 
-The Kubernetes Job component is one of [Kubernetes Components](kubernetes-summary.md) which provides a producer to execute kubernetes Job operations.
+Start a program in the cluster that runs until its work is done, and wait for the result.
 
-See [Connecting to the cluster](kubernetes-summary.md#_connecting_to_the_cluster) for the login, and for the role that a pod needs.
+It is one of the [Kubernetes components](kubernetes-summary.md). See [Connecting to the cluster](kubernetes-summary.md#_connecting_to_the_cluster) for the login, and for the role that a pod needs.
 
 -   **Category**: Container, Cloud
 -   **Use it as**: Producer only (`to`)
@@ -48,47 +48,59 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-Jump to: [Endpoint Options](#_generated_endpoint) (22) | [Component Options](#_generated_component) (3) | [Message Headers](#_generated_headers) (6) | [Message Body](#_generated_body)
+## Example
 
-## Usage
+Start a job for each file that comes in. The file `job.yaml` is the same one that you would give to `kubectl`:
 
-### Supported producer operation
-
--   `listJob`
-    
--   `listJobByLabels`
-    
--   `getJob`
-    
--   `createJob`
-    
--   `updateJob`
-    
--   `deleteJob`
-    
-
-## Examples
-
-### Kubernetes Job Producer Examples
-
--   `listJob`: this operation lists the jobs on a kubernetes cluster
-    
+```yaml
+# job.yaml
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: report
+spec:
+  backoffLimit: 2
+  ttlSecondsAfterFinished: 3600
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: report
+          image: busybox
+          command: ["echo", "The report is ready"]
+```
 
 **Java**
 
 ```java
-from("direct:list")
-    .to("kubernetes-job:local?operation=listJob")
-    .to("mock:result");
+from("file:orders")
+    .setHeader("CamelKubernetesJobName",
+        simple("report-${date:now:yyyyMMdd-HHmmss}"))
+    .setHeader("CamelKubernetesJobSpec").groovy("""
+        import io.fabric8.kubernetes.api.model.batch.v1.Job
+        import io.fabric8.kubernetes.client.utils.Serialization
+        Serialization.unmarshal(new File('job.yaml').text, Job).spec""")
+    .to("kubernetes-job:local?operation=createJob&namespace=shop")
+    .log("Started ${body.metadata.name}");
 ```
 
 **XML**
 
 ```xml
 <route>
-  <from uri="direct:list"/>
-  <to uri="kubernetes-job:local?operation=listJob"/>
-  <to uri="mock:result"/>
+  <from uri="file:orders"/>
+  <setHeader name="CamelKubernetesJobName">
+    <simple>report-${date:now:yyyyMMdd-HHmmss}</simple>
+  </setHeader>
+  <setHeader name="CamelKubernetesJobSpec">
+    <groovy>
+      import io.fabric8.kubernetes.api.model.batch.v1.Job
+      import io.fabric8.kubernetes.client.utils.Serialization
+      Serialization.unmarshal(new File('job.yaml').text, Job).spec
+    </groovy>
+  </setHeader>
+  <to uri="kubernetes-job:local?operation=createJob&amp;namespace=shop"/>
+  <log message="Started ${body.metadata.name}"/>
 </route>
 ```
 
@@ -97,74 +109,164 @@ from("direct:list")
 ```yaml
 - route:
     from:
-      uri: direct:list
+      uri: file:orders
       steps:
+        - setHeader:
+            name: CamelKubernetesJobName
+            expression:
+              simple:
+                expression: "report-${date:now:yyyyMMdd-HHmmss}"
+        - setHeader:
+            name: CamelKubernetesJobSpec
+            expression:
+              groovy:
+                expression: |-
+                  import io.fabric8.kubernetes.api.model.batch.v1.Job
+                  import io.fabric8.kubernetes.client.utils.Serialization
+                  Serialization.unmarshal(new File('job.yaml').text, Job).spec
         - to:
             uri: kubernetes-job:local
             parameters:
-              operation: listJob
+              operation: createJob
+              namespace: shop
+        - log:
+            message: "Started ${body.metadata.name}"
+```
+
+-   Each job needs a name of its own, so the route puts the time into it
+    
+-   `ttlSecondsAfterFinished` lets Kubernetes remove the job when it is done. Without it, the jobs stay
+    
+-   Groovy reads the file, so add the dependency `camel-groovy`. In Java, you can also use the builders of the Kubernetes client, such as `new JobSpecBuilder()`
+    
+
+## Wait for the Result
+
+The route asks every two seconds until the job is done:
+
+**Java**
+
+```java
+from("direct:start")
+    .setHeader("CamelKubernetesJobName", simple("${body}"))
+    .to("kubernetes-job:local?operation=getJob&namespace=shop")
+    .loopDoWhile().groovy("""
+        !body.status.conditions.any { it.type in ['Complete', 'Failed'] }""")
+        .delay(2000).end()
+        .to("kubernetes-job:local?operation=getJob&namespace=shop")
+    .end()
+    .choice()
+        .when(simple("${body.status.succeeded} > 0"))
+            .log("${body.metadata.name} is done")
+        .otherwise()
+            .log("${body.metadata.name} failed")
+    .end();
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="direct:start"/>
+  <setHeader name="CamelKubernetesJobName">
+    <simple>${body}</simple>
+  </setHeader>
+  <to uri="kubernetes-job:local?operation=getJob&amp;namespace=shop"/>
+  <loop doWhile="true">
+    <groovy>!body.status.conditions.any { it.type in ['Complete', 'Failed'] }</groovy>
+    <delay>
+      <constant>2000</constant>
+    </delay>
+    <to uri="kubernetes-job:local?operation=getJob&amp;namespace=shop"/>
+  </loop>
+  <choice>
+    <when>
+      <simple>${body.status.succeeded} > 0</simple>
+      <log message="${body.metadata.name} is done"/>
+    </when>
+    <otherwise>
+      <log message="${body.metadata.name} failed"/>
+    </otherwise>
+  </choice>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - setHeader:
+            name: CamelKubernetesJobName
+            expression:
+              simple:
+                expression: "${body}"
         - to:
-            uri: mock:result
+            uri: kubernetes-job:local
+            parameters:
+              operation: getJob
+              namespace: shop
+        - loop:
+            doWhile: true
+            expression:
+              groovy:
+                expression: "!body.status.conditions.any { it.type in ['Complete', 'Failed'] }"
+            steps:
+              - delay:
+                  expression:
+                    constant:
+                      expression: "2000"
+              - to:
+                  uri: kubernetes-job:local
+                  parameters:
+                    operation: getJob
+                    namespace: shop
+        - choice:
+            when:
+              - expression:
+                  simple:
+                    expression: "${body.status.succeeded} > 0"
+                steps:
+                  - log:
+                      message: "${body.metadata.name} is done"
+            otherwise:
+              steps:
+                - log:
+                    message: "${body.metadata.name} failed"
 ```
 
-This operation returns a list of jobs from your cluster
+The message body is the name of the job.
 
--   `listJobByLabels`: this operation lists the jobs by labels on a kubernetes cluster
+## The exact rules
+
+The rest of the page is for looking up.
+
+## All Operations
+
+The option `operation` says what the producer (`to`) does:
+
+   
+| Operation | Must be there | Can be there | Message body after it |
+| --- | --- | --- | --- |
+| `listJob` | – | namespace | A `List` of `Job` |
+| `listJobByLabels` | `CamelKubernetesJobLabels` | namespace | A `List` of `Job` |
+| `getJob` | `CamelKubernetesJobName` namespace | – | The `Job`, or `null` when there is none |
+| `createJob` | `CamelKubernetesJobName` `CamelKubernetesJobSpec` namespace | `CamelKubernetesJobAnnotations` `CamelKubernetesJobLabels` | The new `Job` |
+| `updateJob` | `CamelKubernetesJobName` `CamelKubernetesJobSpec` namespace | `CamelKubernetesJobAnnotations` `CamelKubernetesJobLabels` | The changed `Job` |
+| `deleteJob` | `CamelKubernetesJobName` namespace | – | The body is not changed |
+
+-   **namespace** is the option `namespace`, or the header `CamelKubernetesNamespaceName`. The header wins when both are there. Without one, the `list` operations give you the objects of all namespaces
+    
+-   `update` replaces what is there. Labels and annotations that you do not send are removed, and it fails when there is no object with this name
+    
+-   In the [role](kubernetes-summary.md#_permissions) of the pod, `apiGroups` is `["batch"]` and `resources` is `["jobs"]`
+    
+-   The header `CamelKubernetesOperation` chooses the operation when the option `operation` is not set
     
 
-_Java-only: sets a Map header for label selection_
-
-```java
-from("direct:listByLabels")
-    .process(exchange -> {
-        exchange.getIn().setHeader("CamelKubernetesJobLabels",
-            Map.of("key1", "value1", "key2", "value2"));
-    })
-    .to("kubernetes-job:local?operation=listJobByLabels")
-    .to("mock:result");
-```
-
-This operation returns a list of jobs from your cluster, using a label selector (with key1 and key2, with value value1 and value2)
-
--   `createJob`: This operation creates a job on a Kubernetes Cluster
-    
-
-_Java-only: programmatic JobSpec construction with Fabric8 Kubernetes client_
-
-```java
-from("timer:foo?delay=1000&repeatCount=1")
-    .routeId("kubernetes-jobcreate-client")
-    .process(exchange -> {
-        exchange.getIn().setHeader("CamelKubernetesJobName", "camel-job");
-        exchange.getIn().setHeader("CamelKubernetesNamespaceName", "default");
-        exchange.getIn().setHeader("CamelKubernetesJobLabels",
-            Map.of("jobLabelKey1", "value1", "jobLabelKey2", "value2", "app", "jobFromCamelApp"));
-
-        Container container = new Container();
-        container.setName("pi");
-        container.setImage("perl");
-        container.setCommand(List.of("echo", "Job created from Apache Camel"));
-
-        PodSpec ps = new PodSpec();
-        ps.setRestartPolicy("Never");
-        ps.setContainers(List.of(container));
-
-        ObjectMeta metadata = new ObjectMeta();
-        metadata.setAnnotations(Map.of("jobMetadataAnnotation1", "random value"));
-        metadata.setLabels(Map.of("podLabelKey1", "value1", "podLabelKey2", "value2", "app", "podFromCamelApp"));
-
-        PodTemplateSpec pts = new PodTemplateSpec();
-        pts.setSpec(ps);
-        pts.setMetadata(metadata);
-
-        JobSpec js = new JobSpec();
-        js.setTemplate(pts);
-        exchange.getIn().setHeader("CamelKubernetesJobSpec", js);
-    })
-    .to("kubernetes-job:local?operation=createJob")
-    .log("Job created:")
-    .to("log:output");
-```
+Jump to: [Endpoint Options](#_generated_endpoint) (22) | [Component Options](#_generated_component) (3) | [Message Headers](#_generated_headers) (6) | [Message Body](#_generated_body)
 
 ## Configuring Options
 

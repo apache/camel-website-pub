@@ -84,7 +84,8 @@ $ camel cmd send md-shop --endpoint=direct:price --body=Mug --reply
 `--repeat` sends the message that many times, with `--interval` between two (in millis, or a duration such as `200ms`), and prints a summary instead of each reply. It exits with `1` when a message failed. A range such as `--interval=100..500` (or `100ms..2s`, as the `duration=` of a chaos rule) draws each pause at random, so the messages do not come at a steady pace:
 
 ```bash
-$ camel cmd send shop --endpoint=kafka:refunds --body=file:refund.json --repeat=50 --interval=200ms
+$ camel cmd send shop --endpoint=kafka:refunds --body=file:refund.json \
+    --repeat=50 --interval=200ms
 2026-11-09 12:01:14.101  58473 ---                          kafka://refunds : Sent 50 messages (48 ok, 2 failed) (10s)
   2 x IllegalStateException: Refund amount is missing
 ```
@@ -96,7 +97,8 @@ A body of `file:<folder>` sends the files of the folder in name order, one messa
 ```bash
 $ ls test/chaos/refunds-fails
 001.json  001.properties  002.json  003.json
-$ camel cmd send shop --endpoint=kafka:refunds --body=file:test/chaos/refunds-fails/ --interval=100ms
+$ camel cmd send shop --endpoint=kafka:refunds --body=file:test/chaos/refunds-fails/ \
+    --interval=100ms
 ```
 
 The integration reads the files, as it reads the file of a single body, and sends the messages on a thread of its own, so `camel get` and the other commands keep working meanwhile. At most 10000 messages are sent at a time, with at most 60 seconds between two. A broker consumer stubbed with `camel run --stub=remote` is fed this way, which is how chaos rules can be tried on it (see [camel-chaos](../components/next/others/chaos.md)).
@@ -106,13 +108,15 @@ The integration reads the files, as it reads the file of a single body, and send
 To send to a system outside the integrations, such as a broker, omit the integration name: the CLI starts a temporary Camel instance and sends directly. All configuration must be provided on the command line:
 
 ```bash
-$ camel cmd send --body=file:payload.json --uri='paho-mqtt5:temperature?brokerUrl=tcp://mybroker:1883'
+$ camel cmd send --body=file:payload.json \
+    --uri='paho-mqtt5:temperature?brokerUrl=tcp://mybroker:1883'
 ```
 
 For complex components (Kafka, AWS, etc.), a Kamelet is often simpler:
 
 ```bash
-$ camel cmd send --body=file:payload.json --uri='kamelet:mqtt5-sink?brokerUrl=tcp://mybroker:1883&topic=temperature'
+$ camel cmd send --body=file:payload.json \
+    --uri='kamelet:mqtt5-sink?brokerUrl=tcp://mybroker:1883&topic=temperature'
 ```
 
 Without a name, a message for an integration goes to the integration that runs: with no `--endpoint` (the first route), or an endpoint that only an integration has (`direct:`, `seda:`, `stub:`, a route id or pattern), such as after `camel run --stub=jms`. When several integrations run, give the name or pid of the one to send to.
@@ -272,7 +276,7 @@ Use `stream:in?readLine=false` for raw mode.
 To work on an integration in IDEA, VS Code or Eclipse, with code completion of the Camel classes, export it to a Maven project and open the project in your IDE (see [Export to Maven](camel-jbang-projects.md)):
 
 ```bash
-$ camel export --runtime=camel-main --gav=com.foo:acme:1.0-SNAPSHOT --directory=../myproject
+$ camel export . --runtime=camel-main --gav=com.foo:acme:1.0-SNAPSHOT --directory=../myproject
 ```
 
 ### Using JBang

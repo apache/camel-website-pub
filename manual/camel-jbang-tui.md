@@ -13,7 +13,7 @@ Start it with `camel tui`.
 >
 > It has no security and no user permissions: the developer who runs it, or an AI agent connected to it, has full control over the local Camel integrations — running and stopping them, changing their source, sending messages to them and running commands.
 
-![TUI Overview showing multiple routes](_images/jbang/camel-tui-overview.png)
+![The Overview with three running integrations: their state, messages per second and response times in a table, the message rate of the selected orders integration as a chart, and the end of its log](_images/jbang/camel-tui-overview.png)
 
 ## Key Features
 

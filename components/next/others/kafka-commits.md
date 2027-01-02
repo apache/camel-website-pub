@@ -41,6 +41,10 @@ public void process(Exchange exchange) {
 > **Tip**
 > The header name is `CamelKafkaManualCommit`.
 
+After a restart or a rebalance, the consumer starts again after the last record that the route committed:
+
+![A partition with the records 40 to 47. The route has committed up to record 42, and has processed up to record 45. After a restart or a rebalance, the consumer starts after the last commit, so the records 43, 44 and 45 are read again](../_images/kafka-commits.svg)
+
 The `KafkaManualCommit` will force a synchronous commit which will block until the commit is acknowledged on Kafka, or if it fails an exception is thrown. You can use an asynchronous commit as well by configuring the `KafkaManualCommitFactory` with the `DefaultKafkaManualAsyncCommitFactory` implementation.
 
 Then `commit()` records the offset, and the consumer thread commits it before its next poll, using the Kafka asynchronous commit API. So the asynchronous commit can be called from a thread other than the consumer thread, for example after an aggregator. A commit of a record that was polled before its partition was revoked from the consumer (for example in a rebalance, also when the partition is assigned to the consumer again) or before the route was suspended and resumed is not made: the consumer reads that record again.

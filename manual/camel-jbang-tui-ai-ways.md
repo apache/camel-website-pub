@@ -28,11 +28,11 @@ The provider is detected from the environment (`ANTHROPIC_API_KEY`, `OPENAI_API_
 
 Pick this when you want answers inside the TUI with no other tool installed, or when you want to run a local model.
 
-![A local model fixes a failing route from the AI panel: Shift+F8, the diff, and dev mode reloading the route](_images/jbang/camel-tui-fix-with-ai.gif)
-
 -   [Camel TUI AI Panel](camel-jbang-tui-ai.md) — providers, slash commands, AI project overview, AI log
     
 -   [Camel TUI Local Models](camel-jbang-tui-local-models.md) — Ollama, OpenAI-compatible servers, what a question costs
+    
+-   [Fix with AI](camel-jbang-tui-source-editor.md#_fix_with_ai) — a recording of a local model that fixes a failing route: `Shift+F8`, the diff, and dev mode that reloads the route
     
 
 ## 2\. A coding agent in the panel (ACP)
@@ -43,9 +43,7 @@ To reach Camel the agent needs the TUI’s tools, so the TUI starts its MCP serv
 
 Pick this when you already use a coding agent and want it inside the TUI, with your subscription and its own tools (it can also edit files and run commands, each asked for in a popup).
 
-![Claude Code picked with Ctrl+P in the AI panel answers a question about the running integration](_images/jbang/camel-tui-ai-acp-claude-code.gif)
-
--   [Using a coding agent (ACP)](camel-jbang-tui-ai-agents.md#_using_a_coding_agent_acp)
+-   [Using a coding agent (ACP)](camel-jbang-tui-ai-agents.md#_using_a_coding_agent_acp) — with a recording of Claude Code that answers a question about the running integration
     
 
 ## 3\. Your agent drives the TUI (MCP)
@@ -54,9 +52,9 @@ Here you work in your agent (Claude Code in another terminal, an IDE assistant, 
 
 Pick this when the agent is where you do your work and you want it to see and steer the running integrations.
 
-![An agent connected over MCP explains the integration on the TUI screen](_images/jbang/camel-tui-ai-agent-teaching.gif)
-
 -   [Enabling MCP](camel-jbang-tui-ai-agents.md#_enabling_mcp) and [Connecting an AI Agent](camel-jbang-tui-ai-agents.md#_connecting_an_ai_agent)
+    
+-   [Why This Matters](camel-jbang-tui-ai-agents.md#_why_this_matters) — with a recording of an agent that explains the integration on the TUI screen
     
 
 ### One MCP server, two ways to start it

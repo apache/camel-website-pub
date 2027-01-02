@@ -82,7 +82,8 @@ jbang app install camel@apache/camel
 By default, `jbang app install` installs the latest Camel release. To pin a specific version (for example 4.22.2):
 
 ```bash
-jbang app install --force --fresh -Dcamel.jbang.version=4.22.2 -Dcamel-kamelets.version=4.22.2 camel@apache/camel
+jbang app install --force --fresh -Dcamel.jbang.version=4.22.2 \
+    -Dcamel-kamelets.version=4.22.2 camel@apache/camel
 ```
 
 The `--force` and `--fresh` flags ensure JBang bypasses its download cache.

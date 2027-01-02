@@ -2,9 +2,7 @@
 
 > For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
 
-The TypeSafe AI component evaluates explicit state against Noul (yes/no), Choice (one category), and Score (ordered rubric) questions using [TypeSafe AI’s HTTP API](https://docs.typesafe.ai/api). Jev is the default model; the `model` option can select another model supported by the API. It calls the service directly using the JDK HTTP client and Camel JSON utilities. For semantic conditions in Java, XML and YAML, use the [TypeSafe AI language](languages/typesafe-ai-language.md) supplied by this component.
-
-For named Semantic evaluations, add the separate [TypeSafe AI Semantic expert](others/semantic-typesafe-ai.md) (`camel-semantic-typesafe-ai`). The component and its TypeSafe AI language can be used independently of Semantic.
+Ask [TypeSafe AI](https://docs.typesafe.ai/api) yes or no questions, questions with categories, and questions with a scale about a text or about data. You get probabilities and not a text, so a route can decide with them.
 
 -   **Category**: AI
 -   **Use it as**: Producer only (`to`)
@@ -39,73 +37,45 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## Supported input
+## Example
 
-State accepts text (`String`) or structured application state (`Map` or `List`) containing JSON values. Binary Java objects and explicit image, audio or video parts are rejected before HTTP, even when nested inside structured state or a question’s instructions or criteria. A media part combines an explicit media discriminator with a payload, such as `{type: image_url, image_url: {url: …​}}` or `{mimeType: audio/wav, data: …​}`. Ordinary text and field names do not imply a media modality. The reserved `$semanticInput` media envelope is rejected, including when nested in application state. Values are neither stringified nor removed to make a request acceptable. Application records such as `{type: document, url: …​, source: legal}` remain structured data. Generic `image`, `audio`, `video` and `binary` type labels with ordinary `url`, `source` or `data` fields also remain application state, for example `{type: image, url: …​, sku: 42}`. A MIME label with a URL alone is metadata; a media or binary MIME label with `data` or `bytes` declares a payload. Generic media type labels require media-specific payload fields, `bytes`, or an explicitly typed `source` before they are treated as media parts. File and document parts require file-specific payload fields (such as `file_data` or `file_url`) or a structured `source` with an explicit `type: base64` and `data`, or `type: url` and `url`.
-
-## URI format
-
-```text
-typesafe-ai:name[?options]
-```
-
-Jump to: [Endpoint Options](#_generated_endpoint) (15) | [Component Options](#_generated_component) (16) | [Message Body](#_generated_body)
-
-`name` identifies an endpoint; it is not sent to the model. Producers and predicates using the same URI share its client and configuration. Each endpoint owns one HTTP client, connection pool, and default executor. Reuse the same endpoint URI when its configuration is shared. Camel manages its lifecycle and cancels in-flight requests on stop, and closes the HTTP client.
-
-## Configuration
-
-Configure credentials through property placeholders or a supported vault:
+Does the customer want the money back? The question is in `application.properties`:
 
 ```properties
-camel.component.typesafe-ai.api-key={{env:TYPESAFE_API_KEY}}
-camel.component.typesafe-ai.model=jev-1.13.0
-camel.component.typesafe-ai.request-timeout=30000
-camel.component.typesafe-ai.max-concurrent-requests=64
-```
-
-`apiKey` is a secret option. `baseUrl` defaults to `[https://api.typesafe.ai](https://api.typesafe.ai)`; the client appends `apiPath`, which defaults to `/v1/systemone`. A base path can address a proxy. HTTP redirects are not followed. Use HTTPS for the service; HTTP is useful for local testing.
-
-`model` defaults to `jev-latest`. Pin a version when tuning thresholds; aliases can change behavior without a route change. The request map may explicitly override the endpoint’s model for that request. The response’s `model` identifies the model that answered. See [available models](https://docs.typesafe.ai/models).
-
-### Custom API path
-
-Set `apiPath` when a service or gateway exposes the supported TypeSafe AI request and response schema at a different path:
-
-```properties
-camel.component.typesafe-ai.base-url=http://localhost:8100
-camel.component.typesafe-ai.api-path=/v1/decision
-```
-
-The resulting request URL is `[http://localhost:8100/v1/decision](http://localhost:8100/v1/decision)`. A path prefix in `baseUrl` is preserved: `[http://localhost:8100/gateway/](http://localhost:8100/gateway/)` produces `[http://localhost:8100/gateway/v1/decision](http://localhost:8100/gateway/v1/decision)`. The leading slash in `apiPath` is optional. The path must not be blank or include a scheme, authority, query or fragment.
-
-An endpoint can override the component setting with `typesafe-ai:refund?apiPath=/v1/decision`. The Semantic language’s TypeSafe AI adapter inherits the component setting even when the route contains no `typesafe-ai` endpoint. Changing the path does not change the required request and response schema.
-
-### Concurrent requests
-
-`maxConcurrentRequests` limits concurrent evaluations to 64 per endpoint by default and must be positive. Producers and predicates using the same endpoint share this limit. A component property sets the default for each endpoint; an endpoint URI can override it, for example `typesafe-ai:refund?maxConcurrentRequests=8`. Different endpoints have independent limits.
-
-When the limit is reached, the evaluation fails immediately with `java.util.concurrent.RejectedExecutionException` before request validation, serialization, or HTTP submission. No request is queued. The slot is released when the evaluation finishes, including on failure, timeout, interruption, or cancellation. Camel’s error handler can handle the rejection through `onException(RejectedExecutionException.class)`.
-
-## Questions from properties
-
-For a fixed set of questions, select state and retain the business message using properties:
-
-```properties
-camel.component.typesafe-ai.questions={"refund":{"type":"noul","instructions":"Is a refund requested?"}}
-camel.component.typesafe-ai.state=${body}
-camel.component.typesafe-ai.result-property=evaluation
+camel.component.typesafe-ai.api-key = {{env:TYPESAFE_API_KEY}}
+camel.component.typesafe-ai.questions = {"refund": {"type": "noul", "instructions": "Does the customer want the money back?"}}
+camel.component.typesafe-ai.result-property = evaluation
 ```
 
 **Java**
 
 ```java
-from("direct:route")
+from("direct:message")
     .to("typesafe-ai:refund")
     .choice()
         .when(simple("${exchangeProperty.evaluation[answers][refund][noul]} >= '0.8'"))
-            .to("direct:refund-handler")
-        .otherwise().to("direct:general-handler");
+            .to("direct:refund")
+        .otherwise()
+            .to("direct:standard")
+    .end();
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="direct:message"/>
+  <to uri="typesafe-ai:refund"/>
+  <choice>
+    <when>
+      <simple>${exchangeProperty.evaluation[answers][refund][noul]} >= '0.8'</simple>
+      <to uri="direct:refund"/>
+    </when>
+    <otherwise>
+      <to uri="direct:standard"/>
+    </otherwise>
+  </choice>
+</route>
 ```
 
 **YAML**
@@ -113,7 +83,7 @@ from("direct:route")
 ```yaml
 - route:
     from:
-      uri: direct:route
+      uri: direct:message
       steps:
         - to:
             uri: typesafe-ai:refund
@@ -124,16 +94,34 @@ from("direct:route")
                     expression: "${exchangeProperty.evaluation[answers][refund][noul]} >= '0.8'"
                 steps:
                   - to:
-                      uri: direct:refund-handler
+                      uri: direct:refund
             otherwise:
               steps:
                 - to:
-                    uri: direct:general-handler
+                    uri: direct:standard
 ```
 
-No manually registered beans are needed. `state` is a Simple expression, defaulting to `${body}`. For an `InputStream`, use `${bodyAs(String)}`. Only the selected state is sent. Without `resultProperty`, the response replaces the message body. Quote fractional thresholds in Simple predicates as shown, so Camel compares them as decimals instead of first coercing both operands to integers.
+-   The question is about the body. To ask about something else, set `state` to a [Simple](languages/simple-language.md) expression. Only this part is sent. For a stream, use `state=${bodyAs(String)}`
+    
+-   `noul` is a yes or no question. The answer is the probability of yes, from 0 to 1
+    
+-   `choice` is a question with categories, and `score` one with a scale. See [Request and Answer](#_producer_request_and_response)
+    
+-   With `resultProperty`, the body stays as it is. Without it, the body is the answer
+    
+-   Write the limit in quotes, `'0.8'`. Otherwise Camel compares whole numbers
+    
 
-### Questions from a JSON resource
+## Simpler Ways
+
+ 
+| Use | When |
+| --- | --- |
+| [TypeSafe AI language](languages/typesafe-ai-language.md) | You have one yes or no question, and want to write it into the route |
+| [Semantic language](languages/semantic-language.md) with [its expert](others/semantic-typesafe-ai.md) | You want questions with names, and to change the provider later |
+| This component | You want all numbers of the answer, or make the questions in the route |
+
+## Questions in a File
 
 Use `questionsResource` when the question set is too large for a property value. It accepts a Camel resource URI, including `classpath:` and `file:`, and contains only the named questions. The component reads and validates the UTF-8 JSON once when the endpoint starts. The resource is limited to 4 MB. `questions` and `questionsResource` cannot be used together. An invalid or missing resource prevents the endpoint from starting.
 
@@ -171,7 +159,27 @@ from("direct:triage")
     .choice()
         .when(simple("${exchangeProperty.evaluation[answers][department][choice]} == 'billing'"))
             .to("direct:billing")
-        .otherwise().to("direct:other");
+        .otherwise()
+            .to("direct:other")
+    .end();
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="direct:triage"/>
+  <to uri="typesafe-ai:triage"/>
+  <choice>
+    <when>
+      <simple>${exchangeProperty.evaluation[answers][department][choice]} == 'billing'</simple>
+      <to uri="direct:billing"/>
+    </when>
+    <otherwise>
+      <to uri="direct:other"/>
+    </otherwise>
+  </choice>
+</route>
 ```
 
 **YAML**
@@ -199,7 +207,7 @@ from("direct:triage")
 
 The resource shape is the `questions` object from the TypeSafe AI System One request; it has no outer `state`, `questions`, or `model` fields. The component validates the question types, criteria and JSON values at startup using the same rules as inline `questions`. For editor validation, use the Camel-maintained JSON Schema in `schema/typesafe-ai-questions.schema.json` from this component’s JAR.
 
-## Producer request and response
+## Request and Answer
 
 Without configured `questions`, the input body must be a `Map<String, Object>` with `state` and a nonempty `questions` map. An optional `model` overrides the endpoint default. Each named question is a map with `type` (`noul`, `choice`, or `score`), optional `instructions`, and the applicable `criteria`. Instructions may be omitted or null. Noul criteria and either yes/no description may also be omitted or null, matching the official Python SDK and OpenAPI schema. State, instructions, and descriptions can be text or structured maps/lists. Nested content supports strings, finite numbers, booleans, nulls, lists, and maps with string keys. Convert other objects explicitly before submitting them. The component does not collect exchange headers or properties automatically. Do not send an entire exchange as state.
 
@@ -236,7 +244,41 @@ With `resultProperty=evaluation`, the producer stores the response in that excha
 
 For category routing, submit one Choice question and route on its `choice` field. Independent Noul conditions instead preserve Camel Choice’s first-matching-branch semantics.
 
-## Timeouts and errors
+## Server, Model and Limits
+
+Configure credentials through property placeholders or a supported vault:
+
+```properties
+camel.component.typesafe-ai.api-key={{env:TYPESAFE_API_KEY}}
+camel.component.typesafe-ai.model=jev-1.13.0
+camel.component.typesafe-ai.request-timeout=30000
+camel.component.typesafe-ai.max-concurrent-requests=64
+```
+
+`apiKey` is a secret option. `baseUrl` defaults to `[https://api.typesafe.ai](https://api.typesafe.ai)`; the client appends `apiPath`, which defaults to `/v1/systemone`. A base path can address a proxy. HTTP redirects are not followed. Use HTTPS for the service; HTTP is useful for local testing.
+
+`model` defaults to `jev-latest`. Pin a version when tuning thresholds; aliases can change behavior without a route change. The request map may explicitly override the endpoint’s model for that request. The response’s `model` identifies the model that answered. See [available models](https://docs.typesafe.ai/models).
+
+### Custom API path
+
+Set `apiPath` when a service or gateway exposes the supported TypeSafe AI request and response schema at a different path:
+
+```properties
+camel.component.typesafe-ai.base-url=http://localhost:8100
+camel.component.typesafe-ai.api-path=/v1/decision
+```
+
+The resulting request URL is `[http://localhost:8100/v1/decision](http://localhost:8100/v1/decision)`. A path prefix in `baseUrl` is preserved: `[http://localhost:8100/gateway/](http://localhost:8100/gateway/)` produces `[http://localhost:8100/gateway/v1/decision](http://localhost:8100/gateway/v1/decision)`. The leading slash in `apiPath` is optional. The path must not be blank or include a scheme, authority, query or fragment.
+
+An endpoint can override the component setting with `typesafe-ai:refund?apiPath=/v1/decision`. The Semantic language’s TypeSafe AI adapter inherits the component setting even when the route contains no `typesafe-ai` endpoint. Changing the path does not change the required request and response schema.
+
+### Concurrent requests
+
+`maxConcurrentRequests` limits concurrent evaluations to 64 per endpoint by default and must be positive. Producers and predicates using the same endpoint share this limit. A component property sets the default for each endpoint; an endpoint URI can override it, for example `typesafe-ai:refund?maxConcurrentRequests=8`. Different endpoints have independent limits.
+
+When the limit is reached, the evaluation fails immediately with `java.util.concurrent.RejectedExecutionException` before request validation, serialization, or HTTP submission. No request is queued. The slot is released when the evaluation finishes, including on failure, timeout, interruption, or cancellation. Camel’s error handler can handle the rejection through `onException(RejectedExecutionException.class)`.
+
+## When Something Goes Wrong
 
 Producer and language evaluations are synchronous. Each evaluation blocks the calling thread for a remote round trip and may incur token charges. There is no response cache or automatic retry. Loops and Camel redelivery can evaluate again; bound them and account for repeated calls.
 
@@ -245,6 +287,20 @@ Producer and language evaluations are synchronous. Each evaluation blocks the ca
 An unsuccessful HTTP status raises `TypeSafeAiHttpException` with status code, request ID and `Retry-After` where available. Error bodies are omitted because they may contain submitted state. Invalid responses and network failures propagate. Language evaluations preserve the exception in Camel’s cause chain, so ordinary `onException` clauses can handle it. Failures never silently become a non-match. Endpoint stop cancels in-flight calls and rejects new evaluations until restart.
 
 Only submit data permitted for the configured service. Test model decisions and thresholds against your application; structured output does not establish correctness.
+
+## What You Can Ask About
+
+State accepts text (`String`) or structured application state (`Map` or `List`) containing JSON values. Binary Java objects and explicit image, audio or video parts are rejected before HTTP, even when nested inside structured state or a question’s instructions or criteria. A media part combines an explicit media discriminator with a payload, such as `{type: image_url, image_url: {url: …​}}` or `{mimeType: audio/wav, data: …​}`. Ordinary text and field names do not imply a media modality. The reserved `$semanticInput` media envelope is rejected, including when nested in application state. Values are neither stringified nor removed to make a request acceptable. Application records such as `{type: document, url: …​, source: legal}` remain structured data. Generic `image`, `audio`, `video` and `binary` type labels with ordinary `url`, `source` or `data` fields also remain application state, for example `{type: image, url: …​, sku: 42}`. A MIME label with a URL alone is metadata; a media or binary MIME label with `data` or `bytes` declares a payload. Generic media type labels require media-specific payload fields, `bytes`, or an explicitly typed `source` before they are treated as media parts. File and document parts require file-specific payload fields (such as `file_data` or `file_url`) or a structured `source` with an explicit `type: base64` and `data`, or `type: url` and `url`.
+
+## URI format
+
+```text
+typesafe-ai:name[?options]
+```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (15) | [Component Options](#_generated_component) (16) | [Message Body](#_generated_body)
+
+`name` identifies an endpoint; it is not sent to the model. Producers and predicates using the same URI share its client and configuration. Each endpoint owns one HTTP client, connection pool, and default executor. Reuse the same endpoint URI when its configuration is shared. Camel manages its lifecycle and cancels in-flight requests on stop, and closes the HTTP client.
 
 ## Configuring Options
 

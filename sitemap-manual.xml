@@ -262,6 +262,9 @@
 <loc>https://camel.apache.org/manual/camel-jbang-managing.html</loc>
 </url>
 <url>
+<loc>https://camel.apache.org/manual/camel-jbang-mcp-tools.html</loc>
+</url>
+<url>
 <loc>https://camel.apache.org/manual/camel-jbang-mcp.html</loc>
 </url>
 <url>
@@ -347,6 +350,9 @@
 </url>
 <url>
 <loc>https://camel.apache.org/manual/camel-jbang-validation.html</loc>
+</url>
+<url>
+<loc>https://camel.apache.org/manual/camel-jbang-verify-reference.html</loc>
 </url>
 <url>
 <loc>https://camel.apache.org/manual/camel-jbang-verify.html</loc>
@@ -1097,6 +1103,9 @@
 </url>
 <url>
 <loc>https://camel.apache.org/manual/jmx.html</loc>
+</url>
+<url>
+<loc>https://camel.apache.org/manual/kafka-to-database.html</loc>
 </url>
 <url>
 <loc>https://camel.apache.org/manual/key-value-repository.html</loc>

@@ -2,9 +2,9 @@
 
 > For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
 
-The Kubernetes ConfigMap component is one of [Kubernetes Components](kubernetes-summary.md) which provides a producer to execute Kubernetes ConfigMap operations and a consumer to consume events related to ConfigMap objects.
+Read and change the settings of applications that are in config maps. Your own application can also [read its settings](#_using_configmap_properties_function_with_kubernetes) from there, without this component in a route.
 
-See [Connecting to the cluster](kubernetes-summary.md#_connecting_to_the_cluster) for the login, and for the role that a pod needs.
+It is one of the [Kubernetes components](kubernetes-summary.md). See [Connecting to the cluster](kubernetes-summary.md#_connecting_to_the_cluster) for the login, and for the role that a pod needs.
 
 -   **Category**: Container, Cloud
 -   **Use it as**: Consumer (`from`) and producer (`to`)
@@ -48,47 +48,58 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-Jump to: [Endpoint Options](#_generated_endpoint) (29) | [Component Options](#_generated_component) (4) | [Message Headers](#_generated_headers) (8) | [Message Body](#_generated_body)
+## Example
 
-## Usage
-
-### Supported producer operation
-
--   `listConfigMaps`
-    
--   `listConfigMapsByLabels`
-    
--   `getConfigMap`
-    
--   `createConfigMap`
-    
--   `updateConfigMap`
-    
--   `deleteConfigMap`
-    
-
-## Examples
-
-### Kubernetes ConfigMaps Producer Examples
-
--   `listConfigMaps`: this operation lists the configmaps
-    
+Each file in the folder `settings` becomes a config map. When you change the file, the config map changes too:
 
 **Java**
 
 ```java
-from("direct:list")
-    .to("kubernetes-config-maps:local?operation=listConfigMaps")
-    .to("mock:result");
+from("file:settings?noop=true&idempotentKey=${file:name}-${file:modified}")
+    .convertBodyTo(String.class)
+    .setHeader("CamelKubernetesConfigMapName",
+        simple("${file:onlyname.noext}"))
+    .setHeader("CamelKubernetesConfigData")
+        .groovy("[(headers.CamelFileName): body]")
+    .to("kubernetes-config-maps:local?operation=getConfigMap&namespace=shop")
+    .choice()
+        .when(simple("${body} == null"))
+            .to("kubernetes-config-maps:local?operation=createConfigMap"
+                + "&namespace=shop")
+        .otherwise()
+            .to("kubernetes-config-maps:local?operation=updateConfigMap"
+                + "&namespace=shop")
+    .end()
+    .log("Saved ${body.metadata.name}");
 ```
 
 **XML**
 
 ```xml
 <route>
-  <from uri="direct:list"/>
-  <to uri="kubernetes-config-maps:local?operation=listConfigMaps"/>
-  <to uri="mock:result"/>
+  <from uri="file:settings?noop=true&amp;
+             idempotentKey=${file:name}-${file:modified}"/>
+  <convertBodyTo type="String"/>
+  <setHeader name="CamelKubernetesConfigMapName">
+    <simple>${file:onlyname.noext}</simple>
+  </setHeader>
+  <setHeader name="CamelKubernetesConfigData">
+    <groovy>[(headers.CamelFileName): body]</groovy>
+  </setHeader>
+  <to uri="kubernetes-config-maps:local?operation=getConfigMap&amp;
+           namespace=shop"/>
+  <choice>
+    <when>
+      <simple>${body} == null</simple>
+      <to uri="kubernetes-config-maps:local?operation=createConfigMap&amp;
+               namespace=shop"/>
+    </when>
+    <otherwise>
+      <to uri="kubernetes-config-maps:local?operation=updateConfigMap&amp;
+               namespace=shop"/>
+    </otherwise>
+  </choice>
+  <log message="Saved ${body.metadata.name}"/>
 </route>
 ```
 
@@ -97,40 +108,79 @@ from("direct:list")
 ```yaml
 - route:
     from:
-      uri: direct:list
+      uri: file:settings
+      parameters:
+        noop: true
+        idempotentKey: "${file:name}-${file:modified}"
       steps:
+        - convertBodyTo:
+            type: String
+        - setHeader:
+            name: CamelKubernetesConfigMapName
+            expression:
+              simple:
+                expression: "${file:onlyname.noext}"
+        - setHeader:
+            name: CamelKubernetesConfigData
+            expression:
+              groovy:
+                expression: "[(headers.CamelFileName): body]"
         - to:
             uri: kubernetes-config-maps:local
             parameters:
-              operation: listConfigMaps
-        - to:
-            uri: mock:result
+              operation: getConfigMap
+              namespace: shop
+        - choice:
+            when:
+              - expression:
+                  simple:
+                    expression: "${body} == null"
+                steps:
+                  - to:
+                      uri: kubernetes-config-maps:local
+                      parameters:
+                        operation: createConfigMap
+                        namespace: shop
+            otherwise:
+              steps:
+                - to:
+                    uri: kubernetes-config-maps:local
+                    parameters:
+                      operation: updateConfigMap
+                      namespace: shop
+        - log:
+            message: "Saved ${body.metadata.name}"
 ```
 
-This operation returns a List of ConfigMaps from your cluster
-
--   `listConfigMapsByLabels`: this operation lists the configmaps selected by label
+-   `getConfigMap` gives `null` when there is no config map with this name, so the route knows whether to create or to update it
     
+-   `CamelKubernetesConfigData` is a `Map` with **all** values. A value that is not in it is removed
+    
+-   The name of a config map can have small letters, digits, `-` and `.`
+    
+
+## Read One Value
 
 **Java**
 
 ```java
-from("direct:listByLabels")
-    .setHeader("CamelKubernetesConfigMapsLabels", constant("key1=value1,key2=value2"))
-    .to("kubernetes-config-maps:local?operation=listConfigMapsByLabels")
-    .to("mock:result");
+from("direct:start")
+    .setHeader("CamelKubernetesConfigMapName", constant("prices"))
+    .to("kubernetes-config-maps:local?operation=getConfigMap&namespace=shop")
+    .log("The discount is ${body.data[discount]}");
 ```
 
 **XML**
 
 ```xml
 <route>
-  <from uri="direct:listByLabels"/>
-  <setHeader name="CamelKubernetesConfigMapsLabels">
-    <constant>key1=value1,key2=value2</constant>
+  <from uri="direct:start"/>
+  <setHeader name="CamelKubernetesConfigMapName">
+    <constant>prices</constant>
   </setHeader>
-  <to uri="kubernetes-config-maps:local?operation=listConfigMapsByLabels"/>
-  <to uri="mock:result"/>
+  <to uri="kubernetes-config-maps:local?operation=getConfigMap&amp;
+           namespace=shop"/>
+  <log message="The discount is ${body.data[discount]}"/>
 </route>
 ```
 
@@ -139,38 +189,40 @@ from("direct:listByLabels")
 ```yaml
 - route:
     from:
-      uri: direct:listByLabels
+      uri: direct:start
       steps:
         - setHeader:
-            name: CamelKubernetesConfigMapsLabels
+            name: CamelKubernetesConfigMapName
             expression:
               constant:
-                expression: key1=value1,key2=value2
+                expression: prices
         - to:
             uri: kubernetes-config-maps:local
             parameters:
-              operation: listConfigMapsByLabels
-        - to:
-            uri: mock:result
+              operation: getConfigMap
+              namespace: shop
+        - log:
+            message: "The discount is ${body.data[discount]}"
 ```
 
-This operation returns a List of ConfigMaps from your cluster, using a label selector (with key1 and key2, with value value1 and value2)
-
-### Kubernetes ConfigMaps Consumer Example
+## Notice a Change
 
 **Java**
 
 ```java
-from("kubernetes-config-maps:local")
-    .to("log:result");
+from("kubernetes-config-maps:local?namespace=shop&labelKey=app"
+    + "&labelValue=web")
+    .log("${header.CamelKubernetesEventAction}: ${body.metadata.name} has"
+        + " ${body.data}");
 ```
 
 **XML**
 
 ```xml
 <route>
-  <from uri="kubernetes-config-maps:local"/>
-  <to uri="log:result"/>
+  <from uri="kubernetes-config-maps:local?namespace=shop&amp;labelKey=app&amp;
+             labelValue=web"/>
+  <log message="${header.CamelKubernetesEventAction}: ${body.metadata.name} has ${body.data}"/>
 </route>
 ```
 
@@ -180,23 +232,71 @@ from("kubernetes-config-maps:local")
 - route:
     from:
       uri: kubernetes-config-maps:local
+      parameters:
+        namespace: shop
+        labelKey: app
+        labelValue: web
       steps:
-        - to:
-            uri: log:result
+        - log:
+            message: "${header.CamelKubernetesEventAction}: ${body.metadata.name} has ${body.data}"
 ```
 
-This consumer returns a message per event received for all ConfigMaps from all namespaces in the cluster.
+## The exact rules
 
-You can narrow the scope of the consumer using the following query parameter combinations:
+The rest of the page is for looking up.
 
--   `labelKey` + `labelValue` - Watch ConfigMaps with the specified label in any namespace.
+## All Operations
+
+The option `operation` says what the producer (`to`) does:
+
+   
+| Operation | Must be there | Can be there | Message body after it |
+| --- | --- | --- | --- |
+| `listConfigMaps` | – | namespace | A `List` of `ConfigMap` |
+| `listConfigMapsByLabels` | `CamelKubernetesConfigMapsLabels` | namespace | A `List` of `ConfigMap` |
+| `getConfigMap` | `CamelKubernetesConfigMapName` | namespace | The `ConfigMap`, or `null` when there is none |
+| `createConfigMap` | `CamelKubernetesConfigMapName` `CamelKubernetesConfigData` namespace | `CamelKubernetesConfigMapsAnnotations` `CamelKubernetesConfigMapsLabels` | The new `ConfigMap` |
+| `updateConfigMap` | `CamelKubernetesConfigMapName` `CamelKubernetesConfigData` namespace | `CamelKubernetesConfigMapsAnnotations` `CamelKubernetesConfigMapsLabels` | The changed `ConfigMap` |
+| `deleteConfigMap` | `CamelKubernetesConfigMapName` namespace | – | `true`, or `false` when there is none |
+
+-   **namespace** is the option `namespace`, or the header `CamelKubernetesNamespaceName`. The header wins when both are there. Without one, the `list` operations give you the objects of all namespaces
     
--   `namespace` - Watch all ConfigMaps in the specified namespace.
+-   `update` replaces what is there. Labels and annotations that you do not send are removed, and it fails when there is no object with this name
     
--   `namespace` + `resourceName` - Watch the ConfigMap with the specified name in the given namespace.
+-   In the [role](kubernetes-summary.md#_permissions) of the pod, `apiGroups` is `[""]` and `resources` is `["configmaps"]`
     
--   `namespace` + `labelKey` + `labelValue` - Watch ConfigMaps with the specified label in the given namespace.
+-   The header `CamelKubernetesOperation` chooses the operation when the option `operation` is not set
     
+
+## Watch for Changes
+
+The consumer (`from`) asks the cluster to tell it about each change. Each change is one message:
+
+ 
+| Where | What |
+| --- | --- |
+| Message body | The `ConfigMap` after the change |
+| Header `CamelKubernetesEventAction` | `ADDED`, `MODIFIED` or `DELETED` |
+| Header `CamelKubernetesEventTimestamp` | When the message came, in milliseconds |
+
+-   At the start, you also get one `ADDED` message for each object that is already there
+    
+-   One change in the cluster can give several `MODIFIED` messages, as the cluster writes the status step by step
+    
+-   When the connection breaks, Camel watches again by itself. Then `ADDED` can come again for the same object
+    
+-   When several copies of your application run, each of them gets all messages. To let only one of them work, see [Master](master-component.md)
+    
+
+These options say what you watch:
+
+ 
+| Options | What you get |
+| --- | --- |
+| none | All config maps in all namespaces |
+| `namespace` | All in this namespace |
+| `namespace` and `resourceName` | Only the one with this name |
+| `labelKey` and `labelValue` | Those with this label, in all namespaces, or in the one of `namespace` |
 
 ## Using configmap properties function with Kubernetes
 
@@ -283,6 +383,8 @@ Note that `camel.vault.kubernetescm.configmaps` is not mandatory: Camel also tra
 Whenever a tracked configmap is updated in the same namespace of the running application, the Camel context will be reloaded, refreshing the configmap value.
 
 Camel lists the ConfigMaps of that namespace and then watches them (with a Kubernetes informer), so when RBAC is enabled the ServiceAccount needs the `list` and `watch` permissions on `configmaps`. When the API server closes the watch (for example with 410 Gone because the watch is too old), Camel lists the ConfigMaps again, so an update made in the meantime still reloads the context.
+
+Jump to: [Endpoint Options](#_generated_endpoint) (29) | [Component Options](#_generated_component) (4) | [Message Headers](#_generated_headers) (8) | [Message Body](#_generated_body)
 
 ## Configuring Options
 

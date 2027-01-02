@@ -2,9 +2,9 @@
 
 > For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
 
-The Kubernetes Resources Quota component is one of [Kubernetes Components](kubernetes-summary.md) which provides a producer to execute Kubernetes Resource Quota operations.
+Limit what a namespace can use, such as CPUs, memory and the number of pods, and see how much of it is used.
 
-See [Connecting to the cluster](kubernetes-summary.md#_connecting_to_the_cluster) for the login, and for the role that a pod needs.
+It is one of the [Kubernetes components](kubernetes-summary.md). See [Connecting to the cluster](kubernetes-summary.md#_connecting_to_the_cluster) for the login, and for the role that a pod needs.
 
 -   **Category**: Container, Cloud
 -   **Use it as**: Producer only (`to`)
@@ -48,47 +48,31 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-Jump to: [Endpoint Options](#_generated_endpoint) (22) | [Component Options](#_generated_component) (3) | [Message Headers](#_generated_headers) (5) | [Message Body](#_generated_body)
+## Example
 
-## Usage
-
-### Supported producer operation
-
--   `listResourcesQuota`
-    
--   `listResourcesQuotaByLabels`
-    
--   `getResourcesQuota`
-    
--   `createResourcesQuota`
-    
--   `updateResourceQuota`
-    
--   `deleteResourcesQuota`
-    
-
-## Examples
-
-### Kubernetes Resource Quota Producer Examples
-
--   `listResourcesQuota`: this operation lists the resource quotas on a kubernetes cluster
-    
+Write down every hour how much each namespace uses:
 
 **Java**
 
 ```java
-from("direct:list")
+from("timer:quota?period=3600000")
     .to("kubernetes-resources-quota:local?operation=listResourcesQuota")
-    .to("mock:result");
+    .split(simple("${body}"))
+        .log("${body.metadata.namespace}: ${body.status.used[pods]} of"
+            + " ${body.status.hard[pods]} pods")
+    .end();
 ```
 
 **XML**
 
 ```xml
 <route>
-  <from uri="direct:list"/>
+  <from uri="timer:quota?period=3600000"/>
   <to uri="kubernetes-resources-quota:local?operation=listResourcesQuota"/>
-  <to uri="mock:result"/>
+  <split>
+    <simple>${body}</simple>
+    <log message="${body.metadata.namespace}: ${body.status.used[pods]} of ${body.status.hard[pods]} pods"/>
+  </split>
 </route>
 ```
 
@@ -97,34 +81,134 @@ from("direct:list")
 ```yaml
 - route:
     from:
-      uri: direct:list
+      uri: timer:quota
+      parameters:
+        period: 3600000
       steps:
         - to:
             uri: kubernetes-resources-quota:local
             parameters:
               operation: listResourcesQuota
-        - to:
-            uri: mock:result
+        - split:
+            expression:
+              simple:
+                expression: "${body}"
+            steps:
+              - log:
+                  message: "${body.metadata.namespace}: ${body.status.used[pods]} of ${body.status.hard[pods]} pods"
 ```
 
-This operation returns a list of resource quotas from your cluster
+## Set a Limit
 
--   `listResourcesQuotaByLabels`: this operation lists the resource quotas by labels on a kubernetes cluster
-    
+```yaml
+# quota.yaml
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: limits
+spec:
+  hard:
+    pods: "20"
+    requests.cpu: "4"
+    requests.memory: 8Gi
+```
 
-_Java-only: sets a Map header for label selection_
+**Java**
 
 ```java
-from("direct:listByLabels")
-    .process(exchange -> {
-        exchange.getIn().setHeader("CamelKubernetesResourcesQuotaLabels",
-            Map.of("key1", "value1", "key2", "value2"));
-    })
-    .to("kubernetes-resources-quota:local?operation=listResourcesQuotaByLabels")
-    .to("mock:result");
+from("direct:start")
+    .setHeader("CamelKubernetesResourcesQuotaName", constant("limits"))
+    .setHeader("CamelKubernetesResourceQuotaSpec").groovy("""
+        import io.fabric8.kubernetes.api.model.ResourceQuota
+        import io.fabric8.kubernetes.client.utils.Serialization
+        Serialization.unmarshal(new File('quota.yaml').text, ResourceQuota).spec""")
+    .to("kubernetes-resources-quota:local?operation=createResourceQuota"
+        + "&namespace=team-blue")
+    .log("Created ${body.metadata.name} in ${body.metadata.namespace}");
 ```
 
-This operation returns a list of resource quotas from your cluster using a label selector (with key1 and key2, with value value1 and value2)
+**XML**
+
+```xml
+<route>
+  <from uri="direct:start"/>
+  <setHeader name="CamelKubernetesResourcesQuotaName">
+    <constant>limits</constant>
+  </setHeader>
+  <setHeader name="CamelKubernetesResourceQuotaSpec">
+    <groovy>
+      import io.fabric8.kubernetes.api.model.ResourceQuota
+      import io.fabric8.kubernetes.client.utils.Serialization
+      Serialization.unmarshal(new File('quota.yaml').text, ResourceQuota).spec
+    </groovy>
+  </setHeader>
+  <to uri="kubernetes-resources-quota:local?operation=createResourceQuota&amp;
+           namespace=team-blue"/>
+  <log message="Created ${body.metadata.name} in ${body.metadata.namespace}"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - setHeader:
+            name: CamelKubernetesResourcesQuotaName
+            expression:
+              constant:
+                expression: limits
+        - setHeader:
+            name: CamelKubernetesResourceQuotaSpec
+            expression:
+              groovy:
+                expression: |-
+                  import io.fabric8.kubernetes.api.model.ResourceQuota
+                  import io.fabric8.kubernetes.client.utils.Serialization
+                  Serialization.unmarshal(new File('quota.yaml').text, ResourceQuota).spec
+        - to:
+            uri: kubernetes-resources-quota:local
+            parameters:
+              operation: createResourceQuota
+              namespace: team-blue
+        - log:
+            message: "Created ${body.metadata.name} in ${body.metadata.namespace}"
+```
+
+Groovy reads the file, so add the dependency `camel-groovy`. In Java, you can also use the builders of the Kubernetes client, such as `new ResourceQuotaSpecBuilder()`.
+
+With a limit for CPU or memory, Kubernetes refuses pods that do not say how much they need.
+
+## The exact rules
+
+The rest of the page is for looking up.
+
+## All Operations
+
+The option `operation` says what the producer (`to`) does:
+
+   
+| Operation | Must be there | Can be there | Message body after it |
+| --- | --- | --- | --- |
+| `listResourcesQuota` | – | namespace | A `List` of `ResourceQuota` |
+| `listResourcesQuotaByLabels` | `CamelKubernetesResourcesQuotaLabels` | namespace | A `List` of `ResourceQuota` |
+| `getResourceQuota` | `CamelKubernetesResourcesQuotaName` namespace | – | The `ResourceQuota`, or `null` when there is none |
+| `createResourceQuota` | `CamelKubernetesResourcesQuotaName` `CamelKubernetesResourceQuotaSpec` namespace | `CamelKubernetesResourcesQuotaLabels` | The new `ResourceQuota` |
+| `updateResourceQuota` | `CamelKubernetesResourcesQuotaName` `CamelKubernetesResourceQuotaSpec` namespace | `CamelKubernetesResourcesQuotaLabels` | The changed `ResourceQuota` |
+| `deleteResourceQuota` | `CamelKubernetesResourcesQuotaName` namespace | – | `true`, or `false` when there is none |
+
+-   **namespace** is the option `namespace`, or the header `CamelKubernetesNamespaceName`. The header wins when both are there. Without one, the `list` operations give you the objects of all namespaces
+    
+-   `update` replaces what is there. Labels and annotations that you do not send are removed, and it fails when there is no object with this name
+    
+-   In the [role](kubernetes-summary.md#_permissions) of the pod, `apiGroups` is `[""]` and `resources` is `["resourcequotas"]`
+    
+-   The header `CamelKubernetesOperation` chooses the operation when the option `operation` is not set
+    
+
+Jump to: [Endpoint Options](#_generated_endpoint) (22) | [Component Options](#_generated_component) (3) | [Message Headers](#_generated_headers) (5) | [Message Body](#_generated_body)
 
 ## Configuring Options
 

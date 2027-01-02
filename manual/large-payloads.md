@@ -4,13 +4,15 @@
 
 Camel can move files of many gigabytes with little memory. But with the default settings, some components and some steps load the whole message into memory, and the application stops with an `OutOfMemoryError`. This page shows what to change.
 
+![Three ways to download a file of 600 MB with HTTP and write it to a file, with a Java heap of 160 MB. With the defaults, the whole body is kept in memory, and the application stops with an OutOfMemoryError. With spooling, the body is copied to a temporary file on disk: it works, and the body can be read many times. With stream caching off and disableStreamCache=true, the body goes straight through without a copy: it works, and the body can be read only once.](_images/large-payloads-ways.svg)
+
 ## In Short
 
 1.  Use the streaming option of the component, such as `streamDownload=true` for SFTP. See the [table of the components](#_components).
     
 2.  Turn on [spooling to disk](#_stream_caching). Or turn stream caching off for the route.
     
-3.  Do not make a `String` of the body, such as with `log("${body}")`. See [\[\_route\_steps\_that\_load\_the\_whole\_body\]](#_route_steps_that_load_the_whole_body).
+3.  Do not make a `String` of the body, such as with `log("${body}")`. See [Steps That Load the Whole Body](#_route_steps_that_load_the_whole_body).
     
 4.  Run with the `prod` [profile](profiles.md). See [The dev Profile](#_the_dev_profile).
     

@@ -23,6 +23,8 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## Authentication/Authorization Flow Types
 
+![Two flows. Authorization code: the browser asks Camel for a page, Camel sends the browser to the identity provider, the user logs in there, the browser comes back to Camel with a code, Camel exchanges the code and its client secret for an ID token and an access token, and sends the browser back to the page. Client credentials: Camel sends its client id and secret to the identity provider, gets an access token, and calls the API with it](../_images/oauth-flows.svg)
+
 ### OIDC Authorization Code Flow
 
 The Authorization Code Flow returns an Authorization Code to the Client, which can then exchange it for an ID Token and an Access Token directly. The Authorization Code flow is suitable for Clients that can securely maintain a Client Secret between themselves and the Authorization Server.

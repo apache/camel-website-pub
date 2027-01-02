@@ -107,7 +107,7 @@ from("direct:getInvoice")
 
 When no object has the key, `getObject` and `headObject` fail with the AWS SDK `NoSuchKeyException` (S3 answers 403 instead when the credentials may not list the bucket). Use `headObject` to check that an object exists, and catch the exception with `doTry`/`doCatch` or `onException`. `headBucket` does not fail when the bucket does not exist: it sets the `CamelAwsS3BucketExists` header to `false`.
 
-To get several objects, list them with `listObjects`, split the list, and get each object. The body of `listObjects` is a list of `S3Object`, one page of up to 1,000 objects (see [\[listPaging\]](#listPaging)):
+To get several objects, list them with `listObjects`, split the list, and get each object. The body of `listObjects` is a list of `S3Object`, one page of up to 1,000 objects (see [Paging](#listPaging)):
 
 **Java**
 
@@ -181,22 +181,22 @@ from("direct:getInvoices")
   
 | Operation | Description | Notes |
 | --- | --- | --- |
-| `listBuckets` | List all buckets for this account in this region. | Paged, see [\[listPaging\]](#listPaging) |
+| `listBuckets` | List all buckets for this account in this region. | Paged, see [Paging](#listPaging) |
 | `createBucket` | Create a new bucket. |  |
 | `deleteBucket` | Delete a bucket. |  |
 | `headBucket` | Check if a bucket exists and you have permission to access it. | Sets the `CamelAwsS3BucketExists` header |
-| `listObjects` | List objects in a bucket. | Paged, see [\[listPaging\]](#listPaging) |
+| `listObjects` | List objects in a bucket. | Paged, see [Paging](#listPaging) |
 | `getObject` | Get a single object. Returns its content as a stream. |  |
-| `getObjectRange` | Get a byte range from an object. | See [\[getObjectRange\]](#getObjectRange) |
+| `getObjectRange` | Get a byte range from an object. | See [getObjectRange](#getObjectRange) |
 | `deleteObject` | Delete an object. |  |
-| `deleteObjects` | Delete multiple objects in a single request. | See [\[deleteObjects\]](#deleteObjects) |
-| `copyObject` | Copy an object from one bucket to another. | See [\[copyObject\]](#copyObject) |
+| `deleteObjects` | Delete multiple objects in a single request. | See [deleteObjects](#deleteObjects) |
+| `copyObject` | Copy an object from one bucket to another. | See [copyObject](#copyObject) |
 | `headObject` | Retrieve metadata from an object without returning the object itself. | Requires a key (the `keyName` option or the `CamelAwsS3Key` header) |
-| _(no operation)_ | Upload the body to S3. This is what the producer does when neither the `operation` option nor the `CamelAwsS3Operation` header is set; there is no operation name for it. | See [\[uploadObject\]](#uploadObject) |
-| _(no operation, with `multiPartUpload=true`)_ | Upload the body in parts. `multiPartUpload` is an endpoint option, not an operation. | See [\[multipartUpload\]](#multipartUpload) |
-| `createDownloadLink` | Generate a presigned download URL. | See [\[createDownloadLink\]](#createDownloadLink) |
+| _(no operation)_ | Upload the body to S3. This is what the producer does when neither the `operation` option nor the `CamelAwsS3Operation` header is set; there is no operation name for it. | See [Upload](#uploadObject) |
+| _(no operation, with `multiPartUpload=true`)_ | Upload the body in parts. `multiPartUpload` is an endpoint option, not an operation. | See [Large Files](#multipartUpload) |
+| `createDownloadLink` | Generate a presigned download URL. | See [createDownloadLink](#createDownloadLink) |
 | `createUploadLink` | Generate a presigned upload URL. | Requires `accessKey`, `secretKey`, `region` |
-| `restoreObject` | Restore an archived object from Glacier storage. | See [\[restoreObject\]](#restoreObject) |
+| `restoreObject` | Restore an archived object from Glacier storage. | See [restoreObject](#restoreObject) |
 | `getObjectTagging` | Get the tags of an object. |  |
 | `putObjectTagging` | Set tags on an object. | Requires `Map<String, String>` via `CamelAwsS3ObjectTags` header |
 | `deleteObjectTagging` | Delete all tags from an object. |  |
@@ -208,7 +208,7 @@ from("direct:getInvoices")
 | `getBucketVersioning` | Get the versioning configuration of a bucket. |  |
 | `putBucketVersioning` | Set the versioning configuration of a bucket. | Use `CamelAwsS3VersioningStatus` header (`Enabled` or `Suspended`) |
 | `getBucketPolicy` | Get the bucket policy as a JSON string. |  |
-| `putBucketPolicy` | Set a bucket policy. | See [\[putBucketPolicy\]](#putBucketPolicy) |
+| `putBucketPolicy` | Set a bucket policy. | See [putBucketPolicy](#putBucketPolicy) |
 | `deleteBucketPolicy` | Delete the bucket policy. |  |
 
 ## Operation Details

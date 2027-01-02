@@ -7,9 +7,9 @@ This document is for helping you upgrade your Apache Camel application from Came
 > **Note**
 > [The Camel Upgrade Recipes project](https://github.com/apache/camel-upgrade-recipes/) provides automated assistance for some common migration tasks. Note that manual migration is still required. See the [documentation](camel-upgrade-recipes-tool.md) page for details.
 
-584 entries in this guide:
+585 entries in this guide:
 
--   206 Breaking
+-   207 Breaking
 -   337 Behavior change
 -   23 Deprecation
 -   18 Good to know
@@ -4920,6 +4920,16 @@ Behavior change
 The Velocity engine now logs to the logger `org.apache.camel.component.velocity.Velocity` instead of `org.apache.camel.maven.Velocity`. Rename the logger in your logging configuration if you configured the old name.
 
 Templates that `#parse` or `#include` loads from the classpath are now decoded the same way as the ones from the file system: as UTF-8 by default, or with the encoding of a byte order mark (BOM). Before, they were decoded with the default charset of the JVM, which differs only when the JVM runs with a `file.encoding` other than UTF-8.
+
+### camel-velocity - upgraded to Velocity 2.5, a name without parentheses on a Map is a key
+
+Breaking
+
+Velocity is upgraded from 2.4.1 to 2.5. In a template, a name without parentheses on a `Map`, such as the message headers or a `Map` body, is now always the key of an entry. Before, the name of a method without arguments called that method, so `$body.size`, `$body.keySet`, `$body.values` and `$body.entrySet` worked as `$body.size()` and so on. Now they give the entry with that key, or nothing when there is no such entry, and the template does not fail: a `#foreach` over `$body.entrySet` has no iterations, and `#if($body.size > 0)` is false. Add the parentheses to call the method, for example `$body.entrySet()`. A `List` is not affected: `$body.size` still gives its size. Velocity changed this back (VELOCITY-986): with Velocity 2.3, used up to Camel 4.8, such a name was also always a key.
+
+`#parse` and `#include` no longer load a file with a path that goes above the directory of the file resource loader (by default the working directory), such as `#parse("../shared/header.vm")`: the exchange fails with a `ResourceNotFoundException`. Move the template below that directory, or set `resource.loader.file.path` in the `propertiesFile` of the endpoint. A path such as `templates/../header.vm`, which stays below the directory, still works.
+
+Velocity now logs deprecation warnings. Each Velocity engine that Camel creates logs two `WARN` lines when it is initialized, also when the templates use nothing that is deprecated. To turn them off, set `runtime.deprecation.warn=false` in the `propertiesFile` of the endpoint.
 
 ### camel-vertx-http - an http:// address is called without TLS
 

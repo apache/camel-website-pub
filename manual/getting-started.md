@@ -53,6 +53,7 @@ This creates the file `hello.yaml`, with a route that makes a message every seco
 
 ```yaml
 - route:
+    id: "hello"
     from:
       uri: timer:yaml
       parameters:
@@ -77,7 +78,7 @@ Run the Camel integration
 $ camel run hello.yaml
 ```
 
-The Camel integration is now running, and logs `Hello Camel from route1` every second. You can use `ctrl` + `c` to stop the integration.
+The Camel integration is now running, and logs a message such as `Hello Camel from hello` every second. You can use `ctrl` + `c` to stop the integration.
 
 **Step 4**
 
@@ -198,6 +199,8 @@ There are tons of Camel examples hosted on GitHub that you can clone and modify,
 ## See Also
 
 -   [Your First Integration](first-integration.md): a tutorial, from an empty folder to a tested service.
+    
+-   [From Kafka to a Database](kafka-to-database.md): save the messages of a Kafka topic in PostgreSQL, both on your own computer.
     
 -   [Your First Maven Project](first-maven-project.md): a longer guide, which explains the concepts from the code.
     

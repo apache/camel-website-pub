@@ -2,6 +2,10 @@
 
 > For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
 
+Apache Camel is an open source integration framework for Java. It connects systems: a route reads from one system, transforms the message, and sends it to another, with error handling and retries. It has 350+ connectors, such as Kafka, databases, files, HTTP and the cloud services. AI agents can write the routes for you, and can call them as tools.
+
+The Camel CLI is the quickest way to start: write a route in YAML, Java or XML, and run it from the terminal.
+
 > **Note**
 > Development only
 >
@@ -9,9 +13,9 @@
 >
 > It has no security and no user permissions: anyone, or any AI agent, working as the same user on the machine has full control over the local Camel integrations — running and stopping them, changing their source, sending messages to them and running commands. To go to production, use `camel export` to generate a Spring Boot, Quarkus or Camel Main project, and build and run that as any other application.
 
-The Camel CLI is the command-line interface for Apache Camel. It gives you a complete development environment in the terminal, from a first prototype to a project ready for production, without an IDE, a Maven project or boilerplate code.
+The CLI gives you a complete development environment in the terminal, from a first prototype to a project ready for production, without an IDE, a Maven project or boilerplate code. Run a route, debug it, and trace its messages. Start the infrastructure it needs, and export it to Spring Boot or Quarkus when you are ready.
 
-Write a route in YAML, Java, or XML. Run it. Debug it. Trace the messages that flow through it. Start the infrastructure it needs. Export it to Spring Boot or Quarkus when you are ready. All from the terminal.
+New to Camel? [Getting Started](getting-started.md) takes you from the installation to your first route, and [Why Camel](/why-camel/) and [When to use Camel](/when-to-use/) tell when it fits, and when it does not.
 
 ## Why Camel CLI
 
@@ -21,7 +25,7 @@ Write a route in YAML, Java, or XML. Run it. Debug it. Trace the messages that f
 
 **Made for the terminal, and for AI agents.** Every capability is a CLI command with structured output, for developers and for AI coding assistants that work in a terminal. The [Camel CLI MCP Server](camel-jbang-mcp.md) gives AI tools (Claude Code, GitHub Copilot, JetBrains AI, and others) the Camel catalog and the running integrations, and the [Camel TUI](camel-jbang-tui.md) is a visual dashboard in the terminal, which works over SSH, in containers, and wherever there is no browser.
 
-**400+ components, one CLI.** The whole Apache Camel ecosystem (Kafka, AWS, databases, REST, messaging, files, and hundreds more) is available through a single `camel run` command, without managing dependencies.
+**350+ connectors, one CLI.** The whole Apache Camel ecosystem (Kafka, AWS, databases, REST, messaging, files, and hundreds more) is available through a single `camel run` command, without managing dependencies.
 
 **A path to production.** Start with plain files for fast prototyping. When the integration is ready, `camel export` generates a Maven project for Spring Boot, Quarkus, or Camel Main. Your prototype code becomes your production code.
 
@@ -79,6 +83,8 @@ The commands you use most:
 Every command has `--help`, and the [Command Reference](jbang-commands/camel-jbang-commands.md) lists them all.
 
 ### Curated pattern recipes
+
+**Since Camel 4.25**
 
 The Camel Catalog includes curated integration-pattern recipes with recommended options, operational pitfalls, component requirements and validated YAML route examples. Search or list them from the terminal:
 

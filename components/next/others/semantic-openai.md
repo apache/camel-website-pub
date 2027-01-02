@@ -4,7 +4,98 @@
 
 **Since Camel 4.24**
 
-This module supplies an explicit expert for the [Semantic language](../languages/semantic-language.md). It asks the [OpenAI Decisions API](https://developers.openai.com/api/docs/guides/decisions) for an assessment. The Camel route decides what action to take with that assessment. It has no routing endpoint of its own. It depends on `camel-semantic` and `camel-openai`; `camel-openai` remains independently usable and does not depend on Semantic.
+This is the expert of the [Semantic](../languages/semantic-language.md) language that asks OpenAI. It answers questions about texts and pictures.
+
+## Example: Ask about a Picture
+
+Photos of parcels come into a folder. The ones with a damaged parcel go to another folder:
+
+**Java**
+
+```java
+import static org.apache.camel.semantic.SemanticEvaluationsBuilder.semanticEvaluations;
+
+semanticEvaluations(this)
+    .evaluation("damaged").expert("vision").type("boolean")
+        .instructions("Is the parcel in this photo damaged?")
+    .register();
+
+from("file:photos?include=.*\\.jpg")
+    .convertBodyTo(byte[].class)
+    .setHeader("Content-Type", constant("image/jpeg"))
+    .filter(simple("${semantic('damaged')}"))
+        .to("file:damaged")
+    .end();
+```
+
+**XML**
+
+```xml
+<routes>
+  <semantic>
+    <evaluation name="damaged" expert="vision" type="boolean">
+      <instructions>Is the parcel in this photo damaged?</instructions>
+    </evaluation>
+  </semantic>
+  <route>
+    <from uri="file:photos?include=.*\.jpg"/>
+    <convertBodyTo type="byte[]"/>
+    <setHeader name="Content-Type">
+      <constant>image/jpeg</constant>
+    </setHeader>
+    <filter>
+      <simple>${semantic('damaged')}</simple>
+      <to uri="file:damaged"/>
+    </filter>
+  </route>
+</routes>
+```
+
+**YAML**
+
+```yaml
+- semantic:
+    evaluation:
+      damaged:
+        expert: vision
+        type: boolean
+        instructions: Is the parcel in this photo damaged?
+- route:
+    from:
+      uri: file:photos
+      parameters:
+        include: .*\.jpg
+      steps:
+        - convertBodyTo:
+            type: byte[]
+        - setHeader:
+            name: Content-Type
+            expression:
+              constant:
+                expression: image/jpeg
+        - filter:
+            expression:
+              simple:
+                expression: "${semantic('damaged')}"
+            steps:
+              - to:
+                  uri: file:damaged
+```
+
+```properties
+camel.beans.vision = #class:org.apache.camel.semantic.openai.OpenAIDecisionsSemanticAdapter
+camel.component.openai.api-key = {{env:OPENAI_API_KEY}}
+camel.component.openai.model = gpt-6-luna
+```
+
+-   Camel must know that the body is a picture: set `Content-Type` to `image/png`, `image/jpeg`, `image/gif` or `image/webp`
+    
+-   The address of a picture does not work. Load the picture first
+    
+-   For a text, leave out the two steps for the picture. See [Semantic](../languages/semantic-language.md) for questions about a text
+    
+
+## Set It Up
 
 ```xml
 <dependency>
@@ -14,7 +105,22 @@ This module supplies an explicit expert for the [Semantic language](../languages
 </dependency>
 ```
 
-## Register an expert
+The bean uses the settings of the [OpenAI](../openai-component.md) component. To use two models, make two beans:
+
+```properties
+camel.beans.fast = #class:org.apache.camel.semantic.openai.OpenAIDecisionsSemanticAdapter
+camel.beans.fast.endpoint-uri = openai:decisions?model=gpt-6-luna
+camel.beans.careful = #class:org.apache.camel.semantic.openai.OpenAIDecisionsSemanticAdapter
+camel.beans.careful.endpoint-uri = openai:decisions?model={{careful.model}}
+```
+
+It uses the [Decisions API](https://developers.openai.com/api/docs/guides/decisions). Other servers with the API of OpenAI often have only the chat, and that is not enough.
+
+## The exact rules
+
+The rest of the page is for looking up.
+
+## The Bean
 
 The adapter uses an `openai:decisions` endpoint’s managed client, credentials, base URL, proxy, TLS, timeout and retry configuration. Configure the component as described in [OpenAI](../openai-component.md). It does not create a second HTTP client or initialize route tools or MCP connections for Decisions calls.
 
@@ -84,7 +190,7 @@ Replace the abbreviated payload with actual base64. `detail` is optional and may
 
 The expert accepts at most 128 images and 200 questions per request. Every part and question is checked before contacting the provider. Other experts validate their own supported input: TypeSafe AI accepts text and its structured application state, while Wolf Defender accepts text. Neither silently converts images into text. In a batch, all experts validate input before any expert starts inference.
 
-## Result contract
+## Results
 
 <table class="tableblock frame-all grid-all stretch"><colgroup><col> <col> <col></colgroup><tbody><tr><td class="tableblock halign-left valign-top">Operation</td><td class="tableblock halign-left valign-top">Value type</td><td class="tableblock halign-left valign-top">Meaning</td></tr><tr><td class="tableblock halign-left valign-top"><code>boolean</code></td><td class="tableblock halign-left valign-top"><code>Boolean</code></td><td class="tableblock halign-left valign-top">Provider predicate probability compared once against the configured threshold.</td></tr><tr><td class="tableblock halign-left valign-top"><code>choice</code></td><td class="tableblock halign-left valign-top"><code>String</code></td><td class="tableblock halign-left valign-top">One of the declared category keys.</td></tr><tr><td class="tableblock halign-left valign-top"><code>score</code></td><td class="tableblock halign-left valign-top"><code>Number</code></td><td class="tableblock halign-left valign-top">Provider probability-weighted zero-based rubric index, including its fractional part.</td></tr></tbody></table>
 
@@ -112,6 +218,6 @@ The TUI Audit inspector (`u`) renders bounded inline colour previews from retain
 
 Normal command output, including `--json`, replaces image base64 with metadata. Use an explicit `--output=audit.json` on `camel semantic audit` to write the full returned data to a new file; case/bulk exports still require `--include-input` to request captured input. Existing files are never overwritten. Audit drafts retain captured images for an explicit Run without putting base64 into the editor. Omitted/redacted images cannot be reconstructed by the playground.
 
-## Opt-in API smoke tests
+## Tests against OpenAI
 
 `camel-openai` includes `OpenAIDecisionsExternalServiceIT` for native text batches and mixed text/image input. It is disabled by default. To run it against an explicitly configured service, run `mvn verify -Pit -Dit.test=OpenAIDecisionsExternalServiceIT -Dopenai.live.tests=true` in `components/camel-ai/camel-openai`, providing `openai.live.baseUrl`, `openai.live.apiKey` and `openai.live.decisions.model` as system properties. These tests send requests to the service and may incur charges. Assertions check response types and ranges, not exact probabilities.

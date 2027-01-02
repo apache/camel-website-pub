@@ -1,4 +1,4 @@
-urls[438]{loc,lastmod}:
+urls[441]{loc,lastmod}:
   https://camel.apache.org/manual/advice-with.md,
   https://camel.apache.org/manual/ai.md,
   https://camel.apache.org/manual/architecture.md,
@@ -86,6 +86,7 @@ urls[438]{loc,lastmod}:
   https://camel.apache.org/manual/camel-jbang-launcher-install.md,
   https://camel.apache.org/manual/camel-jbang-launcher.md,
   https://camel.apache.org/manual/camel-jbang-managing.md,
+  https://camel.apache.org/manual/camel-jbang-mcp-tools.md,
   https://camel.apache.org/manual/camel-jbang-mcp.md,
   https://camel.apache.org/manual/camel-jbang-plugins.md,
   https://camel.apache.org/manual/camel-jbang-projects.md,
@@ -115,6 +116,7 @@ urls[438]{loc,lastmod}:
   https://camel.apache.org/manual/camel-jbang-tui.md,
   https://camel.apache.org/manual/camel-jbang-upgrade.md,
   https://camel.apache.org/manual/camel-jbang-validation.md,
+  https://camel.apache.org/manual/camel-jbang-verify-reference.md,
   https://camel.apache.org/manual/camel-jbang-verify.md,
   https://camel.apache.org/manual/camel-jbang.md,
   https://camel.apache.org/manual/camel-main.md,
@@ -365,6 +367,7 @@ urls[438]{loc,lastmod}:
   https://camel.apache.org/manual/jbang-commands/camel-jbang-version.md,
   https://camel.apache.org/manual/jbang-commands/camel-jbang-wrapper.md,
   https://camel.apache.org/manual/jmx.md,
+  https://camel.apache.org/manual/kafka-to-database.md,
   https://camel.apache.org/manual/key-value-repository.md,
   https://camel.apache.org/manual/kubernetes.md,
   https://camel.apache.org/manual/langchain4j-spring-boot-integration.md,

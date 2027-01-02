@@ -108,7 +108,32 @@ Without Java, you read the same catalog with the Camel CLI: [`camel catalog comp
 
 ## Finding components by protocol or product name
 
-People, and AI agents driving Camel through tooling, often refer to a component by the protocol or product it connects to rather than by its Camel scheme: _mqtt_ (the components are `paho-mqtt5` and `vertx-mqtt`), _s3_ (`aws2-s3`), _rabbitmq_ (`spring-rabbitmq`), _pubsub_ (`google-pubsub`). The catalog can look components, data formats and languages up by such a term, ranking the best matches first: the exact scheme or name, then declared aliases, alternative schemes, words of the title, words of the scheme or name, and finally names containing the term. A component that shares one implementation under several schemes (such as `imap`, `pop3` and `smtp`) is returned once.
+People and AI agents often refer to a component by the protocol or product it connects to, not by its Camel scheme. The catalog can look components, data formats and languages up by such a term:
+
+ 
+| Term | Components |
+| --- | --- |
+| _mqtt_ | `paho-mqtt5`, `vertx-mqtt` |
+| _s3_ | `aws2-s3` |
+| _rabbitmq_ | `spring-rabbitmq` |
+| _pubsub_ | `google-pubsub` |
+
+The best matches come first, in this order:
+
+1.  the exact scheme or name
+    
+2.  declared aliases
+    
+3.  alternative schemes
+    
+4.  words of the title
+    
+5.  words of the scheme or name
+    
+6.  names containing the term
+    
+
+A component that shares one implementation under several schemes (such as `imap`, `pop3` and `smtp`) is returned once.
 
 ```java
 CamelCatalog catalog = new DefaultCamelCatalog();
@@ -305,27 +330,30 @@ These recipes describe problem-level compositions, rather than replacing the ind
 
 The top-level JSON document contains `schemaVersion`, `description`, and a `recipes` array. Each recipe describes:
 
--   `id`, `name`, and `problem`: stable identity and the integration problem being addressed
+ 
+| Field | What it has |
+| --- | --- |
+| `id`, `name`, `problem` | The stable identity, and the integration problem being addressed |
+| `components`, `eips` | The Camel components and canonical EIP models involved. Top-level YAML declarations such as `onException` remain in `exampleRoute` and are not listed as EIPs. |
+| `recommendedOptions` | Structured objects, see below |
+| `componentRequirements` | Dependencies and runtime capabilities required by the recipe |
+| `primaryEip` | The main EIP used when surfacing this recipe from a named EIP sample, when applicable |
+| `exampleRoute` | The primary route snippet, including its DSL and source |
+| `transportVariants` (optional) | Named transport-specific alternatives, each with its own component and YAML route snippet |
+| `pitfalls` | Limitations and operational considerations |
+| `examples` | Links to examples of the Camel CLI, with repository, path, URL, coverage, and explanatory note |
+| `exampleAvailability` | An explanation used when no suitable example of the Camel CLI is available |
+| `referenceDocs` (optional) | Version-neutral component or EIP names that can be resolved with `camel_catalog_doc` against the selected catalog version |
+
+Each of the `recommendedOptions` has:
+
+-   `target`: a Camel component or model
     
--   `components` and `eips`: the Camel components and canonical EIP models involved; top-level YAML declarations such as `onException` remain in `exampleRoute` and are not listed as EIPs
+-   `name`: an option checked against that catalog model
     
--   `recommendedOptions`: structured objects with `target`, `name`, and `reason`, plus an optional literal `value`; omit `value` when the recommendation has no single literal setting and explain the guidance in `reason`. `target` identifies a Camel component or model, and `name` identifies an option checked against that catalog model
+-   `reason`: why the option is recommended
     
--   `componentRequirements`: dependencies and runtime capabilities required by the recipe
-    
--   `primaryEip`: the main EIP used when surfacing this recipe from a named EIP sample, when applicable
-    
--   `exampleRoute`: the primary route snippet, including its DSL and source
-    
--   `transportVariants` (optional): named transport-specific alternatives, each with its own component and YAML route snippet
-    
--   `pitfalls`: limitations and operational considerations
-    
--   `examples`: links to examples of the Camel CLI, with repository, path, URL, coverage, and explanatory note
-    
--   `exampleAvailability`: an explanation used when no suitable example of the Camel CLI is available
-    
--   `referenceDocs` (optional): version-neutral component or EIP names that can be resolved with `camel_catalog_doc` against the selected catalog version
+-   `value` (optional): a literal value. It is left out when the recommendation has no single literal setting, and the `reason` then explains the guidance.
     
 
 AI tooling should use the recipe as a starting point, not as proof that a complete application can be deployed without further configuration. In particular:
@@ -354,7 +382,18 @@ The recipe snippets are concise examples for AI-assisted development. They are n
 
 ## Simulation test worlds in the Catalog
 
-A component whose consumer has a fake world for the deterministic simulation tests of the `camel-test-dst` module has a `dstWorlds` section in the catalog, with an entry per world class: the fake of the external system, what the world covers, the faults it injects, the invariants it checks, its JIRA issues and the DST tests that run it. The worlds are test classes, so this is how tools (and AI agents asked to test a consumer) find out which components have a world, and which have none yet. The entries come from the `@DstWorld` annotation on each world class; `javaType` is a test class, which is in no JAR:
+The `camel-test-dst` module has deterministic simulation tests (DST), which run the consumer of a component against a fake of the external system. Such a fake world is a test class. A component that has one has a `dstWorlds` section in the catalog, with an entry per world class:
+
+-   the fake of the external system, and what the world covers
+    
+-   the faults it injects, and the invariants it checks
+    
+-   its JIRA issues, and the DST tests that run it
+    
+
+So tools, and AI agents asked to test a consumer, find out which components have a world, and which have none yet.
+
+The entries come from the `@DstWorld` annotation on each world class. The `javaType` is a test class, which is in no JAR:
 
 ```json
 "dstWorlds": {

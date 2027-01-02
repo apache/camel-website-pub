@@ -2,10 +2,7 @@
 
 > For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
 
-The ChatScript component allows you to interact with [ChatScript Server](https://github.com/ChatScript/ChatScript) and have conversations. This component is stateless and relies on ChatScript to maintain chat history.
-
-> **Note**
-> Refer to the file [`ChatScriptMessage.java`](https://github.com/apache/camel/blob/main/components/camel-ai/camel-chatscript/src/main/java/org/apache/camel/component/chatscript/ChatScriptMessage.java) for details and samples.
+Talk to a bot on a [ChatScript](https://github.com/ChatScript/ChatScript) server. ChatScript uses rules that you write, and no language model.
 
 -   **Category**: AI, Chat
 -   **Use it as**: Producer only (`to`)
@@ -48,9 +45,89 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-Jump to: [Endpoint Options](#_generated_endpoint) (8) | [Component Options](#_generated_component) (2) | [Message Body](#_generated_body)
+## Example
 
-## Usage
+Start a server with the bot `Harry`:
+
+```bash
+camel infra run chat-script
+```
+
+Then each HTTP request is a message to it:
+
+**Java**
+
+```java
+from("platform-http:/chat")
+    .convertBodyTo(String.class)
+    .setBody().groovy("""
+        groovy.json.JsonOutput.toJson(
+            [username: headers.user, message: body])""")
+    .to("chatscript:localhost:1024/Harry")
+    .setBody(simple("${body.reply}"));
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="platform-http:/chat"/>
+  <convertBodyTo type="String"/>
+  <setBody>
+    <groovy>
+      groovy.json.JsonOutput.toJson(
+          [username: headers.user, message: body])
+    </groovy>
+  </setBody>
+  <to uri="chatscript:localhost:1024/Harry"/>
+  <setBody>
+    <simple>${body.reply}</simple>
+  </setBody>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: platform-http:/chat
+      steps:
+        - convertBodyTo:
+            type: String
+        - setBody:
+            expression:
+              groovy:
+                expression: |-
+                  groovy.json.JsonOutput.toJson(
+                      [username: headers.user, message: body])
+        - to:
+            uri: chatscript:localhost:1024/Harry
+        - setBody:
+            expression:
+              simple:
+                expression: "${body.reply}"
+```
+
+```bash
+curl -H 'user: anna' -H 'Content-Type: text/plain' \
+  -d 'Hello, how are you?' http://localhost:8080/chat
+```
+
+-   The body is JSON with the name of the user and the message. Groovy makes it, so that a `"` in the message is no problem. In Java, you can also send a `ChatScriptMessage`
+    
+-   The answer is in the field `reply`
+    
+-   The server keeps the conversation of each user, and Camel does not
+    
+-   To leave out the name in the JSON, set the option `chatUserName`
+    
+
+## The exact rules
+
+The rest of the page is for looking up.
+
+## Messages and Conversations
 
 This component expects a `ChatScriptMessage`, or its JSON as a String with the following fields:
 
@@ -68,22 +145,9 @@ The first message of each user starts the conversation of that user with an empt
 
 Every message opens a new connection to the server. The `connectTimeout` and `readTimeout` options (30 seconds each by default, in milliseconds or as a duration such as `5s`) limit how long the component waits for the connection and for the reply; a timeout fails the message.
 
-The following route sends the message body to the bot `Harry` as the user in the `user` header:
+For the class, see [`ChatScriptMessage.java`](https://github.com/apache/camel/blob/main/components/camel-ai/camel-chatscript/src/main/java/org/apache/camel/component/chatscript/ChatScriptMessage.java).
 
-```yaml
-- route:
-    from:
-      uri: direct:chat
-      steps:
-        - setBody:
-            expression:
-              simple:
-                expression: '{"username": "${header.user}", "message": "${body}"}'
-        - to:
-            uri: chatscript:localhost:1024/Harry
-        - log:
-            message: "${body.reply}"
-```
+Jump to: [Endpoint Options](#_generated_endpoint) (8) | [Component Options](#_generated_component) (2) | [Message Body](#_generated_body)
 
 ## Configuring Options
 

@@ -61,13 +61,9 @@ The _Screen…​_ entry opens a menu of its own (`..` goes back):
 
 The run menu (`F10`: run, stop, restart, kill, stop all) is described on the [Camel TUI](camel-jbang-tui.md#_run_menu_f10) page.
 
-![The F2 actions menu over the Overview](_images/jbang/camel-tui-actions-menu.png)
-
 ### Sending Test Messages
 
 Select _Send Message_ from the `F2` menu to send a message to a route of the selected integration:
-
-![Send Message view with body editor and response area](_images/jbang/camel-tui-send.png)
 
 -   **Choose the route** — `Left`/`Right` on the route row picks the target route
     
@@ -156,23 +152,15 @@ The shell (`F6`) and AI (`F8`) panels can be drawn in a theme of their own, so t
 
 A light panel on a dark theme stands out the most, for example Dark with a Light panel. Two dark themes are calmer: the panel then differs by its accent color and background, as with Dark and Tokyo Night. The choice is saved as `camel.tui.panelTheme`; `--panel-theme=same` draws the panels in the main theme for one session.
 
-![The Overview tab in the Dark theme with the AI panel below it in the Light theme](_images/jbang/camel-tui-panel-theme.png)
-
-Figure 1. Dark with a Light panel theme: the AI panel stands apart from the _Overview_ tab
-
 ### Theme examples
-
-![A YAML route in the Source tab with the Nord theme’s code colors](_images/jbang/camel-tui-theme-nord-source.png)
-
-Figure 2. Nord: a YAML route in the _Source_ tab with the scheme’s own code colors
 
 ![A YAML route in the Source tab with the CRT theme](_images/jbang/camel-tui-theme-crt-source.png)
 
-Figure 3. CRT: a green phosphor terminal of the 1980s, code told apart by brightness and bold
+Figure 1. CRT: a green phosphor terminal of the 1980s, code told apart by brightness and bold
 
 ![The Overview in the Catppuccin Latte theme](_images/jbang/camel-tui-theme-latte.png)
 
-Figure 4. Catppuccin Latte: a light theme on the _Overview_ tab
+Figure 2. Catppuccin Latte: a light theme on the _Overview_ tab
 
 ## Settings
 

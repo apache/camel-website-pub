@@ -2,9 +2,9 @@
 
 > For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
 
-The Kubernetes Services component is one of [Kubernetes Components](kubernetes-summary.md) which provides a producer to execute Kubernetes Service operations and a consumer to consume events related to Service objects.
+Find out where the services of the cluster are, and create them.
 
-See [Connecting to the cluster](kubernetes-summary.md#_connecting_to_the_cluster) for the login, and for the role that a pod needs.
+It is one of the [Kubernetes components](kubernetes-summary.md). See [Connecting to the cluster](kubernetes-summary.md#_connecting_to_the_cluster) for the login, and for the role that a pod needs.
 
 -   **Category**: Container, Cloud
 -   **Use it as**: Consumer (`from`) and producer (`to`)
@@ -48,47 +48,32 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-Jump to: [Endpoint Options](#_generated_endpoint) (29) | [Component Options](#_generated_component) (4) | [Message Headers](#_generated_headers) (7) | [Message Body](#_generated_body)
+## Example
 
-## Usage
-
-### Supported producer operation
-
--   `listServices`
-    
--   `listServicesByLabels`
-    
--   `getService`
-    
--   `createService`
-    
--   `updateService`
-    
--   `deleteService`
-    
-
-## Examples
-
-### Kubernetes Services Producer Examples
-
--   `listServices`: this operation lists the services on a kubernetes cluster
-    
+List the services with their address and port:
 
 **Java**
 
 ```java
-from("direct:list")
-    .to("kubernetes-services:local?operation=listServices")
-    .to("mock:result");
+from("direct:start")
+    .to("kubernetes-services:local?operation=listServices&namespace=shop")
+    .split(simple("${body}"))
+        .log("${body.metadata.name}:"
+            + " ${body.spec.clusterIP}:${body.spec.ports[0].port}")
+    .end();
 ```
 
 **XML**
 
 ```xml
 <route>
-  <from uri="direct:list"/>
-  <to uri="kubernetes-services:local?operation=listServices"/>
-  <to uri="mock:result"/>
+  <from uri="direct:start"/>
+  <to uri="kubernetes-services:local?operation=listServices&amp;
+           namespace=shop"/>
+  <split>
+    <simple>${body}</simple>
+    <log message="${body.metadata.name}: ${body.spec.clusterIP}:${body.spec.ports[0].port}"/>
+  </split>
 </route>
 ```
 
@@ -97,50 +82,70 @@ from("direct:list")
 ```yaml
 - route:
     from:
-      uri: direct:list
+      uri: direct:start
       steps:
         - to:
             uri: kubernetes-services:local
             parameters:
               operation: listServices
-        - to:
-            uri: mock:result
+              namespace: shop
+        - split:
+            expression:
+              simple:
+                expression: "${body}"
+            steps:
+              - log:
+                  message: "${body.metadata.name}: ${body.spec.clusterIP}:${body.spec.ports[0].port}"
 ```
 
-This operation returns a List of services from your cluster
+To **call** a service from a pod, you need no look-up. The name of the service is its address, such as `[http://web:8080](http://web:8080)`, or `[http://web.shop:8080](http://web.shop:8080)` from another namespace. See [HTTP](http-component.md).
 
--   `listServicesByLabels`: this operation lists the deployments by labels on a kubernetes cluster
-    
+## Create One from a File
 
-_Java-only: sets a Map header for label selection_
-
-```java
-from("direct:listByLabels")
-    .process(exchange -> {
-        exchange.getIn().setHeader("CamelKubernetesServiceLabels",
-            Map.of("key1", "value1", "key2", "value2"));
-    })
-    .to("kubernetes-services:local?operation=listServicesByLabels")
-    .to("mock:result");
+```yaml
+# service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+spec:
+  selector:
+    app: web
+  ports:
+    - port: 8080
 ```
-
-This operation returns a list of services from your cluster using a label selector (with key1 and key2, with value value1 and value2)
-
-### Kubernetes Services Consumer Example
 
 **Java**
 
 ```java
-from("kubernetes-services:local")
-    .to("log:result");
+from("direct:start")
+    .setHeader("CamelKubernetesServiceName", constant("web"))
+    .setHeader("CamelKubernetesServiceSpec").groovy("""
+        import io.fabric8.kubernetes.api.model.Service
+        import io.fabric8.kubernetes.client.utils.Serialization
+        Serialization.unmarshal(new File('service.yaml').text, Service).spec""")
+    .to("kubernetes-services:local?operation=createService&namespace=shop")
+    .log("Created ${body.metadata.name}: ${body.spec.clusterIP}");
 ```
 
 **XML**
 
 ```xml
 <route>
-  <from uri="kubernetes-services:local"/>
-  <to uri="log:result"/>
+  <from uri="direct:start"/>
+  <setHeader name="CamelKubernetesServiceName">
+    <constant>web</constant>
+  </setHeader>
+  <setHeader name="CamelKubernetesServiceSpec">
+    <groovy>
+      import io.fabric8.kubernetes.api.model.Service
+      import io.fabric8.kubernetes.client.utils.Serialization
+      Serialization.unmarshal(new File('service.yaml').text, Service).spec
+    </groovy>
+  </setHeader>
+  <to uri="kubernetes-services:local?operation=createService&amp;
+           namespace=shop"/>
+  <log message="Created ${body.metadata.name}: ${body.spec.clusterIP}"/>
 </route>
 ```
 
@@ -149,24 +154,90 @@ from("kubernetes-services:local")
 ```yaml
 - route:
     from:
-      uri: kubernetes-services:local
+      uri: direct:start
       steps:
+        - setHeader:
+            name: CamelKubernetesServiceName
+            expression:
+              constant:
+                expression: web
+        - setHeader:
+            name: CamelKubernetesServiceSpec
+            expression:
+              groovy:
+                expression: |-
+                  import io.fabric8.kubernetes.api.model.Service
+                  import io.fabric8.kubernetes.client.utils.Serialization
+                  Serialization.unmarshal(new File('service.yaml').text, Service).spec
         - to:
-            uri: log:result
+            uri: kubernetes-services:local
+            parameters:
+              operation: createService
+              namespace: shop
+        - log:
+            message: "Created ${body.metadata.name}: ${body.spec.clusterIP}"
 ```
 
-This consumer returns a message per event received for all Services from all namespaces in the cluster.
+Groovy reads the file, so add the dependency `camel-groovy`. In Java, you can also use the builders of the Kubernetes client, such as `new ServiceSpecBuilder()`.
 
-You can narrow the scope of the consumer using the following query parameter combinations:
+## The exact rules
 
--   `labelKey` + `labelValue` - Watch Services with the specified label in any namespace.
+The rest of the page is for looking up.
+
+## All Operations
+
+The option `operation` says what the producer (`to`) does:
+
+   
+| Operation | Must be there | Can be there | Message body after it |
+| --- | --- | --- | --- |
+| `listServices` | – | namespace | A `List` of `Service` |
+| `listServicesByLabels` | `CamelKubernetesServiceLabels` | namespace | A `List` of `Service` |
+| `getService` | `CamelKubernetesServiceName` namespace | – | The `Service`, or `null` when there is none |
+| `createService` | `CamelKubernetesServiceName` `CamelKubernetesServiceSpec` namespace | `CamelKubernetesServiceLabels` | The new `Service` |
+| `updateService` | `CamelKubernetesServiceName` `CamelKubernetesServiceSpec` namespace | `CamelKubernetesServiceLabels` | The changed `Service` |
+| `deleteService` | `CamelKubernetesServiceName` namespace | – | `true`, or `false` when there is none |
+
+-   **namespace** is the option `namespace`, or the header `CamelKubernetesNamespaceName`. The header wins when both are there. Without one, the `list` operations give you the objects of all namespaces
     
--   `namespace` - Watch all Services in the specified namespace.
+-   `update` replaces what is there. Labels and annotations that you do not send are removed, and it fails when there is no object with this name
     
--   `namespace` + `resourceName` - Watch the Service with the specified name in the given namespace.
+-   In the [role](kubernetes-summary.md#_permissions) of the pod, `apiGroups` is `[""]` and `resources` is `["services"]`
     
--   `namespace` + `labelKey` + `labelValue` - Watch Services with the specified label in the given namespace.
+-   The header `CamelKubernetesOperation` chooses the operation when the option `operation` is not set
     
+
+## Watch for Changes
+
+The consumer (`from`) asks the cluster to tell it about each change. Each change is one message:
+
+ 
+| Where | What |
+| --- | --- |
+| Message body | The `Service` after the change |
+| Header `CamelKubernetesEventAction` | `ADDED`, `MODIFIED` or `DELETED` |
+| Header `CamelKubernetesEventTimestamp` | When the message came, in milliseconds |
+
+-   At the start, you also get one `ADDED` message for each object that is already there
+    
+-   One change in the cluster can give several `MODIFIED` messages, as the cluster writes the status step by step
+    
+-   When the connection breaks, Camel watches again by itself. Then `ADDED` can come again for the same object
+    
+-   When several copies of your application run, each of them gets all messages. To let only one of them work, see [Master](master-component.md)
+    
+
+These options say what you watch:
+
+ 
+| Options | What you get |
+| --- | --- |
+| none | All services in all namespaces |
+| `namespace` | All in this namespace |
+| `namespace` and `resourceName` | Only the one with this name |
+| `labelKey` and `labelValue` | Those with this label, in all namespaces, or in the one of `namespace` |
+
+Jump to: [Endpoint Options](#_generated_endpoint) (29) | [Component Options](#_generated_component) (4) | [Message Headers](#_generated_headers) (7) | [Message Body](#_generated_body)
 
 ## Configuring Options
 

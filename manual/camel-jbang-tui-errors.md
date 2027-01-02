@@ -21,17 +21,15 @@ For deeper troubleshooting, press `d` on an error to see its Diagram view: the p
 -   Compare the message body and headers before and after the failing step to understand what triggered the error
     
 
+![A failed order: the path from checkout to payment-provider, and the onException handler that parked it](_images/jbang/camel-tui-observe-error-diagram.png)
+
 With chaos on in the integration (`camel run --chaos`), press `!` on a real error to make a chaos rule of it: the Chaos screen opens with a rule that makes the same error again ten times, at the same step with the same exception and message, or at the same endpoint with the same HTTP status, such as `step=callStock error exception=java.net.ConnectException message="Connection refused" until=10`. Change it if needed, and Enter adds it after you confirm. Fix the bug, then prove the fix against the same failure without waiting for it to happen again.
 
 Press `t` on an error to try its message in the [Transform](camel-jbang-tui-testing.md#_transform) tab: the body that failed is the sample there, with its headers and variables, to work out the mapping that fits it.
 
-Press `Shift+F8` on an error to ask the AI to fix it: the AI panel opens with the source line of the processor the error happened at, and its exception, the same question as `Shift+F8` on a failing line in the [Source editor](camel-jbang-tui-source-editor.md#_fix_with_ai).
-
-![Shift+F8 on an error writes the question for the AI](_images/jbang/camel-tui-errors-fix-with-ai.png)
+Press `Shift+F8` on an error to ask the AI to fix it: the AI panel opens with the source line of the processor the error happened at, and its exception, the same question as `Shift+F8` on a failing line in the [Source editor](camel-jbang-tui-source-editor.md#_fix_with_ai), where a recording shows the whole flow from the Errors tab.
 
 The Log tab has the same key. `Shift+F8` asks the AI about the ERROR on the screen: for a failed exchange, the step that failed comes from its Message History, so the AI is asked to fix that line of the route; for a `log` with `loggingLevel: ERROR`, the logger names the source line. Any other ERROR is explained, and fixed when the cause is in the project. When different ERRORs are on the screen, a list comes up to pick one, newest first; the same error repeated is listed once.
-
-![Shift+F8 in the Log tab with two different ERRORs on the screen](_images/jbang/camel-tui-log-fix-with-ai-pick.png)
 
 The Routes, SQL Trace, Health, Circuit Breaker, Kafka, CVE Audit, Upgrade and [Replay](camel-jbang-tui-testing.md#_replay) tabs have the key too:
 
@@ -49,8 +47,6 @@ The Routes, SQL Trace, Health, Circuit Breaker, Kafka, CVE Audit, Upgrade and [R
     
 -   **Upgrade**: `Shift+F8` asks the AI to plan the upgrade to the target version, with what the integration uses and the notes that can stop it from working. The AI tells which of them apply and what to change, and changes no file unless you agree.
     
-
-![A failed order: the path from checkout to payment-provider, and the onException handler that parked it](_images/jbang/camel-tui-observe-error-diagram.png)
 
 ## Health
 

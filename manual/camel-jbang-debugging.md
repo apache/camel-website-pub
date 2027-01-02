@@ -180,7 +180,8 @@ Camel CLI detects `camel-spring-boot-bom`, builds a fat JAR, and launches it in 
 For example, to see the exchange properties but not the headers in a trace:
 
 ```bash
-camel trace md-shop --action=dump --show-headers=false --show-exchange-variables=false --show-exchange-properties
+camel trace md-shop --action=dump \
+    --show-headers=false --show-exchange-variables=false --show-exchange-properties
 ```
 
 ```text

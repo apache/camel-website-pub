@@ -15,7 +15,10 @@ Use one of the various [Maven archetypes](https://maven.apache.org/guides/introd
 Run this command to create your first Camel project:
 
 ```bash
-mvn archetype:generate -B -DarchetypeGroupId=org.apache.camel.archetypes -DarchetypeArtifactId=camel-archetype-java -DarchetypeVersion=4.24.0 -Dpackage=org.apache.camel.learn -DgroupId=org.apache.camel.learn -DartifactId=first-camel-integration -Dversion=1.0.0-SNAPSHOT
+mvn archetype:generate -B -DarchetypeGroupId=org.apache.camel.archetypes \
+    -DarchetypeArtifactId=camel-archetype-java -DarchetypeVersion=4.24.0 \
+    -Dpackage=org.apache.camel.learn -DgroupId=org.apache.camel.learn \
+    -DartifactId=first-camel-integration -Dversion=1.0.0-SNAPSHOT
 ```
 
 If you have never used archetypes before, the command looks lengthy. These are the relevant arguments:

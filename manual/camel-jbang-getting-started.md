@@ -63,6 +63,7 @@ camel run hello.yaml
 
 ```yaml
 - route:
+    id: "hello"
     from:
       uri: timer:yaml
       parameters:
@@ -81,10 +82,10 @@ Camel starts and logs the message (shortened):
 ```text
 INFO ... Apache Camel 4.25.0 (hello) is starting
 INFO ... Routes startup (total:1)
-INFO ...     Started route1 (timer://yaml)
+INFO ...     Started hello (timer://yaml)
 INFO ... Apache Camel 4.25.0 (hello) started in 70ms (build:0ms init:0ms start:70ms boot:519ms)
-INFO ... hello.yaml:11 : Hello Camel from route1
-INFO ... hello.yaml:11 : Hello Camel from route1
+INFO ... hello.yaml:12 : Hello Camel from hello
+INFO ... hello.yaml:12 : Hello Camel from hello
 ```
 
 Press `Ctrl+C` to stop.
@@ -196,7 +197,7 @@ camel run *
 | `camel catalog transformer` | Data type transformers, which convert a message from one data type to another. |
 | `camel catalog other` | Other modules that are not components, such as `cli-connector` or `chaos`. |
 | `camel catalog dev-console` | Developer consoles, which show the state of a running integration. |
-| `camel catalog recipe` | Curated integration-pattern recipes, with recommended options, pitfalls and a YAML example. |
+| `camel catalog recipe` | Since Camel 4.25: curated integration-pattern recipes, with recommended options, pitfalls and a YAML example. |
 
 Filter by name or description with `--filter`, and get JSON with `--json`:
 

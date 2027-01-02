@@ -13,6 +13,8 @@ This route sends urgent orders to one queue, and all others to another:
 _Java-only: the route to test_
 
 ```java
+import org.apache.camel.builder.RouteBuilder;
+
 public class OrderRoute extends RouteBuilder {
 
     @Override
@@ -32,6 +34,12 @@ The test replaces JMS with mocks, so it needs no broker:
 _Java-only: a complete test_
 
 ```java
+import org.apache.camel.RoutesBuilder;
+import org.apache.camel.component.mock.MockEndpoint;
+import org.apache.camel.test.junit6.CamelContextConfiguration;
+import org.apache.camel.test.junit6.CamelTestSupport;
+import org.junit.jupiter.api.Test;
+
 public class OrderRouteTest extends CamelTestSupport {
 
     @Override

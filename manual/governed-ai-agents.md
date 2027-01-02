@@ -16,6 +16,8 @@ So the decision about what an agent may do sits below the model, on the tool cal
 
 All of it runs in-process, in the Camel application, with no extra gateway. The components are Preview, so details may still change.
 
+![A tool call passes three checks before the work is done. Who is calling: SPIFFE checks the identity, and a token that is not valid is refused. May they do this: allowedRoles or a policy, and a call that is denied never runs the tool and the model gets a short refusal. Does this action make sense: a guard decision, and your route decides what happens next, such as a human review queue. Below all of it, AI Observability answers what happened: one trace with the request, the agent, each tool call and each model call.](_images/governed-ai-agents-checks.svg)
+
 How the routes are offered to the agents in the first place, over MCP or A2A, is on [Exposing Routes to AI Agents](exposing-routes-to-ai-agents.md). This page is about the checks on each call.
 
 ## Tools are routes

@@ -31,8 +31,6 @@ See [Camel TUI](camel-jbang-tui.md) for getting started and the other pages.
 
 The Diagram tab draws the route topology with box-drawing characters. It shows how routes connect to each other through shared endpoints (direct, seda, kafka, etc.).
 
-![Diagram topology view](_images/jbang/camel-tui-diagram.png)
-
 ### Topology View
 
 The topology shows all routes as boxes, connected by arrows. The routes that a route calls are drawn from left to right in the order it calls them:
@@ -48,7 +46,9 @@ The topology shows all routes as boxes, connected by arrows. The routes that a r
 
 Navigate between route boxes with arrow keys. When a route is selected, an _Info panel_ appears on the left showing state, uptime, throughput, exchange counts, and processing times.
 
-![The topology of two routes: checkout calls payment-provider](_images/jbang/camel-tui-diagram-topology.png)
+![The topology of five routes with their message counts, and the live flow: dots from orders to vip and ship, and on to audit; none from the manual route, which sends no messages](_images/jbang/camel-tui-diagram-topology-flow.gif)
+
+The dots that move along the arrows are the [live flow](#_live_flow).
 
 ### Drill-Down into Routes
 
@@ -60,7 +60,7 @@ The route shows its own steps. Its onException clauses (a global one is copied i
 
 Press `t` to jump straight back to the topology from any depth.
 
-![The checkout route drilled into, with the level bar on top](_images/jbang/camel-tui-diagram-route.png)
+[Zoom and Folding](#_zoom_and_folding) and [Live Flow](#_live_flow) have a picture of a route.
 
 ### Zoom and Folding
 
@@ -203,10 +203,6 @@ The rates come from the counts the diagram loads about once a second, so the flo
 
 ![The orders route with the live flow: dots go along the arrows and split at the choice, most of them to the warehouse branch; then the sync route, whose delay step is stuck with 219 exchanges and none done](_images/jbang/camel-tui-diagram-live-flow.gif)
 
-![The topology with the live flow: dots from orders to vip and ship, and on to audit; none from the manual route, which sends no messages](_images/jbang/camel-tui-diagram-topology-flow.gif)
-
-![The architecture with the live flow and its external systems: dots in from the file inbox through intake to fulfilment and on to reporting, out to the file archive, and red dots from fulfilment into the error handling](_images/jbang/camel-tui-diagram-architecture-flow.gif)
-
 ### Body Types
 
 When the integration runs with the message history on, such as with `camel run --dev`, Camel keeps the body types each step has been reached with, across the messages (see [Body types](camel-jbang-diagnostics.md#_body_types) for the same in the Camel CLI). In a route, press `y` to show them beside the arrow into each step, so the arrows show how the body changes along the route:
@@ -225,8 +221,6 @@ When the integration runs with the message history on, such as with `camel run -
 
 A step reached with more than one type is a part of the route that is dynamic. When the types are of more than one kind (`null`, `payload`, `data` or `collection`), the step needs attention, as its body depends on the path a message takes: its box has a ⚠ in its top border, whether the types are shown or not. Here some messages reach the file endpoint with parsed data that was never marshalled.
 
-![The orders route with its body types on the arrows: only one branch of the choice marshals, so the step after it is reached with a stream and a map, and its Info panel says the body there depends on the path a message takes](_images/jbang/camel-tui-diagram-body-types.png)
-
 The arrows of a branch are side by side, so the types beside them are cut to the room there is: the first ones and how many more (`ByteArrayInputStreamCache +2`). The Info panel of the selected step lists them all with their kind.
 
 A payload (text, bytes, a stream or a file) with a `Content-Type` header has its format after its type, by the names of the catalog: `byte[] · json` (`json`, `xml`, `csv`, `yaml`, `text`, `binary`, or the media type as it is), so a `LinkedHashMap` that reaches a step that takes `json` is easy to spot. A step reached with more than one format, such as `⚠ String · xml | csv`, is marked as a step of more than one kind is.
@@ -235,15 +229,9 @@ A step that calls a Kamelet (`to: kamelet:postgresql-sink`) also shows the data 
 
 In the topology, the Info panel of a route says how many of its steps were reached with more than one type (`⚠ 1 mixed · 2 varied`), and the Routes tab has the same in its BODY TYPES column, with the types of each step in the table of the processors of the selected route. The source view of the Source tab has them at the end of the line of each step (see [Body Types](camel-jbang-tui-source-editor.md#_body_types)).
 
-![The Routes tab: the orders route has four steps reached with bodies of more than one kind, and its processors list the types of each step](_images/jbang/camel-tui-routes-body-types.png)
-
 ### Checksum and Revision
 
-The Info panel of a route in the topology has its checksum: a short hash of the route as written, the same in every run (see [Route Checksum and Revision](routes.md#_route_checksum_and_revision)). `camel cmd route-structure` gives the checksum of the routes of a source file without running them, so you can tell whether a file has the route that runs. A route added again changed in this run, such as by a reload of its file, has its revision under it (`Revision: 3 · 2 changes`), and the Routes tab has it after the id of the route, dimmed: `orders (rev 3)`.
-
-![The Info panel of the orders route in the topology: its checksum, and revision 3 after two reloads changed it](_images/jbang/camel-tui-diagram-route-revision.png)
-
-![The Routes tab: the orders route is at revision 3, and the audit route from the same file did not change](_images/jbang/camel-tui-routes-revision.png)
+The Info panel of a route in the topology has its checksum: a short hash of the route as written, the same in every run (see [Route Checksum and Revision](routes.md#_route_checksum_and_revision)). `camel cmd route-structure` gives the checksum of the routes of a source file without running them, so you can tell whether a file has the route that runs. A route added again changed in this run, such as by a reload of its file, has its revision under it (`Revision: 3 · 2 changes`), and the Routes tab has it after the id of the route, dimmed: `orders (rev 3)`. The routes of the same file that did not change have no revision.
 
 An integration of a Camel version before 4.24, or without camel-xml-io, has neither: `camel run` always has camel-xml-io, while a Spring Boot or Quarkus application may not.
 

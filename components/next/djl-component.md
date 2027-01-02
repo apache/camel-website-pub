@@ -2,7 +2,7 @@
 
 > For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
 
-The **Deep Java Library** component is used to infer deep learning models from message exchanges data. This component uses the [Deep Java Library](https://djl.ai/) as the underlying library.
+Use a trained model for pictures, text, sound or series of numbers in your route. The [Deep Java Library](https://djl.ai/) (DJL) loads the model into your application, so you need no server, no account and no Python.
 
 -   **Category**: AI
 -   **Use it as**: Producer only (`to`)
@@ -44,17 +44,260 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## URI format
+## Example
 
+Each message of a customer goes into the folder `Positive` or `Negative`:
+
+**Java**
+
+```java
+from("file:inbox")
+    .toV("djl:nlp/sentiment_analysis"
+        + "?artifactId=ai.djl.pytorch:distilbert",
+        null, "mood")
+    .toD("file:sorted/${variable.mood.best.className}");
 ```
-djl:application
+
+**XML**
+
+```xml
+<route>
+  <from uri="file:inbox"/>
+  <to uri="djl:nlp/sentiment_analysis?artifactId=ai.djl.pytorch:distilbert"
+      variableReceive="mood"/>
+  <toD uri="file:sorted/${variable.mood.best.className}"/>
+</route>
 ```
 
-Jump to: [Endpoint Options](#_generated_endpoint) (6) | [Component Options](#_generated_component) (2) | [Message Headers](#_generated_headers) (2) | [Message Body](#_generated_body)
+**YAML**
 
-Where `application` represents the [application](https://javadoc.io/doc/ai.djl/api/latest/ai/djl/Application.html) in the context of DJL, the common functional signature for a group of deep learning models.
+```yaml
+- route:
+    from:
+      uri: file:inbox
+      steps:
+        - to:
+            uri: djl:nlp/sentiment_analysis
+            parameters:
+              artifactId: ai.djl.pytorch:distilbert
+            variableReceive: mood
+        - toD:
+            uri: file:sorted/${variable.mood.best.className}
+```
 
-### Supported applications
+The model needs two more dependencies, the engine that runs it, and the list of models:
+
+```xml
+<dependency>
+    <groupId>ai.djl.pytorch</groupId>
+    <artifactId>pytorch-engine</artifactId>
+    <version>x.x.x</version>
+</dependency>
+<dependency>
+    <groupId>ai.djl.pytorch</groupId>
+    <artifactId>pytorch-model-zoo</artifactId>
+    <version>x.x.x</version>
+</dependency>
+```
+
+```bash
+camel run route.camel.yaml \
+  --dep=ai.djl.pytorch:pytorch-engine:0.41.0 \
+  --dep=ai.djl.pytorch:pytorch-model-zoo:0.41.0
+```
+
+-   `djl:` is followed by the kind of task, and `artifactId` names the model. See [What It Can Do](#_supported_applications) and [Models](others/djl-models.md)
+    
+-   The answer goes into the variable `mood`, so the body is still the text. Without `variableReceive`, the answer is the body
+    
+-   `${variable.mood.best.probability}` tells how sure the model is, from 0 to 1
+    
+-   At the first start, DJL downloads the engine and the model. For this one, it takes about 700 MB
+    
+
+## Engines and Models
+
+An engine runs the model. The start of `artifactId` says which one you need:
+
+  
+| Start of artifactId | Dependencies | Good to know |
+| --- | --- | --- |
+| `ai.djl.pytorch` | `ai.djl.pytorch:pytorch-engine` `ai.djl.pytorch:pytorch-model-zoo` | Take this one when you have no reason for another one. See [PyTorch engine](https://docs.djl.ai/master/engines/pytorch/pytorch-engine/index.html) |
+| `ai.djl.huggingface​.pytorch` | `ai.djl.pytorch:pytorch-engine` `ai.djl.huggingface:tokenizers` | Many models from Hugging Face, made ready for DJL |
+| `ai.djl.tensorflow` | `ai.djl.tensorflow:tensorflow-engine` `ai.djl.tensorflow:tensorflow-model-zoo` | See [TensorFlow engine](https://docs.djl.ai/master/engines/tensorflow/tensorflow-engine/index.html) |
+| `ai.djl.mxnet` | `ai.djl.mxnet:mxnet-engine` `ai.djl.mxnet:mxnet-model-zoo` | Apache MXNet has ended, so do not begin something new with it |
+| `ai.djl.zoo` | `ai.djl:model-zoo` and an engine | A few small models |
+
+-   Use the same version as the DJL that comes with `camel-djl`. `mvn dependency:tree` shows it
+    
+-   Without the second dependency of a row, the route does not start: `No model matching the criteria is found`
+    
+-   DJL uses a graphics card (GPU) by itself when there is one
+    
+
+DJL keeps its files in the folder `.djl.ai` in your home folder. The environment variable `DJL_CACHE_DIR` sets another one. For a server without internet, start the application once on another machine, copy the folder, and start Java with `-Dai.djl.offline=true`.
+
+## Find Things in a Picture
+
+What is in each photo?
+
+**Java**
+
+```java
+from("file:photos")
+    .to("djl:cv/object_detection?artifactId=ai.djl.pytorch:yolov8n")
+    .log("${header.CamelFileName}: ${body.numberOfObjects} things")
+    .split(simple("${body.items}"))
+        .log("${body.className} ${body.probability}")
+    .end();
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="file:photos"/>
+  <to uri="djl:cv/object_detection?artifactId=ai.djl.pytorch:yolov8n"/>
+  <log message="${header.CamelFileName}: ${body.numberOfObjects} things"/>
+  <split>
+    <simple>${body.items}</simple>
+    <log message="${body.className} ${body.probability}"/>
+  </split>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: file:photos
+      steps:
+        - to:
+            uri: djl:cv/object_detection
+            parameters:
+              artifactId: ai.djl.pytorch:yolov8n
+        - log:
+            message: "${header.CamelFileName}: ${body.numberOfObjects} things"
+        - split:
+            expression:
+              simple:
+                expression: "${body.items}"
+            steps:
+              - log:
+                  message: "${body.className} ${body.probability}"
+```
+
+For a photo of a street, this writes:
+
+```text
+dog_bike_car.jpg: 3 things
+bicycle 0.8040656447410583
+truck 0.6125455498695374
+dog 0.8326967358589172
+```
+
+-   The model can be wrong, so look at the probability, and try it with your own pictures first
+    
+-   The header `CamelDjlInput` has the picture as a DJL `Image`
+    
+-   To know only what the whole picture shows, use `cv/image_classification`
+    
+
+## Ask a Question about a Text
+
+This model from Hugging Face finds the answer in a text. It needs the dependencies in the second row above. The message body is an array with the question and the text:
+
+**Java**
+
+```java
+from("file:manuals")
+    .convertBodyTo(String.class)
+    .setBody().groovy("['How long is the warranty?', body] as String[]")
+    .to("djl:nlp/question_answer"
+        + "?artifactId=ai.djl.huggingface.pytorch:distilbert-base-cased-distilled-squad")
+    .log("${header.CamelFileName}: ${body}");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="file:manuals"/>
+  <convertBodyTo type="String"/>
+  <setBody>
+    <groovy>['How long is the warranty?', body] as String[]</groovy>
+  </setBody>
+  <to uri="djl:nlp/question_answer?artifactId=ai.djl.huggingface.pytorch:distilbert-base-cased-distilled-squad"/>
+  <log message="${header.CamelFileName}: ${body}"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: file:manuals
+      steps:
+        - convertBodyTo:
+            type: String
+        - setBody:
+            expression:
+              groovy:
+                expression: "['How long is the warranty?', body] as String[]"
+        - to:
+            uri: djl:nlp/question_answer
+            parameters:
+              artifactId: ai.djl.huggingface.pytorch:distilbert-base-cased-distilled-squad
+        - log:
+            message: "${header.CamelFileName}: ${body}"
+```
+
+For `The warranty of this machine is three years.`, the answer is `three years`. The model only reads the text, and it does not write new sentences.
+
+> **Caution**
+> This model reads about 350 words. Of a longer text, it only reads the beginning. You get no error, but a wrong answer, so split a long text first.
+
+For Hugging Face models that are not ready for DJL, see the [Hugging Face](huggingface-component.md) component, which needs Python.
+
+## Your Own Model
+
+When you have trained a model yourself, bind it and its translator in the registry of Camel. The translator turns the message body into the numbers that the model needs, and the result back into an object:
+
+_Java-only: creating a custom DJL model with translator and binding to the registry_
+
+```java
+// the network, and the numbers that it learned
+Model model = Model.newInstance("digits");
+model.setBlock(new Mlp(28 * 28, 10, new int[] { 128, 64 }));
+model.load(Path.of("models/digits"), "mlp");
+
+// a picture goes in, and the digits 0 to 9 with their probability come out
+Translator<Image, Classifications> translator =
+    ImageClassificationTranslator.builder()
+        .addTransform(new ToTensor())
+        .optSynset(List.of("0", "1", "2", "3", "4", "5", "6", "7", "8", "9"))
+        .optApplySoftmax(true)
+        .build();
+
+// Camel finds both by their names
+context.getRegistry().bind("MyModel", model);
+context.getRegistry().bind("MyTranslator", translator);
+
+from("file:digits")
+    .to("djl:cv/image_classification?model=MyModel&translator=MyTranslator");
+```
+
+The `model` and `translator` beans are looked up in the registry once, at the first message, and are kept until the route is stopped. A missing bean fails the message with a `NoSuchBeanException` that names the bean.
+
+Add an engine, and for the class `Mlp` also `ai.djl:model-zoo`.
+
+## The exact rules
+
+The rest of the page is for looking up.
+
+## What It Can Do
 
 Currently, the component supports the following applications.
 
@@ -85,276 +328,19 @@ Currently, the component supports the following applications.
 | `tabular/linear_regression` (custom model only) | Any body: the input type of the translator | The output type of the translator |
 | `tabular/softmax_regression` (custom model only) | Any body: the input type of the translator | The output type of the translator |
 
-## Usage
+## URI format
 
-### Model Zoo
-
-The following tables contain supported models in the model zoos per application.
-
-> **Note**
-> Those applications without a table mean that there are no pre-trained models found for them from the basic, PyTorch, TensorFlow or MXNet DJL model zoos. You may still find more models for an application from other model zoos such as Hugging Face, ONNX, etc.
-
-#### CV - Image Classification
-
-Application: `cv/image_classification`
-
-  
-| Model family | Artifact ID | Options |
-| --- | --- | --- |
-| MLP | `ai.djl.zoo:mlp:0.0.3` | {dataset=mnist} |
-| MLP | `ai.djl.mxnet:mlp:0.0.1` | {dataset=mnist} |
-| ResNet | `ai.djl.zoo:resnet:0.0.2` | {layers=50, flavor=v1, dataset=cifar10} |
-| ResNet | `ai.djl.pytorch:resnet:0.0.1` | {layers=50, dataset=imagenet} {layers=18, dataset=imagenet} {layers=101, dataset=imagenet} |
-| ResNet | `ai.djl.tensorflow:resnet:0.0.1` | {flavor=v1, layers=50, dataset=imagenet} |
-| ResNet | `ai.djl.mxnet:resnet:0.0.1` | {layers=18, flavor=v1, dataset=imagenet} {layers=50, flavor=v2, dataset=imagenet} {layers=101, dataset=imagenet} {layers=152, flavor=v1d, dataset=imagenet} {layers=50, flavor=v1, dataset=cifar10} |
-| ResNet-18 | `ai.djl.pytorch:resnet18_embedding:0.0.1` | {} |
-| SENet | `ai.djl.mxnet:senet:0.0.1` | {layers=154, dataset=imagenet} |
-| SE-ResNeXt | `ai.djl.mxnet:se_resnext:0.0.1` | {layers=101, flavor=32x4d, dataset=imagenet} {layers=101, flavor=64x4d, dataset=imagenet} |
-| ResNeSt | `ai.djl.mxnet:resnest:0.0.1` | {layers=14, dataset=imagenet} {layers=26, dataset=imagenet} {layers=50, dataset=imagenet} {layers=101, dataset=imagenet} {layers=200, dataset=imagenet} {layers=269, dataset=imagenet} |
-| SqueezeNet | `ai.djl.mxnet:squeezenet:0.0.1` | {flavor=1.0, dataset=imagenet} |
-| MobileNet | `ai.djl.tensorflow:mobilenet:0.0.1` | {flavor=v2, dataset=imagenet} |
-| MobileNet | `ai.djl.mxnet:mobilenet:0.0.1` | {flavor=v1, multiplier=0.25, dataset=imagenet} {flavor=v1, multiplier=0.5, dataset=imagenet} {flavor=v1, multiplier=0.75, dataset=imagenet} {flavor=v1, multiplier=1.0, dataset=imagenet} {flavor=v2, multiplier=0.25, dataset=imagenet} {flavor=v2, multiplier=0.5, dataset=imagenet} {flavor=v2, multiplier=0.75, dataset=imagenet} {flavor=v2, multiplier=1.0, dataset=imagenet} {flavor=v3\_small, multiplier=1.0, dataset=imagenet} {flavor=v3\_large, multiplier=1.0, dataset=imagenet} |
-| GoogLeNet | `ai.djl.mxnet:googlenet:0.0.1` | {dataset=imagenet} |
-| Darknet | `ai.djl.mxnet:darknet:0.0.1` | {layers=53, flavor=v3, dataset=imagenet} |
-| Inception v3 | `ai.djl.mxnet:inceptionv3:0.0.1` | {dataset=imagenet} |
-| AlexNet | `ai.djl.mxnet:alexnet:0.0.1` | {dataset=imagenet} |
-| VGGNet | `ai.djl.mxnet:vgg:0.0.1` | {layers=11, dataset=imagenet} {layers=13, dataset=imagenet} {layers=16, dataset=imagenet} {layers=19, dataset=imagenet} {flavor=batch\_norm, layers=11, dataset=imagenet} {flavor=batch\_norm, layers=13, dataset=imagenet} {flavor=batch\_norm, layers=16, dataset=imagenet} {flavor=batch\_norm, layers=19, dataset=imagenet} |
-| DenseNet | `ai.djl.mxnet:densenet:0.0.1` | {layers=121, dataset=imagenet} {layers=161, dataset=imagenet} {layers=169, dataset=imagenet} {layers=201, dataset=imagenet} |
-| Xception | `ai.djl.mxnet:xception:0.0.1` | {flavor=65, dataset=imagenet} |
-
-#### CV - Object Detection
-
-Application: `cv/object_detection`
-
-  
-| Model family | Artifact ID | Options |
-| --- | --- | --- |
-| SSD | `ai.djl.zoo:ssd:0.0.2` | {flavor=tiny, dataset=pikachu} |
-| SSD | `ai.djl.pytorch:ssd:0.0.1` | {size=300, backbone=resnet50, dataset=coco} |
-| SSD | `ai.djl.tensorflow:ssd:0.0.1` | {backbone=mobilenet\_v2, dataset=openimages\_v4} |
-| SSD | `ai.djl.mxnet:ssd:0.0.1` | {size=512, backbone=resnet50, flavor=v1, dataset=voc} {size=512, backbone=vgg16, flavor=atrous, dataset=coco} {size=512, backbone=mobilenet1.0, dataset=voc} {size=300, backbone=vgg16, flavor=atrous, dataset=voc} |
-| YOLO | `ai.djl.mxnet:yolo:0.0.1` | {dataset=voc, version=3, backbone=darknet53, imageSize=320} {dataset=voc, version=3, backbone=darknet53, imageSize=416} {dataset=voc, version=3, backbone=mobilenet1.0, imageSize=320} {dataset=voc, version=3, backbone=mobilenet1.0, imageSize=416} {dataset=coco, version=3, backbone=darknet53, imageSize=320} {dataset=coco, version=3, backbone=darknet53, imageSize=416} {dataset=coco, version=3, backbone=darknet53, imageSize=608} {dataset=coco, version=3, backbone=mobilenet1.0, imageSize=320} {dataset=coco, version=3, backbone=mobilenet1.0, imageSize=416} {dataset=coco, version=3, backbone=mobilenet1.0, imageSize=608} |
-| YOLOv5 | `ai.djl.pytorch:yolo5s:0.0.1` | {} |
-| YOLOv8 | `ai.djl.pytorch:yolov8n:0.0.1` | {} |
-
-#### CV - Semantic Segmentation
-
-Application: `cv/semantic_segmentation`
-
-  
-| Model family | Artifact ID | Options |
-| --- | --- | --- |
-| DeepLabV3 | `ai.djl.pytorch:deeplabv3:0.0.1` | {backbone=resnet50, flavor=v1b, dataset=coco} |
-
-#### CV - Instance Segmentation
-
-Application: `cv/instance_segmentation`
-
-  
-| Model family | Artifact ID | Options |
-| --- | --- | --- |
-| Mask R-CNN | `ai.djl.mxnet:mask_rcnn:0.0.1` | {backbone=resnet18, flavor=v1b, dataset=coco} {backbone=resnet101, flavor=v1d, dataset=coco} |
-
-#### CV - Pose Estimation
-
-Application: `cv/pose_estimation`
-
-  
-| Model family | Artifact ID | Options |
-| --- | --- | --- |
-| Simple Pose | `ai.djl.mxnet:simple_pose:0.0.1` | {backbone=resnet18, flavor=v1b, dataset=imagenet} {backbone=resnet50, flavor=v1b, dataset=imagenet} {backbone=resnet101, flavor=v1d, dataset=imagenet} {backbone=resnet152, flavor=v1b, dataset=imagenet} {backbone=resnet152, flavor=v1d, dataset=imagenet} |
-
-#### CV - Action Recognition
-
-Application: `cv/action_recognition`
-
-  
-| Model family | Artifact ID | Options |
-| --- | --- | --- |
-| Action Recognition | `ai.djl.mxnet:action_recognition:0.0.1` | {backbone=vgg16, dataset=ucf101} {backbone=inceptionv3, dataset=ucf101} |
-
-#### CV - Image Generation
-
-Application: `cv/image_generation`
-
-  
-| Model family | Artifact ID | Options |
-| --- | --- | --- |
-| CycleGAN | `ai.djl.pytorch:cyclegan:0.0.1` | {artist=cezanne} {artist=monet} {artist=ukiyoe} {artist=vangogh} |
-| BigGAN | `ai.djl.pytorch:biggan-deep:0.0.1` | {layers=12, size=128, dataset=imagenet} {layers=24, size=256, dataset=imagenet} {layers=12, size=512, dataset=imagenet} |
-
-#### NLP - Question Answer
-
-Application: `nlp/question_answer`
-
-  
-| Model family | Artifact ID | Options |
-| --- | --- | --- |
-| BertQA | `ai.djl.pytorch:bertqa:0.0.1` | {modelType=distilbert, size=base, cased=false, dataset=SQuAD} {modelType=distilbert, size=base, cased=true, dataset=SQuAD} {backbone=bert, cased=false, dataset=SQuAD} {backbone=bert, cased=true, dataset=SQuAD} {backbone=distilbert, cased=true, dataset=SQuAD} |
-| BertQA | `ai.djl.mxnet:bertqa:0.0.1` | {backbone=bert, dataset=book\_corpus\_wiki\_en\_uncased} |
-
-#### NLP - Sentiment Analysis
-
-Application: `nlp/sentiment_analysis`
-
-  
-| Model family | Artifact ID | Options |
-| --- | --- | --- |
-| DistilBERT | `ai.djl.pytorch:distilbert:0.0.1` | {backbone=distilbert, dataset=sst} |
-
-#### Time Series - Forecasting
-
-Application: `timeseries/forecasting`
-
-  
-| Model family | Artifact ID | Options |
-| --- | --- | --- |
-| DeepAR | `ai.djl.pytorch:deepar:0.0.1` | {dataset=m5forecast} |
-| DeepAR | `ai.djl.mxnet:deepar:0.0.1` | {dataset=airpassengers} {dataset=m5forecast} |
-
-### DJL Engine implementation
-
-Because DJL is deep learning framework-agnostic, you don’t have to make a choice between frameworks when creating your projects. You can switch frameworks at any point. To ensure the best performance, DJL also provides automatic CPU/GPU choice based on hardware configuration.
-
-#### PyTorch engine
-
-You can pull the PyTorch engine from the central Maven repository by including the following dependency:
-
-```xml
-<dependency>
-    <groupId>ai.djl.pytorch</groupId>
-    <artifactId>pytorch-engine</artifactId>
-    <version>x.x.x</version>
-    <scope>runtime</scope>
-</dependency>
+```
+djl:application
 ```
 
-By default, DJL will download the PyTorch native libraries into the [cache folder](https://docs.djl.ai/docs/development/cache_management.html) the first time you run DJL. It will automatically determine the appropriate jars for your system based on the platform and GPU support.
+Jump to: [Endpoint Options](#_generated_endpoint) (6) | [Component Options](#_generated_component) (2) | [Message Headers](#_generated_headers) (2) | [Message Body](#_generated_body)
 
-More information about [PyTorch engine installation](https://docs.djl.ai/engines/pytorch/index.html)
+Where `application` represents the [application](https://javadoc.io/doc/ai.djl/api/latest/ai/djl/Application.html) in the context of DJL, the common functional signature for a group of deep learning models.
 
-#### TensorFlow engine
+## Models in the Model Zoos
 
-You can pull the TensorFlow engine from the central Maven repository by including the following dependency:
-
-```xml
-<dependency>
-    <groupId>ai.djl.tensorflow</groupId>
-    <artifactId>tensorflow-engine</artifactId>
-    <version>x.x.x</version>
-    <scope>runtime</scope>
-</dependency>
-```
-
-By default, DJL will download the TensorFlow native libraries into [cache folder](https://docs.djl.ai/docs/development/cache_management.html) the first time you run DJL. It will automatically determine the appropriate jars for your system based on the platform and GPU support.
-
-More information about [TensorFlow engine installation](https://docs.djl.ai/engines/tensorflow/index.html)
-
-#### MXNet engine
-
-You can pull the MXNet engine from the central Maven repository by including the following dependency:
-
-```xml
-<dependency>
-    <groupId>ai.djl.mxnet</groupId>
-    <artifactId>mxnet-engine</artifactId>
-    <version>x.x.x</version>
-    <scope>runtime</scope>
-</dependency>
-```
-
-By default, DJL will download the Apache MXNet native libraries into [cache folder](https://docs.djl.ai/docs/development/cache_management.html) the first time you run DJL. It will automatically determine the appropriate jars for your system based on the platform and GPU support.
-
-More information about [MXNet engine installation](https://docs.djl.ai/engines/mxnet/index.html)
-
-## Examples
-
-MNIST image classification from file
-
-**Java**
-
-```java
-from("file:/data/mnist/0/10.png")
-    .to("djl:cv/image_classification?artifactId=ai.djl.mxnet:mlp:0.0.1");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="file:/data/mnist/0/10.png"/>
-  <to uri="djl:cv/image_classification?artifactId=ai.djl.mxnet:mlp:0.0.1"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: "file:/data/mnist/0/10.png"
-      steps:
-        - to:
-            uri: djl:cv/image_classification
-            parameters:
-              artifactId: "ai.djl.mxnet:mlp:0.0.1"
-```
-
-Object detection
-
-**Java**
-
-```java
-from("file:/data/mnist/0/10.png")
-    .to("djl:cv/image_classification?artifactId=ai.djl.mxnet:mlp:0.0.1");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="file:/data/mnist/0/10.png"/>
-  <to uri="djl:cv/image_classification?artifactId=ai.djl.mxnet:mlp:0.0.1"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: "file:/data/mnist/0/10.png"
-      steps:
-        - to:
-            uri: djl:cv/image_classification
-            parameters:
-              artifactId: "ai.djl.mxnet:mlp:0.0.1"
-```
-
-_Java-only: creating a custom DJL model with translator and binding to the registry_
-
-```java
-// create a deep learning model
-Model model = Model.newInstance();
-model.setBlock(new Mlp(28 * 28, 10, new int[]{128, 64}));
-model.load(Paths.get(MODEL_DIR), MODEL_NAME);
-
-// create translator for pre-processing and postprocessing
-ImageClassificationTranslator.Builder builder = ImageClassificationTranslator.builder();
-builder.setSynsetArtifactName("synset.txt");
-builder.setPipeline(new Pipeline(new ToTensor()));
-builder.optApplySoftmax(true);
-ImageClassificationTranslator translator = new ImageClassificationTranslator(builder);
-
-// Bind model and translator beans
-context.getRegistry().bind("MyModel", model);
-context.getRegistry().bind("MyTranslator", translator);
-
-from("file:/data/mnist/0/10.png")
-    .to("djl:cv/image_classification?model=MyModel&translator=MyTranslator");
-```
-
-The `model` and `translator` beans are looked up in the registry once, at the first message, and are kept until the route is stopped. A missing bean fails the message with a `NoSuchBeanException` that names the bean.
+The models for each kind of task are on the page [DJL - Models](others/djl-models.md).
 
 ## Configuring Options
 

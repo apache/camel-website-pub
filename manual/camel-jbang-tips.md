@@ -163,7 +163,8 @@ camel run *
 Use `--directory` to download into a specific folder:
 
 ```bash
-camel init https://github.com/apache/camel-kamelets-examples/tree/main/jbang/dependency-injection --directory=myproject
+camel init https://github.com/apache/camel-kamelets-examples/tree/main/jbang/dependency-injection \
+    --directory=myproject
 ```
 
 Single files and gists work the same way:

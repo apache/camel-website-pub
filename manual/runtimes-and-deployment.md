@@ -22,9 +22,9 @@ The [Camel CLI](camel-jbang.md) is a development tool, not a runtime for product
 `camel export` turns route files into a Maven project, for the runtime you choose:
 
 ```bash
-camel export --runtime=spring-boot --gav=com.foo:acme:1.0-SNAPSHOT
-camel export --runtime=quarkus --gav=com.foo:acme:1.0-SNAPSHOT
-camel export --runtime=camel-main --gav=com.foo:acme:1.0-SNAPSHOT
+camel export . --runtime=spring-boot --gav=com.foo:acme:1.0-SNAPSHOT --dir=../acme
+camel export . --runtime=quarkus --gav=com.foo:acme:1.0-SNAPSHOT --dir=../acme
+camel export . --runtime=camel-main --gav=com.foo:acme:1.0-SNAPSHOT --dir=../acme
 ```
 
 The project builds with the Maven Wrapper that comes with it (`./mvnw package`), and its `readme.md` tells how to run it and build a container image. See [Export to Maven](camel-jbang-projects.md), or start from a [Maven archetype](camel-maven-archetypes.md).

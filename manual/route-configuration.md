@@ -21,6 +21,8 @@ It can have:
 
 The first configuration has no id: it is the _default_, for all routes that do not select one. The second one has the id `retryError`:
 
+![Two route configurations and two routes. The configuration without an id is the default: the route cheese does not select a configuration, so it gets the default one and logs the error. The configuration with the id retryError is for the routes that select it: the route beer has routeConfigurationId retryError, so it tries five more times and then fails.](_images/route-configuration.svg)
+
 **Java**
 
 ```java

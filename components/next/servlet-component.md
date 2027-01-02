@@ -161,7 +161,7 @@ _XML-only: web.xml servlet configuration_
 The recommended way is a Camel Spring Boot application packaged as a WAR. Spring Boot starts the `CamelContext`, and the servlet is configured as in the Camel Spring Boot section above, without a `web.xml`. The Camel CLI generates such a project, see [Packaging a Spring Boot application as a WAR](../../manual/camel-jbang-projects.md#_packaging_a_spring_boot_application_as_a_war):
 
 ```bash
-camel export --runtime=spring-boot --packaging=war --gav=com.foo:acme:1.0-SNAPSHOT
+camel export . --runtime=spring-boot --packaging=war --gav=com.foo:acme:1.0-SNAPSHOT
 ```
 
 A legacy application with routes in Spring XML can start the `CamelContext` with the Spring `ContextLoaderListener` in `web.xml`. The `camel-context.xml` file holds a `<camelContext>` with the routes, and needs `camel-spring-xml`. Spring starts the `CamelContext` when the web application starts, and stops it when the web application stops.

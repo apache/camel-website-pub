@@ -13,7 +13,7 @@ It is the [Aggregator](https://www.enterpriseintegrationpatterns.com/patterns/me
 | --- | --- | --- |
 | Which messages belong together? | `correlationExpression` | The header `orderId`. Use `constant(true)` to put all the messages into one group. |
 | How do they become one message? | `aggregationStrategy` | A list of the bodies. See [Aggregation Strategies](aggregation-strategy.md). |
-| When is a group complete? | One or more completions | After 10 messages, or after 5 seconds without a new one. See [\[\_completion\]](#_completion). |
+| When is a group complete? | One or more completions | After 10 messages, or after 5 seconds without a new one. See [When Is a Group Complete?](#_completion) |
 > **Tip**
 > To take one message apart and join its parts again, use the [Split](split-eip.md) EIP alone. It knows when all the parts are done. See [Aggregate After a Split](#_split_then_aggregate).
 

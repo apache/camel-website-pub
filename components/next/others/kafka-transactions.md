@@ -47,7 +47,11 @@ If both `transacted=true` and `transactionalId` are present, the latter takes pr
 
 ## Kafka exactly-once (read-process-write)
 
-The Kafka component can atomically commit records produced by a route and the source consumer offsets. This is an opt-in feature for Kafka-to-Kafka routes. Configure `exactlyOnce=true` on both Kafka endpoints:
+The Kafka component can atomically commit records produced by a route and the source consumer offsets. This is an opt-in feature for Kafka-to-Kafka routes.
+
+![A route with exactlyOnce=true reads a record from topic in and writes to topic out. The Kafka transaction holds two things: write the record to topic out, and commit the offset of topic in. When all steps work, both are committed. When a step fails and no error handler handles it, the transaction is aborted, neither is committed, and the record is read again](../_images/kafka-transactions.svg)
+
+Configure `exactlyOnce=true` on both Kafka endpoints:
 
 -   Source consumer: `exactlyOnce=true`, `allowManualCommit=true`, `autoCommitEnable=false` and `breakOnFirstError=true`. Automatic commits are disabled. A transactional destination producer commits the source offsets with its output records; when a successful route branch does not use a Kafka producer (for example, a filter drops the record), Camel commits the source offset directly on the polling consumer thread.
     

@@ -17,6 +17,8 @@ The `KeyValueRepository` SPI (`org.apache.camel.spi.KeyValueRepository`) provide
 
 This means you can configure a single backend (e.g. Redis) and use it across all four patterns without duplicating configuration or managing separate repository instances.
 
+![The Idempotent Consumer, the Aggregator, the Cache EIP and the State Store component all use the KeyValueRepository. The repository keeps the entries in one of twelve stores: memory, Caffeine, Ehcache, JCache, Hazelcast, Redis, Infinispan, JDBC, JPA, Cassandra, MongoDB or Kafka.](_images/key-value-repository.svg)
+
 ## API
 
 The `KeyValueRepository` interface extends `Service` and defines the following operations:
@@ -41,7 +43,7 @@ The `putIfAbsent`, `replace`, and `delete(key, expected)` methods have default i
 
 ## Available Backends
 
-Without a bean of your own, Camel keeps the entries in memory.
+Without a bean of your own, the Aggregator, the Cache EIP and the State Store component keep the entries in memory. The Idempotent Consumer needs a repository: without one, Camel does not start.
 
 There are 11 other stores: Caffeine, Ehcache, JCache, Hazelcast, Redis, Infinispan, JDBC, JPA, Cassandra, MongoDB and Kafka. The page [Key-Value Stores](../components/next/eips/keyValueRepository.md) compares them, and has the options and an example for each one. It also says which ones are safe with more than one node.
 

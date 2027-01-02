@@ -2,9 +2,9 @@
 
 > For AI tools: https://camel.apache.org/llms.txt is the index of the Camel documentation, with the current versions.
 
-The Kubernetes HPA component is one of [Kubernetes Components](kubernetes-summary.md) which provides a producer to execute kubernetes Horizontal Pod Autoscaler operations and a consumer to consume events related to Horizontal Pod Autoscaler objects.
+Notice when an autoscaler is at its limit, and create autoscalers. A Horizontal Pod Autoscaler (HPA) starts more copies of an application when it has much to do.
 
-See [Connecting to the cluster](kubernetes-summary.md#_connecting_to_the_cluster) for the login, and for the role that a pod needs.
+It is one of the [Kubernetes components](kubernetes-summary.md). See [Connecting to the cluster](kubernetes-summary.md#_connecting_to_the_cluster) for the login, and for the role that a pod needs.
 
 -   **Category**: Container, Cloud
 -   **Use it as**: Consumer (`from`) and producer (`to`)
@@ -48,99 +48,29 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-Jump to: [Endpoint Options](#_generated_endpoint) (29) | [Component Options](#_generated_component) (4) | [Message Headers](#_generated_headers) (7) | [Message Body](#_generated_body)
+## Example
 
-## Usage
-
-### Supported producer operation
-
--   `listHPA`
-    
--   `listHPAByLabels`
-    
--   `getHPA`
-    
--   `createHPA`
-    
--   `updateHPA`
-    
--   `deleteHPA`
-    
-
-## Examples
-
-### Kubernetes HPA Producer Examples
-
--   `listHPA`: this operation lists the HPAs on a kubernetes cluster
-    
+Tell the team when an application already has all the copies that it may have:
 
 **Java**
 
 ```java
-from("direct:list")
-    .to("kubernetes-hpa:local?operation=listHPA")
-    .to("mock:result");
+from("kubernetes-hpa:local?namespace=shop")
+    .filter(simple("${body.status.currentReplicas} == ${body.spec.maxReplicas}"))
+        .log("${body.metadata.name} is at its limit of ${body.spec.maxReplicas}"
+            + " copies")
+    .end();
 ```
 
 **XML**
 
 ```xml
 <route>
-  <from uri="direct:list"/>
-  <to uri="kubernetes-hpa:local?operation=listHPA"/>
-  <to uri="mock:result"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:list
-      steps:
-        - to:
-            uri: kubernetes-hpa:local
-            parameters:
-              operation: listHPA
-        - to:
-            uri: mock:result
-```
-
-This operation returns a list of HPAs from your cluster
-
--   `listDeploymentsByLabels`: this operation lists the HPAs by labels on a kubernetes cluster
-    
-
-_Java-only: sets a Map header for label selection_
-
-```java
-from("direct:listByLabels")
-    .process(exchange -> {
-        exchange.getIn().setHeader("CamelKubernetesHPALabels",
-            Map.of("key1", "value1", "key2", "value2"));
-    })
-    .to("kubernetes-hpa:local?operation=listHPAByLabels")
-    .to("mock:result");
-```
-
-This operation returns a List of HPAs from your cluster using a label selector (with key1 and key2, with value value1 and value2)
-
-### Kubernetes HPA Consumer Example
-
-**Java**
-
-```java
-from("kubernetes-hpa:local")
-    .to("log:result");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="kubernetes-hpa:local"/>
-  <to uri="log:result"/>
+  <from uri="kubernetes-hpa:local?namespace=shop"/>
+  <filter>
+    <simple>${body.status.currentReplicas} == ${body.spec.maxReplicas}</simple>
+    <log message="${body.metadata.name} is at its limit of ${body.spec.maxReplicas} copies"/>
+  </filter>
 </route>
 ```
 
@@ -150,23 +80,162 @@ from("kubernetes-hpa:local")
 - route:
     from:
       uri: kubernetes-hpa:local
+      parameters:
+        namespace: shop
       steps:
-        - to:
-            uri: log:result
+        - filter:
+            expression:
+              simple:
+                expression: "${body.status.currentReplicas} == ${body.spec.maxReplicas}"
+            steps:
+              - log:
+                  message: "${body.metadata.name} is at its limit of ${body.spec.maxReplicas} copies"
 ```
 
-This consumer returns a message per event received for all HorizontalPodAutoscalers from all namespaces in the cluster.
+The status changes often, so this message can come many times. A [Throttler](eips/throttle-eip.md) or an [Idempotent Consumer](eips/idempotentConsumer-eip.md) helps.
 
-You can narrow the scope of the consumer using the following query parameter combinations:
+## Create One from a File
 
--   `labelKey` + `labelValue` - Watch HorizontalPodAutoscalers with the specified label in any namespace.
+```yaml
+# hpa.yaml
+apiVersion: autoscaling/v1
+kind: HorizontalPodAutoscaler
+metadata:
+  name: web
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: web
+  minReplicas: 1
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 80
+```
+
+**Java**
+
+```java
+from("direct:start")
+    .setHeader("CamelKubernetesHPAName", constant("web"))
+    .setHeader("CamelKubernetesHPASpec").groovy("""
+        import io.fabric8.kubernetes.api.model.autoscaling.v1.HorizontalPodAutoscaler
+        import io.fabric8.kubernetes.client.utils.Serialization
+        Serialization.unmarshal(new File('hpa.yaml').text, HorizontalPodAutoscaler).spec""")
+    .to("kubernetes-hpa:local?operation=createHPA&namespace=shop")
+    .log("Created ${body.metadata.name}");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="direct:start"/>
+  <setHeader name="CamelKubernetesHPAName">
+    <constant>web</constant>
+  </setHeader>
+  <setHeader name="CamelKubernetesHPASpec">
+    <groovy>
+      import io.fabric8.kubernetes.api.model.autoscaling.v1.HorizontalPodAutoscaler
+      import io.fabric8.kubernetes.client.utils.Serialization
+      Serialization.unmarshal(new File('hpa.yaml').text, HorizontalPodAutoscaler).spec
+    </groovy>
+  </setHeader>
+  <to uri="kubernetes-hpa:local?operation=createHPA&amp;namespace=shop"/>
+  <log message="Created ${body.metadata.name}"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - setHeader:
+            name: CamelKubernetesHPAName
+            expression:
+              constant:
+                expression: web
+        - setHeader:
+            name: CamelKubernetesHPASpec
+            expression:
+              groovy:
+                expression: |-
+                  import io.fabric8.kubernetes.api.model.autoscaling.v1.HorizontalPodAutoscaler
+                  import io.fabric8.kubernetes.client.utils.Serialization
+                  Serialization.unmarshal(new File('hpa.yaml').text, HorizontalPodAutoscaler).spec
+        - to:
+            uri: kubernetes-hpa:local
+            parameters:
+              operation: createHPA
+              namespace: shop
+        - log:
+            message: "Created ${body.metadata.name}"
+```
+
+Groovy reads the file, so add the dependency `camel-groovy`. In Java, you can also use the builders of the Kubernetes client, such as `new HorizontalPodAutoscalerSpecBuilder()`.
+
+This component uses `autoscaling/v1`, so the file must have it too.
+
+## The exact rules
+
+The rest of the page is for looking up.
+
+## All Operations
+
+The option `operation` says what the producer (`to`) does:
+
+   
+| Operation | Must be there | Can be there | Message body after it |
+| --- | --- | --- | --- |
+| `listHPA` | – | namespace | A `List` of `HorizontalPodAutoscaler` |
+| `listHPAByLabels` | `CamelKubernetesHPALabels` | namespace | A `List` of `HorizontalPodAutoscaler` |
+| `getHPA` | `CamelKubernetesHPAName` namespace | – | The `HorizontalPodAutoscaler`, or `null` when there is none |
+| `createHPA` | `CamelKubernetesHPAName` `CamelKubernetesHPASpec` namespace | `CamelKubernetesHPALabels` | The new `HorizontalPodAutoscaler` |
+| `updateHPA` | `CamelKubernetesHPAName` `CamelKubernetesHPASpec` namespace | `CamelKubernetesHPALabels` | The changed `HorizontalPodAutoscaler` |
+| `deleteHPA` | `CamelKubernetesHPAName` namespace | – | `true`, or `false` when there is none |
+
+-   **namespace** is the option `namespace`, or the header `CamelKubernetesNamespaceName`. The header wins when both are there. Without one, the `list` operations give you the objects of all namespaces
     
--   `namespace` - Watch all HorizontalPodAutoscalers in the specified namespace.
+-   `update` replaces what is there. Labels and annotations that you do not send are removed, and it fails when there is no object with this name
     
--   `namespace` + `resourceName` - Watch the HorizontalPodAutoscaler with the specified name in the given namespace.
+-   In the [role](kubernetes-summary.md#_permissions) of the pod, `apiGroups` is `["autoscaling"]` and `resources` is `["horizontalpodautoscalers"]`
     
--   `namespace` + `labelKey` + `labelValue` - Watch HorizontalPodAutoscalers with the specified label in the given namespace.
+-   The header `CamelKubernetesOperation` chooses the operation when the option `operation` is not set
     
+
+## Watch for Changes
+
+The consumer (`from`) asks the cluster to tell it about each change. Each change is one message:
+
+ 
+| Where | What |
+| --- | --- |
+| Message body | The `HorizontalPodAutoscaler` after the change |
+| Header `CamelKubernetesEventAction` | `ADDED`, `MODIFIED` or `DELETED` |
+| Header `CamelKubernetesEventTimestamp` | When the message came, in milliseconds |
+
+-   At the start, you also get one `ADDED` message for each object that is already there
+    
+-   One change in the cluster can give several `MODIFIED` messages, as the cluster writes the status step by step
+    
+-   When the connection breaks, Camel watches again by itself. Then `ADDED` can come again for the same object
+    
+-   When several copies of your application run, each of them gets all messages. To let only one of them work, see [Master](master-component.md)
+    
+
+These options say what you watch:
+
+ 
+| Options | What you get |
+| --- | --- |
+| none | All autoscalers in all namespaces |
+| `namespace` | All in this namespace |
+| `namespace` and `resourceName` | Only the one with this name |
+| `labelKey` and `labelValue` | Those with this label, in all namespaces, or in the one of `namespace` |
+
+Jump to: [Endpoint Options](#_generated_endpoint) (29) | [Component Options](#_generated_component) (4) | [Message Headers](#_generated_headers) (7) | [Message Body](#_generated_body)
 
 ## Configuring Options
 

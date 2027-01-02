@@ -56,7 +56,9 @@ Customize the container specification (image, ports, resources):
 Example:
 
 ```bash
-camel kubernetes export Sample.java --trait container.name=my-container --trait container.port=8088 --trait container.request-cpu=0.005 --trait container.request-memory=100Mi
+camel kubernetes export Sample.java --trait container.name=my-container \
+    --trait container.port=8088 --trait container.request-cpu=0.005 \
+    --trait container.request-memory=100Mi
 ```
 
 ### CronJob trait (run as a scheduled job)
@@ -64,7 +66,8 @@ camel kubernetes export Sample.java --trait container.name=my-container --trait 
 Generate a [CronJob](https://kubernetes.io/docs/concepts/workloads/controllers/cron-jobs/) instead of a Deployment (requires `enabled=true` and `schedule`):
 
 ```bash
-camel kubernetes export Sample.java --trait cronjob.enabled=true --trait cronjob.schedule="* * * * 2"
+camel kubernetes export Sample.java --trait cronjob.enabled=true \
+    --trait cronjob.schedule="* * * * 2"
 ```
 
   
@@ -108,7 +111,8 @@ Add an Ingress resource to expose the application externally. It needs `ingress.
 Example:
 
 ```bash
-camel kubernetes export Sample.java --trait ingress.enabled=true --trait ingress.host=example.com --trait ingress.path=/sample
+camel kubernetes export Sample.java --trait ingress.enabled=true \
+    --trait ingress.host=example.com --trait ingress.path=/sample
 ```
 
 ### Route trait (OpenShift)
@@ -131,7 +135,9 @@ Add an OpenShift Route resource to expose the application externally:
 Example:
 
 ```bash
-camel kubernetes export Sample.java --cluster-type=openshift --trait route.enabled=true --trait route.host=example.com --trait route.tls-termination=edge
+camel kubernetes export Sample.java --cluster-type=openshift \
+    --trait route.enabled=true --trait route.host=example.com \
+    --trait route.tls-termination=edge
 ```
 
 ### Jolokia trait
@@ -181,7 +187,8 @@ The trait applies to a Deployment: a CronJob ends before it is scraped, and a Kn
 Example:
 
 ```bash
-camel kubernetes run * --trait prometheus.enabled=true --trait prometheus.pod-monitor-labels=release=prometheus
+camel kubernetes run * --trait prometheus.enabled=true \
+    --trait prometheus.pod-monitor-labels=release=prometheus
 ```
 
 ### Mount trait
@@ -198,7 +205,8 @@ Configure volume mounts from ConfigMaps, Secrets, and PVCs. Shortcuts: `--volume
 Example:
 
 ```bash
-camel kubernetes export Sample.java --config secret:my-credentials --resource configmap:my-data --volume my-pvc:/container/path
+camel kubernetes export Sample.java --config secret:my-credentials \
+    --resource configmap:my-data --volume my-pvc:/container/path
 ```
 
 Mount paths follow Camel conventions: configs go to `/etc/camel/conf.d/`, resources to `/etc/camel/resources.d/`, and the application is auto-configured to read these paths.

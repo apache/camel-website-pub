@@ -67,7 +67,8 @@ Create a `transform.json` template with the desired output structure:
 Run with `--watch` to see output update live as you edit the template:
 
 ```bash
-$ camel transform message --body=file:random.json --language=simple --template=file:transform.json --pretty --watch
+$ camel transform message --body=file:random.json \
+    --language=simple --template=file:transform.json --pretty --watch
 ```
 
 Initial output:
@@ -210,7 +211,8 @@ camel transform message --body=file:sample.json --source=beer-jq.yaml:11  --watc
 The line number does not need to be exact — any number within the EIP’s range works. By id:
 
 ```bash
-camel transform message --body=file:sample.json --source=beer-jq.yaml:setBody-fa01  --watch --pretty
+camel transform message --body=file:sample.json --source=beer-jq.yaml:setBody-fa01 \
+    --watch --pretty
 ```
 
 You can also transform to XML or any other structure:
@@ -231,7 +233,8 @@ You can also transform to XML or any other structure:
 Configure language options with `--option` (repeatable):
 
 ```bash
-$ camel transform message --body=file:sample.json --language=jsonpath --template="beer.unknown" --option=suppressExceptions=true
+$ camel transform message --body=file:sample.json \
+    --language=jsonpath --template="beer.unknown" --option=suppressExceptions=true
 ```
 
 Here JSONPath would normally throw for a missing path — `suppressExceptions=true` returns null instead:
@@ -251,7 +254,8 @@ Groovy is a powerful option for data transformation — its concise syntax and b
 Use Groovy as the expression language to transform JSON:
 
 ```bash
-camel transform message --body=file:random.json --language=groovy --template=file:transform.groovy --pretty --watch
+camel transform message --body=file:random.json \
+    --language=groovy --template=file:transform.groovy --pretty --watch
 ```
 
 Where `transform.groovy` uses Groovy’s `JsonSlurper` and `JsonBuilder`:
@@ -324,13 +328,16 @@ Transform it with an XSLT stylesheet (`mystyle.xsl`):
 Run with live reload:
 
 ```bash
-$ camel transform message --body=file:sample.xml --component=xslt --template=file:mystyle.xsl --pretty --watch
+$ camel transform message --body=file:sample.xml \
+    --component=xslt --template=file:mystyle.xsl --pretty --watch
 ```
 
 Configure component options with `--option` (repeatable):
 
 ```bash
-$ camel transform message --body=file:sample.xml --component=xslt --template=file:mystyle.xsl --option=output=bytes --pretty --watch
+$ camel transform message --body=file:sample.xml \
+    --component=xslt --template=file:mystyle.xsl --option=output=bytes \
+    --pretty --watch
 ```
 
 > **Note**
@@ -375,7 +382,8 @@ The CSV data format produces an `ArrayList` — one list per row, each containin
 Configure data format options with `--option` (repeatable):
 
 ```bash
-$ camel transform message --body=file:daltons.csv --dataformat=csv --option=captureHeaderRecord=true
+$ camel transform message --body=file:daltons.csv \
+    --dataformat=csv --option=captureHeaderRecord=true
 ```
 
 An option the data format does not have is an error that lists the options it has, so a typo such as `useMap` for `useMaps` is not silently ignored:
@@ -393,7 +401,8 @@ The data format csv has no option useMap; its options are: format, commentMarker
 By default a data format unmarshals. Use `--direction=marshal` to go the other way, from data to text or bytes. A body of JSON is marshalled as the `Map` or `List` it parses to, as a route has it after `unmarshal: json`:
 
 ```bash
-$ camel transform message --body='[{"sku": "MUG", "qty": 2}]' --dataformat=csv --direction=marshal
+$ camel transform message --body='[{"sku": "MUG", "qty": 2}]' \
+    --dataformat=csv --direction=marshal
 ```
 
 A body that is not JSON, such as the text to encode with `base64`, is marshalled as text. `--direction=marshal` requires Camel 4.25 or newer.
@@ -411,7 +420,8 @@ TEE,1
 ```
 
 ```bash
-$ camel transform message --body=file:orders.csv --dataformat=csv --option=useMaps=true --compare --pretty
+$ camel transform message --body=file:orders.csv \
+    --dataformat=csv --option=useMaps=true --compare --pretty
 ```
 
 Output:
@@ -487,13 +497,15 @@ Quickly evaluate a Camel expression without writing a route:
 ```bash
 camel eval expression --language=simple --template='Hello ${body}' --body='World'
 camel eval expression --language=jq --template='.name' --body=file:data.json
-camel eval expression --language=jsonpath --template='$.store.book[0].title' --body=file:store.json
+camel eval expression --language=jsonpath --template='$.store.book[0].title' \
+    --body=file:store.json
 ```
 
 When no integration runs, this starts an empty Camel in the background, evaluates the expression there, and stops it. To evaluate in a running integration, with its beans and configuration, give its name or PID:
 
 ```bash
-camel eval expression myApp --language=simple --template='${header.myHeader}' --header=myHeader=42
+camel eval expression myApp --language=simple --template='${header.myHeader}' \
+    --header=myHeader=42
 ```
 
 > **Note**

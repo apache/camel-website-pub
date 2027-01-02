@@ -52,9 +52,15 @@ When Ann does not have enough money, the second update fails, because the table 
 
 Camel does not manage the transactions itself. It uses the _transaction manager_ of Spring, or one for the standard JTA. With one database, there is little to do:
 
-**Camel CLI**
+ 
+| Runtime | What to do |
+| --- | --- |
+| Camel CLI | Set up one `DataSource`, as below. Camel makes a transaction manager for it. |
+| Camel Main | The same, and add `camel-spring` to `camel-sql`. |
+| Spring Boot | Add `spring-boot-starter-jdbc` to `camel-sql-starter`. Spring Boot makes the `DataSource` and the transaction manager from `spring.datasource.*`. |
+| Quarkus | Add `camel-quarkus-jta` to `camel-quarkus-sql`. It uses the transaction manager of Quarkus, which is Narayana. |
 
-Camel makes a transaction manager for the one `DataSource`:
+With the Camel CLI, this is the `DataSource` of the example:
 
 application.properties
 
@@ -66,18 +72,6 @@ camel.beans.bank.url = jdbc:h2:mem:bank;DB_CLOSE_DELAY=-1
 ```
 
 Keep `camel:sql` in the dependencies, also when Camel would find it itself. Without it, the route can run without a transaction ([CAMEL-29084](https://issues.apache.org/jira/browse/CAMEL-29084)).
-
-**Camel Main**
-
-Camel makes a transaction manager for the one `DataSource`. Add `camel-spring` to `camel-sql`.
-
-**Spring Boot**
-
-Spring Boot makes the `DataSource` and the transaction manager from `spring.datasource.*`. Add `spring-boot-starter-jdbc` to `camel-sql-starter`.
-
-**Quarkus**
-
-Add `camel-quarkus-jta` to `camel-quarkus-sql`. It uses the transaction manager of Quarkus, which is Narayana.
 
 Look in the log at the start. A line such as _Using a local JdbcTransactionManager for transacted routes_ says that it works. The warning _the route runs without a transaction_ says that it does not.
 

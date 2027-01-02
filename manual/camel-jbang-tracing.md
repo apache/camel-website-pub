@@ -140,7 +140,8 @@ camel cmd logger --logging-level=DEBUG foo
 Set category-specific levels from the CLI (repeatable):
 
 ```bash
-$ camel run myapp.yaml --logging-category=org.apache.kafka=DEBUG --logging-category=com.foo.something=TRACE
+$ camel run myapp.yaml --logging-category=org.apache.kafka=DEBUG \
+    --logging-category=com.foo.something=TRACE
 ```
 
 Or in `application.properties` (both Camel/Spring Boot and Quarkus styles are supported):

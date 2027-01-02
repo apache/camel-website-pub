@@ -268,19 +268,19 @@ Up to here you needed no project. When you want one, to build it with Maven, add
 **Spring Boot**
 
 ```bash
-$ camel export --runtime=spring-boot --gav=com.acme:orders:1.0 --dir=../orders-app
+$ camel export . --runtime=spring-boot --gav=com.acme:orders:1.0 --dir=../orders-app
 ```
 
 **Quarkus**
 
 ```bash
-$ camel export --runtime=quarkus --gav=com.acme:orders:1.0 --dir=../orders-app
+$ camel export . --runtime=quarkus --gav=com.acme:orders:1.0 --dir=../orders-app
 ```
 
 **Camel Main**
 
 ```bash
-$ camel export --runtime=camel-main --gav=com.acme:orders:1.0 --dir=../orders-app
+$ camel export . --runtime=camel-main --gav=com.acme:orders:1.0 --dir=../orders-app
 ```
 
 The project has the same route, `application.properties` and test, and a `pom.xml` with the dependencies of the components that the route uses. Its `readme.md` says how to build and run it.
@@ -414,6 +414,7 @@ public class Orders extends RouteBuilder {
  
 | You want to | Go to |
 | --- | --- |
+| Save the messages of Kafka in a database | [From Kafka to a Database](kafka-to-database.md) |
 | Connect to another system | The list of [components](../components/4.22.x/index.md). Each page has examples. |
 | Split, combine, filter or retry messages | [Enterprise Integration Patterns](../components/4.22.x/eips/enterprise-integration-patterns.md) |
 | Describe a complete API | [REST APIs](rest-dsl.md) |

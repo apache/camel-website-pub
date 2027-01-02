@@ -207,7 +207,8 @@ On OpenShift, use a Route instead (see [Deploy to OpenShift](#_deploy_to_openshi
 Set the resource requests and limits of the container:
 
 ```bash
-camel kubernetes run * --trait container.request-memory=256Mi --trait container.limit-memory=512Mi --trait container.request-cpu=0.5
+camel kubernetes run * --trait container.request-memory=256Mi \
+    --trait container.limit-memory=512Mi --trait container.request-cpu=0.5
 ```
 
 ## Labels and annotations

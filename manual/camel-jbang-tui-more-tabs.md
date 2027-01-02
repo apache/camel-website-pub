@@ -14,12 +14,10 @@ The Kafka tab (under More > Data) shows the Kafka consumers of the integration a
 
 When your integration includes a DataSource, two SQL tabs appear under More > Data:
 
--   **SQL Query** — a SQL console to run queries against a DataSource of your integration. `F5` runs the query (`Enter` is a new line, and `file:query.sql` loads it from a file), `Ctrl+E` opens the history of the queries, and `Ctrl+Left/Right` switches between the DataSources. The results are a table with the types of the columns; `Tab` moves to it, and for a simple query of one table `F4` edits a row (the primary key columns, marked `*`, stay as they are) and `F5` saves it with an UPDATE. The results are limited to 100 rows.
+-   **SQL Query** — a SQL console to run queries against a DataSource of your integration. `F5` runs the query (`Enter` is a new line, and `file:query.sql` loads it from a file), `Ctrl+E` opens the history of the queries, and `Ctrl+Left/Right` switches between the DataSources. The results are a table with the types of the columns, and 🔑 marks the primary key. `Tab` moves to the table, and for a simple query of one table `F4` edits a row (the primary key columns, marked `*`, stay as they are) and `F5` saves it with an UPDATE. The results are limited to 100 rows.
     
 -   **SQL Trace** — the SQL statements your routes run, as they run: the query text, the execution time, and the route and source line that ran them. `F4` edits the selected statement in SQL Query, `w` wraps the text, and `Shift+F8` asks the AI about a statement that failed or is slow.
     
-
-![A query in the SQL Query tab against the DataSource of the integration, with the key column marked](_images/jbang/camel-tui-observe-sql-query.png)
 
 ## Memory Leak Detection
 

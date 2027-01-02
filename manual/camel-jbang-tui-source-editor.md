@@ -35,9 +35,7 @@ The Source tab (`2`) of the [Camel TUI](camel-jbang-tui.md) is where you read an
 
 The left panel lists the files of the integration’s project, and the right panel shows the selected file with syntax highlighting. `Tab` switches between the two panels, and you can drag the border between them with the mouse.
 
-Press `Enter` to view a file, or `F4` to edit it. The editor is a plain-text editor with helpers for Camel routes: undo and redo, moving and duplicating YAML blocks, smart `Home`, and word navigation. `Ctrl+R` opens a refactoring menu for the current line: replace the endpoint URI of the line, extract the value at the cursor to a property (the value goes to `application.properties`, in `src/main/resources` for a Maven layout, and a `{{key}}` placeholder takes its place), and extract a step to a new route file, called with `direct:` (YAML and XML routes). `Ctrl+S` saves and keeps editing, `F5` saves and closes, and `Esc` cancels (and asks before it discards unsaved changes). A running integration in dev mode reloads the saved file.
-
-![Ctrl+R on a log step of an XML route: extract it to a new file or its message to a property](_images/jbang/camel-tui-source-xml-refactor.png)
+Press `Enter` to view a file, or `F4` to edit it. The editor is a plain-text editor with helpers for Camel routes: undo and redo, moving and duplicating YAML blocks, smart `Home`, and word navigation. `Ctrl+R` opens a refactoring menu for the current line: replace the endpoint URI of the line, extract the value at the cursor, such as the message of a `log`, to a property (the value goes to `application.properties`, in `src/main/resources` for a Maven layout, and a `{{key}}` placeholder takes its place), and extract a step to a new route file, called with `direct:` (YAML and XML routes). `Ctrl+S` saves and keeps editing, `F5` saves and closes, and `Esc` cancels (and asks before it discards unsaved changes). A running integration in dev mode reloads the saved file.
 
 ## Live Run Data
 
@@ -78,35 +76,27 @@ The bottom border of the source says whether the integration runs the routes of 
 -   `○ the routes of this file are stopped` — stopped (or suspended) by hand. The live run data and the body types still show when the integration loaded the file as saved, which is not known for a route stopped after a reload.
     
 
-![The bottom border of an edited route file: the integration runs without --dev, so the saved file is not running yet](_images/jbang/camel-tui-source-running-as-saved.png)
-
 The Source tab compares when the file was saved with when the integration loaded the routes it has from the file, and shows nothing for a file it has no route from. It does not load the file itself, as loading a route file runs parts of it, such as creating its beans. Edits not saved yet are not part of it: the title of the editor marks them with `*`. To compare a file with the running routes one by one, `camel cmd route-structure <file>` gives the checksum of each route of the file, and `camel get route --checksum` the checksum of each running route.
 
 ## Problems as You Type
 
 The editor checks your routes while you type: endpoint URIs and their options against the Camel catalog, Simple expressions, and a `to` whose URI holds `${...}` and should be a `toD`. Java routes are read without compiling them, so endpoints built with the endpoint DSL or from a constant are checked too.
 
-A YAML route is also followed through its steps with the message body each step gives and needs, as soon as the file passes the YAML DSL schema: a `to: file` after `unmarshal: json` cannot write the `Map` it gets, and the line says to add `marshal: json` before it (see [Validation](camel-jbang-validation.md)). The schema itself is checked when you save, as a file being typed is often not valid YAML yet.
-
-![A route that writes the parsed JSON to a file, marked as soon as the file opens: the file producer needs text, bytes, a stream or a file, and the Error panel says to add marshal json before it](_images/jbang/camel-tui-source-body-problem-on-open.png)
+A YAML route is also followed through its steps with the message body each step gives and needs, as soon as the file passes the YAML DSL schema: a `to: file` after `unmarshal: json` cannot write the `Map` it gets, as it needs text, bytes, a stream or a file, and the line says to add `marshal: json` before it (see [Validation](camel-jbang-validation.md)). The schema itself is checked when you save, as a file being typed is often not valid YAML yet.
 
 The problems are marked as soon as a file opens, before you change anything: a red `✗` on the line, and the count in the title. The panel at the bottom says the problem of the selected line, and `F9` goes to the next one.
 
-![The problem of a YAML route marked when the file opens](_images/jbang/camel-tui-source-problems-on-open.png)
-
 In the editor, a line with a problem has a red line number, the title shows how many errors there are, and the Error panel at the bottom says what is wrong with the line the cursor is on. A note, something that works but is not right (such as a dependency a Kamelet does not use), is marked as a warning instead: a yellow `⚠`, an amber line number, and counted apart in the title as `notes`. A note does not keep the file from being saved. They are checked again as you type, and `F9` jumps to the next problem.
+
+![A misspelled seda option marked while typing](_images/jbang/camel-tui-source-problems.png)
 
 A route that sends to a `direct` or `seda` endpoint no route consumes gets a note on that line, such as `to: direct:cheese` while no route has `from: direct:cheese`. This works for YAML, Java and XML routes, and the routes of the other YAML, Java and XML files of the project count too. They are read in the background each time a file opens, and again while you type once the last read is a few seconds old. It is a note rather than an error, as the route that consumes it is often the next one you write. The check says nothing when the other files cannot tell, such as a route whose input is a property placeholder or a route template, or a project with more files than the check reads.
 
 A deprecated component, endpoint option, EIP or EIP option is also reported as a note, with the reason the catalog gives, such as `the option forceWrites of file is deprecated`, in YAML, Java and XML routes.
 
-![A misspelled seda option marked while typing](_images/jbang/camel-tui-source-problems.png)
-
 ### Saving
 
-When you save, the file is checked first. A YAML, XML or `.properties` file with problems is not saved, and the problems are shown in a popup (a Citrus test is saved with its problems, see [Citrus Tests](#_citrus_tests)):
-
-![A YAML file with a problem is not saved](_images/jbang/camel-tui-source-save-blocked.png)
+When you save, the file is checked first. A YAML, XML or `.properties` file with problems is not saved, and the problems are shown in a popup (a Citrus test is saved with its problems, see [Citrus Tests](#_citrus_tests)).
 
 A Java file is saved anyway and its problems are reported: it is the application’s code, and a check cannot know everything a Java route computes at runtime.
 
@@ -114,9 +104,7 @@ The checks can be turned off in the Settings (`F2` > Settings > _Validate on Sav
 
 ## Quick Fixes
 
-Many problems say how to fix them: an option typo (`siz` instead of `size`), an enum value a letter off, a `to` that should be a `toD`, `${key}` where the property placeholder `{{key}}` is meant, or a Simple function the error names the right one of (`${bdy}` for `${body}`), or a dependency a Kamelet does not use, whose line is removed. For these, the Error panel shows the fix, and `Shift+F9` applies it to the line:
-
-![Shift+F9 fixed the option typo](_images/jbang/camel-tui-source-quick-fix.png)
+Many problems say how to fix them: an option typo (`siz` instead of `size`), an enum value a letter off, a `to` that should be a `toD`, `${key}` where the property placeholder `{{key}}` is meant, or a Simple function the error names the right one of (`${bdy}` for `${body}`), or a dependency a Kamelet does not use, whose line is removed. For these, the Error panel shows the fix, and `Shift+F9` applies it to the line.
 
 The same fixes are part of the result of the `camel_validate_source` MCP tool, so an AI agent can apply them too.
 
@@ -124,15 +112,9 @@ The same fixes are part of the result of the `camel_validate_source` MCP tool, s
 
 When a problem has no quick fix, `Shift+F8` asks the AI. The file is saved as it is, and the AI panel opens with the question already written: the file, the line, the problem, and how to fix it. The question quotes the source around the line, like a diff: the whole step the line starts (in the canonical YAML form the endpoint of a `- to:` is on the lines below it), up to 8 lines, with 2 lines of context before and after, the line marked with `>`. Press `Enter` to send it, or change it first.
 
-![Shift+F8 writes the question for the AI](_images/jbang/camel-tui-source-fix-with-ai.png)
-
 `Shift+F8` also works on a line that fails at runtime. While the integration runs, the live run data at the end of the lines counts the failed exchanges (✗); on such a line, `Shift+F8` asks the AI with how many exchanges failed and the exception of the last one, from the integration’s errors. The cause is not always on that line (a `direct:` endpoint that no route consumes, for example), so the AI is asked to find it first. This works in the view as well as in the editor, as long as the file has no unsaved edits, and a problem on the line goes first.
 
-![Shift+F8 on a line that fails at runtime writes the question for the AI](_images/jbang/camel-tui-source-fix-runtime-failure.png)
-
 The AI changes the file with the same tools an AI agent uses over MCP, and every change waits for you: the dialog shows what the AI wants to change, `d` shows the diff, `Enter` applies it and `Esc` rejects it.
-
-![The change of the AI waits for your confirmation](_images/jbang/camel-tui-source-ai-edit-confirm.png)
 
 The whole loop with a local model, from orders that fail at runtime to the fix: `Shift+F8` on the error, the question with the source around the line, the change and its diff, and dev mode reloading the route (the time the model thinks is sped up):
 
@@ -160,20 +142,10 @@ What can be completed:
     
 -   **YAML routes** — EIP names, component names (only the components that can consume on a `from`, and produce on a `to`), endpoint options in a `parameters:` block (the required ones first), EIP options, and option values.
     
--   **Simple expressions**, in YAML, Java and XML routes alike — after `${` the functions of the [Simple](../components/4.22.x/languages/simple-language.md) language, with their parameters and examples in the details panel, inserted the way they are written (`${body}`, `${date:`, `${random(`). After `${header.` (and `exchangeProperty.`, `variable.`) the names the file sets or reads, then the headers of the components it uses. After a function and a space the operators: comparisons, `&&` and `||` where the EIP takes a predicate (`when`, `filter`, `validate`, `onWhen`, …​), chaining (`~>`) and a default value (`?:`) in other expressions. In the arguments of a function: after `${date:` the commands (`now`, `exchangeCreated`, `header.`…​), after the next `:` common date patterns, and the time zones of `${date-with-timezone(..)}`; after `${bean:` the beans your project declares; after `${properties:` the keys of its `.properties` files, with their values.
+-   **Simple expressions**, in YAML, Java and XML routes alike — after `${` the functions of the [Simple](../components/4.22.x/languages/simple-language.md) language, with their parameters and examples in the details panel, inserted the way they are written (`${body}`, `${date:`, `${random(`). After `${header.` (and `exchangeProperty.`, `variable.`) the names the file sets or reads, then the headers of the components it uses. After a function and a space the operators: comparisons, `&&` and `||` where the EIP takes a predicate (`when`, `filter`, `validate`, `onWhen`, …​), chaining (`~>`) and a default value (`?:`) in other expressions. In the arguments of a function: after `${date:` the commands (`now`, `exchangeCreated`, `header.`…​), after the next `:` common date patterns, and the time zones of `${date-with-timezone(..)}`; after `${bean:` the beans your project declares, each with the file and line that declares it; after `${properties:` the keys of its `.properties` files, with their values.
     
 -   **`application.properties`** — Camel options (`camel.main.*`, `camel.component.*`, …​) and Spring Boot properties (`server.*`, `spring.*`, …​), with their values and `{{placeholder}}` suggestions. This works even when the project is not running.
     
-
-![In the start tag of log, Tab lists its attributes with their documentation](_images/jbang/camel-tui-source-xml-completion.png)
-
-![After ${header. Tab lists the headers the route sets, then the ones of the Kafka component](_images/jbang/camel-tui-source-simple-completion.png)
-
-![After ${bean: Tab lists the beans the project declares](_images/jbang/camel-tui-source-simple-bean-completion.png)
-
-![After a split in a Java route, Tab lists the options of the split first, then the EIPs](_images/jbang/camel-tui-source-java-completion.png)
-
-![In the argument of a filter, Tab lists the methods of the header builder](_images/jbang/camel-tui-source-java-argument-completion.png)
 
 ### Semantic evaluation operations
 
@@ -202,25 +174,15 @@ For more than that, use an AI coding agent: working together with you in the TUI
 
 The panel at the bottom shows the documentation of the line the cursor is on, from the Camel catalog: the component and the options of an endpoint, the EIP of a step, or the language of an expression.
 
-![The documentation of the timer component and its period option](_images/jbang/camel-tui-source-quick-doc.png)
+For `timer:orders?period=500` it says what the timer component does, and what `period` is, with its type and default. This helps to read an unfamiliar route without leaving the terminal.
 
-This helps to read an unfamiliar route without leaving the terminal.
-
-What the project knows about the line comes first. A property placeholder shows its value, from the `.properties` files of the project, or the default that is used when it is not set:
-
-![The value of a property placeholder in the quick documentation](_images/jbang/camel-tui-source-placeholder-doc.png)
+What the project knows about the line comes first. A property placeholder shows its value, from the `.properties` files of the project, with the name of the file, or the default that is used when it is not set.
 
 A line that refers to a bean (`bean:name`, `.bean(MyBean.class)`, `ref: name`, `#class:com.foo.MyBean`…​) says where the project declares it (`@BindToRegistry`, `@Named`, `@Component`, `@Bean`, or the beans of a YAML or XML file), and shows a `↵ name` jump link: `Enter` goes to the declaration.
 
-![Where the bean of a line is declared, with a jump link to it](_images/jbang/camel-tui-source-bean-jump.png)
-
 In a [Simple](../components/4.22.x/languages/simple-language.md) expression, the panel follows the cursor within the line: on a function it shows what the function is, an example and its parameters; on `${header.priority}` the header too (set in this file, or the description of a component header such as `CamelKafkaKey`); on an operator after a function, such as `contains`, the operator and its syntax. Elsewhere on the line it shows the documentation of the line as usual, and outside edit mode the line lists the functions it uses.
 
-![The documentation of the date function the cursor is on](_images/jbang/camel-tui-source-simple-quick-doc.png)
-
 In an XML route the panel also follows the cursor: on an attribute name or in its value it shows that attribute (its documentation, default and values), on an element name the element and its required attributes. The `uri` attribute keeps the documentation of its endpoint.
-
-![The documentation of the loggingLevel attribute the cursor is on](_images/jbang/camel-tui-source-xml-quick-doc.png)
 
 ## Navigation
 
@@ -239,31 +201,19 @@ In an XML route the panel also follows the cursor: on an attribute name or in it
 -   **Search** — `/` searches the source, `n`/`N` go to the next and previous match, and `h` highlights a text.
     
 
-![The usages of a seda endpoint: its consumer and the steps sending to it](_images/jbang/camel-tui-source-usages.png)
-
-![Ctrl+G filters the route tree](_images/jbang/camel-tui-source-go-to-node.png)
-
-In a YAML route, the title shows where the cursor is in the route, such as `route > from > choice > when > setHeader`:
-
-![The path of the cursor in the route, and the changed lines](_images/jbang/camel-tui-source-change-markers.png)
+In a YAML route, the title shows where the cursor is in the route, such as `route > from > choice > when > setHeader`.
 
 ## Changes and Diff
 
-The line numbers of the lines you changed since the file was opened are green (see the picture above), so you see at a glance what you changed. `F7` shows all the unsaved changes as a diff, with the line numbers of the file. `F7` or `Esc` returns to the editor.
-
-![F7 shows the unsaved changes](_images/jbang/camel-tui-source-diff.png)
+The line numbers of the lines you changed since the file was opened are green, so you see at a glance what you changed. `F7` shows all the unsaved changes as a diff, with the line numbers of the file: the old lines are red and the new lines are green, as in the diff of the AI in [Fix with AI](#_fix_with_ai). `F7` or `Esc` returns to the editor.
 
 ## YAML, Java and XML
 
 When you open the source of a route from the Diagram or Route tab (`c`), `Space` shows that route in YAML, Java or XML. The title shows the three formats, and the one marked with `*` is the file the route is written in.
 
-![A Java route shown in YAML](_images/jbang/camel-tui-source-format-cycling.png)
-
 This is handy to see how a route reads in another DSL, or to copy it into a file of another DSL. Press `p` for plain mode, which hides the line numbers and borders for easy copying.
 
 To convert a whole file, select it in the file list, press `F12` and pick _Convert to YAML_, _Convert to XML_ or _Convert to Java_. This works on files at rest, without running them: the file is read into the model (the beans of a YAML file as definitions, not created), written in the other DSL into a new file next to it (`orders.camel.xml` becomes `orders.camel.yaml`, or the route builder class `Orders.java`), and read back to check it has the same routes. The new file opens; the original stays as it is, and an existing file is not overwritten. What does not carry over is said at the top of the new file, such as the comments or a part the other DSL’s writer leaves out, and a file that would lose something it cannot say (a lambda processor, a predicate built in Java code) is not converted, with the reason why.
-
-![An XML route converted to YAML, with the note of what did not carry over](_images/jbang/camel-tui-source-convert.png)
 
 ## Kamelets
 
@@ -277,8 +227,6 @@ A Kamelet file (`name.kamelet.yaml`) in the project opens and edits like a route
     
 
 `Tab` under the `parameters:` of a `kamelet:` endpoint lists the properties of the Kamelet first, the required ones on top, with their type, default and description. Below a divider come the options of the kamelet component itself (`routeId`, `timeout`…​), which are for special uses only. `Tab` after `kamelet:` in the URI lists the Kamelets themselves, and so does `Tab` on the `name` of the `kamelet` EIP.
-
-![Tab under the parameters of a kamelet: endpoint lists the properties of the Kamelet first](_images/jbang/camel-tui-source-kamelet-completion.png)
 
 The template of a Kamelet is a route of the project: `g` lists it under the name of the Kamelet, a route’s `to: kamelet:name` has a jump link to it, and the `from` of the template links back to the routes that use it.
 
@@ -294,10 +242,6 @@ A [Citrus test](camel-jbang-test.md) (`test/name.citrus.it.yaml`) is YAML, but n
     
 -   The checks of `camel validate` mark the problems of the test as you type, and `Shift+F8` asks the AI to fix one. A problem does not keep the test from being saved, and the route refactorings of `Ctrl+R` are not offered.
     
-
-![Tab in an http action of a Citrus test lists its keys with their documentation](_images/jbang/camel-tui-source-citrus-completion.png)
-
-![Tab after citrus: lists the functions of Citrus with their arguments](_images/jbang/camel-tui-source-citrus-function-completion.png)
 
 The same completion works in `camel edit` on a Citrus test.
 

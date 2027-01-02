@@ -4,25 +4,75 @@
 
 **Since Camel 4.24**
 
-This module provides `TypeSafeAiSemanticAdapter` for the [Semantic language](../languages/semantic-language.md). Its static expert contract exposes `boolean`, `choice` and `score` operations. The adapter requires instructions and validates the supplied criteria or score levels before transport is initialized. For Boolean evaluations it applies the requested `threshold`, `uncertainty` and `uncertaintyPolicy` once and returns both the typed verdict and the provider probability. Omitted policy parameters use this adapter’s defaults: threshold `0.5`, no uncertainty band, and failure for uncertain results. The semantic runtime validates the result and does not apply a second policy. Named boolean, choice and score evaluations use the common contract and inherit the TypeSafe AI component’s credentials, model and transport settings without requiring a TypeSafe AI endpoint in the route.
+This is the expert of the [Semantic](../languages/semantic-language.md) language that asks [TypeSafe AI](https://docs.typesafe.ai/api). It answers questions about a text, or about data in a `Map` or `List`.
 
-Register the expert explicitly with Camel Main or Camel JBang and reference it from every evaluation:
+## Example
 
-```properties
-camel.beans.decisions=#class:org.apache.camel.component.typesafeai.TypeSafeAiSemanticAdapter
+**Java**
+
+```java
+import static org.apache.camel.semantic.SemanticEvaluationsBuilder.semanticEvaluations;
+
+semanticEvaluations(this)
+    .evaluation("urgent").expert("decisions").type("boolean")
+        .instructions("Does this message need an answer today?")
+    .register();
+
+from("direct:message")
+    .filter(simple("${semantic('urgent')}"))
+        .to("direct:phone")
+    .end();
 ```
+
+**XML**
+
+```xml
+<routes>
+  <semantic>
+    <evaluation name="urgent" expert="decisions" type="boolean">
+      <instructions>Does this message need an answer today?</instructions>
+    </evaluation>
+  </semantic>
+  <route>
+    <from uri="direct:message"/>
+    <filter>
+      <simple>${semantic('urgent')}</simple>
+      <to uri="direct:phone"/>
+    </filter>
+  </route>
+</routes>
+```
+
+**YAML**
 
 ```yaml
 - semantic:
     evaluation:
       urgent:
         expert: decisions
-        operation: boolean
-        parameters:
-          instructions: Does this request need urgent attention?
+        type: boolean
+        instructions: Does this message need an answer today?
+- route:
+    from:
+      uri: direct:message
+      steps:
+        - filter:
+            expression:
+              simple:
+                expression: "${semantic('urgent')}"
+            steps:
+              - to:
+                  uri: direct:phone
 ```
 
-For Java applications, bind `new TypeSafeAiSemanticAdapter()` under `decisions` in the Camel registry. Camel’s default registry supplies its CamelContext. The adapter uses the Camel-managed component and endpoint; it does not require separate initialization or destruction methods. Classpath presence alone never selects an expert.
+```properties
+camel.beans.decisions = #class:org.apache.camel.component.typesafeai.TypeSafeAiSemanticAdapter
+camel.component.typesafe-ai.api-key = {{env:TYPESAFE_API_KEY}}
+```
+
+The bean uses the settings of the [TypeSafe AI](../typesafe-ai-component.md) component, such as the model and the time-out. How to ask for a category or a number is on the page of the [Semantic](../languages/semantic-language.md) language.
+
+In Java, you can also bind `new TypeSafeAiSemanticAdapter()` in the registry of Camel.
 
 ## Dependency
 
@@ -36,7 +86,7 @@ For Java applications, bind `new TypeSafeAiSemanticAdapter()` under `decisions` 
 
 This dependency includes `camel-semantic` and `camel-typesafe-ai`. Configure credentials, base URL, API path, model, timeout and concurrency using [the TypeSafe AI component options](../typesafe-ai-component.md). The adapter keeps its Java class name `org.apache.camel.component.typesafeai.TypeSafeAiSemanticAdapter`.
 
-For Camel JBang, add the expert dependency explicitly:
+For the Camel CLI, add the expert dependency explicitly:
 
 ```bash
 camel run route.yaml --dep=camel-semantic-typesafe-ai
@@ -63,6 +113,12 @@ public class ExpertConfiguration {
 ```
 
 The expert uses the component’s `camel.component.typesafe-ai.*` configuration. No dedicated Semantic starter is required, and adding the expert dependency does not automatically select an expert.
+
+## The exact rules
+
+The rest of the page is for looking up.
+
+Its static expert contract exposes `boolean`, `choice` and `score` operations. The adapter requires instructions and validates the supplied criteria or score levels before transport is initialized. For Boolean evaluations it applies the requested `threshold`, `uncertainty` and `uncertaintyPolicy` once and returns both the typed verdict and the provider probability. Omitted policy parameters use this adapter’s defaults: threshold `0.5`, no uncertainty band, and failure for uncertain results. The semantic runtime validates the result and does not apply a second policy. Named boolean, choice and score evaluations use the common contract and inherit the TypeSafe AI component’s credentials, model and transport settings without requiring a TypeSafe AI endpoint in the route.
 
 ## Supported input
 
